@@ -4,16 +4,17 @@
 
 <div class="not-prose my-4 flex items-start gap-3"><img src="https://cdn-avatars.huggingface.co/v1/production/uploads/5dd96eb166059660ed1ee413/Lp3m-XLpjQGwBItlvn69q.png" alt="Tencent logo" loading="lazy" style="background-color: #fff" class="size-12 shrink-0 rounded-md border border-gray-200 object-contain p-0.5 dark:border-gray-700"><div class="flex flex-col gap-2"><span class="text-base text-gray-700 dark:text-gray-300">Hy-MT3 is the third generation of the Tencent Hy multilingual translation model family.</span><span class="flex flex-wrap gap-1.5 text-xs"></span></div></div>
 
-[tencent/Hy-MT3-7B](https://huggingface.co/tencent/Hy-MT3-7B) by [Tencent](https://huggingface.co/tencent): 8B parameters, 262,144-token context, license `apache-2.0`.
+[tencent/Hy-MT3-7B](https://huggingface.co/tencent/Hy-MT3-7B) by [Tencent](https://huggingface.co/tencent): 8B parameters, 262,144-token context, license [apache-2.0](https://huggingface.co/tencent/Hy-MT3-7B).
 
 ## Deploy
 
-Pick an instance, then deploy in one click from the AWS console or run the AWS CLI command. Both deploy in `us-east-1`; not every instance type is available in every region. The endpoint is ready after 10 to 30 minutes. To deploy from Python, see [Deploy a model](./deploy-a-recipe).
+Deploy from the AWS CloudFormation console or with the AWS CLI command. Both create the endpoint in `us-east-1`; not every instance type is available in every region. The endpoint is ready after 10 to 30 minutes. To deploy from Python, see [Deploy a model](./deploy-a-recipe).
 
-<hfoptions id="instance">
-<hfoption id="NVIDIA L40S (ml.g6e.16xlarge)">
+**NVIDIA L40S (ml.g6e.16xlarge)**, $9.47 per hour, 32,768-token context
 
-**$9.47 per hour**, 32,768-token context, vLLM 0.34.0
+Validated on 27 Nov 2026 in us-west-2 with vLLM 0.34.0. Prices are us-east-1 on-demand.
+
+New AWS accounts often have no quota for this instance: request `ml.g6e.16xlarge for endpoint usage` in [Service Quotas](https://us-east-1.console.aws.amazon.com/servicequotas/home/services/sagemaker/quotas) before deploying.
 
 <div class="not-prose my-4" {@attach (root) => { const copy = root.querySelector("button[data-copy]"); copy.addEventListener("click", () => { navigator.clipboard.writeText(copy.dataset.copy).then(() => { copy.textContent = "Copied"; setTimeout(() => { copy.textContent = "Copy template URL"; }, 2000); }); }); }}>
 
@@ -28,15 +29,9 @@ aws cloudformation create-stack --region us-east-1 --stack-name hy-mt3-7b-g6e-16
     --parameters ParameterKey=EndpointName,ParameterValue=hy-mt3-7b-g6e-16xlarge
 ```
 
-</hfoption>
-</hfoptions>
-
 ## Performance
 
-<hfoptions id="instance">
-<hfoption id="NVIDIA L40S (ml.g6e.16xlarge)">
-
-| Workload | Concurrent requests | Tokens/s per user | Time to first token | Total tokens/s | Cost per 1M tokens |
+| Workload | Concurrent requests | Tokens/s per user | Time to first token | Total tokens/s | Cost per 1M output tokens |
 |---|---:|---:|---:|---:|---:|
 | One user | 1 | 46 | 0.16 s | 46 | $57.22 |
 | Long answers | 4 | 41 | 0.40 s | 161 | $16.34 |
@@ -45,13 +40,7 @@ aws cloudformation create-stack --region us-east-1 --stack-name hy-mt3-7b-g6e-16
 | Shared prompt prefix | 32 | 25 | 0.29 s | 685 | $3.84 |
 | Real conversations | 256 | 37 | 37.89 s | 1,107 | $2.38 |
 
-</hfoption>
-</hfoptions>
-
 ## Engine settings
-
-<hfoptions id="instance">
-<hfoption id="NVIDIA L40S (ml.g6e.16xlarge)">
 
 Container `huggingface-vllm`, pinned to `sha256:ab85af8f64c47ddb9ba40ddb94727f4e9563743fd763d2934c110191568cfe39`.
 
@@ -68,9 +57,6 @@ Container `huggingface-vllm`, pinned to `sha256:ab85af8f64c47ddb9ba40ddb94727f4e
 | `SM_VLLM_SERVED_MODEL_NAME` | `tencent/Hy-MT3-7B` |
 | `SM_VLLM_TENSOR_PARALLEL_SIZE` | `1` |
 | `SM_VLLM_TOKENIZER_REVISION` | `38d6c3c31d6b4dbdfc208e0621b822ae7bf6aeb2` |
-
-</hfoption>
-</hfoptions>
 
 ## Send requests
 
@@ -94,7 +80,7 @@ print(response.choices[0].message.content)
 
 ## Clean up
 
-Endpoints are billed per hour while they run. Delete the stack when you are done, from the CloudFormation console or with:
+Endpoints are billed per hour while they run. Delete the stack when you are done, from the CloudFormation console or with the command below. If you changed the stack name when deploying, use that name instead:
 
 ```bash
 aws cloudformation delete-stack --region us-east-1 --stack-name hy-mt3-7b-g6e-16xlarge
