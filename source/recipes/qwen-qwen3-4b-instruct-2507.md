@@ -10,13 +10,7 @@
 
 **NVIDIA L40S (ml.g6e.xlarge)**, $2.61 per hour, 131,072 tokens of context, vLLM 0.34.0 in the Hugging Face DLC.
 
-<div class="not-prose my-4" {@attach (root) => { const copy = root.querySelector("button[data-copy]"); copy.addEventListener("click", () => { navigator.clipboard.writeText(copy.dataset.copy).then(() => { copy.textContent = "Copied"; setTimeout(() => { copy.textContent = "Copy template URL"; }, 2000); }); }); }}>
-
-<div class="flex flex-wrap items-center gap-2"><a class="btn h-9 no-underline!" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fqwen-qwen3-4b-instruct-2507%2Fg6e-xlarge-vllm-tp1-55b952fb44.json&amp;stackName=qwen3-4b-instruct-2507-g6e-xlarge&amp;param_EndpointName=qwen3-4b-instruct-2507-g6e-xlarge">Deploy on SageMaker ↗</a><button type="button" data-copy="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/qwen-qwen3-4b-instruct-2507/g6e-xlarge-vllm-tp1-55b952fb44.json" class="btn h-9">Copy template URL</button></div>
-
-</div>
-
-Or deploy from a terminal with the [hf aws](https://github.com/ehcalabres/hf-aws) extension of the Hugging Face CLI and your SageMaker execution role.
+Deploy with the [hf aws](https://github.com/ehcalabres/hf-aws) extension of the Hugging Face CLI and your SageMaker execution role.
 
 ```bash
 hf extensions install ehcalabres/hf-aws
@@ -25,6 +19,8 @@ hf aws deploy Qwen/Qwen3-4B-Instruct-2507 \
     --name qwen3-4b-instruct-2507-g6e-xlarge --region us-east-1 \
     --role-name YOUR_SAGEMAKER_EXECUTION_ROLE
 ```
+
+Prefer a browser? [Open the recipe in the AWS console ↗](https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fqwen-qwen3-4b-instruct-2507%2Fg6e-xlarge-vllm-tp1-55b952fb44.json&stackName=qwen3-4b-instruct-2507-g6e-xlarge&param_EndpointName=qwen3-4b-instruct-2507-g6e-xlarge) and choose **Create stack**. If your browser uses AWS multi-session sign-in, create the stack from the [template URL](https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/qwen-qwen3-4b-instruct-2507/g6e-xlarge-vllm-tp1-55b952fb44.json) instead.
 
 Check that your `ml.g6e.xlarge for endpoint usage` quota in [Service Quotas](https://us-east-1.console.aws.amazon.com/servicequotas/home/services/sagemaker/quotas) is at least 1.
 
@@ -75,8 +71,8 @@ print(response.choices[0].message.content)
 
 ## Clean up
 
-If you deployed from the AWS console, delete the `qwen3-4b-instruct-2507-g6e-xlarge` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home). If you deployed with hf aws, run:
-
 ```bash
 hf aws deployments delete qwen3-4b-instruct-2507-g6e-xlarge --yes --wait --region us-east-1
 ```
+
+If you deployed from the AWS console, delete the `qwen3-4b-instruct-2507-g6e-xlarge` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) instead.

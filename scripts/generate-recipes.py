@@ -1376,9 +1376,9 @@ def slim_deploy(recipe: dict, gated: bool) -> list[str]:
     return [
         ", ".join(facts) + ".",
         "",
-        *(console_block(recipe) + [""] if recipe["template_url"] else []),
         *hf_aws_deploy(recipe, gated),
         "",
+        *([console_link(recipe), ""] if recipe["template_url"] else []),
         " ".join(notes),
         "",
         *settings_table(recipe, "Engine settings"),
@@ -1396,10 +1396,9 @@ def hf_aws_deploy(recipe: dict, gated: bool) -> list[str]:
         "    --role-name YOUR_SAGEMAKER_EXECUTION_ROLE",
     ]
     token = " For this gated model, run `hf auth login` first or pass `--token`." if gated else ""
-    lead = "Or deploy" if recipe["template_url"] else "Deploy"
     return [
-        f"{lead} from a terminal with the [hf aws](https://github.com/ehcalabres/hf-aws) extension of the Hugging Face CLI "
-        f"and your SageMaker execution role.{token}",
+        f"Deploy with the [hf aws](https://github.com/ehcalabres/hf-aws) extension of the Hugging Face CLI and your "
+        f"SageMaker execution role.{token}",
         "",
         "```bash",
         "hf extensions install ehcalabres/hf-aws",
@@ -1408,19 +1407,26 @@ def hf_aws_deploy(recipe: dict, gated: bool) -> list[str]:
     ]
 
 
+def console_link(recipe: dict) -> str:
+    return (
+        f"Prefer a browser? [Open the recipe in the AWS console ↗]({console_url(recipe, DEFAULT_REGION)}) and choose "
+        "**Create stack**. If your browser uses AWS multi-session sign-in, create the stack from the "
+        f"[template URL]({recipe['template_url']}) instead."
+    )
+
+
 def slim_cleanup(recipe: dict) -> list[str]:
     name = endpoint_name(recipe)
     console = (
         f"If you deployed from the AWS console, delete the `{name}` stack in the "
-        f"[CloudFormation console](https://{DEFAULT_REGION}.console.aws.amazon.com/cloudformation/home). "
+        f"[CloudFormation console](https://{DEFAULT_REGION}.console.aws.amazon.com/cloudformation/home) instead."
         if recipe["template_url"] else ""
     )
     return [
-        f"{console}If you deployed with hf aws, run:",
-        "",
         "```bash",
         f"hf aws deployments delete {name} --yes --wait --region {DEFAULT_REGION}",
         "```",
+        *(["", console] if console else []),
     ]
 
 

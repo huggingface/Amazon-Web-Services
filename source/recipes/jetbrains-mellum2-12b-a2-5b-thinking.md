@@ -10,13 +10,7 @@
 
 **NVIDIA L40S (ml.g6e.xlarge)**, $2.61 per hour, 32,768 tokens of context, vLLM 0.34.0 in the Hugging Face DLC.
 
-<div class="not-prose my-4" {@attach (root) => { const copy = root.querySelector("button[data-copy]"); copy.addEventListener("click", () => { navigator.clipboard.writeText(copy.dataset.copy).then(() => { copy.textContent = "Copied"; setTimeout(() => { copy.textContent = "Copy template URL"; }, 2000); }); }); }}>
-
-<div class="flex flex-wrap items-center gap-2"><a class="btn h-9 no-underline!" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fjetbrains-mellum2-12b-a2-5b-thinking%2Fg6e-xlarge-vllm-tp1-45a0ded917.json&amp;stackName=mellum2-12b-a2-5b-thinking-g6e-xlarge&amp;param_EndpointName=mellum2-12b-a2-5b-thinking-g6e-xlarge">Deploy on SageMaker ↗</a><button type="button" data-copy="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/jetbrains-mellum2-12b-a2-5b-thinking/g6e-xlarge-vllm-tp1-45a0ded917.json" class="btn h-9">Copy template URL</button></div>
-
-</div>
-
-Or deploy from a terminal with the [hf aws](https://github.com/ehcalabres/hf-aws) extension of the Hugging Face CLI and your SageMaker execution role.
+Deploy with the [hf aws](https://github.com/ehcalabres/hf-aws) extension of the Hugging Face CLI and your SageMaker execution role.
 
 ```bash
 hf extensions install ehcalabres/hf-aws
@@ -25,6 +19,8 @@ hf aws deploy JetBrains/Mellum2-12B-A2.5B-Thinking \
     --name mellum2-12b-a2-5b-thinking-g6e-xlarge --region us-east-1 \
     --role-name YOUR_SAGEMAKER_EXECUTION_ROLE
 ```
+
+Prefer a browser? [Open the recipe in the AWS console ↗](https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fjetbrains-mellum2-12b-a2-5b-thinking%2Fg6e-xlarge-vllm-tp1-45a0ded917.json&stackName=mellum2-12b-a2-5b-thinking-g6e-xlarge&param_EndpointName=mellum2-12b-a2-5b-thinking-g6e-xlarge) and choose **Create stack**. If your browser uses AWS multi-session sign-in, create the stack from the [template URL](https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/jetbrains-mellum2-12b-a2-5b-thinking/g6e-xlarge-vllm-tp1-45a0ded917.json) instead.
 
 Check that your `ml.g6e.xlarge for endpoint usage` quota in [Service Quotas](https://us-east-1.console.aws.amazon.com/servicequotas/home/services/sagemaker/quotas) is at least 1.
 
@@ -105,8 +101,8 @@ print(message.content)  # the answer
 
 ## Clean up
 
-If you deployed from the AWS console, delete the `mellum2-12b-a2-5b-thinking-g6e-xlarge` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home). If you deployed with hf aws, run:
-
 ```bash
 hf aws deployments delete mellum2-12b-a2-5b-thinking-g6e-xlarge --yes --wait --region us-east-1
 ```
+
+If you deployed from the AWS console, delete the `mellum2-12b-a2-5b-thinking-g6e-xlarge` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) instead.
