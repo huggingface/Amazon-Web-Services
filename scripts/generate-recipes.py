@@ -457,11 +457,11 @@ def instance_label(recipe: dict) -> str:
 def card(model_id: str, recipes: list[dict], info: dict, model: dict) -> str:
     default = recipes[0]
     if len(recipes) == 1:
-        footer = [instance_label(default), f"{usd(default['instance']['price_per_hour_usd'])}/h"]
+        footer = [f"{usd(default['instance']['price_per_hour_usd'])}/h", instance_label(default)]
     else:
         footer = [f"from {usd(min(r['instance']['price_per_hour_usd'] for r in recipes))}/h", f"{len(recipes)} instances"]
     if info["gated"]:
-        footer.append("gated")
+        footer.insert(1, "gated")
     data = {"search": f"{model_id.lower()} {info['org_name'].lower()} {model['description'].lower()}", "lab": info["org"]}
     attributes = " ".join(f'data-{key}="{esc(value)}"' for key, value in data.items())
     return (
