@@ -1376,18 +1376,8 @@ def slim_deploy(recipe: dict, gated: bool) -> list[str]:
     return [
         ", ".join(facts) + ".",
         "",
-        '<hfoptions id="deploy">',
-        '<hfoption id="AWS console">',
-        "",
-        *(console_block(recipe) if recipe["template_url"] else ["The AWS console deployment needs a CloudFormation template, which this recipe does not have yet."]),
-        "",
-        "</hfoption>",
-        '<hfoption id="hf aws">',
-        "",
+        *(console_block(recipe) + [""] if recipe["template_url"] else []),
         *hf_aws_deploy(recipe, gated),
-        "",
-        "</hfoption>",
-        "</hfoptions>",
         "",
         " ".join(notes),
         "",
@@ -1405,10 +1395,11 @@ def hf_aws_deploy(recipe: dict, gated: bool) -> list[str]:
         f"    --name {name} --region {DEFAULT_REGION} \\",
         "    --role-name YOUR_SAGEMAKER_EXECUTION_ROLE",
     ]
-    token = " The model is gated, so sign in with `hf auth login` first or pass `--token`." if gated else ""
+    token = " For this gated model, run `hf auth login` first or pass `--token`." if gated else ""
+    lead = "Or deploy" if recipe["template_url"] else "Deploy"
     return [
-        "Install the [hf aws](https://github.com/ehcalabres/hf-aws) extension of the Hugging Face CLI, then deploy the "
-        f"recipe with your SageMaker execution role. The command waits until the endpoint is `InService`.{token}",
+        f"{lead} from a terminal with the [hf aws](https://github.com/ehcalabres/hf-aws) extension of the Hugging Face CLI "
+        f"and your SageMaker execution role.{token}",
         "",
         "```bash",
         "hf extensions install ehcalabres/hf-aws",
@@ -1419,23 +1410,17 @@ def hf_aws_deploy(recipe: dict, gated: bool) -> list[str]:
 
 def slim_cleanup(recipe: dict) -> list[str]:
     name = endpoint_name(recipe)
+    console = (
+        f"If you deployed from the AWS console, delete the `{name}` stack in the "
+        f"[CloudFormation console](https://{DEFAULT_REGION}.console.aws.amazon.com/cloudformation/home). "
+        if recipe["template_url"] else ""
+    )
     return [
-        '<hfoptions id="deploy">',
-        '<hfoption id="AWS console">',
-        "",
-        f"Delete the `{name}` stack in the [CloudFormation console](https://{DEFAULT_REGION}.console.aws.amazon.com/cloudformation/home), or run:",
-        "",
-        *cleanup_block(recipe),
-        "",
-        "</hfoption>",
-        '<hfoption id="hf aws">',
+        f"{console}If you deployed with hf aws, run:",
         "",
         "```bash",
         f"hf aws deployments delete {name} --yes --wait --region {DEFAULT_REGION}",
         "```",
-        "",
-        "</hfoption>",
-        "</hfoptions>",
     ]
 
 
