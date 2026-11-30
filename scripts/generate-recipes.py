@@ -117,23 +117,29 @@ CATALOG_SCRIPT = " ".join(
 const grid = root.querySelector("[data-grid]");
 const cards = Array.from(grid.children);
 const search = root.querySelector("input[name=q]");
-const saved = new URLSearchParams(window.location.search).get("q");
-if (saved !== null) { search.value = saved; }
+const lab = root.querySelector("select[name=lab]");
+const params = new URLSearchParams(window.location.search);
+if (params.get("q") !== null) { search.value = params.get("q"); }
+if (params.get("lab") !== null && lab.querySelector("option[value='" + CSS.escape(params.get("lab")) + "']")) { lab.value = params.get("lab"); }
 const apply = () => {
 const text = search.value.trim().toLowerCase();
 let shown = 0;
 for (const card of cards) {
-const match = !text || card.dataset.search.includes(text);
+const match = (!text || card.dataset.search.includes(text)) && (!lab.value || card.dataset.lab === lab.value);
 card.hidden = !match;
 if (match) { shown += 1; }
 }
 root.querySelector("[data-count]").textContent = shown === cards.length ? cards.length + " models" : shown + " of " + cards.length + " models";
 root.querySelector("[data-empty]").hidden = shown > 0;
+const query = new URLSearchParams();
+if (text) { query.set("q", search.value.trim()); }
+if (lab.value) { query.set("lab", lab.value); }
 const url = new URL(window.location.href);
-url.search = text ? new URLSearchParams({ q: search.value.trim() }).toString() : "";
+url.search = query.toString();
 history.replaceState(history.state, "", url.toString());
 };
 search.addEventListener("input", apply);
+lab.addEventListener("change", apply);
 apply();
 }
 """.split()
@@ -426,7 +432,7 @@ def card(model_id: str, recipes: list[dict], info: dict, model: dict) -> str:
         ("Context", f"{context:,} tokens" if context else NA),
         ("On the Hub since", month(info["created"]) or NA),
     ]
-    data = {"search": f"{model_id.lower()} {info['org_name'].lower()} {model['description'].lower()}"}
+    data = {"search": f"{model_id.lower()} {info['org_name'].lower()} {model['description'].lower()}", "lab": info["org"]}
     attributes = " ".join(f'data-{key}="{esc(value)}"' for key, value in data.items())
     deploy = (
         f'<a class="btn h-8 no-underline!" target="_blank" rel="noopener" href="{esc(console_url(default, DEFAULT_REGION))}">'
@@ -468,16 +474,25 @@ def card_grid(cards: list[str], base: str, extra: str = "") -> str:
 
 def catalog(models: dict[str, list[dict]], infos: dict[str, dict], metadata: dict[str, dict]) -> list[str]:
     cards = [card(model_id, model_recipes, infos[model_id], metadata[model_id]) for model_id, model_recipes in models.items()]
+    labs = defaultdict(int)
+    for model_id in models:
+        labs[(infos[model_id]["org"], infos[model_id]["org_name"])] += 1
+    options = "".join(
+        f'<option value="{esc(org)}">{esc(name)} ({count})</option>'
+        for (org, name), count in sorted(labs.items(), key=lambda item: item[0][1].lower())
+    )
+    field = "h-9 rounded-lg border border-gray-200 bg-white px-3 text-sm dark:border-gray-700 dark:bg-gray-950"
     return [
         f'<div class="not-prose my-6" {{@attach {CATALOG_SCRIPT}}}>',
         "",
-        '<div><input type="search" name="q" placeholder="Search models" aria-label="Search models" '
-        'class="h-9 w-full rounded-lg border border-gray-200 bg-white px-3 text-sm dark:border-gray-700 dark:bg-gray-950">'
+        '<div><div class="flex flex-col gap-2 sm:flex-row">'
+        f'<input type="search" name="q" placeholder="Search models" aria-label="Search models" class="{field} w-full">'
+        f'<select name="lab" aria-label="Filter by lab" class="{field} sm:w-64"><option value="">All labs</option>{options}</select></div>'
         f'<div class="mt-2 text-sm text-gray-500 dark:text-gray-400" data-count>{len(models)} models</div></div>',
         "",
         card_grid(cards, "./", "data-grid "),
         "",
-        '<p data-empty hidden class="mt-4 text-sm text-gray-500">No model matches your search.</p>',
+        '<p data-empty hidden class="mt-4 text-sm text-gray-500">No model matches your filters.</p>',
         "",
         "</div>",
     ]
