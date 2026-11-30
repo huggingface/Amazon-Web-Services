@@ -20,13 +20,13 @@ The **Deploy on SageMaker** button opens the AWS CloudFormation console with the
 
 <div class="not-prose my-4" {@attach (root) => { const copy = root.querySelector("button[data-copy]"); copy.addEventListener("click", () => { navigator.clipboard.writeText(copy.dataset.copy).then(() => { copy.textContent = "Copied"; setTimeout(() => { copy.textContent = "Copy template URL"; }, 2000); }); }); }}>
 
-<div class="flex flex-wrap items-center gap-2"><a class="btn h-9 no-underline!" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fgoogle-gemma-4-e4b-it-qat-w4a16-ct%2Fg6-2xlarge-vllm-tp1-f87a146fdb.json&amp;stackName=gemma-4-e4b-it-qat-w4a16-ct-g6-16xlarge&amp;param_EndpointName=gemma-4-e4b-it-qat-w4a16-ct-g6-16xlarge">Deploy on SageMaker ↗</a><button type="button" data-copy="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/google-gemma-4-e4b-it-qat-w4a16-ct/g6-2xlarge-vllm-tp1-f87a146fdb.json" class="btn h-9">Copy template URL</button></div>
+<div class="flex flex-wrap items-center gap-2"><a class="btn h-9 no-underline!" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fgoogle-gemma-4-e4b-it-qat-w4a16-ct%2Fg6-16xlarge-vllm-tp1-599695f974.json&amp;stackName=gemma-4-e4b-it-qat-w4a16-ct-g6-16xlarge&amp;param_EndpointName=gemma-4-e4b-it-qat-w4a16-ct-g6-16xlarge">Deploy on SageMaker ↗</a><button type="button" data-copy="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/google-gemma-4-e4b-it-qat-w4a16-ct/g6-16xlarge-vllm-tp1-599695f974.json" class="btn h-9">Copy template URL</button></div>
 
 </div>
 
 ```bash
 aws cloudformation create-stack --region us-east-1 --stack-name gemma-4-e4b-it-qat-w4a16-ct-g6-16xlarge \
-    --template-url https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/google-gemma-4-e4b-it-qat-w4a16-ct/g6-2xlarge-vllm-tp1-f87a146fdb.json \
+    --template-url https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/google-gemma-4-e4b-it-qat-w4a16-ct/g6-16xlarge-vllm-tp1-599695f974.json \
     --capabilities CAPABILITY_IAM \
     --parameters ParameterKey=EndpointName,ParameterValue=gemma-4-e4b-it-qat-w4a16-ct-g6-16xlarge
 ```

@@ -20,13 +20,13 @@ The **Deploy on SageMaker** button opens the AWS CloudFormation console with the
 
 <div class="not-prose my-4" {@attach (root) => { const copy = root.querySelector("button[data-copy]"); copy.addEventListener("click", () => { navigator.clipboard.writeText(copy.dataset.copy).then(() => { copy.textContent = "Copied"; setTimeout(() => { copy.textContent = "Copy template URL"; }, 2000); }); }); }}>
 
-<div class="flex flex-wrap items-center gap-2"><a class="btn h-9 no-underline!" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fmicrosoft-mediphi-instruct%2Fg6e-2xlarge-vllm-tp1-7657ad29d8.json&amp;stackName=mediphi-instruct-g6e-4xlarge&amp;param_EndpointName=mediphi-instruct-g6e-4xlarge">Deploy on SageMaker ↗</a><button type="button" data-copy="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/microsoft-mediphi-instruct/g6e-2xlarge-vllm-tp1-7657ad29d8.json" class="btn h-9">Copy template URL</button></div>
+<div class="flex flex-wrap items-center gap-2"><a class="btn h-9 no-underline!" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fmicrosoft-mediphi-instruct%2Fg6e-4xlarge-vllm-tp1-088ec61bc7.json&amp;stackName=mediphi-instruct-g6e-4xlarge&amp;param_EndpointName=mediphi-instruct-g6e-4xlarge">Deploy on SageMaker ↗</a><button type="button" data-copy="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/microsoft-mediphi-instruct/g6e-4xlarge-vllm-tp1-088ec61bc7.json" class="btn h-9">Copy template URL</button></div>
 
 </div>
 
 ```bash
 aws cloudformation create-stack --region us-east-1 --stack-name mediphi-instruct-g6e-4xlarge \
-    --template-url https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/microsoft-mediphi-instruct/g6e-2xlarge-vllm-tp1-7657ad29d8.json \
+    --template-url https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/microsoft-mediphi-instruct/g6e-4xlarge-vllm-tp1-088ec61bc7.json \
     --capabilities CAPABILITY_IAM \
     --parameters ParameterKey=EndpointName,ParameterValue=mediphi-instruct-g6e-4xlarge
 ```

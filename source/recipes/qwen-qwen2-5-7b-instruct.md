@@ -20,13 +20,13 @@ The **Deploy on SageMaker** button opens the AWS CloudFormation console with the
 
 <div class="not-prose my-4" {@attach (root) => { const copy = root.querySelector("button[data-copy]"); copy.addEventListener("click", () => { navigator.clipboard.writeText(copy.dataset.copy).then(() => { copy.textContent = "Copied"; setTimeout(() => { copy.textContent = "Copy template URL"; }, 2000); }); }); }}>
 
-<div class="flex flex-wrap items-center gap-2"><a class="btn h-9 no-underline!" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fqwen-qwen2-5-7b-instruct%2Fg6-2xlarge-vllm-tp1-fd5cb2a2de.json&amp;stackName=qwen2-5-7b-instruct-g6-4xlarge&amp;param_EndpointName=qwen2-5-7b-instruct-g6-4xlarge">Deploy on SageMaker ↗</a><button type="button" data-copy="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/qwen-qwen2-5-7b-instruct/g6-2xlarge-vllm-tp1-fd5cb2a2de.json" class="btn h-9">Copy template URL</button></div>
+<div class="flex flex-wrap items-center gap-2"><a class="btn h-9 no-underline!" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fqwen-qwen2-5-7b-instruct%2Fg6-4xlarge-vllm-tp1-0371000107.json&amp;stackName=qwen2-5-7b-instruct-g6-4xlarge&amp;param_EndpointName=qwen2-5-7b-instruct-g6-4xlarge">Deploy on SageMaker ↗</a><button type="button" data-copy="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/qwen-qwen2-5-7b-instruct/g6-4xlarge-vllm-tp1-0371000107.json" class="btn h-9">Copy template URL</button></div>
 
 </div>
 
 ```bash
 aws cloudformation create-stack --region us-east-1 --stack-name qwen2-5-7b-instruct-g6-4xlarge \
-    --template-url https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/qwen-qwen2-5-7b-instruct/g6-2xlarge-vllm-tp1-fd5cb2a2de.json \
+    --template-url https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/qwen-qwen2-5-7b-instruct/g6-4xlarge-vllm-tp1-0371000107.json \
     --capabilities CAPABILITY_IAM \
     --parameters ParameterKey=EndpointName,ParameterValue=qwen2-5-7b-instruct-g6-4xlarge
 ```

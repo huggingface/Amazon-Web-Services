@@ -20,13 +20,13 @@ The **Deploy on SageMaker** button opens the AWS CloudFormation console with the
 
 <div class="not-prose my-4" {@attach (root) => { const copy = root.querySelector("button[data-copy]"); copy.addEventListener("click", () => { navigator.clipboard.writeText(copy.dataset.copy).then(() => { copy.textContent = "Copied"; setTimeout(() => { copy.textContent = "Copy template URL"; }, 2000); }); }); }}>
 
-<div class="flex flex-wrap items-center gap-2"><a class="btn h-9 no-underline!" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fqwen-qwen3-omni-30b-a3b-thinking%2Fg6e-12xlarge-vllm-tp4-9c2d9ea531.json&amp;stackName=qwen3-omni-30b-a3b-thinking-g6e-24xlarge&amp;param_EndpointName=qwen3-omni-30b-a3b-thinking-g6e-24xlarge">Deploy on SageMaker ↗</a><button type="button" data-copy="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/qwen-qwen3-omni-30b-a3b-thinking/g6e-12xlarge-vllm-tp4-9c2d9ea531.json" class="btn h-9">Copy template URL</button></div>
+<div class="flex flex-wrap items-center gap-2"><a class="btn h-9 no-underline!" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fqwen-qwen3-omni-30b-a3b-thinking%2Fg6e-24xlarge-vllm-tp4-3a77cf9342.json&amp;stackName=qwen3-omni-30b-a3b-thinking-g6e-24xlarge&amp;param_EndpointName=qwen3-omni-30b-a3b-thinking-g6e-24xlarge">Deploy on SageMaker ↗</a><button type="button" data-copy="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/qwen-qwen3-omni-30b-a3b-thinking/g6e-24xlarge-vllm-tp4-3a77cf9342.json" class="btn h-9">Copy template URL</button></div>
 
 </div>
 
 ```bash
 aws cloudformation create-stack --region us-east-1 --stack-name qwen3-omni-30b-a3b-thinking-g6e-24xlarge \
-    --template-url https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/qwen-qwen3-omni-30b-a3b-thinking/g6e-12xlarge-vllm-tp4-9c2d9ea531.json \
+    --template-url https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/qwen-qwen3-omni-30b-a3b-thinking/g6e-24xlarge-vllm-tp4-3a77cf9342.json \
     --capabilities CAPABILITY_IAM \
     --parameters ParameterKey=EndpointName,ParameterValue=qwen3-omni-30b-a3b-thinking-g6e-24xlarge
 ```

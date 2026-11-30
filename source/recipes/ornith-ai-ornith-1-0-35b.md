@@ -20,13 +20,13 @@ The **Deploy on SageMaker** button opens the AWS CloudFormation console with the
 
 <div class="not-prose my-4" {@attach (root) => { const copy = root.querySelector("button[data-copy]"); copy.addEventListener("click", () => { navigator.clipboard.writeText(copy.dataset.copy).then(() => { copy.textContent = "Copied"; setTimeout(() => { copy.textContent = "Copy template URL"; }, 2000); }); }); }}>
 
-<div class="flex flex-wrap items-center gap-2"><a class="btn h-9 no-underline!" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fornith-ai-ornith-1-0-35b%2Fg6e-12xlarge-vllm-tp4-e927feafe0.json&amp;stackName=ornith-1-0-35b-g6e-24xlarge&amp;param_EndpointName=ornith-1-0-35b-g6e-24xlarge">Deploy on SageMaker ↗</a><button type="button" data-copy="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/ornith-ai-ornith-1-0-35b/g6e-12xlarge-vllm-tp4-e927feafe0.json" class="btn h-9">Copy template URL</button></div>
+<div class="flex flex-wrap items-center gap-2"><a class="btn h-9 no-underline!" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fornith-ai-ornith-1-0-35b%2Fg6e-24xlarge-vllm-tp4-ef628b5937.json&amp;stackName=ornith-1-0-35b-g6e-24xlarge&amp;param_EndpointName=ornith-1-0-35b-g6e-24xlarge">Deploy on SageMaker ↗</a><button type="button" data-copy="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/ornith-ai-ornith-1-0-35b/g6e-24xlarge-vllm-tp4-ef628b5937.json" class="btn h-9">Copy template URL</button></div>
 
 </div>
 
 ```bash
 aws cloudformation create-stack --region us-east-1 --stack-name ornith-1-0-35b-g6e-24xlarge \
-    --template-url https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/ornith-ai-ornith-1-0-35b/g6e-12xlarge-vllm-tp4-e927feafe0.json \
+    --template-url https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/ornith-ai-ornith-1-0-35b/g6e-24xlarge-vllm-tp4-ef628b5937.json \
     --capabilities CAPABILITY_IAM \
     --parameters ParameterKey=EndpointName,ParameterValue=ornith-1-0-35b-g6e-24xlarge
 ```
