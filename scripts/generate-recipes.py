@@ -612,12 +612,6 @@ def slim_introduction(model_id: str, info: dict, model: dict) -> str:
 
 def slim_deploy(recipe: dict, gated: bool) -> list[str]:
     instance = recipe["instance"]
-    facts = [f"**{instance_label(recipe)}**"]
-    if instance["price_per_hour_usd"] is not None:
-        facts.append(f"{usd(instance['price_per_hour_usd'])} per hour")
-    if recipe["context_length"]:
-        facts.append(f"{recipe['context_length']:,} tokens of context")
-    facts.append(f"{engine_label(recipe)} in the Hugging Face DLC")
     quotas = f"https://{DEFAULT_REGION}.console.aws.amazon.com/servicequotas/home/services/sagemaker/quotas"
     notes = [f"Check that your `{instance['type']} for endpoint usage` quota in [Service Quotas]({quotas}) is at least 1."]
     failed = [FAILED_CHECKS.get(check, check.replace("-", " ")) for check in recipe["failed_checks"] if check not in IGNORED_CHECKS]
@@ -627,9 +621,8 @@ def slim_deploy(recipe: dict, gated: bool) -> list[str]:
             "[How deployments are benchmarked](./methodology#validation)."
         )
     return [
-        ", ".join(facts) + ".",
+        deploy_panel(recipe),
         "",
-        *(console_button(recipe) + [""] if recipe["template_url"] else []),
         *hf_aws_deploy(recipe, gated),
         "",
         " ".join(notes),
@@ -657,15 +650,43 @@ def hf_aws_deploy(recipe: dict, gated: bool) -> list[str]:
     ]
 
 
-def console_button(recipe: dict) -> list[str]:
-    return [
-        '<div class="not-prose my-4 flex flex-col items-start gap-2">'
-        f'<a class="btn h-9 no-underline!" target="_blank" rel="noopener" href="{esc(console_url(recipe, DEFAULT_REGION))}">Deploy on SageMaker ↗</a>'
-        '<span class="text-sm text-gray-500 dark:text-gray-400">Opens AWS CloudFormation with the recipe filled in, then choose '
+def deploy_panel(recipe: dict) -> str:
+    instance = recipe["instance"]
+    gpus = f"{instance['gpus']}x " if instance["gpus"] and instance["gpus"] > 1 else ""
+    hardware = f"{gpus}{instance['accelerator']}" if instance["accelerator"] else instance["type"]
+    memory = f", {instance['gpu_memory_gb']} GB each" if instance["gpu_memory_gb"] and gpus else (f", {instance['gpu_memory_gb']} GB" if instance["gpu_memory_gb"] else "")
+    stats = [
+        ("Price", f"{usd(instance['price_per_hour_usd'])} per hour" if instance["price_per_hour_usd"] is not None else NA),
+        ("Context", f"{recipe['context_length']:,} tokens" if recipe["context_length"] else NA),
+        ("Engine", f"{engine_label(recipe)}, Hugging Face DLC"),
+    ]
+    label = "text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400"
+    cells = "".join(
+        f'<div><dt class="{label}">{name}</dt><dd class="mt-1 font-semibold text-gray-900 dark:text-white">{esc(value)}</dd></div>'
+        for name, value in stats
+    )
+    button = (
+        '<div class="mt-4 flex flex-col items-start gap-2">'
+        f'<a class="inline-flex h-10 items-center rounded-lg bg-black px-5 text-sm font-semibold text-white no-underline! '
+        f'hover:bg-gray-800 dark:bg-white dark:text-black dark:hover:bg-gray-200" target="_blank" rel="noopener" '
+        f'href="{esc(console_url(recipe, DEFAULT_REGION))}">Deploy on SageMaker ↗</a>'
+        '<span class="text-sm text-gray-600 dark:text-gray-400">Opens AWS CloudFormation with the recipe filled in, then choose '
         "<strong>Create stack</strong>. With AWS multi-session sign-in, create the stack from the "
         f'<a class="underline" href="{esc(recipe["template_url"])}">template URL</a> instead.</span>'
-        "</div>",
-    ]
+        "</div>"
+        if recipe["template_url"]
+        else ""
+    )
+    return (
+        '<div class="not-prose my-4 rounded-xl border border-orange-100 bg-linear-to-br from-orange-50 px-5 py-4 shadow-sm '
+        'dark:border-gray-850 dark:from-orange-500/10">'
+        f'<div class="{label}">Instance</div>'
+        f'<div class="mt-1 text-xl font-semibold text-gray-900 dark:text-white">{esc(hardware)}'
+        f'<span class="ml-2 text-sm font-normal text-gray-500 dark:text-gray-400">{esc(instance["type"])}{esc(memory)}</span></div>'
+        f'<dl class="mt-3 grid grid-cols-1 gap-x-6 gap-y-2 sm:grid-cols-3">{cells}</dl>'
+        f"{button}"
+        "</div>"
+    )
 
 
 def slim_cleanup(recipe: dict) -> list[str]:
