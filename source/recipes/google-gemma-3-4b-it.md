@@ -12,7 +12,9 @@ The model is gated: accept its terms on the [model page](https://huggingface.co/
 
 **NVIDIA L40S (ml.g6e.xlarge)**, $2.61 per hour, 32,768 tokens of context, vLLM 0.34.0 in the Hugging Face DLC.
 
-Deploy with the [hf aws](https://github.com/huggingface/hf-aws) extension of the Hugging Face CLI. `--inspect` shows the container, engine settings, and benchmarks before you deploy. For this gated model, run `hf auth login` first or pass `--token`.
+<div class="not-prose my-4 flex flex-col items-start gap-2"><a class="btn h-9 no-underline!" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fgoogle-gemma-3-4b-it%2Fg6e-xlarge-vllm-tp1-fe173b3c1d.json&amp;stackName=gemma-3-4b-it-g6e-xlarge&amp;param_EndpointName=gemma-3-4b-it-g6e-xlarge">Deploy on SageMaker ↗</a><span class="text-sm text-gray-500 dark:text-gray-400">Opens AWS CloudFormation with the recipe filled in, then choose <strong>Create stack</strong>. With AWS multi-session sign-in, create the stack from the <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/google-gemma-3-4b-it/g6e-xlarge-vllm-tp1-fe173b3c1d.json">template URL</a> instead.</span></div>
+
+Or deploy from a terminal with the [hf aws](https://github.com/huggingface/hf-aws) extension of the Hugging Face CLI. `--inspect` shows the container, engine settings, and benchmarks before you deploy. For this gated model, run `hf auth login` first or pass `--token`.
 
 ```bash
 hf extensions install huggingface/hf-aws
@@ -22,8 +24,6 @@ hf aws deploy google/gemma-3-4b-it \
     --name gemma-3-4b-it-g6e-xlarge --region us-east-1 \
     --role-name YOUR_SAGEMAKER_EXECUTION_ROLE  # if different from your current session's role
 ```
-
-Prefer a browser? [Open the recipe in the AWS console ↗](https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fgoogle-gemma-3-4b-it%2Fg6e-xlarge-vllm-tp1-fe173b3c1d.json&stackName=gemma-3-4b-it-g6e-xlarge&param_EndpointName=gemma-3-4b-it-g6e-xlarge) and choose **Create stack**. If your browser uses AWS multi-session sign-in, create the stack from the [template URL](https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/google-gemma-3-4b-it/g6e-xlarge-vllm-tp1-fe173b3c1d.json) instead.
 
 Check that your `ml.g6e.xlarge for endpoint usage` quota in [Service Quotas](https://us-east-1.console.aws.amazon.com/servicequotas/home/services/sagemaker/quotas) is at least 1. The video input check failed with this recipe, see [How deployments are benchmarked](./methodology#validation).
 

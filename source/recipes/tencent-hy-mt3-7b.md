@@ -10,7 +10,9 @@ Hy-MT3 is the third generation of the Tencent Hy multilingual translation model 
 
 **NVIDIA L40S (ml.g6e.16xlarge)**, $9.47 per hour, 32,768 tokens of context, vLLM 0.34.0 in the Hugging Face DLC.
 
-Deploy with the [hf aws](https://github.com/huggingface/hf-aws) extension of the Hugging Face CLI. `--inspect` shows the container, engine settings, and benchmarks before you deploy.
+<div class="not-prose my-4 flex flex-col items-start gap-2"><a class="btn h-9 no-underline!" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Ftencent-hy-mt3-7b%2Fg6e-16xlarge-vllm-tp1-0d5e24c08d.json&amp;stackName=hy-mt3-7b-g6e-16xlarge&amp;param_EndpointName=hy-mt3-7b-g6e-16xlarge">Deploy on SageMaker ↗</a><span class="text-sm text-gray-500 dark:text-gray-400">Opens AWS CloudFormation with the recipe filled in, then choose <strong>Create stack</strong>. With AWS multi-session sign-in, create the stack from the <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/tencent-hy-mt3-7b/g6e-16xlarge-vllm-tp1-0d5e24c08d.json">template URL</a> instead.</span></div>
+
+Or deploy from a terminal with the [hf aws](https://github.com/huggingface/hf-aws) extension of the Hugging Face CLI. `--inspect` shows the container, engine settings, and benchmarks before you deploy.
 
 ```bash
 hf extensions install huggingface/hf-aws
@@ -20,8 +22,6 @@ hf aws deploy tencent/Hy-MT3-7B \
     --name hy-mt3-7b-g6e-16xlarge --region us-east-1 \
     --role-name YOUR_SAGEMAKER_EXECUTION_ROLE  # if different from your current session's role
 ```
-
-Prefer a browser? [Open the recipe in the AWS console ↗](https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Ftencent-hy-mt3-7b%2Fg6e-16xlarge-vllm-tp1-0d5e24c08d.json&stackName=hy-mt3-7b-g6e-16xlarge&param_EndpointName=hy-mt3-7b-g6e-16xlarge) and choose **Create stack**. If your browser uses AWS multi-session sign-in, create the stack from the [template URL](https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/tencent-hy-mt3-7b/g6e-16xlarge-vllm-tp1-0d5e24c08d.json) instead.
 
 Check that your `ml.g6e.16xlarge for endpoint usage` quota in [Service Quotas](https://us-east-1.console.aws.amazon.com/servicequotas/home/services/sagemaker/quotas) is at least 1.
 

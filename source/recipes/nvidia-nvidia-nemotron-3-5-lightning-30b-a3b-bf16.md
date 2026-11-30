@@ -10,7 +10,9 @@
 
 **NVIDIA RTX PRO 6000 (ml.g7e.4xlarge)**, $5.00 per hour, 32,768 tokens of context, vLLM 0.34.0 in the Hugging Face DLC.
 
-Deploy with the [hf aws](https://github.com/huggingface/hf-aws) extension of the Hugging Face CLI. `--inspect` shows the container, engine settings, and benchmarks before you deploy.
+<div class="not-prose my-4 flex flex-col items-start gap-2"><a class="btn h-9 no-underline!" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fnvidia-nvidia-nemotron-3-5-lightning-30b-a3b-bf16%2Fg7e-4xlarge-vllm-tp1-f57f8ecc4c.json&amp;stackName=nvidia-nemotron-3-5-lightning-30b-a3b-bf16-g7e-4xlarge&amp;param_EndpointName=nvidia-nemotron-3-5-lightning-30b-a3b-bf16-g7e-4xlarge">Deploy on SageMaker ↗</a><span class="text-sm text-gray-500 dark:text-gray-400">Opens AWS CloudFormation with the recipe filled in, then choose <strong>Create stack</strong>. With AWS multi-session sign-in, create the stack from the <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/nvidia-nvidia-nemotron-3-5-lightning-30b-a3b-bf16/g7e-4xlarge-vllm-tp1-f57f8ecc4c.json">template URL</a> instead.</span></div>
+
+Or deploy from a terminal with the [hf aws](https://github.com/huggingface/hf-aws) extension of the Hugging Face CLI. `--inspect` shows the container, engine settings, and benchmarks before you deploy.
 
 ```bash
 hf extensions install huggingface/hf-aws
@@ -20,8 +22,6 @@ hf aws deploy nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16 \
     --name nvidia-nemotron-3-5-lightning-30b-a3b-bf16-g7e-4xlarge --region us-east-1 \
     --role-name YOUR_SAGEMAKER_EXECUTION_ROLE  # if different from your current session's role
 ```
-
-Prefer a browser? [Open the recipe in the AWS console ↗](https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fnvidia-nvidia-nemotron-3-5-lightning-30b-a3b-bf16%2Fg7e-4xlarge-vllm-tp1-f57f8ecc4c.json&stackName=nvidia-nemotron-3-5-lightning-30b-a3b-bf16-g7e-4xlarge&param_EndpointName=nvidia-nemotron-3-5-lightning-30b-a3b-bf16-g7e-4xlarge) and choose **Create stack**. If your browser uses AWS multi-session sign-in, create the stack from the [template URL](https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/nvidia-nvidia-nemotron-3-5-lightning-30b-a3b-bf16/g7e-4xlarge-vllm-tp1-f57f8ecc4c.json) instead.
 
 Check that your `ml.g7e.4xlarge for endpoint usage` quota in [Service Quotas](https://us-east-1.console.aws.amazon.com/servicequotas/home/services/sagemaker/quotas) is at least 1.
 

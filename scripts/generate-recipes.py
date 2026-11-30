@@ -629,9 +629,9 @@ def slim_deploy(recipe: dict, gated: bool) -> list[str]:
     return [
         ", ".join(facts) + ".",
         "",
+        *(console_button(recipe) + [""] if recipe["template_url"] else []),
         *hf_aws_deploy(recipe, gated),
         "",
-        *([console_link(recipe), ""] if recipe["template_url"] else []),
         " ".join(notes),
         "",
         *settings_table(recipe, "Engine settings"),
@@ -641,8 +641,9 @@ def slim_deploy(recipe: dict, gated: bool) -> list[str]:
 def hf_aws_deploy(recipe: dict, gated: bool) -> list[str]:
     name = endpoint_name(recipe)
     token = " For this gated model, run `hf auth login` first or pass `--token`." if gated else ""
+    lead = "Or deploy from a terminal" if recipe["template_url"] else "Deploy"
     return [
-        f"Deploy with the [hf aws](https://github.com/huggingface/hf-aws) extension of the Hugging Face CLI. "
+        f"{lead} with the [hf aws](https://github.com/huggingface/hf-aws) extension of the Hugging Face CLI. "
         f"`--inspect` shows the container, engine settings, and benchmarks before you deploy.{token}",
         "",
         "```bash",
@@ -656,12 +657,15 @@ def hf_aws_deploy(recipe: dict, gated: bool) -> list[str]:
     ]
 
 
-def console_link(recipe: dict) -> str:
-    return (
-        f"Prefer a browser? [Open the recipe in the AWS console ↗]({console_url(recipe, DEFAULT_REGION)}) and choose "
-        "**Create stack**. If your browser uses AWS multi-session sign-in, create the stack from the "
-        f"[template URL]({recipe['template_url']}) instead."
-    )
+def console_button(recipe: dict) -> list[str]:
+    return [
+        '<div class="not-prose my-4 flex flex-col items-start gap-2">'
+        f'<a class="btn h-9 no-underline!" target="_blank" rel="noopener" href="{esc(console_url(recipe, DEFAULT_REGION))}">Deploy on SageMaker ↗</a>'
+        '<span class="text-sm text-gray-500 dark:text-gray-400">Opens AWS CloudFormation with the recipe filled in, then choose '
+        "<strong>Create stack</strong>. With AWS multi-session sign-in, create the stack from the "
+        f'<a class="underline" href="{esc(recipe["template_url"])}">template URL</a> instead.</span>'
+        "</div>",
+    ]
 
 
 def slim_cleanup(recipe: dict) -> list[str]:

@@ -12,7 +12,9 @@ The model is gated: accept its terms on the [model page](https://huggingface.co/
 
 **4x NVIDIA L40S (ml.g6e.24xlarge)**, $18.83 per hour, 32,768 tokens of context, vLLM 0.34.0 in the Hugging Face DLC.
 
-Deploy with the [hf aws](https://github.com/huggingface/hf-aws) extension of the Hugging Face CLI. `--inspect` shows the container, engine settings, and benchmarks before you deploy. For this gated model, run `hf auth login` first or pass `--token`.
+<div class="not-prose my-4 flex flex-col items-start gap-2"><a class="btn h-9 no-underline!" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fqwen-qwen3-8-flash-next-fp8%2Fg6e-24xlarge-vllm-tp4-431128865d.json&amp;stackName=qwen3-8-flash-next-fp8-g6e-24xlarge&amp;param_EndpointName=qwen3-8-flash-next-fp8-g6e-24xlarge">Deploy on SageMaker ↗</a><span class="text-sm text-gray-500 dark:text-gray-400">Opens AWS CloudFormation with the recipe filled in, then choose <strong>Create stack</strong>. With AWS multi-session sign-in, create the stack from the <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/qwen-qwen3-8-flash-next-fp8/g6e-24xlarge-vllm-tp4-431128865d.json">template URL</a> instead.</span></div>
+
+Or deploy from a terminal with the [hf aws](https://github.com/huggingface/hf-aws) extension of the Hugging Face CLI. `--inspect` shows the container, engine settings, and benchmarks before you deploy. For this gated model, run `hf auth login` first or pass `--token`.
 
 ```bash
 hf extensions install huggingface/hf-aws
@@ -22,8 +24,6 @@ hf aws deploy Qwen/Qwen3.8-Flash-Next-FP8 \
     --name qwen3-8-flash-next-fp8-g6e-24xlarge --region us-east-1 \
     --role-name YOUR_SAGEMAKER_EXECUTION_ROLE  # if different from your current session's role
 ```
-
-Prefer a browser? [Open the recipe in the AWS console ↗](https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fqwen-qwen3-8-flash-next-fp8%2Fg6e-24xlarge-vllm-tp4-431128865d.json&stackName=qwen3-8-flash-next-fp8-g6e-24xlarge&param_EndpointName=qwen3-8-flash-next-fp8-g6e-24xlarge) and choose **Create stack**. If your browser uses AWS multi-session sign-in, create the stack from the [template URL](https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/qwen-qwen3-8-flash-next-fp8/g6e-24xlarge-vllm-tp4-431128865d.json) instead.
 
 Check that your `ml.g6e.24xlarge for endpoint usage` quota in [Service Quotas](https://us-east-1.console.aws.amazon.com/servicequotas/home/services/sagemaker/quotas) is at least 1.
 
