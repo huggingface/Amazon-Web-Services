@@ -137,7 +137,7 @@ LOGO_STYLE = 'style="background-color: #fff"'
 LOGO_CLASS = "shrink-0 rounded-md border border-gray-200 object-contain p-0.5 dark:border-gray-700"
 LINK_CLASS = "font-semibold text-orange-600 no-underline! dark:text-orange-300"
 FORBIDDEN = ("\u2014", "\u00b7")
-SLIM_PILOT = {"JetBrains/Mellum2-12B-A2.5B-Thinking"}
+SLIM_PILOT = {"JetBrains/Mellum2-12B-A2.5B-Thinking", "Qwen/Qwen3-4B-Instruct-2507"}
 
 CATALOG_SCRIPT = " ".join(
     """
