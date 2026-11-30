@@ -13,17 +13,17 @@ Pick an instance, then deploy in one click from the AWS console or run the AWS C
 <hfoptions id="instance">
 <hfoption id="8x NVIDIA A100 (ml.p4de.24xlarge)">
 
-**$31.56 per hour**, 131,072-token context, vLLM 0.34.0
+**$31.56 per hour**, 32,768-token context, vLLM 0.34.0
 
 <div class="not-prose my-4" {@attach (root) => { const copy = root.querySelector("button[data-copy]"); copy.addEventListener("click", () => { navigator.clipboard.writeText(copy.dataset.copy).then(() => { copy.textContent = "Copied"; setTimeout(() => { copy.textContent = "Copy template URL"; }, 2000); }); }); }}>
 
-<div class="flex flex-wrap items-center gap-2"><a class="btn h-9 no-underline!" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fzai-org-glm-4-5-fp8%2Fp4de-24xlarge-vllm-tp8-0a7da04efb.json&amp;stackName=glm-4-5-fp8-p4de-24xlarge&amp;param_EndpointName=glm-4-5-fp8-p4de-24xlarge">Deploy on SageMaker ↗</a><button type="button" data-copy="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/zai-org-glm-4-5-fp8/p4de-24xlarge-vllm-tp8-0a7da04efb.json" class="btn h-9">Copy template URL</button></div>
+<div class="flex flex-wrap items-center gap-2"><a class="btn h-9 no-underline!" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fzai-org-glm-4-5-fp8%2Fp4de-24xlarge-vllm-tp8-bc9b068c7f.json&amp;stackName=glm-4-5-fp8-p4de-24xlarge&amp;param_EndpointName=glm-4-5-fp8-p4de-24xlarge">Deploy on SageMaker ↗</a><button type="button" data-copy="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/zai-org-glm-4-5-fp8/p4de-24xlarge-vllm-tp8-bc9b068c7f.json" class="btn h-9">Copy template URL</button></div>
 
 </div>
 
 ```bash
 aws cloudformation create-stack --region us-east-1 --stack-name glm-4-5-fp8-p4de-24xlarge \
-    --template-url https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/zai-org-glm-4-5-fp8/p4de-24xlarge-vllm-tp8-0a7da04efb.json \
+    --template-url https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/zai-org-glm-4-5-fp8/p4de-24xlarge-vllm-tp8-bc9b068c7f.json \
     --capabilities CAPABILITY_IAM \
     --parameters ParameterKey=EndpointName,ParameterValue=glm-4-5-fp8-p4de-24xlarge
 ```
@@ -54,7 +54,14 @@ aws cloudformation create-stack --region us-east-1 --stack-name glm-4-5-fp8-p5-4
 <hfoptions id="instance">
 <hfoption id="8x NVIDIA A100 (ml.p4de.24xlarge)">
 
-No benchmark results for this instance yet.
+| Workload | Concurrent requests | Tokens/s per user | Time to first token | Total tokens/s | Cost per 1M tokens |
+|---|---:|---:|---:|---:|---:|
+| One user | 1 | 42 | 0.21 s | 42 | $208.45 |
+| Long answers | 4 | 35 | 0.40 s | 139 | $63.06 |
+| Long prompts | 4 | 13 | 4.25 s | 36 | $244.23 |
+| 64 users | 64 | 18 | 14.93 s | 548 | $16.00 |
+| Shared prompt prefix | 32 | 17 | 0.45 s | 498 | $17.59 |
+| Real conversations | 256 | 20 | 72.86 s | 597 | $14.69 |
 
 </hfoption>
 <hfoption id="8x NVIDIA H100 (ml.p5.48xlarge)">
@@ -69,15 +76,18 @@ No benchmark results for this instance yet.
 <hfoptions id="instance">
 <hfoption id="8x NVIDIA A100 (ml.p4de.24xlarge)">
 
-Container `huggingface-vllm:0.34.0-transformers5.19.0-gpu-py312-cu130-ubuntu24.04`.
+Container `huggingface-vllm`, pinned to `sha256:ab85af8f64c47ddb9ba40ddb94727f4e9563743fd763d2934c110191568cfe39`.
 
 | Environment variable | Value |
 |---|---|
+| `SM_VLLM_DISABLE_CUSTOM_ALL_REDUCE` | `true` |
 | `SM_VLLM_ENABLE_AUTO_TOOL_CHOICE` | `true` |
 | `SM_VLLM_GPU_MEMORY_UTILIZATION` | `0.95` |
-| `SM_VLLM_MAX_MODEL_LEN` | `131072` |
+| `SM_VLLM_MAX_MODEL_LEN` | `32768` |
+| `SM_VLLM_MAX_NUM_SEQS` | `32` |
 | `SM_VLLM_MODEL` | `zai-org/GLM-4.5-FP8` |
 | `SM_VLLM_REASONING_PARSER` | `glm45` |
+| `SM_VLLM_REVISION` | `8cc290ee4c7cbfa38d3a2db9bd0b7371773ece81` |
 | `SM_VLLM_SERVED_MODEL_NAME` | `zai-org/GLM-4.5-FP8` |
 | `SM_VLLM_TENSOR_PARALLEL_SIZE` | `8` |
 | `SM_VLLM_TOOL_CALL_PARSER` | `glm45` |
