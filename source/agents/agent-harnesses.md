@@ -18,6 +18,20 @@ For SageMaker AI and JumpStart, use a real-time endpoint backed by a container t
 
 For Amazon Bedrock, select a model that supports the [Chat Completions API](https://docs.aws.amazon.com/bedrock/latest/userguide/apis.html) and create an [Amazon Bedrock API key](https://docs.aws.amazon.com/bedrock/latest/userguide/api-keys.html). Prefer short-term keys for production; long-term keys are intended for exploration.
 
+## Launch Pi or OpenCode with hf aws
+
+The [hf aws](https://github.com/ehcalabres/hf-aws) extension of the Hugging Face CLI launches [Pi](https://pi.dev/) or [OpenCode](https://opencode.ai/) already connected to an `InService` SageMaker AI endpoint, with no configuration file to write. It reads the served model and its context window from the endpoint, and signs requests with your AWS credentials. Install the harness, then run it from your project directory:
+
+```bash
+hf extensions install ehcalabres/hf-aws
+hf aws pi ENDPOINT_NAME --region us-east-1
+hf aws opencode ENDPOINT_NAME --region us-east-1
+```
+
+Arguments after `--` go to the harness, for example `hf aws pi ENDPOINT_NAME -- -p "Explain this repository"`. Use `--context-window` and `--max-tokens` to override the limits, and `--model` to override the model ID sent to the endpoint. The [recipes](../recipes/index) list models validated on SageMaker AI, and the models whose tool calling check passed work with both harnesses.
+
+For other harnesses, or to configure Pi by hand, follow the steps below.
+
 ## Connect to SageMaker AI or JumpStart
 
 SageMaker AI and JumpStart deployments use the same runtime URL. JumpStart deploys the selected model as a SageMaker AI endpoint, so the connection settings depend on the resulting endpoint, not how it was created.

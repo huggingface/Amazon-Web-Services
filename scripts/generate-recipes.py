@@ -363,7 +363,7 @@ def recipe_from_row(row: dict) -> dict:
         "checks": {check: checks.get(check) for check in CHECKS},
         "failed_checks": failed,
         "template_url": row["cloudformation_template_url"],
-        "spec_name": row.get("spec_name") or "primary",
+        "recipe_name": row["recipe"],
     }
 
 
@@ -1387,22 +1387,18 @@ def slim_deploy(recipe: dict, gated: bool) -> list[str]:
 
 def hf_aws_deploy(recipe: dict, gated: bool) -> list[str]:
     name = endpoint_name(recipe)
-    command = [f"hf aws deploy {recipe['model_id']} \\"]
-    if recipe["spec_name"] != "primary":
-        command.append(f"    --recipe {recipe['spec_name']} \\")
-    command += [
-        f"    --instance-type {recipe['instance']['type']} \\",
-        f"    --name {name} --region {DEFAULT_REGION} \\",
-        "    --role-name YOUR_SAGEMAKER_EXECUTION_ROLE",
-    ]
+    selector = f"{recipe['model_id']} --recipe {recipe['recipe_name']}"
     token = " For this gated model, run `hf auth login` first or pass `--token`." if gated else ""
     return [
         f"Deploy with the [hf aws](https://github.com/ehcalabres/hf-aws) extension of the Hugging Face CLI and your "
-        f"SageMaker execution role.{token}",
+        f"SageMaker execution role. `--inspect` shows the container, engine settings, and benchmarks before you deploy.{token}",
         "",
         "```bash",
         "hf extensions install ehcalabres/hf-aws",
-        *command,
+        f"hf aws deploy {selector} --inspect",
+        f"hf aws deploy {selector} \\",
+        f"    --name {name} --region {DEFAULT_REGION} \\",
+        "    --role-name YOUR_SAGEMAKER_EXECUTION_ROLE",
         "```",
     ]
 
@@ -1520,6 +1516,20 @@ def slim_model_page(model_id: str, recipes: list[dict], info: dict, model: dict,
             "",
             *instance_tabs(recipes, slim_usage),
         ]
+        if all(recipe["checks"]["tool_calling"] is True for recipe in recipes):
+            lines += [
+                "",
+                "To work with the endpoint from a coding agent, launch [Pi](https://pi.dev/) or "
+                "[OpenCode](https://opencode.ai/) against it from your project directory. "
+                "[Use AWS-hosted models with agent harnesses](../agents/agent-harnesses) covers the other harnesses.",
+                "",
+                *instance_tabs(recipes, lambda recipe: [
+                    "```bash",
+                    f"hf aws pi {endpoint_name(recipe)} --region {DEFAULT_REGION}",
+                    f"hf aws opencode {endpoint_name(recipe)} --region {DEFAULT_REGION}",
+                    "```",
+                ]),
+            ]
     else:
         lines.append(
             "Send requests with the SageMaker runtime `invoke_endpoint` API, as shown in "

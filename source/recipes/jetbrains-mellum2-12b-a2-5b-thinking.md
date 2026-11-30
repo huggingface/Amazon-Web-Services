@@ -10,12 +10,12 @@
 
 **NVIDIA L40S (ml.g6e.xlarge)**, $2.61 per hour, 32,768 tokens of context, vLLM 0.34.0 in the Hugging Face DLC.
 
-Deploy with the [hf aws](https://github.com/ehcalabres/hf-aws) extension of the Hugging Face CLI and your SageMaker execution role.
+Deploy with the [hf aws](https://github.com/ehcalabres/hf-aws) extension of the Hugging Face CLI and your SageMaker execution role. `--inspect` shows the container, engine settings, and benchmarks before you deploy.
 
 ```bash
 hf extensions install ehcalabres/hf-aws
-hf aws deploy JetBrains/Mellum2-12B-A2.5B-Thinking \
-    --instance-type ml.g6e.xlarge \
+hf aws deploy JetBrains/Mellum2-12B-A2.5B-Thinking --recipe g6e-xlarge-vllm-tp1-45a0ded917 --inspect
+hf aws deploy JetBrains/Mellum2-12B-A2.5B-Thinking --recipe g6e-xlarge-vllm-tp1-45a0ded917 \
     --name mellum2-12b-a2-5b-thinking-g6e-xlarge --region us-east-1 \
     --role-name YOUR_SAGEMAKER_EXECUTION_ROLE
 ```
@@ -97,6 +97,13 @@ response = client.chat.completions.create(
 message = response.choices[0].message
 print(message.reasoning)  # the reasoning
 print(message.content)  # the answer
+```
+
+To work with the endpoint from a coding agent, launch [Pi](https://pi.dev/) or [OpenCode](https://opencode.ai/) against it from your project directory. [Use AWS-hosted models with agent harnesses](../agents/agent-harnesses) covers the other harnesses.
+
+```bash
+hf aws pi mellum2-12b-a2-5b-thinking-g6e-xlarge --region us-east-1
+hf aws opencode mellum2-12b-a2-5b-thinking-g6e-xlarge --region us-east-1
 ```
 
 ## Clean up

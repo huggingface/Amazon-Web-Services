@@ -10,12 +10,12 @@
 
 **NVIDIA L40S (ml.g6e.xlarge)**, $2.61 per hour, 131,072 tokens of context, vLLM 0.34.0 in the Hugging Face DLC.
 
-Deploy with the [hf aws](https://github.com/ehcalabres/hf-aws) extension of the Hugging Face CLI and your SageMaker execution role.
+Deploy with the [hf aws](https://github.com/ehcalabres/hf-aws) extension of the Hugging Face CLI and your SageMaker execution role. `--inspect` shows the container, engine settings, and benchmarks before you deploy.
 
 ```bash
 hf extensions install ehcalabres/hf-aws
-hf aws deploy Qwen/Qwen3-4B-Instruct-2507 \
-    --instance-type ml.g6e.xlarge \
+hf aws deploy Qwen/Qwen3-4B-Instruct-2507 --recipe g6e-xlarge-vllm-tp1-55b952fb44 --inspect
+hf aws deploy Qwen/Qwen3-4B-Instruct-2507 --recipe g6e-xlarge-vllm-tp1-55b952fb44 \
     --name qwen3-4b-instruct-2507-g6e-xlarge --region us-east-1 \
     --role-name YOUR_SAGEMAKER_EXECUTION_ROLE
 ```
@@ -67,6 +67,13 @@ response = client.chat.completions.create(
     messages=[{"role": "user", "content": "Explain what a hash table is in two sentences."}],
 )
 print(response.choices[0].message.content)
+```
+
+To work with the endpoint from a coding agent, launch [Pi](https://pi.dev/) or [OpenCode](https://opencode.ai/) against it from your project directory. [Use AWS-hosted models with agent harnesses](../agents/agent-harnesses) covers the other harnesses.
+
+```bash
+hf aws pi qwen3-4b-instruct-2507-g6e-xlarge --region us-east-1
+hf aws opencode qwen3-4b-instruct-2507-g6e-xlarge --region us-east-1
 ```
 
 ## Clean up
