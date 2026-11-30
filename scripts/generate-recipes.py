@@ -363,6 +363,7 @@ def recipe_from_row(row: dict) -> dict:
         "checks": {check: checks.get(check) for check in CHECKS},
         "failed_checks": failed,
         "template_url": row["cloudformation_template_url"],
+        "spec_name": row.get("spec_name") or "primary",
     }
 
 
@@ -1375,12 +1376,66 @@ def slim_deploy(recipe: dict, gated: bool) -> list[str]:
     return [
         ", ".join(facts) + ".",
         "",
-        *(console_block(recipe) + [""] if recipe["template_url"] else []),
-        *cli_block(recipe, gated),
+        '<hfoptions id="deploy">',
+        '<hfoption id="AWS console">',
+        "",
+        *(console_block(recipe) if recipe["template_url"] else ["The AWS console deployment needs a CloudFormation template, which this recipe does not have yet."]),
+        "",
+        "</hfoption>",
+        '<hfoption id="hf aws">',
+        "",
+        *hf_aws_deploy(recipe, gated),
+        "",
+        "</hfoption>",
+        "</hfoptions>",
         "",
         " ".join(notes),
         "",
         *settings_table(recipe, "Engine settings"),
+    ]
+
+
+def hf_aws_deploy(recipe: dict, gated: bool) -> list[str]:
+    name = endpoint_name(recipe)
+    command = [f"hf aws deploy {recipe['model_id']} \\"]
+    if recipe["spec_name"] != "primary":
+        command.append(f"    --recipe {recipe['spec_name']} \\")
+    command += [
+        f"    --instance-type {recipe['instance']['type']} \\",
+        f"    --name {name} --region {DEFAULT_REGION} \\",
+        "    --role-name YOUR_SAGEMAKER_EXECUTION_ROLE",
+    ]
+    token = " The model is gated, so sign in with `hf auth login` first or pass `--token`." if gated else ""
+    return [
+        "Install the [hf aws](https://github.com/ehcalabres/hf-aws) extension of the Hugging Face CLI, then deploy the "
+        f"recipe with your SageMaker execution role. The command waits until the endpoint is `InService`.{token}",
+        "",
+        "```bash",
+        "hf extensions install ehcalabres/hf-aws",
+        *command,
+        "```",
+    ]
+
+
+def slim_cleanup(recipe: dict) -> list[str]:
+    name = endpoint_name(recipe)
+    return [
+        '<hfoptions id="deploy">',
+        '<hfoption id="AWS console">',
+        "",
+        f"Delete the `{name}` stack in the [CloudFormation console](https://{DEFAULT_REGION}.console.aws.amazon.com/cloudformation/home), or run:",
+        "",
+        *cleanup_block(recipe),
+        "",
+        "</hfoption>",
+        '<hfoption id="hf aws">',
+        "",
+        "```bash",
+        f"hf aws deployments delete {name} --yes --wait --region {DEFAULT_REGION}",
+        "```",
+        "",
+        "</hfoption>",
+        "</hfoptions>",
     ]
 
 
@@ -1479,7 +1534,7 @@ def slim_model_page(model_id: str, recipes: list[dict], info: dict, model: dict,
             "Send requests with the SageMaker runtime `invoke_endpoint` API, as shown in "
             "[Deploy a model](./deploy-a-recipe#invoke-the-endpoint)."
         )
-    lines += ["", "## Clean up", "", *instance_tabs(recipes, cleanup_block), ""]
+    lines += ["", "## Clean up", "", *instance_tabs(recipes, slim_cleanup), ""]
     return "\n".join(lines)
 
 
