@@ -89,7 +89,7 @@ def validated(row):
     return (
         row["measured"] is not None
         and row["capabilities"]["chat"] is True
-        and repository == "huggingface-vllm"
+        and repository.startswith("huggingface-")
         and bool(row["model_revision"])
     )
 
@@ -149,7 +149,7 @@ If the endpoint ends in the `Failed` state, `describe-endpoint` shows the reason
 
 ## Invoke the endpoint
 
-The vLLM DLC serves the OpenAI chat completions API. Send the OpenAI request body to the endpoint with `invoke_endpoint`:
+The recipes in the catalog serve the OpenAI chat completions API. Send the OpenAI request body to the endpoint with `invoke_endpoint`:
 
 ```python
 import json

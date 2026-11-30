@@ -4,7 +4,7 @@ Hugging Face, together with Amazon Web Services, builds and maintains Deep Learn
 
 The containers are publicly maintained, updated, and released periodically by Hugging Face and the AWS team, and are available to all AWS customers in the [Amazon Elastic Container Registry (ECR)](https://aws.github.io/deep-learning-containers/reference/available_images/#huggingface-vllm-inference). You can use them in **Amazon SageMaker AI**: a fully managed platform to build, train, and deploy ML models into a production-ready hosted environment.
 
-Hugging Face DLCs are open source and licensed under Apache 2.0. Browse the full list of images and versions in the [Available DLCs](#available-dlcs) section below, and feel free to reach out on our [community forum](https://discuss.huggingface.co/c/sagemaker/17) if you have any questions.
+Hugging Face DLCs are open source and licensed under Apache 2.0. Browse the full list of images and versions in the [Available DLCs](#available-dlcs) section below, and feel free to reach out on our [community forum](https://discuss.huggingface.co/c/sagemaker/17) if you have any questions. For models already deployed and benchmarked on SageMaker AI with these containers, see the [recipes](../recipes/index).
 
 <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5 my-6 not-prose">
   <a class="group rounded-xl border border-gray-200 px-4 py-3 no-underline! dark:border-gray-800" href="#vllm">
@@ -95,7 +95,7 @@ For inference, the general-purpose PyTorch inference DLC serves models trained w
 
 ### vLLM
 
-For serving text generation models with [vLLM](https://docs.vllm.ai/), there are specific DLCs available for GPU and AWS AI chips. For model deployments validated on SageMaker AI with the GPU image, see the [recipes](../recipes/index).
+For serving text generation models with [vLLM](https://docs.vllm.ai/), there are specific DLCs available for GPU and AWS AI chips.
 
 <div class="overflow-x-auto my-4 not-prose">
 <table class="w-full text-sm">

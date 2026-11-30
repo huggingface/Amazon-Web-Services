@@ -1,14 +1,14 @@
 # How deployments are benchmarked
 
-A recipe is a deployment configuration for one Hub model on one Amazon SageMaker AI instance type. The catalog lists a recipe only after it was deployed on a SageMaker real-time endpoint with the Hugging Face vLLM Deep Learning Container (DLC) and passed at least the chat check described below. A recipe pins everything that changes the result:
+A recipe is a deployment configuration for one Hub model on one Amazon SageMaker AI instance type, served with one of the Hugging Face Deep Learning Containers (DLCs). The catalog lists a recipe only after it was deployed on a SageMaker real-time endpoint and passed at least the chat check described below. Today every recipe uses the vLLM DLC; recipes for other DLC families follow the same rules. A recipe pins everything that changes the result:
 
-- **Model**: the Hub model ID and the exact model revision, passed to the container as `SM_VLLM_REVISION`.
-- **Container**: the Hugging Face vLLM DLC `huggingface-vllm`, pinned by image digest when available, which is the case for nearly all recipes, and by tag otherwise.
+- **Model**: the Hub model ID and the exact model revision passed to the container.
+- **Container**: the Hugging Face DLC and its serving engine version, pinned by image digest when available, which is the case for nearly all recipes, and by tag otherwise.
 - **Instance**: the SageMaker instance type, for example `ml.g6e.xlarge` with one NVIDIA L40S GPU.
-- **Engine settings**: the `SM_VLLM_*` environment variables passed to the container. Each one maps to a vLLM engine argument, so `SM_VLLM_TENSOR_PARALLEL_SIZE=4` becomes `--tensor-parallel-size 4` and `SM_VLLM_MAX_MODEL_LEN` sets the context length.
+- **Engine settings**: the environment variables passed to the container. In the vLLM DLC each `SM_VLLM_*` variable maps to a vLLM engine argument, so `SM_VLLM_TENSOR_PARALLEL_SIZE=4` becomes `--tensor-parallel-size 4` and `SM_VLLM_MAX_MODEL_LEN` sets the context length.
 - **Endpoint settings**: the inference AMI version, for example `al2023-ami-sagemaker-inference-gpu-4-1`, and the container startup health check timeout.
 
-Each model page shows these settings, the date and AWS region of the validation run, and the vLLM version. The AWS CloudFormation template behind the deploy button and the AWS CLI command is built from the same settings.
+Each model page shows these settings, the date and AWS region of the validation run, and the engine version. The AWS CloudFormation template behind the deploy button and the AWS CLI command is built from the same settings.
 
 ## Validation
 
