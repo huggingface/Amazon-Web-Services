@@ -10,14 +10,15 @@
 
 **NVIDIA L40S (ml.g6e.xlarge)**, $2.61 per hour, 32,768 tokens of context, vLLM 0.34.0 in the Hugging Face DLC.
 
-Deploy with the [hf aws](https://github.com/ehcalabres/hf-aws) extension of the Hugging Face CLI and your SageMaker execution role. `--inspect` shows the container, engine settings, and benchmarks before you deploy.
+Deploy with the [hf aws](https://github.com/huggingface/hf-aws) extension of the Hugging Face CLI. `--inspect` shows the container, engine settings, and benchmarks before you deploy.
 
 ```bash
-hf extensions install ehcalabres/hf-aws
+hf extensions install huggingface/hf-aws
 hf aws deploy JetBrains/Mellum2-12B-A2.5B-Thinking --recipe g6e-xlarge-vllm-tp1-45a0ded917 --inspect
-hf aws deploy JetBrains/Mellum2-12B-A2.5B-Thinking --recipe g6e-xlarge-vllm-tp1-45a0ded917 \
+hf aws deploy JetBrains/Mellum2-12B-A2.5B-Thinking \
+    --instance-type ml.g6e.xlarge \
     --name mellum2-12b-a2-5b-thinking-g6e-xlarge --region us-east-1 \
-    --role-name YOUR_SAGEMAKER_EXECUTION_ROLE
+    --role-name YOUR_SAGEMAKER_EXECUTION_ROLE  # if different from your current session's role
 ```
 
 Prefer a browser? [Open the recipe in the AWS console ↗](https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fjetbrains-mellum2-12b-a2-5b-thinking%2Fg6e-xlarge-vllm-tp1-45a0ded917.json&stackName=mellum2-12b-a2-5b-thinking-g6e-xlarge&param_EndpointName=mellum2-12b-a2-5b-thinking-g6e-xlarge) and choose **Create stack**. If your browser uses AWS multi-session sign-in, create the stack from the [template URL](https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/jetbrains-mellum2-12b-a2-5b-thinking/g6e-xlarge-vllm-tp1-45a0ded917.json) instead.

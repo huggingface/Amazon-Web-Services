@@ -20,10 +20,10 @@ For Amazon Bedrock, select a model that supports the [Chat Completions API](http
 
 ## Launch Pi or OpenCode with hf aws
 
-The [hf aws](https://github.com/ehcalabres/hf-aws) extension of the Hugging Face CLI launches [Pi](https://pi.dev/) or [OpenCode](https://opencode.ai/) already connected to an `InService` SageMaker AI endpoint, with no configuration file to write. It reads the served model and its context window from the endpoint, and signs requests with your AWS credentials. Install the harness, then run it from your project directory:
+The [hf aws](https://github.com/huggingface/hf-aws) extension of the Hugging Face CLI launches [Pi](https://pi.dev/) or [OpenCode](https://opencode.ai/) already connected to an `InService` SageMaker AI endpoint, with no configuration file to write. It reads the served model and its context window from the endpoint, and signs requests with your AWS credentials. Install the harness, then run it from your project directory:
 
 ```bash
-hf extensions install ehcalabres/hf-aws
+hf extensions install huggingface/hf-aws
 hf aws pi ENDPOINT_NAME --region us-east-1
 hf aws opencode ENDPOINT_NAME --region us-east-1
 ```

@@ -1387,18 +1387,18 @@ def slim_deploy(recipe: dict, gated: bool) -> list[str]:
 
 def hf_aws_deploy(recipe: dict, gated: bool) -> list[str]:
     name = endpoint_name(recipe)
-    selector = f"{recipe['model_id']} --recipe {recipe['recipe_name']}"
     token = " For this gated model, run `hf auth login` first or pass `--token`." if gated else ""
     return [
-        f"Deploy with the [hf aws](https://github.com/ehcalabres/hf-aws) extension of the Hugging Face CLI and your "
-        f"SageMaker execution role. `--inspect` shows the container, engine settings, and benchmarks before you deploy.{token}",
+        f"Deploy with the [hf aws](https://github.com/huggingface/hf-aws) extension of the Hugging Face CLI. "
+        f"`--inspect` shows the container, engine settings, and benchmarks before you deploy.{token}",
         "",
         "```bash",
-        "hf extensions install ehcalabres/hf-aws",
-        f"hf aws deploy {selector} --inspect",
-        f"hf aws deploy {selector} \\",
+        "hf extensions install huggingface/hf-aws",
+        f"hf aws deploy {recipe['model_id']} --recipe {recipe['recipe_name']} --inspect",
+        f"hf aws deploy {recipe['model_id']} \\",
+        f"    --instance-type {recipe['instance']['type']} \\",
         f"    --name {name} --region {DEFAULT_REGION} \\",
-        "    --role-name YOUR_SAGEMAKER_EXECUTION_ROLE",
+        "    --role-name YOUR_SAGEMAKER_EXECUTION_ROLE  # if different from your current session's role",
         "```",
     ]
 
