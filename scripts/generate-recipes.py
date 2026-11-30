@@ -10,9 +10,8 @@ needs no token and no network access.
 Only recipes that pass `exclusion_reason` are published. Writes the catalog to
 source/recipes/index.md, one page per model to source/recipes/<model-slug>.md, and the
 navigation entries in source/_toctree.yml. A model page includes the optional hand-written
-guide recipes/guides/<model-slug>.md: its `### Overview` section follows the introduction and
-its `### Usage notes` section follows the client examples. Models in SLIM_PILOT get the short
-page from `slim_model_page` instead, with the guide in a `## Guide` section after Deploy.
+guide recipes/guides/<model-slug>.md (`### Overview` and `### Usage notes`) in a `## Guide`
+section after Deploy.
 """
 
 from __future__ import annotations
@@ -87,16 +86,7 @@ DEFAULT_REGION = "us-east-1"
 DLC_ACCOUNT = "763104351884"
 DLC_REPOSITORY_PREFIX = "huggingface-"
 
-SUITES = [
-    ("single-request", "One user"),
-    ("long-decode", "Long answers"),
-    ("long-prefill", "Long prompts"),
-    ("concurrency", "64 users"),
-    ("prefix", "Shared prompt prefix"),
-    ("sharegpt", "Real conversations"),
-]
 CHECKS = ["chat", "streaming", "tool_calling", "reasoning", "vision"]
-CHECK_LABELS = {"chat": "chat", "streaming": "streaming", "tool_calling": "tool calling", "reasoning": "reasoning", "vision": "vision"}
 ENGINE_NAMES = {"vllm": "vLLM", "sglang": "SGLang", "llama.cpp": "llama.cpp", "vllm-omni": "vLLM-Omni", "tgi": "TGI", "tei": "TEI"}
 CAPABILITIES = [
     ("tool_calling", "Tools", "bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-300"),
@@ -112,21 +102,9 @@ FAILED_CHECKS = {
     "vision-image": "image input",
     "vision-video": "video input",
 }
-FAILED_CHECK_MEANINGS = {
-    "streaming": "streamed responses did not come back as expected, so use requests without `stream=True`",
-    "tool-calling": "the model did not return a structured tool call for a request that defined a tool, so don't rely on `tools` with this recipe",
-    "reasoning": "the reasoning parser did not return the reasoning separately from the answer, so treat any reasoning in the output as plain text",
-    "reasoning-disabled": "a request that turned reasoning off still returned reasoning, so don't count on switching it off",
-    "vision-image": "the request with a test image did not return a description of it, so don't rely on image input with this recipe",
-    "vision-video": "the request with a short test video did not return a description of it, so don't rely on video input with this recipe",
-}
 GUIDE_SECTIONS = ["Overview", "Usage notes"]
 NUMBER_WORDS = {1: "one", 2: "two", 3: "three", 4: "four", 5: "five", 6: "six", 7: "seven", 8: "eight"}
-# Hub parameter counts match stored bytes only for float tensors; packed integer formats (AWQ, NVFP4) are skipped.
-DTYPE_BYTES = {"F64": 8, "F32": 4, "F16": 2, "BF16": 2, "F8_E4M3": 1, "F8_E5M2": 1}
-DTYPE_NAMES = {"BF16": "BF16", "F16": "FP16", "F32": "FP32", "F8_E4M3": "FP8"}
 LICENSES = {"apache-2.0": ("Apache 2.0", "https://www.apache.org/licenses/LICENSE-2.0"), "mit": ("MIT", "https://opensource.org/license/mit")}
-DEFAULT_GPU_MEMORY_UTILIZATION = 0.9
 DETAILS_CLASS = "my-3 rounded-xl border border-gray-200 px-5 py-4 dark:border-gray-800"
 SUMMARY_CLASS = "cursor-pointer font-semibold text-gray-900 dark:text-white"
 IGNORED_CHECKS = {"responses"}
@@ -135,9 +113,7 @@ NA = "n/a"
 TRENDING_ON_OVERVIEW = 6
 LOGO_STYLE = 'style="background-color: #fff"'
 LOGO_CLASS = "shrink-0 rounded-md border border-gray-200 object-contain p-0.5 dark:border-gray-700"
-LINK_CLASS = "font-semibold text-orange-600 no-underline! dark:text-orange-300"
 FORBIDDEN = ("\u2014", "\u00b7")
-SLIM_PILOT = {"JetBrains/Mellum2-12B-A2.5B-Thinking", "Qwen/Qwen3-4B-Instruct-2507"}
 
 CATALOG_SCRIPT = " ".join(
     """
@@ -173,15 +149,6 @@ apply();
 """.split()
 )
 
-COPY_SCRIPT = " ".join(
-    """
-(root) => {
-const copy = root.querySelector("button[data-copy]");
-copy.addEventListener("click", () => { navigator.clipboard.writeText(copy.dataset.copy).then(() => { copy.textContent = "Copied"; setTimeout(() => { copy.textContent = "Copy template URL"; }, 2000); }); });
-}
-""".split()
-)
-
 
 def slug(value: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", value.lower()).strip("-")
@@ -195,12 +162,6 @@ def plain(text: str | None) -> str | None:
     return re.sub(r"\s*[\u2014\u00b7]\s*", ", ", text) if text else text
 
 
-def fmt(value, digits: int) -> str:
-    if value is None:
-        return NA
-    return f"{value:,.{digits}f}"
-
-
 def usd(value) -> str:
     if value is None:
         return NA
@@ -212,10 +173,6 @@ def day(value: str) -> str:
     return f"{date.day} {date:%b %Y}"
 
 
-def month(value: str) -> str:
-    return datetime.strptime(value, "%Y-%m-%d").strftime("%b %Y") if value else ""
-
-
 def per_user(metric: dict) -> float | None:
     tpot = metric.get("median_tpot_ms")
     return 1000 / tpot if tpot else None
@@ -224,10 +181,6 @@ def per_user(metric: dict) -> float | None:
 def image_reference(recipe: dict) -> str:
     image = recipe["image"]
     return f"{image['repository']}@{image['digest']}" if image["digest"] else f"{image['repository']}:{image['tag']}"
-
-
-def image_uri(recipe: dict, region: str) -> str:
-    return f"{recipe['image']['registry_account']}.dkr.ecr.{region}.amazonaws.com/{image_reference(recipe)}"
 
 
 def endpoint_name(recipe: dict) -> str:
@@ -539,79 +492,6 @@ def index_page(models: dict[str, list[dict]], infos: dict[str, dict], metadata: 
     return "\n".join(lines)
 
 
-def console_block(recipe: dict) -> list[str]:
-    return [
-        f'<div class="not-prose my-4" {{@attach {COPY_SCRIPT}}}>',
-        "",
-        '<div class="flex flex-wrap items-center gap-2">'
-        f'<a class="btn h-9 no-underline!" target="_blank" rel="noopener" href="{esc(console_url(recipe, DEFAULT_REGION))}">Deploy on SageMaker ↗</a>'
-        f'<button type="button" data-copy="{esc(recipe["template_url"])}" class="btn h-9">Copy template URL</button>'
-        "</div>",
-        "",
-        "</div>",
-    ]
-
-
-def cli_block(recipe: dict, gated: bool) -> list[str]:
-    name = endpoint_name(recipe)
-    if recipe["template_url"]:
-        token = ' \\\n        ParameterKey=HuggingFaceToken,ParameterValue="$HF_TOKEN"' if gated else ""
-        return [
-            "```bash",
-            f"aws cloudformation create-stack --region {DEFAULT_REGION} --stack-name {name} \\",
-            f"    --template-url {recipe['template_url']} \\",
-            "    --capabilities CAPABILITY_IAM \\",
-            f"    --parameters ParameterKey=EndpointName,ParameterValue={name}{token}",
-            "```",
-        ]
-    environment = dict(recipe["deployment"]["environment"])
-    if gated:
-        environment["HF_TOKEN"] = "HF_TOKEN_PLACEHOLDER"
-    container = json.dumps({"Image": image_uri(recipe, DEFAULT_REGION), "Environment": environment}).replace(
-        "HF_TOKEN_PLACEHOLDER", "'\"$HF_TOKEN\"'"
-    )
-    variant = json.dumps(
-        [
-            {
-                "VariantName": "AllTraffic",
-                "ModelName": name,
-                "InstanceType": recipe["instance"]["type"],
-                "InitialInstanceCount": 1,
-                "InferenceAmiVersion": recipe["deployment"]["inference_ami_version"],
-                "ContainerStartupHealthCheckTimeoutInSeconds": recipe["deployment"]["startup_health_check_timeout_s"],
-            }
-        ]
-    )
-    return [
-        "```bash",
-        f"aws sagemaker create-model --region {DEFAULT_REGION} --model-name {name} \\",
-        "    --execution-role-arn arn:aws:iam::111122223333:role/your-sagemaker-execution-role \\",
-        f"    --primary-container '{container}'",
-        f"aws sagemaker create-endpoint-config --region {DEFAULT_REGION} --endpoint-config-name {name} \\",
-        f"    --production-variants '{variant}'",
-        f"aws sagemaker create-endpoint --region {DEFAULT_REGION} --endpoint-name {name} --endpoint-config-name {name}",
-        "```",
-    ]
-
-
-def performance_table(recipe: dict) -> list[str]:
-    metrics = {m["suite"]: m for m in recipe["metrics"]}
-    rows = [(label, metrics[suite]) for suite, label in SUITES if suite in metrics]
-    if not rows:
-        return ["No benchmark results for this instance yet."]
-    lines = [
-        "| Workload | Concurrent requests | Tokens/s per user | Time to first token | Total tokens/s | Cost per 1M output tokens |",
-        "|---|---:|---:|---:|---:|---:|",
-    ]
-    for label, m in rows:
-        ttft = f"{m['median_ttft_ms'] / 1000:,.2f} s" if m["median_ttft_ms"] is not None else NA
-        lines.append(
-            f"| {label} | {fmt(m['concurrency'], 0)} | {fmt(per_user(m), 0)} | {ttft} | {fmt(m['output_throughput'], 0)} | "
-            f"{usd(m['cost_per_million_output_tokens_usd'])} |"
-        )
-    return lines
-
-
 def instance_tabs(recipes: list[dict], body) -> list[str]:
     if len(recipes) == 1:
         return body(recipes[0])
@@ -635,33 +515,6 @@ def engine_label(recipe: dict) -> str:
     return f"{ENGINE_NAMES.get(recipe['engine']['name'], recipe['engine']['name'])} {recipe['engine']['version']}"
 
 
-def gpu_phrase(recipe: dict) -> str:
-    instance = recipe["instance"]
-    if not instance["accelerator"] or not instance["gpus"]:
-        return f"`{instance['type']}`"
-    return f"{count(instance['gpus'], instance['accelerator'] + ' GPU')} (`{instance['type']}`)"
-
-
-def weight_gb(info: dict) -> float | None:
-    weights = info["weights"]
-    if not weights or any(dtype not in DTYPE_BYTES for dtype in weights):
-        return None
-    return sum(DTYPE_BYTES[dtype] * number for dtype, number in weights.items()) / 1e9
-
-
-def active_parameters(model: dict) -> tuple[str, str] | None:
-    match = re.fullmatch(r"([\d.]+[BMT])-A([\d.]+[BMT])", model["parameters"] or "")
-    return match.groups() if match else None
-
-
-def env_json(value: str) -> dict:
-    try:
-        parsed = json.loads(value)
-    except json.JSONDecodeError:
-        return {}
-    return parsed if isinstance(parsed, dict) else {}
-
-
 def load_guide(model_id: str) -> dict[str, str]:
     path = GUIDES_DIR / f"{slug(model_id)}.md"
     if not path.exists():
@@ -682,177 +535,11 @@ def vllm_flag(key: str) -> str:
     return f"--{key.removeprefix('SM_VLLM_').lower().replace('_', '-')}"
 
 
-def vllm_settings(recipe: dict, model: dict) -> list[str]:
-    env, instance = recipe["deployment"]["environment"], recipe["instance"]
-    failed = set(recipe["failed_checks"])
-    model_id = recipe["model_id"]
-
-    def setting(key: str) -> str:
-        return f"`{key}={env[key]}` (`{vllm_flag(key)}`)"
-
-    def on(key: str) -> bool:
-        return env.get(key, "").lower() == "true"
-
-    bullets = []
-    if "SM_VLLM_MAX_MODEL_LEN" in env:
-        window, native = int(env["SM_VLLM_MAX_MODEL_LEN"]), model["context"]
-        if not native:
-            relation = ""
-        elif window < native:
-            relation = f", out of the {native:,} tokens the model supports"
-        elif window == native:
-            relation = ", the full context the model supports"
-        elif "SM_VLLM_HF_OVERRIDES" in env:
-            relation = f", more than the {native:,} tokens listed for the model, which `SM_VLLM_HF_OVERRIDES` extends"
-        else:
-            relation = f", more than the {native:,} tokens listed for the model"
-        bullets.append(
-            f"**Context window**, {setting('SM_VLLM_MAX_MODEL_LEN')}: a request can hold up to {window:,} tokens, prompt "
-            f"and answer together{relation}. vLLM rejects longer prompts, and it checks at startup that the KV cache can "
-            "hold at least one sequence of this length, so the window a GPU can serve depends on the memory left after "
-            "the weights."
-        )
-    if "SM_VLLM_MAX_NUM_SEQS" in env:
-        bullets.append(
-            f"**Concurrent requests**, {setting('SM_VLLM_MAX_NUM_SEQS')}: vLLM batches up to {env['SM_VLLM_MAX_NUM_SEQS']} "
-            "requests at once. Further requests wait in a queue, so under heavy load their time to first token includes the wait."
-        )
-    if "SM_VLLM_TENSOR_PARALLEL_SIZE" in env:
-        tp = int(env["SM_VLLM_TENSOR_PARALLEL_SIZE"])
-        if tp > 1:
-            bullets.append(
-                f"**Tensor parallelism**, {setting('SM_VLLM_TENSOR_PARALLEL_SIZE')}: vLLM splits every layer across "
-                f"{count(tp, 'GPU')}, so their memory adds up for the weights and the KV cache, and the GPUs exchange "
-                "partial results at every layer."
-            )
-        else:
-            bullets.append(
-                f"**Tensor parallelism**, {setting('SM_VLLM_TENSOR_PARALLEL_SIZE')}: the model runs on a single GPU, so "
-                "no communication between GPUs is involved."
-            )
-    if on("SM_VLLM_ENABLE_EXPERT_PARALLEL"):
-        bullets.append(
-            f"**Expert parallelism**, {setting('SM_VLLM_ENABLE_EXPERT_PARALLEL')}: the experts of the mixture-of-experts "
-            "layers are distributed across the GPUs instead of each expert being split across all of them."
-        )
-    if "SM_VLLM_GPU_MEMORY_UTILIZATION" in env and instance["gpu_memory_gb"]:
-        share = float(env["SM_VLLM_GPU_MEMORY_UTILIZATION"])
-        bullets.append(
-            f"**GPU memory**, {setting('SM_VLLM_GPU_MEMORY_UTILIZATION')}: vLLM may use {share:.0%} of the memory of each "
-            f"GPU, about {instance['gpu_memory_gb'] * share:.0f} GB of {instance['gpu_memory_gb']} GB, for the weights, "
-            "the activations, and the KV cache. It sizes the KV cache to fill what is left after the weights."
-        )
-    if env.get("SM_VLLM_DTYPE", "auto") != "auto":
-        bullets.append(f"**Data type**, {setting('SM_VLLM_DTYPE')}: the model computes in {env['SM_VLLM_DTYPE']}.")
-    if "SM_VLLM_QUANTIZATION" in env:
-        bullets.append(
-            f"**Quantization**, {setting('SM_VLLM_QUANTIZATION')}: vLLM loads the weights with the "
-            f"`{env['SM_VLLM_QUANTIZATION']}` quantization method."
-        )
-    kv_cache = env.get("SM_VLLM_KV_CACHE_DTYPE", "auto")
-    if kv_cache.startswith("fp8"):
-        bullets.append(
-            f"**KV cache**, {setting('SM_VLLM_KV_CACHE_DTYPE')}: the KV cache is stored in FP8, which takes half the "
-            "memory of a 16-bit cache, so the same memory holds about twice as many tokens."
-        )
-    elif kv_cache != "auto":
-        bullets.append(f"**KV cache**, {setting('SM_VLLM_KV_CACHE_DTYPE')}: the KV cache is stored in {kv_cache}.")
-    if on("SM_VLLM_ENABLE_PREFIX_CACHING"):
-        bullets.append(
-            f"**Prefix caching**, {setting('SM_VLLM_ENABLE_PREFIX_CACHING')}: requests that start with the same tokens, "
-            "such as a shared system prompt, reuse the KV cache already computed for that prefix."
-        )
-    if "SM_VLLM_MAX_NUM_BATCHED_TOKENS" in env:
-        bullets.append(
-            f"**Tokens per step**, {setting('SM_VLLM_MAX_NUM_BATCHED_TOKENS')}: each scheduler step processes at most "
-            f"{int(env['SM_VLLM_MAX_NUM_BATCHED_TOKENS']):,} tokens, so a long prompt is prefilled in chunks alongside "
-            "the requests that are already generating."
-        )
-    speculative = env_json(env.get("SM_VLLM_SPECULATIVE_CONFIG", ""))
-    if speculative.get("method") and speculative.get("num_speculative_tokens"):
-        bullets.append(
-            "**Speculative decoding**, `SM_VLLM_SPECULATIVE_CONFIG` (`--speculative-config`): vLLM drafts "
-            f"{speculative['num_speculative_tokens']} tokens ahead with the `{speculative['method']}` method, and the "
-            "model checks them in a single forward pass and keeps the ones it agrees with."
-        )
-    media = env_json(env.get("SM_VLLM_LIMIT_MM_PER_PROMPT", ""))
-    if media:
-        limits = [f"up to {number} {kind}{'' if number == 1 else 's'}" if number else f"no {kind}" for kind, number in media.items()]
-        bullets.append(f"**Media per request**, {setting('SM_VLLM_LIMIT_MM_PER_PROMPT')}: each request accepts {join(limits)}.")
-    if on("SM_VLLM_LANGUAGE_MODEL_ONLY"):
-        bullets.append(
-            f"**Text only**, {setting('SM_VLLM_LANGUAGE_MODEL_ONLY')}: vLLM loads only the language model and skips the "
-            "multimodal encoders, so the endpoint accepts text input only."
-        )
-    if "SM_VLLM_DEFAULT_CHAT_TEMPLATE_KWARGS" in env:
-        bullets.append(
-            f"**Chat template defaults**, {setting('SM_VLLM_DEFAULT_CHAT_TEMPLATE_KWARGS')}: every request is rendered "
-            "with these chat template arguments unless it sets `chat_template_kwargs` itself."
-        )
-    if "SM_VLLM_TOOL_CALL_PARSER" in env:
-        parser = env["SM_VLLM_TOOL_CALL_PARSER"]
-        auto = on("SM_VLLM_ENABLE_AUTO_TOOL_CHOICE")
-        text = (
-            f"**Tool calling**, {setting('SM_VLLM_TOOL_CALL_PARSER')}"
-            + (f" and {setting('SM_VLLM_ENABLE_AUTO_TOOL_CHOICE')}" if auto else "")
-            + f": when a request passes `tools`, the `{parser}` parser turns the tool call the model writes into "
-            "structured `tool_calls` in the response."
-        )
-        if auto:
-            text += " Automatic tool choice lets the model decide on its own whether to call a tool, which is what the OpenAI default `tool_choice=\"auto\"` asks for."
-        if "tool-calling" in failed:
-            text += " The tool-calling check failed with this recipe, see [Validation](#validation)."
-        bullets.append(text)
-    if "SM_VLLM_REASONING_PARSER" in env:
-        text = (
-            f"**Reasoning**, {setting('SM_VLLM_REASONING_PARSER')}: the `{env['SM_VLLM_REASONING_PARSER']}` parser moves "
-            "the reasoning of the model out of the answer into the `reasoning` field of the message, so `content` holds "
-            "only the final answer."
-        )
-        if "reasoning" in failed:
-            text += " The reasoning check failed with this recipe, see [Validation](#validation)."
-        bullets.append(text)
-    if on("SM_VLLM_TRUST_REMOTE_CODE"):
-        bullets.append(
-            f"**Remote code**, {setting('SM_VLLM_TRUST_REMOTE_CODE')}: vLLM runs Python code from the model repository "
-            "on the Hub to load the model."
-        )
-    if on("SM_VLLM_ENFORCE_EAGER"):
-        bullets.append(
-            f"**Eager mode**, {setting('SM_VLLM_ENFORCE_EAGER')}: vLLM runs without CUDA graphs, which saves memory and "
-            "startup time at some cost in speed."
-        )
-    if "SM_VLLM_REVISION" in env:
-        revision = env["SM_VLLM_REVISION"]
-        bullets.append(
-            f"**Model revision**, `SM_VLLM_REVISION` (`--revision`): the weights come from commit "
-            f"[`{revision[:12]}`]({HUB}/{model_id}/tree/{revision}), so later changes to the Hub repository don't "
-            "change the deployment."
-        )
-    return [
-        "The recipe configures vLLM through environment variables on the container. Each `SM_VLLM_<NAME>` variable "
-        "becomes the vLLM flag `--<name>`, so `SM_VLLM_MAX_MODEL_LEN` sets `--max-model-len`. These are the settings "
-        "that matter most for this deployment:",
-        "",
-        *[f"- {bullet}" for bullet in bullets],
-    ]
-
-
-# Engine-specific parts of a model page; an engine without an entry gets neutral text and the full settings table.
+# Engine-specific parts of a model page; an engine without an entry gets a plain settings table.
 ENGINES = {
-    "vllm": {"flag": vllm_flag, "settings": vllm_settings, "reasoning_field": "reasoning"},
+    "vllm": {"flag": vllm_flag, "reasoning_field": "reasoning"},
 }
 OPENAI_ENGINES = {"vllm", "vllm-omni", "sglang", "llama.cpp", "tgi"}
-
-
-def container_bullet(recipe: dict) -> str:
-    image = recipe["image"]
-    pinned = (
-        "pinned by image digest, so every deployment runs the same image"
-        if image["digest"]
-        else f"with the image tag `{image['tag']}`"
-    )
-    return f"- **Container**: the Hugging Face DLC `{image['repository']}` with {engine_label(recipe)}, {pinned}."
 
 
 def settings_table(recipe: dict, summary: str) -> list[str]:
@@ -882,239 +569,6 @@ def settings_table(recipe: dict, summary: str) -> list[str]:
     ]
 
 
-def settings_lines(recipe: dict, model: dict) -> list[str]:
-    engine = ENGINES.get(recipe["engine"]["name"])
-    if engine:
-        lines = [*engine["settings"](recipe, model), container_bullet(recipe)]
-    else:
-        lines = [
-            f"The recipe configures {engine_label(recipe)} through the environment variables on the container listed below.",
-            "",
-            container_bullet(recipe),
-        ]
-    return [*lines, "", *settings_table(recipe, "All container settings")]
-
-
-def hardware_lines(recipe: dict, info: dict, model: dict) -> list[str]:
-    instance, env = recipe["instance"], recipe["deployment"]["environment"]
-    gpus, memory = instance["gpus"], instance["gpu_memory_gb"]
-    price = f"{usd(instance['price_per_hour_usd'])} per hour on demand in {instance['price_region']}"
-    if instance["accelerator"] and gpus and memory:
-        each = f" each, {gpus * memory:,} GB in total" if gpus > 1 else ""
-        sentences = [f"`{instance['type']}` has {count(gpus, instance['accelerator'] + ' GPU')} with {memory} GB of memory{each}, and costs {price}."]
-    else:
-        sentences = [f"`{instance['type']}` costs {price}."]
-    memory_sentences = []
-    weights = weight_gb(info)
-    share = float(env.get("SM_VLLM_GPU_MEMORY_UTILIZATION", DEFAULT_GPU_MEMORY_UTILIZATION))
-    fits = recipe["engine"]["name"] == "vllm" and weights and gpus and memory and gpus * memory * share > weights
-    if fits:
-        dtypes = list(info["weights"])
-        if len(dtypes) == 1 and dtypes[0] in DTYPE_NAMES:
-            number = info["weights"][dtypes[0]]
-            amount = f"{number / 1e9:,.1f} billion" if number >= 1e9 else f"{number / 1e6:,.0f} million"
-            memory_sentences.append(
-                f"The checkpoint holds {amount} parameters in {DTYPE_NAMES[dtypes[0]]}, about {weights:,.1f} GB of weights."
-            )
-        else:
-            memory_sentences.append(f"The checkpoint weights take about {weights:,.1f} GB.")
-    active = active_parameters(model)
-    if active:
-        memory_sentences.append(
-            f"Only {active[1]} of its {active[0]} parameters are active for each token, which keeps the compute per token "
-            "small, but all the weights still have to sit in GPU memory."
-        )
-    if fits:
-        tp = int(env.get("SM_VLLM_TENSOR_PARALLEL_SIZE", 1))
-        if tp > 1:
-            memory_sentences.append(f"Tensor parallelism splits them across {count(tp, 'GPU')}, about {weights / tp:,.1f} GB on each.")
-        budget = gpus * memory * share
-        memory_sentences.append(
-            f"vLLM may use {share:.0%} of the GPU memory, about {budget:,.0f} GB, which leaves about "
-            f"{budget - weights:,.0f} GB for the activations and the KV cache, the memory that holds the tokens of the "
-            "requests in flight."
-        )
-    if "SM_VLLM_MAX_NUM_SEQS" in env and recipe["context_length"]:
-        memory_sentences.append(
-            f"With this recipe the endpoint serves up to {env['SM_VLLM_MAX_NUM_SEQS']} requests at once, each with up to "
-            f"{recipe['context_length']:,} tokens of context."
-        )
-    quotas = f"https://{DEFAULT_REGION}.console.aws.amazon.com/servicequotas/home/services/sagemaker/quotas"
-    return [
-        " ".join(sentences),
-        "",
-        *([" ".join(memory_sentences), ""] if memory_sentences else []),
-        "New AWS accounts often start with a quota of zero for GPU instances. Before you deploy, check that "
-        f"`{instance['type']} for endpoint usage` is at least 1 in [Service Quotas]({quotas}), and request an increase "
-        "if it isn't.",
-    ]
-
-
-def validation_lines(recipe: dict) -> list[str]:
-    measured = recipe["measured"]
-    passed = [CHECK_LABELS[check] for check in CHECKS if recipe["checks"][check] is True]
-    failed = [check for check in recipe["failed_checks"] if check not in IGNORED_CHECKS]
-    sentences = [
-        f"This recipe was deployed on SageMaker AI on {day(measured['date'])} in `{measured['region']}` with "
-        f"{engine_label(recipe)} and passed the {join(passed)} {'check' if len(passed) == 1 else 'checks'}."
-    ]
-    for index, check in enumerate(failed):
-        name = FAILED_CHECKS.get(check, check.replace("-", " "))
-        meaning = FAILED_CHECK_MEANINGS.get(check, "don't rely on this capability with this recipe")
-        lead = "It failed" if index == 0 else "It also failed"
-        sentences.append(f"{lead} the {name} check: {meaning}.")
-    sentences.append("[How deployments are benchmarked](./methodology#validation) describes what each check sends.")
-    return [" ".join(sentences)]
-
-
-def performance_lines(recipe: dict) -> list[str]:
-    metrics = {m["suite"]: m for m in recipe["metrics"]}
-    if not any(suite in metrics for suite, _ in SUITES):
-        return ["This recipe has no benchmark results yet, so its speed and its cost per token on this instance are not known."]
-    sentences = []
-    single, busy, prefill = metrics.get("single-request"), metrics.get("concurrency"), metrics.get("long-prefill")
-    if single and per_user(single) and single["median_ttft_ms"] is not None:
-        sentences.append(
-            f"A single user receives about {per_user(single):,.0f} tokens per second, and the first token arrives after "
-            f"{single['median_ttft_ms'] / 1000:,.2f} s."
-        )
-    if busy and per_user(busy) and busy["output_throughput"] and busy["cost_per_million_output_tokens_usd"]:
-        sentences.append(
-            f"With {busy['concurrency']} users at once, each user gets about {per_user(busy):,.0f} tokens per second while "
-            f"the instance generates {busy['output_throughput']:,.0f} tokens per second in total. At "
-            f"{usd(recipe['instance']['price_per_hour_usd'])} per hour that comes to "
-            f"{usd(busy['cost_per_million_output_tokens_usd'])} per million output tokens, as long as the endpoint stays this busy."
-        )
-        seqs = recipe["deployment"]["environment"].get("SM_VLLM_MAX_NUM_SEQS")
-        if seqs and busy["concurrency"] > int(seqs) and busy["median_ttft_ms"] is not None:
-            sentences.append(
-                f"The recipe runs at most {seqs} requests at once, so the others wait in the queue, which is why the "
-                f"first token takes {busy['median_ttft_ms'] / 1000:,.2f} s at this load."
-            )
-        alone = single and single["cost_per_million_output_tokens_usd"]
-        if alone and alone > busy["cost_per_million_output_tokens_usd"]:
-            sentences.append(
-                f"One user alone costs {usd(alone)} per million output tokens, so the endpoint is cheapest per token when "
-                "many requests share it."
-            )
-    if prefill and prefill["median_ttft_ms"] is not None and prefill["input_tokens"]:
-        sentences.append(
-            f"Prompts of about {round(prefill['input_tokens'], -3):,} tokens wait {prefill['median_ttft_ms'] / 1000:,.2f} s "
-            f"for the first token with {prefill['concurrency']} requests at once."
-        )
-    return [
-        *([" ".join(sentences), ""] if sentences else []),
-        *performance_table(recipe),
-        "",
-        "The numbers were measured against the SageMaker endpoint, so they include the SageMaker front end and the "
-        "network between the benchmark client and the AWS region. [How deployments are benchmarked]"
-        "(./methodology#benchmarks) describes each workload and how to read the metrics.",
-    ]
-
-
-def usage_lines(recipe: dict) -> list[str]:
-    env, checks, failed = recipe["deployment"]["environment"], recipe["checks"], set(recipe["failed_checks"])
-    served = env.get("SM_VLLM_SERVED_MODEL_NAME", recipe["model_id"])
-    reasoning_field = ENGINES.get(recipe["engine"]["name"], {}).get("reasoning_field")
-    reasoning = reasoning_field and checks["reasoning"] is True and "reasoning" not in failed
-    client = [
-        "```python",
-        "from openai import OpenAI",
-        "from sagemaker.core.token_generator import generate_token",
-        "",
-        "# AWS region and name of the endpoint",
-        f'region = "{DEFAULT_REGION}"',
-        f'endpoint_name = "{endpoint_name(recipe)}"',
-        "",
-        "client = OpenAI(",
-        '    base_url=f"https://runtime.sagemaker.{region}.amazonaws.com/endpoints/{endpoint_name}/openai/v1",',
-        "    # the token is valid for up to 12 hours",
-        "    api_key=generate_token(region=region),",
-        ")",
-        "",
-        "response = client.chat.completions.create(",
-        f'    model="{served}",',
-    ]
-    if reasoning:
-        lines = [
-            f"The reasoning parser returns the reasoning of the model in `message.{reasoning_field}` and the final answer in "
-            "`message.content`:",
-            "",
-            *client,
-            '    messages=[{"role": "user", "content": "How many prime numbers are there between 1 and 50?"}],',
-            ")",
-            "message = response.choices[0].message",
-            f"print(message.{reasoning_field})  # the reasoning",
-            "print(message.content)  # the final answer",
-            "```",
-        ]
-    else:
-        lines = [
-            "Send a chat request and print the answer:",
-            "",
-            *client,
-            '    messages=[{"role": "user", "content": "Explain what a hash table is in two sentences."}],',
-            ")",
-            "print(response.choices[0].message.content)",
-            "```",
-        ]
-    if checks["tool_calling"] is True and "tool-calling" not in failed:
-        lines += [
-            "",
-            "To let the model call your functions, describe them in `tools`. The model decides whether to call one, and "
-            "the call comes back in `message.tool_calls` with the function name and JSON arguments. Your code runs the "
-            "function and sends the result back in a message with the `tool` role:",
-            "",
-            "```python",
-            "tools = [{",
-            '    "type": "function",',
-            '    "function": {',
-            '        "name": "get_weather",',
-            '        "description": "Get the current weather in a city",',
-            '        "parameters": {',
-            '            "type": "object",',
-            '            "properties": {"city": {"type": "string"}},',
-            '            "required": ["city"],',
-            "        },",
-            "    },",
-            "}]",
-            "",
-            "response = client.chat.completions.create(",
-            f'    model="{served}",',
-            '    messages=[{"role": "user", "content": "What is the weather in Paris?"}],',
-            "    tools=tools,",
-            ")",
-            "print(response.choices[0].message.tool_calls)",
-            "```",
-        ]
-    if checks["vision"] is True and "vision-image" not in failed:
-        lines += [
-            "",
-            "The model also reads images. Put the image in the message content next to the text. Sending it as a base64 "
-            "data URL keeps the image inside the request, so the endpoint does not need to download it:",
-            "",
-            "```python",
-            "import base64",
-            "",
-            'with open("photo.jpg", "rb") as f:',
-            "    image = base64.b64encode(f.read()).decode()",
-            "",
-            "response = client.chat.completions.create(",
-            f'    model="{served}",',
-            "    messages=[{",
-            '        "role": "user",',
-            '        "content": [',
-            '            {"type": "image_url", "image_url": {"url": f"data:image/jpeg;base64,{image}"}},',
-            '            {"type": "text", "text": "Describe this image."},',
-            "        ],",
-            "    }],",
-            ")",
-            "print(response.choices[0].message.content)",
-            "```",
-        ]
-    return lines
-
-
 def license_phrase(model_id: str, info: dict) -> str | None:
     name, link = info["license"], info["license_link"]
     if name in LICENSES:
@@ -1137,183 +591,6 @@ def noun_phrase_article(description: str) -> str | None:
     if re.fullmatch(r"[A-Z][A-Z0-9]+", first):
         return "an" if first[0] in "AEFHILMNORSX" else "a"
     return "an" if first[0].lower() in "aeiou" else "a"
-
-
-def introduction(model_id: str, recipes: list[dict], info: dict, model: dict) -> str:
-    link = f"[{model_id}]({HUB}/{model_id})"
-    description = (model["description"] or "").strip()
-    if description and not description.endswith("."):
-        description += "."
-    article = noun_phrase_article(description)
-    if re.match(r"(A|An|The) ", description):
-        sentences = [f"{link} is {description[0].lower()}{description[1:]}"]
-        subject = "It is"
-    elif article:
-        first, rest = description.split(" ", 1)
-        first = first.lower() if first.isalpha() and first[1:].islower() else first
-        sentences = [f"{link} is {article} {first} {rest}"]
-        subject = "It is"
-    else:
-        sentences = [description] if description else []
-        subject = f"{link} is"
-    license = license_phrase(model_id, info)
-    sentences.append(
-        f"{subject} available on the Hugging Face Hub from [{info['org_name']}]({HUB}/{info['org']})"
-        + (f" under {license}." if license else ".")
-    )
-    if info["gated"]:
-        sentences.append("The model is gated, so you accept its terms on the Hub before you deploy it, as described in [Deploy](#deploy).")
-    engines = sorted({recipe["engine"]["name"] for recipe in recipes})
-    engine_names = join([ENGINE_NAMES.get(name, name) for name in engines])
-    if len(recipes) == 1:
-        recipe = recipes[0]
-        sentences.append(
-            f"This page serves it with {engine_names} in a Hugging Face Deep Learning Container (DLC) on "
-            f"{gpu_phrase(recipe)}, a recipe validated on SageMaker AI on {day(recipe['measured']['date'])}."
-        )
-    else:
-        sentences.append(
-            f"This page has {count(len(recipes), 'recipe')} for it, on {join([gpu_phrase(recipe) for recipe in recipes])}. "
-            f"Each serves the model with {engine_names} in a Hugging Face Deep Learning Container (DLC) and was validated "
-            "on SageMaker AI. Each section below has a tab per instance, and choosing an instance in one tab switches all "
-            "the others."
-        )
-    return " ".join(sentences)
-
-
-def references(model_id: str, info: dict, model: dict) -> list[str]:
-    items = [
-        f"[{model_id}]({HUB}/{model_id}): the model card on the Hugging Face Hub",
-        f"[{info['org_name']}]({HUB}/{info['org']}): the publisher on the Hugging Face Hub",
-    ]
-    license = license_phrase(model_id, info)
-    if license:
-        items.append(f"License: the model is released under {license}")
-    items += [
-        "[Hugging Face Deep Learning Containers](../get-started/dlcs): the containers that serve the recipes",
-        "[How deployments are benchmarked](./methodology): how recipes are validated and benchmarked",
-    ]
-    return [f"- {item}" for item in items]
-
-
-def model_page(model_id: str, recipes: list[dict], info: dict, model: dict) -> str:
-    guide = load_guide(model_id)
-    header = (
-        '<div class="not-prose my-4 flex items-center gap-3">'
-        f"{logo(info, 'size-12')}"
-        '<div class="flex flex-col gap-2">'
-        f'<span class="text-base text-gray-700 dark:text-gray-300">{esc(info["org_name"])}</span>'
-        f'<span class="flex flex-wrap gap-1.5 text-xs">{chips(recipes, None)}</span></div></div>'
-    )
-    timeout = max(recipe["deployment"]["startup_health_check_timeout_s"] for recipe in recipes)
-    deploy_intro = (
-        "The **Deploy on SageMaker** button opens the AWS CloudFormation console with the template of this recipe, and "
-        "the AWS CLI command creates the same stack from a terminal. Both create the endpoint in "
-        f"`{DEFAULT_REGION}`. The stack creates an IAM role, the SageMaker model, the endpoint configuration, and the "
-        f"endpoint. SageMaker gives the container up to {timeout // 60} minutes to download and load the model, and "
-        "most endpoints reach `InService` after 10 to 30 minutes. To deploy from Python instead, see "
-        "[Deploy a model](./deploy-a-recipe)."
-    )
-    gated = (
-        f"This model is gated. Accept its terms on the [model page]({HUB}/{model_id}) with your Hugging Face account, "
-        f"create an [access token]({HUB}/settings/tokens), and pass it as the **HuggingFaceToken** parameter in the "
-        "console, or export it as `HF_TOKEN` before you run the AWS CLI command. The container uses the token to "
-        "download the weights."
-    )
-
-    def deploy(recipe: dict) -> list[str]:
-        return [*(console_block(recipe) + [""] if recipe["template_url"] else []), *cli_block(recipe, info["gated"])]
-
-    openai = all(recipe["engine"]["name"] in OPENAI_ENGINES for recipe in recipes)
-    served = recipes[0]["deployment"]["environment"].get("SM_VLLM_SERVED_MODEL_NAME", model_id)
-    if openai:
-        usage_intro = (
-            "The endpoint serves the OpenAI chat completions API on the SageMaker OpenAI-compatible route, so any OpenAI "
-            "client works. The client authenticates with a short-lived token that `generate_token` from the SageMaker "
-            f"Python SDK signs with your AWS credentials. Requests name the model `{served}`."
-        )
-        usage = instance_tabs(recipes, usage_lines)
-    else:
-        usage_intro = (
-            "Send requests to the endpoint with the SageMaker runtime `invoke_endpoint` API, as shown in "
-            "[Deploy a model](./deploy-a-recipe#invoke-the-endpoint)."
-        )
-        usage = []
-
-    lines = [
-        f"# Deploy {model_id} on Amazon SageMaker AI",
-        "",
-        GENERATED_NOTE,
-        "",
-        header,
-        "",
-        introduction(model_id, recipes, info, model),
-        "",
-    ]
-    if "Overview" in guide:
-        lines += ["## Overview", "", guide["Overview"], ""]
-    lines += [
-        "## Hardware and cost",
-        "",
-        *instance_tabs(recipes, lambda recipe: hardware_lines(recipe, info, model)),
-        "",
-        "## Deploy",
-        "",
-        deploy_intro,
-        "",
-        *([gated, ""] if info["gated"] else []),
-        *instance_tabs(recipes, deploy),
-        "",
-        "## Serving configuration",
-        "",
-        *instance_tabs(recipes, lambda recipe: settings_lines(recipe, model)),
-        "",
-        "## Validation",
-        "",
-        *instance_tabs(recipes, validation_lines),
-        "",
-        "## Performance",
-        "",
-        *instance_tabs(recipes, performance_lines),
-        "",
-        "## Use the endpoint",
-        "",
-        usage_intro,
-        "",
-        *([*usage, ""] if usage else []),
-    ]
-    if "Usage notes" in guide:
-        lines += ["### Usage notes", "", guide["Usage notes"], ""]
-    lines += [
-        "## Clean up",
-        "",
-        "An endpoint is billed for every hour it runs, even without traffic. Delete the stack when you are done, from "
-        "the CloudFormation console or with the command below. Deleting the stack deletes the endpoint, the endpoint "
-        "configuration, the model, and the role it created. If you changed the stack name when deploying, use that name "
-        "instead:",
-        "",
-        *instance_tabs(recipes, cleanup_block),
-        "",
-        "## References",
-        "",
-        *references(model_id, info, model),
-        "",
-    ]
-    return "\n".join(lines)
-
-
-def cleanup_block(recipe: dict) -> list[str]:
-    name = endpoint_name(recipe)
-    if recipe["template_url"]:
-        commands = [f"aws cloudformation delete-stack --region {DEFAULT_REGION} --stack-name {name}"]
-    else:
-        commands = [
-            f"aws sagemaker delete-endpoint --region {DEFAULT_REGION} --endpoint-name {name}",
-            f"aws sagemaker wait endpoint-deleted --region {DEFAULT_REGION} --endpoint-name {name}",
-            f"aws sagemaker delete-endpoint-config --region {DEFAULT_REGION} --endpoint-config-name {name}",
-            f"aws sagemaker delete-model --region {DEFAULT_REGION} --model-name {name}",
-        ]
-    return ["```bash", *commands, "```"]
 
 
 def slim_introduction(model_id: str, info: dict, model: dict) -> str:
@@ -1451,7 +728,7 @@ def slim_usage(recipe: dict) -> list[str]:
     ]
 
 
-def slim_model_page(model_id: str, recipes: list[dict], info: dict, model: dict, guide: dict[str, str]) -> str:
+def model_page(model_id: str, recipes: list[dict], info: dict, model: dict, guide: dict[str, str]) -> str:
     header = (
         '<div class="not-prose my-4 flex items-center gap-3">'
         f"{logo(info, 'size-12')}"
@@ -1550,11 +827,7 @@ def main() -> None:
     print(f"published {len(models)} models")
 
     pages = {
-        PAGES_DIR / f"{slug(model_id)}.md": (
-            slim_model_page(model_id, recipes, infos[model_id], metadata[model_id], load_guide(model_id))
-            if model_id in SLIM_PILOT
-            else model_page(model_id, recipes, infos[model_id], metadata[model_id])
-        )
+        PAGES_DIR / f"{slug(model_id)}.md": model_page(model_id, recipes, infos[model_id], metadata[model_id], load_guide(model_id))
         for model_id, recipes in models.items()
     }
     pages[INDEX] = index_page(models, infos, metadata)

@@ -4,46 +4,29 @@
 
 <div class="not-prose my-4 flex items-center gap-3"><img src="https://cdn-avatars.huggingface.co/v1/production/uploads/1583646260758-5e64858c87403103f9f1055d.png" alt="Microsoft logo" loading="lazy" style="background-color: #fff" class="size-12 shrink-0 rounded-md border border-gray-200 object-contain p-0.5 dark:border-gray-700"><div class="flex flex-col gap-2"><span class="text-base text-gray-700 dark:text-gray-300">Microsoft</span><span class="flex flex-wrap gap-1.5 text-xs"></span></div></div>
 
-[microsoft/phi-4](https://huggingface.co/microsoft/phi-4) is a 14B dense decoder-only model for instruction following, math, coding, and advanced reasoning with 16K context. It is available on the Hugging Face Hub from [Microsoft](https://huggingface.co/microsoft) under the [MIT](https://huggingface.co/microsoft/phi-4/resolve/main/LICENSE) license. This page serves it with vLLM in a Hugging Face Deep Learning Container (DLC) on one NVIDIA L40S GPU (`ml.g6e.xlarge`), a recipe validated on SageMaker AI on 26 Nov 2026.
-
-## Hardware and cost
-
-`ml.g6e.xlarge` has one NVIDIA L40S GPU with 48 GB of memory, and costs $2.61 per hour on demand in us-east-1.
-
-The checkpoint holds 14.7 billion parameters in BF16, about 29.3 GB of weights. vLLM may use 95% of the GPU memory, about 46 GB, which leaves about 16 GB for the activations and the KV cache, the memory that holds the tokens of the requests in flight. With this recipe the endpoint serves up to 32 requests at once, each with up to 16,384 tokens of context.
-
-New AWS accounts often start with a quota of zero for GPU instances. Before you deploy, check that `ml.g6e.xlarge for endpoint usage` is at least 1 in [Service Quotas](https://us-east-1.console.aws.amazon.com/servicequotas/home/services/sagemaker/quotas), and request an increase if it isn't.
+[microsoft/phi-4](https://huggingface.co/microsoft/phi-4) is a 14B dense decoder-only model for instruction following, math, coding, and advanced reasoning with 16K context, released under the [MIT](https://huggingface.co/microsoft/phi-4/resolve/main/LICENSE) license.
 
 ## Deploy
 
-The **Deploy on SageMaker** button opens the AWS CloudFormation console with the template of this recipe, and the AWS CLI command creates the same stack from a terminal. Both create the endpoint in `us-east-1`. The stack creates an IAM role, the SageMaker model, the endpoint configuration, and the endpoint. SageMaker gives the container up to 60 minutes to download and load the model, and most endpoints reach `InService` after 10 to 30 minutes. To deploy from Python instead, see [Deploy a model](./deploy-a-recipe).
+**NVIDIA L40S (ml.g6e.xlarge)**, $2.61 per hour, 16,384 tokens of context, vLLM 0.34.0 in the Hugging Face DLC.
 
-<div class="not-prose my-4" {@attach (root) => { const copy = root.querySelector("button[data-copy]"); copy.addEventListener("click", () => { navigator.clipboard.writeText(copy.dataset.copy).then(() => { copy.textContent = "Copied"; setTimeout(() => { copy.textContent = "Copy template URL"; }, 2000); }); }); }}>
-
-<div class="flex flex-wrap items-center gap-2"><a class="btn h-9 no-underline!" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fmicrosoft-phi-4%2Fg6e-xlarge-vllm-tp1-e1d0af0fc0.json&amp;stackName=phi-4-g6e-xlarge&amp;param_EndpointName=phi-4-g6e-xlarge">Deploy on SageMaker ↗</a><button type="button" data-copy="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/microsoft-phi-4/g6e-xlarge-vllm-tp1-e1d0af0fc0.json" class="btn h-9">Copy template URL</button></div>
-
-</div>
+Deploy with the [hf aws](https://github.com/huggingface/hf-aws) extension of the Hugging Face CLI. `--inspect` shows the container, engine settings, and benchmarks before you deploy.
 
 ```bash
-aws cloudformation create-stack --region us-east-1 --stack-name phi-4-g6e-xlarge \
-    --template-url https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/microsoft-phi-4/g6e-xlarge-vllm-tp1-e1d0af0fc0.json \
-    --capabilities CAPABILITY_IAM \
-    --parameters ParameterKey=EndpointName,ParameterValue=phi-4-g6e-xlarge
+hf extensions install huggingface/hf-aws
+hf aws deploy microsoft/phi-4 --recipe g6e-xlarge-vllm-tp1-e1d0af0fc0 --inspect
+hf aws deploy microsoft/phi-4 \
+    --instance-type ml.g6e.xlarge \
+    --name phi-4-g6e-xlarge --region us-east-1 \
+    --role-name YOUR_SAGEMAKER_EXECUTION_ROLE  # if different from your current session's role
 ```
 
-## Serving configuration
+Prefer a browser? [Open the recipe in the AWS console ↗](https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fmicrosoft-phi-4%2Fg6e-xlarge-vllm-tp1-e1d0af0fc0.json&stackName=phi-4-g6e-xlarge&param_EndpointName=phi-4-g6e-xlarge) and choose **Create stack**. If your browser uses AWS multi-session sign-in, create the stack from the [template URL](https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/microsoft-phi-4/g6e-xlarge-vllm-tp1-e1d0af0fc0.json) instead.
 
-The recipe configures vLLM through environment variables on the container. Each `SM_VLLM_<NAME>` variable becomes the vLLM flag `--<name>`, so `SM_VLLM_MAX_MODEL_LEN` sets `--max-model-len`. These are the settings that matter most for this deployment:
-
-- **Context window**, `SM_VLLM_MAX_MODEL_LEN=16384` (`--max-model-len`): a request can hold up to 16,384 tokens, prompt and answer together, the full context the model supports. vLLM rejects longer prompts, and it checks at startup that the KV cache can hold at least one sequence of this length, so the window a GPU can serve depends on the memory left after the weights.
-- **Concurrent requests**, `SM_VLLM_MAX_NUM_SEQS=32` (`--max-num-seqs`): vLLM batches up to 32 requests at once. Further requests wait in a queue, so under heavy load their time to first token includes the wait.
-- **Tensor parallelism**, `SM_VLLM_TENSOR_PARALLEL_SIZE=1` (`--tensor-parallel-size`): the model runs on a single GPU, so no communication between GPUs is involved.
-- **GPU memory**, `SM_VLLM_GPU_MEMORY_UTILIZATION=0.95` (`--gpu-memory-utilization`): vLLM may use 95% of the memory of each GPU, about 46 GB of 48 GB, for the weights, the activations, and the KV cache. It sizes the KV cache to fill what is left after the weights.
-- **Model revision**, `SM_VLLM_REVISION` (`--revision`): the weights come from commit [`2db69c1c3e91`](https://huggingface.co/microsoft/phi-4/tree/2db69c1c3e91a05d2c64a3185acfbaf36f744e25), so later changes to the Hub repository don't change the deployment.
-- **Container**: the Hugging Face DLC `huggingface-vllm` with vLLM 0.34.0, pinned by image digest, so every deployment runs the same image.
+Check that your `ml.g6e.xlarge for endpoint usage` quota in [Service Quotas](https://us-east-1.console.aws.amazon.com/servicequotas/home/services/sagemaker/quotas) is at least 1.
 
 <details class="my-3 rounded-xl border border-gray-200 px-5 py-4 dark:border-gray-800">
-<summary class="cursor-pointer font-semibold text-gray-900 dark:text-white">All container settings</summary>
+<summary class="cursor-pointer font-semibold text-gray-900 dark:text-white">Engine settings</summary>
 
 Image `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e9563743fd763d2934c110191568cfe39` from account `763104351884`, inference AMI `al2023-ami-sagemaker-inference-gpu-4-1`, container startup health check timeout 3,600 seconds.
 
@@ -61,41 +44,23 @@ Image `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e9563743fd763d2934
 
 </details>
 
-## Validation
+## Results
 
-This recipe was deployed on SageMaker AI on 26 Nov 2026 in `us-east-2` with vLLM 0.34.0 and passed the chat and streaming checks. [How deployments are benchmarked](./methodology#validation) describes what each check sends.
+One user gets about 25 tokens per second, with the first token after 0.20 s. With 64 users at once the instance generates 438 tokens per second, about $1.65 per 1M output tokens. [How deployments are benchmarked](./methodology#benchmarks) has all the workloads.
 
-## Performance
+## Send a request
 
-A single user receives about 25 tokens per second, and the first token arrives after 0.20 s. With 64 users at once, each user gets about 14 tokens per second while the instance generates 438 tokens per second in total. At $2.61 per hour that comes to $1.65 per million output tokens, as long as the endpoint stays this busy. The recipe runs at most 32 requests at once, so the others wait in the queue, which is why the first token takes 18.64 s at this load. One user alone costs $28.74 per million output tokens, so the endpoint is cheapest per token when many requests share it.
-
-| Workload | Concurrent requests | Tokens/s per user | Time to first token | Total tokens/s | Cost per 1M output tokens |
-|---|---:|---:|---:|---:|---:|
-| One user | 1 | 25 | 0.20 s | 25 | $28.74 |
-| 64 users | 64 | 14 | 18.64 s | 438 | $1.65 |
-| Shared prompt prefix | 32 | 14 | 0.28 s | 388 | $1.87 |
-| Real conversations | 256 | 20 | 68.08 s | 607 | $1.19 |
-
-The numbers were measured against the SageMaker endpoint, so they include the SageMaker front end and the network between the benchmark client and the AWS region. [How deployments are benchmarked](./methodology#benchmarks) describes each workload and how to read the metrics.
-
-## Use the endpoint
-
-The endpoint serves the OpenAI chat completions API on the SageMaker OpenAI-compatible route, so any OpenAI client works. The client authenticates with a short-lived token that `generate_token` from the SageMaker Python SDK signs with your AWS credentials. Requests name the model `microsoft/phi-4`.
-
-Send a chat request and print the answer:
+The endpoint serves the OpenAI chat completions API, and `generate_token` signs a short-lived token with your AWS credentials:
 
 ```python
 from openai import OpenAI
 from sagemaker.core.token_generator import generate_token
 
-# AWS region and name of the endpoint
 region = "us-east-1"
 endpoint_name = "phi-4-g6e-xlarge"
-
 client = OpenAI(
     base_url=f"https://runtime.sagemaker.{region}.amazonaws.com/endpoints/{endpoint_name}/openai/v1",
-    # the token is valid for up to 12 hours
-    api_key=generate_token(region=region),
+    api_key=generate_token(region=region),  # valid for up to 12 hours
 )
 
 response = client.chat.completions.create(
@@ -107,16 +72,8 @@ print(response.choices[0].message.content)
 
 ## Clean up
 
-An endpoint is billed for every hour it runs, even without traffic. Delete the stack when you are done, from the CloudFormation console or with the command below. Deleting the stack deletes the endpoint, the endpoint configuration, the model, and the role it created. If you changed the stack name when deploying, use that name instead:
-
 ```bash
-aws cloudformation delete-stack --region us-east-1 --stack-name phi-4-g6e-xlarge
+hf aws deployments delete phi-4-g6e-xlarge --yes --wait --region us-east-1
 ```
 
-## References
-
-- [microsoft/phi-4](https://huggingface.co/microsoft/phi-4): the model card on the Hugging Face Hub
-- [Microsoft](https://huggingface.co/microsoft): the publisher on the Hugging Face Hub
-- License: the model is released under the [MIT](https://huggingface.co/microsoft/phi-4/resolve/main/LICENSE) license
-- [Hugging Face Deep Learning Containers](../get-started/dlcs): the containers that serve the recipes
-- [How deployments are benchmarked](./methodology): how recipes are validated and benchmarked
+If you deployed from the AWS console, delete the `phi-4-g6e-xlarge` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) instead.

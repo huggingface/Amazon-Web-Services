@@ -4,54 +4,31 @@
 
 <div class="not-prose my-4 flex items-center gap-3"><img src="https://cdn-avatars.huggingface.co/v1/production/uploads/646cf8084eefb026fb8fd8bc/oCTqufkdTkjyGodsx1vo1.png" alt="Meta Llama logo" loading="lazy" style="background-color: #fff" class="size-12 shrink-0 rounded-md border border-gray-200 object-contain p-0.5 dark:border-gray-700"><div class="flex flex-col gap-2"><span class="text-base text-gray-700 dark:text-gray-300">Meta Llama</span><span class="flex flex-wrap gap-1.5 text-xs"><span class="rounded-md px-1.5 py-0.5 bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-300">Tools</span></span></div></div>
 
-[meta-llama/Llama-3.1-8B-Instruct](https://huggingface.co/meta-llama/Llama-3.1-8B-Instruct) is an 8B Llama 3.1 instruction model for multilingual chat, tool use, and 128K context. It is available on the Hugging Face Hub from [Meta Llama](https://huggingface.co/meta-llama) under the [llama3.1](https://huggingface.co/meta-llama/Llama-3.1-8B-Instruct) license. The model is gated, so you accept its terms on the Hub before you deploy it, as described in [Deploy](#deploy). This page serves it with vLLM in a Hugging Face Deep Learning Container (DLC) on one NVIDIA L40S GPU (`ml.g6e.2xlarge`), a recipe validated on SageMaker AI on 25 Nov 2026.
-
-## Overview
-
-Llama 3.1 8B Instruct is the smallest instruction-tuned model of Meta's Llama 3.1 collection, released on July 23, 2024 next to [70B](https://huggingface.co/meta-llama/Llama-3.1-70B-Instruct) and [405B](https://huggingface.co/meta-llama/Llama-3.1-405B-Instruct) versions. Meta tuned it with supervised fine-tuning and reinforcement learning from human feedback for multilingual assistant-style chat, and it supports eight languages: English, German, French, Italian, Portuguese, Hindi, Spanish and Thai. It takes text in and writes text and code, with a knowledge cutoff of December 2023 ([model card](https://huggingface.co/meta-llama/Llama-3.1-8B-Instruct)).
-
-It is a dense transformer with 32 layers and grouped-query attention (32 query heads, 8 KV heads). Compared with [Meta Llama 3 8B Instruct](https://huggingface.co/meta-llama/Meta-Llama-3-8B-Instruct), it extends the context from 8,192 to 131,072 tokens through RoPE scaling and adds tool use to the chat template ([model files](https://huggingface.co/meta-llama/Llama-3.1-8B-Instruct/tree/main)).
-
-## Hardware and cost
-
-`ml.g6e.2xlarge` has one NVIDIA L40S GPU with 48 GB of memory, and costs $2.80 per hour on demand in us-east-1.
-
-The checkpoint holds 8.0 billion parameters in BF16, about 16.1 GB of weights. vLLM may use 90% of the GPU memory, about 43 GB, which leaves about 27 GB for the activations and the KV cache, the memory that holds the tokens of the requests in flight.
-
-New AWS accounts often start with a quota of zero for GPU instances. Before you deploy, check that `ml.g6e.2xlarge for endpoint usage` is at least 1 in [Service Quotas](https://us-east-1.console.aws.amazon.com/servicequotas/home/services/sagemaker/quotas), and request an increase if it isn't.
+[meta-llama/Llama-3.1-8B-Instruct](https://huggingface.co/meta-llama/Llama-3.1-8B-Instruct) is an 8B Llama 3.1 instruction model for multilingual chat, tool use, and 128K context, released under the [llama3.1](https://huggingface.co/meta-llama/Llama-3.1-8B-Instruct) license.
 
 ## Deploy
 
-The **Deploy on SageMaker** button opens the AWS CloudFormation console with the template of this recipe, and the AWS CLI command creates the same stack from a terminal. Both create the endpoint in `us-east-1`. The stack creates an IAM role, the SageMaker model, the endpoint configuration, and the endpoint. SageMaker gives the container up to 60 minutes to download and load the model, and most endpoints reach `InService` after 10 to 30 minutes. To deploy from Python instead, see [Deploy a model](./deploy-a-recipe).
+The model is gated: accept its terms on the [model page](https://huggingface.co/meta-llama/Llama-3.1-8B-Instruct), then pass an [access token](https://huggingface.co/settings/tokens) as the **HuggingFaceToken** parameter, or export it as `HF_TOKEN` before the AWS CLI command.
 
-This model is gated. Accept its terms on the [model page](https://huggingface.co/meta-llama/Llama-3.1-8B-Instruct) with your Hugging Face account, create an [access token](https://huggingface.co/settings/tokens), and pass it as the **HuggingFaceToken** parameter in the console, or export it as `HF_TOKEN` before you run the AWS CLI command. The container uses the token to download the weights.
+**NVIDIA L40S (ml.g6e.2xlarge)**, $2.80 per hour, 32,768 tokens of context, vLLM 0.34.0 in the Hugging Face DLC.
 
-<div class="not-prose my-4" {@attach (root) => { const copy = root.querySelector("button[data-copy]"); copy.addEventListener("click", () => { navigator.clipboard.writeText(copy.dataset.copy).then(() => { copy.textContent = "Copied"; setTimeout(() => { copy.textContent = "Copy template URL"; }, 2000); }); }); }}>
-
-<div class="flex flex-wrap items-center gap-2"><a class="btn h-9 no-underline!" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fmeta-llama-llama-3-1-8b-instruct%2Fg6e-2xlarge-vllm-tp1-e8ff79a870.json&amp;stackName=llama-3-1-8b-instruct-g6e-2xlarge&amp;param_EndpointName=llama-3-1-8b-instruct-g6e-2xlarge">Deploy on SageMaker ↗</a><button type="button" data-copy="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/meta-llama-llama-3-1-8b-instruct/g6e-2xlarge-vllm-tp1-e8ff79a870.json" class="btn h-9">Copy template URL</button></div>
-
-</div>
+Deploy with the [hf aws](https://github.com/huggingface/hf-aws) extension of the Hugging Face CLI. `--inspect` shows the container, engine settings, and benchmarks before you deploy. For this gated model, run `hf auth login` first or pass `--token`.
 
 ```bash
-aws cloudformation create-stack --region us-east-1 --stack-name llama-3-1-8b-instruct-g6e-2xlarge \
-    --template-url https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/meta-llama-llama-3-1-8b-instruct/g6e-2xlarge-vllm-tp1-e8ff79a870.json \
-    --capabilities CAPABILITY_IAM \
-    --parameters ParameterKey=EndpointName,ParameterValue=llama-3-1-8b-instruct-g6e-2xlarge \
-        ParameterKey=HuggingFaceToken,ParameterValue="$HF_TOKEN"
+hf extensions install huggingface/hf-aws
+hf aws deploy meta-llama/Llama-3.1-8B-Instruct --recipe g6e-2xlarge-vllm-tp1-e8ff79a870 --inspect
+hf aws deploy meta-llama/Llama-3.1-8B-Instruct \
+    --instance-type ml.g6e.2xlarge \
+    --name llama-3-1-8b-instruct-g6e-2xlarge --region us-east-1 \
+    --role-name YOUR_SAGEMAKER_EXECUTION_ROLE  # if different from your current session's role
 ```
 
-## Serving configuration
+Prefer a browser? [Open the recipe in the AWS console ↗](https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fmeta-llama-llama-3-1-8b-instruct%2Fg6e-2xlarge-vllm-tp1-e8ff79a870.json&stackName=llama-3-1-8b-instruct-g6e-2xlarge&param_EndpointName=llama-3-1-8b-instruct-g6e-2xlarge) and choose **Create stack**. If your browser uses AWS multi-session sign-in, create the stack from the [template URL](https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/meta-llama-llama-3-1-8b-instruct/g6e-2xlarge-vllm-tp1-e8ff79a870.json) instead.
 
-The recipe configures vLLM through environment variables on the container. Each `SM_VLLM_<NAME>` variable becomes the vLLM flag `--<name>`, so `SM_VLLM_MAX_MODEL_LEN` sets `--max-model-len`. These are the settings that matter most for this deployment:
-
-- **Context window**, `SM_VLLM_MAX_MODEL_LEN=32768` (`--max-model-len`): a request can hold up to 32,768 tokens, prompt and answer together, out of the 131,072 tokens the model supports. vLLM rejects longer prompts, and it checks at startup that the KV cache can hold at least one sequence of this length, so the window a GPU can serve depends on the memory left after the weights.
-- **Tensor parallelism**, `SM_VLLM_TENSOR_PARALLEL_SIZE=1` (`--tensor-parallel-size`): the model runs on a single GPU, so no communication between GPUs is involved.
-- **Tool calling**, `SM_VLLM_TOOL_CALL_PARSER=llama3_json` (`--tool-call-parser`) and `SM_VLLM_ENABLE_AUTO_TOOL_CHOICE=true` (`--enable-auto-tool-choice`): when a request passes `tools`, the `llama3_json` parser turns the tool call the model writes into structured `tool_calls` in the response. Automatic tool choice lets the model decide on its own whether to call a tool, which is what the OpenAI default `tool_choice="auto"` asks for.
-- **Model revision**, `SM_VLLM_REVISION` (`--revision`): the weights come from commit [`0e9e39f249a1`](https://huggingface.co/meta-llama/Llama-3.1-8B-Instruct/tree/0e9e39f249a16976918f6564b8830bc894c89659), so later changes to the Hub repository don't change the deployment.
-- **Container**: the Hugging Face DLC `huggingface-vllm` with vLLM 0.34.0, pinned by image digest, so every deployment runs the same image.
+Check that your `ml.g6e.2xlarge for endpoint usage` quota in [Service Quotas](https://us-east-1.console.aws.amazon.com/servicequotas/home/services/sagemaker/quotas) is at least 1.
 
 <details class="my-3 rounded-xl border border-gray-200 px-5 py-4 dark:border-gray-800">
-<summary class="cursor-pointer font-semibold text-gray-900 dark:text-white">All container settings</summary>
+<summary class="cursor-pointer font-semibold text-gray-900 dark:text-white">Engine settings</summary>
 
 Image `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e9563743fd763d2934c110191568cfe39` from account `763104351884`, inference AMI `al2023-ami-sagemaker-inference-gpu-4-1`, container startup health check timeout 3,600 seconds.
 
@@ -67,75 +44,13 @@ Image `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e9563743fd763d2934
 
 </details>
 
-## Validation
+## Guide
 
-This recipe was deployed on SageMaker AI on 25 Nov 2026 in `us-east-2` with vLLM 0.34.0 and passed the chat, streaming, and tool calling checks. [How deployments are benchmarked](./methodology#validation) describes what each check sends.
+### Overview
 
-## Performance
+Llama 3.1 8B Instruct is the smallest instruction-tuned model of Meta's Llama 3.1 collection, released on July 23, 2024 next to [70B](https://huggingface.co/meta-llama/Llama-3.1-70B-Instruct) and [405B](https://huggingface.co/meta-llama/Llama-3.1-405B-Instruct) versions. Meta tuned it with supervised fine-tuning and reinforcement learning from human feedback for multilingual assistant-style chat, and it supports eight languages: English, German, French, Italian, Portuguese, Hindi, Spanish and Thai. It takes text in and writes text and code, with a knowledge cutoff of December 2023 ([model card](https://huggingface.co/meta-llama/Llama-3.1-8B-Instruct)).
 
-A single user receives about 46 tokens per second, and the first token arrives after 0.12 s. With 64 users at once, each user gets about 18 tokens per second while the instance generates 1,080 tokens per second in total. At $2.80 per hour that comes to $0.72 per million output tokens, as long as the endpoint stays this busy. One user alone costs $16.86 per million output tokens, so the endpoint is cheapest per token when many requests share it. Prompts of about 16,000 tokens wait 3.04 s for the first token with 4 requests at once.
-
-| Workload | Concurrent requests | Tokens/s per user | Time to first token | Total tokens/s | Cost per 1M output tokens |
-|---|---:|---:|---:|---:|---:|
-| One user | 1 | 46 | 0.12 s | 46 | $16.86 |
-| Long answers | 4 | 41 | 0.31 s | 165 | $4.71 |
-| Long prompts | 4 | 17 | 3.04 s | 48 | $16.32 |
-| 64 users | 64 | 18 | 0.28 s | 1,080 | $0.72 |
-| Shared prompt prefix | 32 | 25 | 0.19 s | 690 | $1.13 |
-| Real conversations | 256 | 13 | 0.33 s | 2,652 | $0.29 |
-
-The numbers were measured against the SageMaker endpoint, so they include the SageMaker front end and the network between the benchmark client and the AWS region. [How deployments are benchmarked](./methodology#benchmarks) describes each workload and how to read the metrics.
-
-## Use the endpoint
-
-The endpoint serves the OpenAI chat completions API on the SageMaker OpenAI-compatible route, so any OpenAI client works. The client authenticates with a short-lived token that `generate_token` from the SageMaker Python SDK signs with your AWS credentials. Requests name the model `meta-llama/Llama-3.1-8B-Instruct`.
-
-Send a chat request and print the answer:
-
-```python
-from openai import OpenAI
-from sagemaker.core.token_generator import generate_token
-
-# AWS region and name of the endpoint
-region = "us-east-1"
-endpoint_name = "llama-3-1-8b-instruct-g6e-2xlarge"
-
-client = OpenAI(
-    base_url=f"https://runtime.sagemaker.{region}.amazonaws.com/endpoints/{endpoint_name}/openai/v1",
-    # the token is valid for up to 12 hours
-    api_key=generate_token(region=region),
-)
-
-response = client.chat.completions.create(
-    model="meta-llama/Llama-3.1-8B-Instruct",
-    messages=[{"role": "user", "content": "Explain what a hash table is in two sentences."}],
-)
-print(response.choices[0].message.content)
-```
-
-To let the model call your functions, describe them in `tools`. The model decides whether to call one, and the call comes back in `message.tool_calls` with the function name and JSON arguments. Your code runs the function and sends the result back in a message with the `tool` role:
-
-```python
-tools = [{
-    "type": "function",
-    "function": {
-        "name": "get_weather",
-        "description": "Get the current weather in a city",
-        "parameters": {
-            "type": "object",
-            "properties": {"city": {"type": "string"}},
-            "required": ["city"],
-        },
-    },
-}]
-
-response = client.chat.completions.create(
-    model="meta-llama/Llama-3.1-8B-Instruct",
-    messages=[{"role": "user", "content": "What is the weather in Paris?"}],
-    tools=tools,
-)
-print(response.choices[0].message.tool_calls)
-```
+It is a dense transformer with 32 layers and grouped-query attention (32 query heads, 8 KV heads). Compared with [Meta Llama 3 8B Instruct](https://huggingface.co/meta-llama/Meta-Llama-3-8B-Instruct), it extends the context from 8,192 to 131,072 tokens through RoPE scaling and adds tool use to the chat template ([model files](https://huggingface.co/meta-llama/Llama-3.1-8B-Instruct/tree/main)).
 
 ### Usage notes
 
@@ -156,18 +71,43 @@ Tool calling uses Llama 3.1's JSON format: the chat template puts your `tools` i
 
 This recipe serves a 32,768-token window, a quarter of the native 131,072, shared by the prompt and the output.
 
-## Clean up
+## Results
 
-An endpoint is billed for every hour it runs, even without traffic. Delete the stack when you are done, from the CloudFormation console or with the command below. Deleting the stack deletes the endpoint, the endpoint configuration, the model, and the role it created. If you changed the stack name when deploying, use that name instead:
+One user gets about 46 tokens per second, with the first token after 0.12 s. With 64 users at once the instance generates 1,080 tokens per second, about $0.72 per 1M output tokens. [How deployments are benchmarked](./methodology#benchmarks) has all the workloads.
 
-```bash
-aws cloudformation delete-stack --region us-east-1 --stack-name llama-3-1-8b-instruct-g6e-2xlarge
+## Send a request
+
+The endpoint serves the OpenAI chat completions API, and `generate_token` signs a short-lived token with your AWS credentials:
+
+```python
+from openai import OpenAI
+from sagemaker.core.token_generator import generate_token
+
+region = "us-east-1"
+endpoint_name = "llama-3-1-8b-instruct-g6e-2xlarge"
+client = OpenAI(
+    base_url=f"https://runtime.sagemaker.{region}.amazonaws.com/endpoints/{endpoint_name}/openai/v1",
+    api_key=generate_token(region=region),  # valid for up to 12 hours
+)
+
+response = client.chat.completions.create(
+    model="meta-llama/Llama-3.1-8B-Instruct",
+    messages=[{"role": "user", "content": "Explain what a hash table is in two sentences."}],
+)
+print(response.choices[0].message.content)
 ```
 
-## References
+To work with the endpoint from a coding agent, launch [Pi](https://pi.dev/) or [OpenCode](https://opencode.ai/) against it from your project directory. [Use AWS-hosted models with agent harnesses](../agents/agent-harnesses) covers the other harnesses.
 
-- [meta-llama/Llama-3.1-8B-Instruct](https://huggingface.co/meta-llama/Llama-3.1-8B-Instruct): the model card on the Hugging Face Hub
-- [Meta Llama](https://huggingface.co/meta-llama): the publisher on the Hugging Face Hub
-- License: the model is released under the [llama3.1](https://huggingface.co/meta-llama/Llama-3.1-8B-Instruct) license
-- [Hugging Face Deep Learning Containers](../get-started/dlcs): the containers that serve the recipes
-- [How deployments are benchmarked](./methodology): how recipes are validated and benchmarked
+```bash
+hf aws pi llama-3-1-8b-instruct-g6e-2xlarge --region us-east-1
+hf aws opencode llama-3-1-8b-instruct-g6e-2xlarge --region us-east-1
+```
+
+## Clean up
+
+```bash
+hf aws deployments delete llama-3-1-8b-instruct-g6e-2xlarge --yes --wait --region us-east-1
+```
+
+If you deployed from the AWS console, delete the `llama-3-1-8b-instruct-g6e-2xlarge` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) instead.

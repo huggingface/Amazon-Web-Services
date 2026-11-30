@@ -4,50 +4,29 @@
 
 <div class="not-prose my-4 flex items-center gap-3"><img src="https://cdn-avatars.huggingface.co/v1/production/uploads/62dc173789b4cf157d36ebee/i_pxzM2ZDo3Ub-BEgIkE9.png" alt="Z.ai logo" loading="lazy" style="background-color: #fff" class="size-12 shrink-0 rounded-md border border-gray-200 object-contain p-0.5 dark:border-gray-700"><div class="flex flex-col gap-2"><span class="text-base text-gray-700 dark:text-gray-300">Z.ai</span><span class="flex flex-wrap gap-1.5 text-xs"><span class="rounded-md px-1.5 py-0.5 bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-300">Tools</span><span class="rounded-md px-1.5 py-0.5 bg-purple-50 text-purple-600 dark:bg-purple-500/10 dark:text-purple-300">Reasoning</span><span class="rounded-md px-1.5 py-0.5 bg-orange-50 text-orange-600 dark:bg-orange-500/10 dark:text-orange-300">Vision</span></span></div></div>
 
-[zai-org/GLM-5.3-Flash](https://huggingface.co/zai-org/GLM-5.3-Flash) is a 320B-total, 18B-active GLM-5.3 multimodal model for vision, reasoning, tool use, and 1M-context tasks. It is available on the Hugging Face Hub from [Z.ai](https://huggingface.co/zai-org) under the [MIT](https://opensource.org/license/mit) license. This page serves it with vLLM in a Hugging Face Deep Learning Container (DLC) on four NVIDIA RTX PRO 6000 GPUs (`ml.g7e.24xlarge`), a recipe validated on SageMaker AI on 28 Sep 2026.
-
-## Hardware and cost
-
-`ml.g7e.24xlarge` has four NVIDIA RTX PRO 6000 GPUs with 96 GB of memory each, 384 GB in total, and costs $20.72 per hour on demand in us-east-1.
-
-The checkpoint weights take about 328.3 GB. Only 18B of its 320B parameters are active for each token, which keeps the compute per token small, but all the weights still have to sit in GPU memory. Tensor parallelism splits them across four GPUs, about 82.1 GB on each. vLLM may use 90% of the GPU memory, about 346 GB, which leaves about 17 GB for the activations and the KV cache, the memory that holds the tokens of the requests in flight. With this recipe the endpoint serves up to 16 requests at once, each with up to 16,384 tokens of context.
-
-New AWS accounts often start with a quota of zero for GPU instances. Before you deploy, check that `ml.g7e.24xlarge for endpoint usage` is at least 1 in [Service Quotas](https://us-east-1.console.aws.amazon.com/servicequotas/home/services/sagemaker/quotas), and request an increase if it isn't.
+[zai-org/GLM-5.3-Flash](https://huggingface.co/zai-org/GLM-5.3-Flash) is a 320B-total, 18B-active GLM-5.3 multimodal model for vision, reasoning, tool use, and 1M-context tasks, released under the [MIT](https://opensource.org/license/mit) license.
 
 ## Deploy
 
-The **Deploy on SageMaker** button opens the AWS CloudFormation console with the template of this recipe, and the AWS CLI command creates the same stack from a terminal. Both create the endpoint in `us-east-1`. The stack creates an IAM role, the SageMaker model, the endpoint configuration, and the endpoint. SageMaker gives the container up to 60 minutes to download and load the model, and most endpoints reach `InService` after 10 to 30 minutes. To deploy from Python instead, see [Deploy a model](./deploy-a-recipe).
+**4x NVIDIA RTX PRO 6000 (ml.g7e.24xlarge)**, $20.72 per hour, 16,384 tokens of context, vLLM 0.25.0 in the Hugging Face DLC.
 
-<div class="not-prose my-4" {@attach (root) => { const copy = root.querySelector("button[data-copy]"); copy.addEventListener("click", () => { navigator.clipboard.writeText(copy.dataset.copy).then(() => { copy.textContent = "Copied"; setTimeout(() => { copy.textContent = "Copy template URL"; }, 2000); }); }); }}>
-
-<div class="flex flex-wrap items-center gap-2"><a class="btn h-9 no-underline!" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fzai-org-glm-5-3-flash%2Fg7e-24xlarge-vllm-tp4-8f44004060.json&amp;stackName=glm-5-3-flash-g7e-24xlarge&amp;param_EndpointName=glm-5-3-flash-g7e-24xlarge">Deploy on SageMaker ↗</a><button type="button" data-copy="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/zai-org-glm-5-3-flash/g7e-24xlarge-vllm-tp4-8f44004060.json" class="btn h-9">Copy template URL</button></div>
-
-</div>
+Deploy with the [hf aws](https://github.com/huggingface/hf-aws) extension of the Hugging Face CLI. `--inspect` shows the container, engine settings, and benchmarks before you deploy.
 
 ```bash
-aws cloudformation create-stack --region us-east-1 --stack-name glm-5-3-flash-g7e-24xlarge \
-    --template-url https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/zai-org-glm-5-3-flash/g7e-24xlarge-vllm-tp4-8f44004060.json \
-    --capabilities CAPABILITY_IAM \
-    --parameters ParameterKey=EndpointName,ParameterValue=glm-5-3-flash-g7e-24xlarge
+hf extensions install huggingface/hf-aws
+hf aws deploy zai-org/GLM-5.3-Flash --recipe g7e-24xlarge-vllm-tp4-8f44004060 --inspect
+hf aws deploy zai-org/GLM-5.3-Flash \
+    --instance-type ml.g7e.24xlarge \
+    --name glm-5-3-flash-g7e-24xlarge --region us-east-1 \
+    --role-name YOUR_SAGEMAKER_EXECUTION_ROLE  # if different from your current session's role
 ```
 
-## Serving configuration
+Prefer a browser? [Open the recipe in the AWS console ↗](https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fzai-org-glm-5-3-flash%2Fg7e-24xlarge-vllm-tp4-8f44004060.json&stackName=glm-5-3-flash-g7e-24xlarge&param_EndpointName=glm-5-3-flash-g7e-24xlarge) and choose **Create stack**. If your browser uses AWS multi-session sign-in, create the stack from the [template URL](https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/zai-org-glm-5-3-flash/g7e-24xlarge-vllm-tp4-8f44004060.json) instead.
 
-The recipe configures vLLM through environment variables on the container. Each `SM_VLLM_<NAME>` variable becomes the vLLM flag `--<name>`, so `SM_VLLM_MAX_MODEL_LEN` sets `--max-model-len`. These are the settings that matter most for this deployment:
-
-- **Context window**, `SM_VLLM_MAX_MODEL_LEN=16384` (`--max-model-len`): a request can hold up to 16,384 tokens, prompt and answer together, out of the 1,048,576 tokens the model supports. vLLM rejects longer prompts, and it checks at startup that the KV cache can hold at least one sequence of this length, so the window a GPU can serve depends on the memory left after the weights.
-- **Concurrent requests**, `SM_VLLM_MAX_NUM_SEQS=16` (`--max-num-seqs`): vLLM batches up to 16 requests at once. Further requests wait in a queue, so under heavy load their time to first token includes the wait.
-- **Tensor parallelism**, `SM_VLLM_TENSOR_PARALLEL_SIZE=4` (`--tensor-parallel-size`): vLLM splits every layer across four GPUs, so their memory adds up for the weights and the KV cache, and the GPUs exchange partial results at every layer.
-- **KV cache**, `SM_VLLM_KV_CACHE_DTYPE=fp8` (`--kv-cache-dtype`): the KV cache is stored in FP8, which takes half the memory of a 16-bit cache, so the same memory holds about twice as many tokens.
-- **Tokens per step**, `SM_VLLM_MAX_NUM_BATCHED_TOKENS=8192` (`--max-num-batched-tokens`): each scheduler step processes at most 8,192 tokens, so a long prompt is prefilled in chunks alongside the requests that are already generating.
-- **Tool calling**, `SM_VLLM_TOOL_CALL_PARSER=glm47` (`--tool-call-parser`) and `SM_VLLM_ENABLE_AUTO_TOOL_CHOICE=true` (`--enable-auto-tool-choice`): when a request passes `tools`, the `glm47` parser turns the tool call the model writes into structured `tool_calls` in the response. Automatic tool choice lets the model decide on its own whether to call a tool, which is what the OpenAI default `tool_choice="auto"` asks for.
-- **Reasoning**, `SM_VLLM_REASONING_PARSER=glm47` (`--reasoning-parser`): the `glm47` parser moves the reasoning of the model out of the answer into the `reasoning` field of the message, so `content` holds only the final answer.
-- **Eager mode**, `SM_VLLM_ENFORCE_EAGER=true` (`--enforce-eager`): vLLM runs without CUDA graphs, which saves memory and startup time at some cost in speed.
-- **Model revision**, `SM_VLLM_REVISION` (`--revision`): the weights come from commit [`eb9eb208eb0d`](https://huggingface.co/zai-org/GLM-5.3-Flash/tree/eb9eb208eb0d988989d07a6a12d0fdeb5f52574a), so later changes to the Hub repository don't change the deployment.
-- **Container**: the Hugging Face DLC `huggingface-vllm` with vLLM 0.25.0, with the image tag `0.25-transformers5.10-gpu-py312-cu130-ubuntu22.04`.
+Check that your `ml.g7e.24xlarge for endpoint usage` quota in [Service Quotas](https://us-east-1.console.aws.amazon.com/servicequotas/home/services/sagemaker/quotas) is at least 1. The video input check failed with this recipe, see [How deployments are benchmarked](./methodology#validation).
 
 <details class="my-3 rounded-xl border border-gray-200 px-5 py-4 dark:border-gray-800">
-<summary class="cursor-pointer font-semibold text-gray-900 dark:text-white">All container settings</summary>
+<summary class="cursor-pointer font-semibold text-gray-900 dark:text-white">Engine settings</summary>
 
 Image `huggingface-vllm:0.25-transformers5.10-gpu-py312-cu130-ubuntu22.04` from account `763104351884`, inference AMI `al2023-ami-sagemaker-inference-gpu-4-1`, container startup health check timeout 3,600 seconds.
 
@@ -69,100 +48,45 @@ Image `huggingface-vllm:0.25-transformers5.10-gpu-py312-cu130-ubuntu22.04` from 
 
 </details>
 
-## Validation
+## Results
 
-This recipe was deployed on SageMaker AI on 28 Sep 2026 in `us-west-2` with vLLM 0.25.0 and passed the chat, streaming, tool calling, reasoning, and vision checks. It failed the video input check: the request with a short test video did not return a description of it, so don't rely on video input with this recipe. [How deployments are benchmarked](./methodology#validation) describes what each check sends.
+This recipe has no benchmark results yet.
 
-## Performance
+## Send a request
 
-This recipe has no benchmark results yet, so its speed and its cost per token on this instance are not known.
-
-## Use the endpoint
-
-The endpoint serves the OpenAI chat completions API on the SageMaker OpenAI-compatible route, so any OpenAI client works. The client authenticates with a short-lived token that `generate_token` from the SageMaker Python SDK signs with your AWS credentials. Requests name the model `zai-org/GLM-5.3-Flash`.
-
-The reasoning parser returns the reasoning of the model in `message.reasoning` and the final answer in `message.content`:
+The endpoint serves the OpenAI chat completions API, and `generate_token` signs a short-lived token with your AWS credentials:
 
 ```python
 from openai import OpenAI
 from sagemaker.core.token_generator import generate_token
 
-# AWS region and name of the endpoint
 region = "us-east-1"
 endpoint_name = "glm-5-3-flash-g7e-24xlarge"
-
 client = OpenAI(
     base_url=f"https://runtime.sagemaker.{region}.amazonaws.com/endpoints/{endpoint_name}/openai/v1",
-    # the token is valid for up to 12 hours
-    api_key=generate_token(region=region),
+    api_key=generate_token(region=region),  # valid for up to 12 hours
 )
 
 response = client.chat.completions.create(
     model="zai-org/GLM-5.3-Flash",
-    messages=[{"role": "user", "content": "How many prime numbers are there between 1 and 50?"}],
+    messages=[{"role": "user", "content": "Explain what a hash table is in two sentences."}],
 )
 message = response.choices[0].message
 print(message.reasoning)  # the reasoning
-print(message.content)  # the final answer
+print(message.content)  # the answer
 ```
 
-To let the model call your functions, describe them in `tools`. The model decides whether to call one, and the call comes back in `message.tool_calls` with the function name and JSON arguments. Your code runs the function and sends the result back in a message with the `tool` role:
+To work with the endpoint from a coding agent, launch [Pi](https://pi.dev/) or [OpenCode](https://opencode.ai/) against it from your project directory. [Use AWS-hosted models with agent harnesses](../agents/agent-harnesses) covers the other harnesses.
 
-```python
-tools = [{
-    "type": "function",
-    "function": {
-        "name": "get_weather",
-        "description": "Get the current weather in a city",
-        "parameters": {
-            "type": "object",
-            "properties": {"city": {"type": "string"}},
-            "required": ["city"],
-        },
-    },
-}]
-
-response = client.chat.completions.create(
-    model="zai-org/GLM-5.3-Flash",
-    messages=[{"role": "user", "content": "What is the weather in Paris?"}],
-    tools=tools,
-)
-print(response.choices[0].message.tool_calls)
-```
-
-The model also reads images. Put the image in the message content next to the text. Sending it as a base64 data URL keeps the image inside the request, so the endpoint does not need to download it:
-
-```python
-import base64
-
-with open("photo.jpg", "rb") as f:
-    image = base64.b64encode(f.read()).decode()
-
-response = client.chat.completions.create(
-    model="zai-org/GLM-5.3-Flash",
-    messages=[{
-        "role": "user",
-        "content": [
-            {"type": "image_url", "image_url": {"url": f"data:image/jpeg;base64,{image}"}},
-            {"type": "text", "text": "Describe this image."},
-        ],
-    }],
-)
-print(response.choices[0].message.content)
+```bash
+hf aws pi glm-5-3-flash-g7e-24xlarge --region us-east-1
+hf aws opencode glm-5-3-flash-g7e-24xlarge --region us-east-1
 ```
 
 ## Clean up
 
-An endpoint is billed for every hour it runs, even without traffic. Delete the stack when you are done, from the CloudFormation console or with the command below. Deleting the stack deletes the endpoint, the endpoint configuration, the model, and the role it created. If you changed the stack name when deploying, use that name instead:
-
 ```bash
-aws cloudformation delete-stack --region us-east-1 --stack-name glm-5-3-flash-g7e-24xlarge
+hf aws deployments delete glm-5-3-flash-g7e-24xlarge --yes --wait --region us-east-1
 ```
 
-## References
-
-- [zai-org/GLM-5.3-Flash](https://huggingface.co/zai-org/GLM-5.3-Flash): the model card on the Hugging Face Hub
-- [Z.ai](https://huggingface.co/zai-org): the publisher on the Hugging Face Hub
-- License: the model is released under the [MIT](https://opensource.org/license/mit) license
-- [Hugging Face Deep Learning Containers](../get-started/dlcs): the containers that serve the recipes
-- [How deployments are benchmarked](./methodology): how recipes are validated and benchmarked
+If you deployed from the AWS console, delete the `glm-5-3-flash-g7e-24xlarge` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) instead.

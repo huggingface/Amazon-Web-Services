@@ -4,56 +4,29 @@
 
 <div class="not-prose my-4 flex items-center gap-3"><img src="https://cdn-avatars.huggingface.co/v1/production/uploads/6538815d1bdb3c40db94fbfa/xMBly9PUMphrFVMxLX4kq.png" alt="DeepSeek logo" loading="lazy" style="background-color: #fff" class="size-12 shrink-0 rounded-md border border-gray-200 object-contain p-0.5 dark:border-gray-700"><div class="flex flex-col gap-2"><span class="text-base text-gray-700 dark:text-gray-300">DeepSeek</span><span class="flex flex-wrap gap-1.5 text-xs"><span class="rounded-md px-1.5 py-0.5 bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-300">Tools</span><span class="rounded-md px-1.5 py-0.5 bg-purple-50 text-purple-600 dark:bg-purple-500/10 dark:text-purple-300">Reasoning</span><span class="rounded-md px-1.5 py-0.5 bg-orange-50 text-orange-600 dark:bg-orange-500/10 dark:text-orange-300">Vision</span></span></div></div>
 
-[deepseek-ai/DeepSeek-V4.1-Flash-1017](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017) is a DeepSeek-V4.1-Flash update with stronger reasoning, coding, agents, and vision, shorter outputs, and 1M context. It is available on the Hugging Face Hub from [DeepSeek](https://huggingface.co/deepseek-ai) under the [MIT](https://opensource.org/license/mit) license. This page serves it with vLLM in a Hugging Face Deep Learning Container (DLC) on four NVIDIA RTX PRO 6000 GPUs (`ml.g7e.24xlarge`), a recipe validated on SageMaker AI on 27 Nov 2026.
-
-## Overview
-
-DeepSeek-V4.1-Flash-1017 is a minor update to [DeepSeek-V4.1-Flash](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash). DeepSeek reports gains in reasoning, coding, agentic and visual benchmarks, for example Terminal-Bench 4.0 from 31.2 to 42.3, together with shorter outputs and shorter task execution times ([model card](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017)).
-
-The model is a multimodal Mixture-of-Experts that takes images and text and writes text. DeepSeek counts 552B backbone parameters plus 196B parameters of Engram, a conditional memory module that looks up embeddings by the n-grams of the input. Its 40 layers are split into a 20-layer causal encoder and a 20-layer decoder whose global KV is projected from the encoder output, so the model activates 8B parameters per token during prefill and 16B during decode. Every layer combines a 128-token sliding window with compressed sparse attention over the rest of the context, which reaches one million tokens ([technical report](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/DeepSeek_V41_Tech_Report.pdf), [config.json](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017/blob/main/config.json)). Each token is routed to 6 of 384 experts plus one shared expert, and the checkpoint stores the experts in FP4 and the other quantized weights in FP8.
-
-## Hardware and cost
-
-`ml.g7e.24xlarge` has four NVIDIA RTX PRO 6000 GPUs with 96 GB of memory each, 384 GB in total, and costs $20.72 per hour on demand in us-east-1.
-
-With this recipe the endpoint serves up to 32 requests at once, each with up to 32,768 tokens of context.
-
-New AWS accounts often start with a quota of zero for GPU instances. Before you deploy, check that `ml.g7e.24xlarge for endpoint usage` is at least 1 in [Service Quotas](https://us-east-1.console.aws.amazon.com/servicequotas/home/services/sagemaker/quotas), and request an increase if it isn't.
+[deepseek-ai/DeepSeek-V4.1-Flash-1017](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017) is a DeepSeek-V4.1-Flash update with stronger reasoning, coding, agents, and vision, shorter outputs, and 1M context, released under the [MIT](https://opensource.org/license/mit) license.
 
 ## Deploy
 
-The **Deploy on SageMaker** button opens the AWS CloudFormation console with the template of this recipe, and the AWS CLI command creates the same stack from a terminal. Both create the endpoint in `us-east-1`. The stack creates an IAM role, the SageMaker model, the endpoint configuration, and the endpoint. SageMaker gives the container up to 60 minutes to download and load the model, and most endpoints reach `InService` after 10 to 30 minutes. To deploy from Python instead, see [Deploy a model](./deploy-a-recipe).
+**4x NVIDIA RTX PRO 6000 (ml.g7e.24xlarge)**, $20.72 per hour, 32,768 tokens of context, vLLM 0.34.0 in the Hugging Face DLC.
 
-<div class="not-prose my-4" {@attach (root) => { const copy = root.querySelector("button[data-copy]"); copy.addEventListener("click", () => { navigator.clipboard.writeText(copy.dataset.copy).then(() => { copy.textContent = "Copied"; setTimeout(() => { copy.textContent = "Copy template URL"; }, 2000); }); }); }}>
-
-<div class="flex flex-wrap items-center gap-2"><a class="btn h-9 no-underline!" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fdeepseek-ai-deepseek-v4-1-flash-1017%2Fg7e-24xlarge-vllm-tp4-f1d8aea157.json&amp;stackName=deepseek-v4-1-flash-1017-g7e-24xlarge&amp;param_EndpointName=deepseek-v4-1-flash-1017-g7e-24xlarge">Deploy on SageMaker ↗</a><button type="button" data-copy="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/deepseek-ai-deepseek-v4-1-flash-1017/g7e-24xlarge-vllm-tp4-f1d8aea157.json" class="btn h-9">Copy template URL</button></div>
-
-</div>
+Deploy with the [hf aws](https://github.com/huggingface/hf-aws) extension of the Hugging Face CLI. `--inspect` shows the container, engine settings, and benchmarks before you deploy.
 
 ```bash
-aws cloudformation create-stack --region us-east-1 --stack-name deepseek-v4-1-flash-1017-g7e-24xlarge \
-    --template-url https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/deepseek-ai-deepseek-v4-1-flash-1017/g7e-24xlarge-vllm-tp4-f1d8aea157.json \
-    --capabilities CAPABILITY_IAM \
-    --parameters ParameterKey=EndpointName,ParameterValue=deepseek-v4-1-flash-1017-g7e-24xlarge
+hf extensions install huggingface/hf-aws
+hf aws deploy deepseek-ai/DeepSeek-V4.1-Flash-1017 --recipe g7e-24xlarge-vllm-tp4-f1d8aea157 --inspect
+hf aws deploy deepseek-ai/DeepSeek-V4.1-Flash-1017 \
+    --instance-type ml.g7e.24xlarge \
+    --name deepseek-v4-1-flash-1017-g7e-24xlarge --region us-east-1 \
+    --role-name YOUR_SAGEMAKER_EXECUTION_ROLE  # if different from your current session's role
 ```
 
-## Serving configuration
+Prefer a browser? [Open the recipe in the AWS console ↗](https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fdeepseek-ai-deepseek-v4-1-flash-1017%2Fg7e-24xlarge-vllm-tp4-f1d8aea157.json&stackName=deepseek-v4-1-flash-1017-g7e-24xlarge&param_EndpointName=deepseek-v4-1-flash-1017-g7e-24xlarge) and choose **Create stack**. If your browser uses AWS multi-session sign-in, create the stack from the [template URL](https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/deepseek-ai-deepseek-v4-1-flash-1017/g7e-24xlarge-vllm-tp4-f1d8aea157.json) instead.
 
-The recipe configures vLLM through environment variables on the container. Each `SM_VLLM_<NAME>` variable becomes the vLLM flag `--<name>`, so `SM_VLLM_MAX_MODEL_LEN` sets `--max-model-len`. These are the settings that matter most for this deployment:
-
-- **Context window**, `SM_VLLM_MAX_MODEL_LEN=32768` (`--max-model-len`): a request can hold up to 32,768 tokens, prompt and answer together, out of the 1,048,576 tokens the model supports. vLLM rejects longer prompts, and it checks at startup that the KV cache can hold at least one sequence of this length, so the window a GPU can serve depends on the memory left after the weights.
-- **Concurrent requests**, `SM_VLLM_MAX_NUM_SEQS=32` (`--max-num-seqs`): vLLM batches up to 32 requests at once. Further requests wait in a queue, so under heavy load their time to first token includes the wait.
-- **Tensor parallelism**, `SM_VLLM_TENSOR_PARALLEL_SIZE=4` (`--tensor-parallel-size`): vLLM splits every layer across four GPUs, so their memory adds up for the weights and the KV cache, and the GPUs exchange partial results at every layer.
-- **Expert parallelism**, `SM_VLLM_ENABLE_EXPERT_PARALLEL=true` (`--enable-expert-parallel`): the experts of the mixture-of-experts layers are distributed across the GPUs instead of each expert being split across all of them.
-- **GPU memory**, `SM_VLLM_GPU_MEMORY_UTILIZATION=0.92` (`--gpu-memory-utilization`): vLLM may use 92% of the memory of each GPU, about 88 GB of 96 GB, for the weights, the activations, and the KV cache. It sizes the KV cache to fill what is left after the weights.
-- **Tokens per step**, `SM_VLLM_MAX_NUM_BATCHED_TOKENS=4096` (`--max-num-batched-tokens`): each scheduler step processes at most 4,096 tokens, so a long prompt is prefilled in chunks alongside the requests that are already generating.
-- **Tool calling**, `SM_VLLM_TOOL_CALL_PARSER=deepseek_v41` (`--tool-call-parser`) and `SM_VLLM_ENABLE_AUTO_TOOL_CHOICE=true` (`--enable-auto-tool-choice`): when a request passes `tools`, the `deepseek_v41` parser turns the tool call the model writes into structured `tool_calls` in the response. Automatic tool choice lets the model decide on its own whether to call a tool, which is what the OpenAI default `tool_choice="auto"` asks for.
-- **Reasoning**, `SM_VLLM_REASONING_PARSER=deepseek_v41` (`--reasoning-parser`): the `deepseek_v41` parser moves the reasoning of the model out of the answer into the `reasoning` field of the message, so `content` holds only the final answer.
-- **Model revision**, `SM_VLLM_REVISION` (`--revision`): the weights come from commit [`1bae0e108899`](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017/tree/1bae0e1088993b9b82de08f59de5be5a34e42170), so later changes to the Hub repository don't change the deployment.
-- **Container**: the Hugging Face DLC `huggingface-vllm` with vLLM 0.34.0, pinned by image digest, so every deployment runs the same image.
+Check that your `ml.g7e.24xlarge for endpoint usage` quota in [Service Quotas](https://us-east-1.console.aws.amazon.com/servicequotas/home/services/sagemaker/quotas) is at least 1. The video input check failed with this recipe, see [How deployments are benchmarked](./methodology#validation).
 
 <details class="my-3 rounded-xl border border-gray-200 px-5 py-4 dark:border-gray-800">
-<summary class="cursor-pointer font-semibold text-gray-900 dark:text-white">All container settings</summary>
+<summary class="cursor-pointer font-semibold text-gray-900 dark:text-white">Engine settings</summary>
 
 Image `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e9563743fd763d2934c110191568cfe39` from account `763104351884`, inference AMI `al2023-ami-sagemaker-inference-gpu-4-1`, container startup health check timeout 3,600 seconds.
 
@@ -82,98 +55,13 @@ Image `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e9563743fd763d2934
 
 </details>
 
-## Validation
+## Guide
 
-This recipe was deployed on SageMaker AI on 27 Nov 2026 in `us-east-2` with vLLM 0.34.0 and passed the chat, streaming, tool calling, reasoning, and vision checks. It failed the video input check: the request with a short test video did not return a description of it, so don't rely on video input with this recipe. [How deployments are benchmarked](./methodology#validation) describes what each check sends.
+### Overview
 
-## Performance
+DeepSeek-V4.1-Flash-1017 is a minor update to [DeepSeek-V4.1-Flash](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash). DeepSeek reports gains in reasoning, coding, agentic and visual benchmarks, for example Terminal-Bench 4.0 from 31.2 to 42.3, together with shorter outputs and shorter task execution times ([model card](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017)).
 
-A single user receives about 79 tokens per second, and the first token arrives after 0.16 s. With 64 users at once, each user gets about 23 tokens per second while the instance generates 712 tokens per second in total. At $20.72 per hour that comes to $8.08 per million output tokens, as long as the endpoint stays this busy. The recipe runs at most 32 requests at once, so the others wait in the queue, which is why the first token takes 11.51 s at this load. One user alone costs $72.94 per million output tokens, so the endpoint is cheapest per token when many requests share it. Prompts of about 16,000 tokens wait 2.41 s for the first token with 4 requests at once.
-
-| Workload | Concurrent requests | Tokens/s per user | Time to first token | Total tokens/s | Cost per 1M output tokens |
-|---|---:|---:|---:|---:|---:|
-| One user | 1 | 79 | 0.16 s | 79 | $72.94 |
-| Long answers | 4 | 62 | 0.28 s | 247 | $23.32 |
-| Long prompts | 4 | 38 | 2.41 s | 90 | $63.94 |
-| 64 users | 64 | 23 | 11.51 s | 712 | $8.08 |
-| Shared prompt prefix | 32 | 26 | 0.50 s | 732 | $7.86 |
-| Real conversations | 256 | 20 | 70.85 s | 623 | $9.24 |
-
-The numbers were measured against the SageMaker endpoint, so they include the SageMaker front end and the network between the benchmark client and the AWS region. [How deployments are benchmarked](./methodology#benchmarks) describes each workload and how to read the metrics.
-
-## Use the endpoint
-
-The endpoint serves the OpenAI chat completions API on the SageMaker OpenAI-compatible route, so any OpenAI client works. The client authenticates with a short-lived token that `generate_token` from the SageMaker Python SDK signs with your AWS credentials. Requests name the model `deepseek-ai/DeepSeek-V4.1-Flash-1017`.
-
-The reasoning parser returns the reasoning of the model in `message.reasoning` and the final answer in `message.content`:
-
-```python
-from openai import OpenAI
-from sagemaker.core.token_generator import generate_token
-
-# AWS region and name of the endpoint
-region = "us-east-1"
-endpoint_name = "deepseek-v4-1-flash-1017-g7e-24xlarge"
-
-client = OpenAI(
-    base_url=f"https://runtime.sagemaker.{region}.amazonaws.com/endpoints/{endpoint_name}/openai/v1",
-    # the token is valid for up to 12 hours
-    api_key=generate_token(region=region),
-)
-
-response = client.chat.completions.create(
-    model="deepseek-ai/DeepSeek-V4.1-Flash-1017",
-    messages=[{"role": "user", "content": "How many prime numbers are there between 1 and 50?"}],
-)
-message = response.choices[0].message
-print(message.reasoning)  # the reasoning
-print(message.content)  # the final answer
-```
-
-To let the model call your functions, describe them in `tools`. The model decides whether to call one, and the call comes back in `message.tool_calls` with the function name and JSON arguments. Your code runs the function and sends the result back in a message with the `tool` role:
-
-```python
-tools = [{
-    "type": "function",
-    "function": {
-        "name": "get_weather",
-        "description": "Get the current weather in a city",
-        "parameters": {
-            "type": "object",
-            "properties": {"city": {"type": "string"}},
-            "required": ["city"],
-        },
-    },
-}]
-
-response = client.chat.completions.create(
-    model="deepseek-ai/DeepSeek-V4.1-Flash-1017",
-    messages=[{"role": "user", "content": "What is the weather in Paris?"}],
-    tools=tools,
-)
-print(response.choices[0].message.tool_calls)
-```
-
-The model also reads images. Put the image in the message content next to the text. Sending it as a base64 data URL keeps the image inside the request, so the endpoint does not need to download it:
-
-```python
-import base64
-
-with open("photo.jpg", "rb") as f:
-    image = base64.b64encode(f.read()).decode()
-
-response = client.chat.completions.create(
-    model="deepseek-ai/DeepSeek-V4.1-Flash-1017",
-    messages=[{
-        "role": "user",
-        "content": [
-            {"type": "image_url", "image_url": {"url": f"data:image/jpeg;base64,{image}"}},
-            {"type": "text", "text": "Describe this image."},
-        ],
-    }],
-)
-print(response.choices[0].message.content)
-```
+The model is a multimodal Mixture-of-Experts that takes images and text and writes text. DeepSeek counts 552B backbone parameters plus 196B parameters of Engram, a conditional memory module that looks up embeddings by the n-grams of the input. Its 40 layers are split into a 20-layer causal encoder and a 20-layer decoder whose global KV is projected from the encoder output, so the model activates 8B parameters per token during prefill and 16B during decode. Every layer combines a 128-token sliding window with compressed sparse attention over the rest of the context, which reaches one million tokens ([technical report](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/DeepSeek_V41_Tech_Report.pdf), [config.json](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017/blob/main/config.json)). Each token is routed to 6 of 384 experts plus one shared expert, and the checkpoint stores the experts in FP4 and the other quantized weights in FP8.
 
 ### Usage notes
 
@@ -198,18 +86,45 @@ To keep thinking on at a moderate effort, pass `extra_body={"chat_template_kwarg
 
 The release has no Jinja chat template. DeepSeek documents its prompt format in the [`encoding`](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017/blob/main/encoding/README.md) reference implementation, and this recipe's engine builds prompts in that format for you. The model writes tool calls as DSML tag blocks, which the endpoint returns as standard `tool_calls`; when tools are declared, the encoding keeps the reasoning of every earlier turn in the prompt. Images go in as `image_url` content parts.
 
-## Clean up
+## Results
 
-An endpoint is billed for every hour it runs, even without traffic. Delete the stack when you are done, from the CloudFormation console or with the command below. Deleting the stack deletes the endpoint, the endpoint configuration, the model, and the role it created. If you changed the stack name when deploying, use that name instead:
+One user gets about 79 tokens per second, with the first token after 0.16 s. With 64 users at once the instance generates 712 tokens per second, about $8.08 per 1M output tokens. [How deployments are benchmarked](./methodology#benchmarks) has all the workloads.
 
-```bash
-aws cloudformation delete-stack --region us-east-1 --stack-name deepseek-v4-1-flash-1017-g7e-24xlarge
+## Send a request
+
+The endpoint serves the OpenAI chat completions API, and `generate_token` signs a short-lived token with your AWS credentials:
+
+```python
+from openai import OpenAI
+from sagemaker.core.token_generator import generate_token
+
+region = "us-east-1"
+endpoint_name = "deepseek-v4-1-flash-1017-g7e-24xlarge"
+client = OpenAI(
+    base_url=f"https://runtime.sagemaker.{region}.amazonaws.com/endpoints/{endpoint_name}/openai/v1",
+    api_key=generate_token(region=region),  # valid for up to 12 hours
+)
+
+response = client.chat.completions.create(
+    model="deepseek-ai/DeepSeek-V4.1-Flash-1017",
+    messages=[{"role": "user", "content": "Explain what a hash table is in two sentences."}],
+)
+message = response.choices[0].message
+print(message.reasoning)  # the reasoning
+print(message.content)  # the answer
 ```
 
-## References
+To work with the endpoint from a coding agent, launch [Pi](https://pi.dev/) or [OpenCode](https://opencode.ai/) against it from your project directory. [Use AWS-hosted models with agent harnesses](../agents/agent-harnesses) covers the other harnesses.
 
-- [deepseek-ai/DeepSeek-V4.1-Flash-1017](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017): the model card on the Hugging Face Hub
-- [DeepSeek](https://huggingface.co/deepseek-ai): the publisher on the Hugging Face Hub
-- License: the model is released under the [MIT](https://opensource.org/license/mit) license
-- [Hugging Face Deep Learning Containers](../get-started/dlcs): the containers that serve the recipes
-- [How deployments are benchmarked](./methodology): how recipes are validated and benchmarked
+```bash
+hf aws pi deepseek-v4-1-flash-1017-g7e-24xlarge --region us-east-1
+hf aws opencode deepseek-v4-1-flash-1017-g7e-24xlarge --region us-east-1
+```
+
+## Clean up
+
+```bash
+hf aws deployments delete deepseek-v4-1-flash-1017-g7e-24xlarge --yes --wait --region us-east-1
+```
+
+If you deployed from the AWS console, delete the `deepseek-v4-1-flash-1017-g7e-24xlarge` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) instead.
