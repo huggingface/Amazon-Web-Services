@@ -11,7 +11,8 @@ Only recipes that pass `exclusion_reason` are published. Writes the catalog to
 source/recipes/index.md, one page per model to source/recipes/<model-slug>.md, and the
 navigation entries in source/_toctree.yml. A model page includes the optional hand-written
 guide recipes/guides/<model-slug>.md: its `### Overview` section follows the introduction and
-its `### Usage notes` section follows the client examples.
+its `### Usage notes` section follows the client examples. Models in SLIM_PILOT get the short
+page from `slim_model_page` instead, with the guide in a `## Guide` section after Deploy.
 """
 
 from __future__ import annotations
@@ -136,6 +137,7 @@ LOGO_STYLE = 'style="background-color: #fff"'
 LOGO_CLASS = "shrink-0 rounded-md border border-gray-200 object-contain p-0.5 dark:border-gray-700"
 LINK_CLASS = "font-semibold text-orange-600 no-underline! dark:text-orange-300"
 FORBIDDEN = ("\u2014", "\u00b7")
+SLIM_PILOT = {"JetBrains/Mellum2-12B-A2.5B-Thinking"}
 
 CATALOG_SCRIPT = " ".join(
     """
@@ -876,28 +878,20 @@ def container_bullet(recipe: dict) -> str:
     return f"- **Container**: the Hugging Face DLC `{image['repository']}` with {engine_label(recipe)}, {pinned}."
 
 
-def settings_lines(recipe: dict, model: dict) -> list[str]:
+def settings_table(recipe: dict, summary: str) -> list[str]:
     engine = ENGINES.get(recipe["engine"]["name"])
     env = recipe["deployment"]["environment"]
     if engine:
-        lines = [*engine["settings"](recipe, model), container_bullet(recipe)]
         header, divider = f"| Environment variable | {ENGINE_NAMES[recipe['engine']['name']]} flag | Value |", "|---|---|---|"
         flag = engine["flag"]
         rows = [f"| `{key}` | {'`' + flag(key) + '`' if key.startswith('SM_') else ''} | `{value}` |" for key, value in sorted(env.items())]
     else:
-        lines = [
-            f"The recipe configures {engine_label(recipe)} through the environment variables on the container listed below.",
-            "",
-            container_bullet(recipe),
-        ]
         header, divider = "| Environment variable | Value |", "|---|---|"
         rows = [f"| `{key}` | `{value}` |" for key, value in sorted(env.items())]
     deployment = recipe["deployment"]
     return [
-        *lines,
-        "",
         f'<details class="{DETAILS_CLASS}">',
-        f'<summary class="{SUMMARY_CLASS}">All container settings</summary>',
+        f'<summary class="{SUMMARY_CLASS}">{summary}</summary>',
         "",
         f"Image `{image_reference(recipe)}` from account `{recipe['image']['registry_account']}`, inference AMI "
         f"`{deployment['inference_ami_version']}`, container startup health check timeout "
@@ -909,6 +903,19 @@ def settings_lines(recipe: dict, model: dict) -> list[str]:
         "",
         "</details>",
     ]
+
+
+def settings_lines(recipe: dict, model: dict) -> list[str]:
+    engine = ENGINES.get(recipe["engine"]["name"])
+    if engine:
+        lines = [*engine["settings"](recipe, model), container_bullet(recipe)]
+    else:
+        lines = [
+            f"The recipe configures {engine_label(recipe)} through the environment variables on the container listed below.",
+            "",
+            container_bullet(recipe),
+        ]
+    return [*lines, "", *settings_table(recipe, "All container settings")]
 
 
 def hardware_lines(recipe: dict, info: dict, model: dict) -> list[str]:
@@ -1240,19 +1247,6 @@ def model_page(model_id: str, recipes: list[dict], info: dict, model: dict) -> s
     def deploy(recipe: dict) -> list[str]:
         return [*(console_block(recipe) + [""] if recipe["template_url"] else []), *cli_block(recipe, info["gated"])]
 
-    def cleanup(recipe: dict) -> list[str]:
-        name = endpoint_name(recipe)
-        if recipe["template_url"]:
-            commands = [f"aws cloudformation delete-stack --region {DEFAULT_REGION} --stack-name {name}"]
-        else:
-            commands = [
-                f"aws sagemaker delete-endpoint --region {DEFAULT_REGION} --endpoint-name {name}",
-                f"aws sagemaker wait endpoint-deleted --region {DEFAULT_REGION} --endpoint-name {name}",
-                f"aws sagemaker delete-endpoint-config --region {DEFAULT_REGION} --endpoint-config-name {name}",
-                f"aws sagemaker delete-model --region {DEFAULT_REGION} --model-name {name}",
-            ]
-        return ["```bash", *commands, "```"]
-
     openai = all(recipe["engine"]["name"] in OPENAI_ENGINES for recipe in recipes)
     served = recipes[0]["deployment"]["environment"].get("SM_VLLM_SERVED_MODEL_NAME", model_id)
     if openai:
@@ -1321,13 +1315,171 @@ def model_page(model_id: str, recipes: list[dict], info: dict, model: dict) -> s
         "configuration, the model, and the role it created. If you changed the stack name when deploying, use that name "
         "instead:",
         "",
-        *instance_tabs(recipes, cleanup),
+        *instance_tabs(recipes, cleanup_block),
         "",
         "## References",
         "",
         *references(model_id, info, model),
         "",
     ]
+    return "\n".join(lines)
+
+
+def cleanup_block(recipe: dict) -> list[str]:
+    name = endpoint_name(recipe)
+    if recipe["template_url"]:
+        commands = [f"aws cloudformation delete-stack --region {DEFAULT_REGION} --stack-name {name}"]
+    else:
+        commands = [
+            f"aws sagemaker delete-endpoint --region {DEFAULT_REGION} --endpoint-name {name}",
+            f"aws sagemaker wait endpoint-deleted --region {DEFAULT_REGION} --endpoint-name {name}",
+            f"aws sagemaker delete-endpoint-config --region {DEFAULT_REGION} --endpoint-config-name {name}",
+            f"aws sagemaker delete-model --region {DEFAULT_REGION} --model-name {name}",
+        ]
+    return ["```bash", *commands, "```"]
+
+
+def slim_introduction(model_id: str, info: dict, model: dict) -> str:
+    link = f"[{model_id}]({HUB}/{model_id})"
+    description = (model["description"] or "").strip().rstrip(".")
+    license = license_phrase(model_id, info)
+    released = f", released under {license}" if license else ""
+    article = noun_phrase_article(description)
+    if re.match(r"(A|An|The) ", description):
+        return f"{link} is {description[0].lower()}{description[1:]}{released}."
+    if article:
+        first, rest = description.split(" ", 1)
+        first = first.lower() if first.isalpha() and first[1:].islower() else first
+        return f"{link} is {article} {first} {rest}{released}."
+    if description:
+        return f"{description} ({link}{released})."
+    return f"{link} is a model from [{info['org_name']}]({HUB}/{info['org']}){released}."
+
+
+def slim_deploy(recipe: dict, gated: bool) -> list[str]:
+    instance = recipe["instance"]
+    facts = [f"**{instance_label(recipe)}**"]
+    if instance["price_per_hour_usd"] is not None:
+        facts.append(f"{usd(instance['price_per_hour_usd'])} per hour")
+    if recipe["context_length"]:
+        facts.append(f"{recipe['context_length']:,} tokens of context")
+    facts.append(f"{engine_label(recipe)} in the Hugging Face DLC")
+    quotas = f"https://{DEFAULT_REGION}.console.aws.amazon.com/servicequotas/home/services/sagemaker/quotas"
+    notes = [f"Check that your `{instance['type']} for endpoint usage` quota in [Service Quotas]({quotas}) is at least 1."]
+    failed = [FAILED_CHECKS.get(check, check.replace("-", " ")) for check in recipe["failed_checks"] if check not in IGNORED_CHECKS]
+    if failed:
+        notes.append(
+            f"The {join(failed)} {'check' if len(failed) == 1 else 'checks'} failed with this recipe, see "
+            "[How deployments are benchmarked](./methodology#validation)."
+        )
+    return [
+        ", ".join(facts) + ".",
+        "",
+        *(console_block(recipe) + [""] if recipe["template_url"] else []),
+        *cli_block(recipe, gated),
+        "",
+        " ".join(notes),
+        "",
+        *settings_table(recipe, "Engine settings"),
+    ]
+
+
+def slim_results(recipe: dict) -> list[str]:
+    metrics = {m["suite"]: m for m in recipe["metrics"]}
+    single, busy = metrics.get("single-request"), metrics.get("concurrency")
+    sentences = []
+    if single and per_user(single) and single["median_ttft_ms"] is not None:
+        sentences.append(
+            f"One user gets about {per_user(single):,.0f} tokens per second, with the first token after "
+            f"{single['median_ttft_ms'] / 1000:,.2f} s."
+        )
+    if busy and busy["output_throughput"] and busy["cost_per_million_output_tokens_usd"]:
+        sentences.append(
+            f"With {busy['concurrency']} users at once the instance generates {busy['output_throughput']:,.0f} tokens "
+            f"per second, about {usd(busy['cost_per_million_output_tokens_usd'])} per 1M output tokens."
+        )
+    if not sentences:
+        return ["This recipe has no benchmark results yet."]
+    return [" ".join(sentences) + " [How deployments are benchmarked](./methodology#benchmarks) has all the workloads."]
+
+
+def slim_usage(recipe: dict) -> list[str]:
+    served = recipe["deployment"]["environment"].get("SM_VLLM_SERVED_MODEL_NAME", recipe["model_id"])
+    reasoning_field = ENGINES.get(recipe["engine"]["name"], {}).get("reasoning_field")
+    reasoning = reasoning_field and recipe["checks"]["reasoning"] is True and "reasoning" not in recipe["failed_checks"]
+    output = (
+        ["message = response.choices[0].message", f"print(message.{reasoning_field})  # the reasoning", "print(message.content)  # the answer"]
+        if reasoning
+        else ["print(response.choices[0].message.content)"]
+    )
+    return [
+        "```python",
+        "from openai import OpenAI",
+        "from sagemaker.core.token_generator import generate_token",
+        "",
+        f'region = "{DEFAULT_REGION}"',
+        f'endpoint_name = "{endpoint_name(recipe)}"',
+        "client = OpenAI(",
+        '    base_url=f"https://runtime.sagemaker.{region}.amazonaws.com/endpoints/{endpoint_name}/openai/v1",',
+        "    api_key=generate_token(region=region),  # valid for up to 12 hours",
+        ")",
+        "",
+        "response = client.chat.completions.create(",
+        f'    model="{served}",',
+        '    messages=[{"role": "user", "content": "Explain what a hash table is in two sentences."}],',
+        ")",
+        *output,
+        "```",
+    ]
+
+
+def slim_model_page(model_id: str, recipes: list[dict], info: dict, model: dict, guide: dict[str, str]) -> str:
+    header = (
+        '<div class="not-prose my-4 flex items-center gap-3">'
+        f"{logo(info, 'size-12')}"
+        '<div class="flex flex-col gap-2">'
+        f'<span class="text-base text-gray-700 dark:text-gray-300">{esc(info["org_name"])}</span>'
+        f'<span class="flex flex-wrap gap-1.5 text-xs">{chips(recipes, None)}</span></div></div>'
+    )
+    lines = [
+        f"# Deploy {model_id} on Amazon SageMaker AI",
+        "",
+        GENERATED_NOTE,
+        "",
+        header,
+        "",
+        slim_introduction(model_id, info, model),
+        "",
+        "## Deploy",
+        "",
+    ]
+    if info["gated"]:
+        lines += [
+            f"The model is gated: accept its terms on the [model page]({HUB}/{model_id}), then pass an "
+            f"[access token]({HUB}/settings/tokens) as the **HuggingFaceToken** parameter, or export it as `HF_TOKEN` "
+            "before the AWS CLI command.",
+            "",
+        ]
+    lines += [*instance_tabs(recipes, lambda recipe: slim_deploy(recipe, info["gated"])), ""]
+    if guide:
+        lines += ["## Guide", ""]
+        for name in GUIDE_SECTIONS:
+            if name in guide:
+                lines += [f"### {name}", "", guide[name], ""]
+    lines += ["## Results", "", *instance_tabs(recipes, slim_results), "", "## Send a request", ""]
+    if all(recipe["engine"]["name"] in OPENAI_ENGINES for recipe in recipes):
+        lines += [
+            "The endpoint serves the OpenAI chat completions API, and `generate_token` signs a short-lived token with "
+            "your AWS credentials:",
+            "",
+            *instance_tabs(recipes, slim_usage),
+        ]
+    else:
+        lines.append(
+            "Send requests with the SageMaker runtime `invoke_endpoint` API, as shown in "
+            "[Deploy a model](./deploy-a-recipe#invoke-the-endpoint)."
+        )
+    lines += ["", "## Clean up", "", *instance_tabs(recipes, cleanup_block), ""]
     return "\n".join(lines)
 
 
@@ -1365,7 +1517,14 @@ def main() -> None:
             raise SystemExit(f"{snapshot.name} has no entry for: {', '.join(missing)}")
     print(f"published {len(models)} models")
 
-    pages = {PAGES_DIR / f"{slug(model_id)}.md": model_page(model_id, recipes, infos[model_id], metadata[model_id]) for model_id, recipes in models.items()}
+    pages = {
+        PAGES_DIR / f"{slug(model_id)}.md": (
+            slim_model_page(model_id, recipes, infos[model_id], metadata[model_id], load_guide(model_id))
+            if model_id in SLIM_PILOT
+            else model_page(model_id, recipes, infos[model_id], metadata[model_id])
+        )
+        for model_id, recipes in models.items()
+    }
     pages[INDEX] = index_page(models, infos, metadata)
     for path, content in pages.items():
         if any(character in content for character in FORBIDDEN):
