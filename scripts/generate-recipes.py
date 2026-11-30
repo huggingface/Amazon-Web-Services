@@ -882,7 +882,8 @@ def settings_lines(recipe: dict, model: dict) -> list[str]:
     if engine:
         lines = [*engine["settings"](recipe, model), container_bullet(recipe)]
         header, divider = f"| Environment variable | {ENGINE_NAMES[recipe['engine']['name']]} flag | Value |", "|---|---|---|"
-        rows = [f"| `{key}` | {f'`{engine['flag'](key)}`' if key.startswith('SM_') else ''} | `{value}` |" for key, value in sorted(env.items())]
+        flag = engine["flag"]
+        rows = [f"| `{key}` | {'`' + flag(key) + '`' if key.startswith('SM_') else ''} | `{value}` |" for key, value in sorted(env.items())]
     else:
         lines = [
             f"The recipe configures {engine_label(recipe)} through the environment variables on the container listed below.",
