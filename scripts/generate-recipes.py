@@ -457,55 +457,31 @@ def instance_label(recipe: dict) -> str:
 def card(model_id: str, recipes: list[dict], info: dict, model: dict) -> str:
     default = recipes[0]
     if len(recipes) == 1:
-        footer = [f"{usd(default['instance']['price_per_hour_usd'])}/h"]
+        footer = [instance_label(default), f"{usd(default['instance']['price_per_hour_usd'])}/h"]
     else:
         footer = [f"from {usd(min(r['instance']['price_per_hour_usd'] for r in recipes))}/h", f"{len(recipes)} instances"]
     if info["gated"]:
         footer.append("gated")
-    context = default["context_length"] or model["context"]
-    details = [
-        ("Instance", instance_label(default)),
-        ("Context", f"{context:,} tokens" if context else NA),
-        ("On the Hub since", month(info["created"]) or NA),
-    ]
     data = {"search": f"{model_id.lower()} {info['org_name'].lower()} {model['description'].lower()}", "lab": info["org"]}
     attributes = " ".join(f'data-{key}="{esc(value)}"' for key, value in data.items())
-    deploy = (
-        f'<a class="btn h-8 no-underline!" target="_blank" rel="noopener" href="{esc(console_url(default, DEFAULT_REGION))}">'
-        "Deploy on SageMaker ↗</a>"
-        if default["template_url"]
-        else ""
-    )
-    rows = "".join(
-        f'<dt class="text-gray-500 dark:text-gray-400">{esc(label)}</dt><dd class="col-span-2 text-gray-900 dark:text-gray-100">{esc(value)}</dd>'
-        for label, value in details
-    )
     return (
         f"<div {attributes}>"
-        '<details class="group details-reset rounded-xl border border-gray-200 shadow-sm transition '
-        'hover:border-gray-300 dark:border-gray-800 dark:hover:border-gray-700">'
-        '<summary class="flex min-h-44 cursor-pointer select-none flex-col gap-2 p-4">'
+        f'<a href="{{base}}{slug(model_id)}" class="flex h-full flex-col gap-2 rounded-xl border border-gray-200 p-4 shadow-sm '
+        'no-underline! transition hover:border-gray-400 dark:border-gray-800 dark:hover:border-gray-600">'
         '<span class="flex items-center gap-2">'
         f"{logo(info, 'size-8')}"
         f'<span class="min-w-0 flex-1 truncate text-sm text-gray-500 dark:text-gray-400">{esc(info["org_name"])}</span>'
-        '<span class="shrink-0 text-gray-400 transition-transform group-open:rotate-180" aria-hidden="true">▾</span>'
         "</span>"
         f'<span class="line-clamp-2 break-all text-lg font-semibold leading-snug text-gray-900 dark:text-white" title="{esc(model_id)}">{esc(model_id.split("/", 1)[1])}</span>'
         f'<span class="line-clamp-2 text-sm text-gray-600 dark:text-gray-400">{esc(model["description"])}</span>'
         f'<span class="flex flex-wrap gap-1.5 text-xs">{chips(recipes, model["parameters"])}</span>'
-        f'<span class="mt-auto truncate text-sm text-gray-500 dark:text-gray-400">{esc(", ".join(footer))}</span>'
-        "</summary>"
-        '<div class="border-t border-gray-200 px-4 py-3 text-sm dark:border-gray-800">'
-        f'<dl class="grid grid-cols-3 gap-x-4 gap-y-1">{rows}</dl>'
-        '<div class="mt-3 flex flex-wrap items-center gap-4">'
-        f"{deploy}"
-        f'<a class="{LINK_CLASS}" href="{{base}}{slug(model_id)}">All details →</a>'
-        "</div></div></details></div>"
+        f'<span class="mt-auto truncate pt-1 text-sm text-gray-500 dark:text-gray-400">{esc(", ".join(footer))}</span>'
+        "</a></div>"
     )
 
 
 def card_grid(cards: list[str], base: str, extra: str = "") -> str:
-    return f'<div {extra}class="mt-4 grid grid-cols-1 items-start gap-3 sm:grid-cols-2 lg:grid-cols-3">{"".join(cards).replace("{base}", base)}</div>'
+    return f'<div {extra}class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">{"".join(cards).replace("{base}", base)}</div>'
 
 
 def catalog(models: dict[str, list[dict]], infos: dict[str, dict], metadata: dict[str, dict]) -> list[str]:
