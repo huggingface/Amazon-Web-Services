@@ -16,6 +16,8 @@ Deploy a model from the [catalog](./index) as an Amazon SageMaker AI real-time e
 
 ## Create the endpoint
 
+<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+
 <hfoptions id="deploy">
 <hfoption id="AWS console">
 
@@ -54,6 +56,8 @@ The command waits until the endpoint is ready to serve requests.
 
 </hfoption>
 </hfoptions>
+
+</div>
 
 If you use AWS multi-session sign-in and the deploy button takes you back to sign-in, copy the template URL from the model page. In CloudFormation, choose **Create stack** > **With new resources (standard)**, select **Amazon S3 URL**, and paste it.
 
