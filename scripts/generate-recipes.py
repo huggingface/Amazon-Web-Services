@@ -625,22 +625,9 @@ def configuration_selectors(recipes: list[dict]) -> list[str]:
     )
     scenario_options = []
     for recipe in recipes:
-        label = recipe["scenario"]["label"]
-        alternatives = [
-            other for other in recipes
-            if other["instance"]["type"] == recipe["instance"]["type"] and other["scenario"]["label"] == label
-        ]
-        if len(alternatives) > 1:
-            details = [engine_label(recipe)]
-            if recipe["context_length"]:
-                details.append(f"{recipe['context_length']:,} token context")
-            environments = [other["deployment"]["environment"] for other in alternatives]
-            for key in sorted({key for environment in environments for key in environment}):
-                if len({json.dumps(environment.get(key), sort_keys=True) for environment in environments}) > 1:
-                    flag = vllm_flag(key) if key.startswith("SM_VLLM_") else key
-                    details.append(f"{flag}={recipe['deployment']['environment'].get(key, 'not set')}")
-            details.append(f"configuration {alternatives.index(recipe) + 1}")
-            label = f"{label} ({'; '.join(details)})"
+        details = [f"{engine_label(recipe)} DLC"]
+        details.append(f"{recipe['context_length']:,} tokens" if recipe["context_length"] else "context not recorded")
+        label = f"{recipe['scenario']['label']} ({', '.join(details)})"
         scenario_options.append(
             f'<option value="{esc(recipe["recipe_name"])}" data-instance="{esc(recipe["instance"]["type"])}" '
             f'data-scenario="{esc(recipe["scenario"]["id"])}" data-scenario-label="{esc(recipe["scenario"]["label"])}">{esc(label)}</option>'
@@ -824,7 +811,7 @@ def slim_deploy(recipe: dict, gated: bool) -> list[str]:
         "",
         " ".join(notes),
         "",
-        *settings_table(recipe, "Engine settings"),
+        *settings_table(recipe, "Configuration details"),
     ]
 
 

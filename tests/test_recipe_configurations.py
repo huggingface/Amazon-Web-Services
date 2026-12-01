@@ -37,6 +37,18 @@ def configurations():
 
 
 class ConfigurationTests(unittest.TestCase):
+    def test_selector_labels_exclude_internal_environment_settings(self):
+        rows = configurations()
+        other = copy.deepcopy(rows[0])
+        other["recipe_name"] = "balanced-alternative"
+        other["deployment"]["environment"]["PYTORCH_CUDA_ALLOC_CONF"] = "expandable_segments:True"
+        rows.append(other)
+        selectors = "".join(GENERATOR["configuration_selectors"](rows))
+        self.assertIn("Balanced (vLLM 0.34 DLC, 32,768 tokens)", selectors)
+        self.assertNotIn("PYTORCH_CUDA_ALLOC_CONF", selectors)
+        self.assertNotIn("expandable_segments", selectors)
+        self.assertIn("PYTORCH_CUDA_ALLOC_CONF", "".join(GENERATOR["settings_table"](other, "Configuration details")))
+
     def test_deploy_inspection_and_creation_use_exact_variant(self):
         for row in configurations():
             with self.subTest(recipe=row["recipe_name"]):
