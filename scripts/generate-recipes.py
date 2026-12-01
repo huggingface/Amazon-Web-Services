@@ -423,9 +423,35 @@ def modality(pipeline_tag: str | None) -> tuple[str, str]:
     return modalities.get(pipeline_tag, ("Modality unknown", "Input and output modalities are not specified"))
 
 
+def modality_badges(text: str, label: str) -> str:
+    if text == "Modality unknown":
+        return f'<span class="text-sm text-gray-500 dark:text-gray-400">{esc(text)}</span>'
+    icons = {
+        "T": ("Text", "bg-blue-50 text-blue-600 ring-blue-100", '<span class="text-xs font-serif font-semibold leading-none">T</span>'),
+        "I": ("Image", "bg-green-50 text-green-600 ring-green-100", '<rect x="3" y="4" width="18" height="16" rx="2"></rect><circle cx="8.5" cy="9.5" r="1.5"></circle><path d="m4 18 5-5 3.5 3.5L16 13l4 4"></path>'),
+        "V": ("Video", "bg-purple-50 text-purple-600 ring-purple-100", '<rect x="3" y="5" width="13" height="14" rx="2"></rect><path d="m16 10 5-3v10l-5-3"></path>'),
+        "A": ("Audio", "bg-orange-50 text-orange-600 ring-orange-100", '<rect x="9" y="2" width="6" height="12" rx="3"></rect><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8"></path>'),
+    }
+    badges = []
+    for symbol in text:
+        if symbol in " +":
+            continue
+        if symbol == "→":
+            badges.append('<span class="mx-1 text-gray-500 dark:text-gray-400">→</span>')
+            continue
+        title, color, icon = icons[symbol]
+        if symbol != "T":
+            icon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="h-3 w-3">' + icon + "</svg>"
+        badges.append(
+            f'<span title="{title}" class="inline-flex h-5 w-5 items-center justify-center rounded ring-1 '
+            f'dark:bg-gray-800 dark:ring-gray-700 {color}">{icon}</span>'
+        )
+    return f'<span role="img" aria-label="{esc(label)}" title="{esc(label)}" class="inline-flex items-center gap-1">{"".join(badges)}</span>'
+
+
 def card(model_id: str, recipes: list[dict], info: dict, model: dict) -> str:
     cheapest = min(recipes, key=lambda recipe: (recipe["instance"]["price_per_hour_usd"], recipe["instance"]["type"], recipe["id"]))
-    price = f"{'from ' if len(recipes) > 1 else ''}{usd(cheapest['instance']['price_per_hour_usd'])}/h"
+    price = f"{usd(cheapest['instance']['price_per_hour_usd'])}/h"
     modality_text, modality_label = modality(info["pipeline_tag"])
     gated = (
         '<svg role="img" aria-label="Gated model: request access on the Hub" '
@@ -446,8 +472,9 @@ def card(model_id: str, recipes: list[dict], info: dict, model: dict) -> str:
         f'<span class="min-w-0 flex-1 truncate text-sm text-gray-500 dark:text-gray-400">{esc(info["org_name"])}</span>'
         f"{gated}</span>"
         f'<span class="line-clamp-2 break-all text-lg font-semibold leading-snug text-gray-900 dark:text-white" title="{esc(model_id)}">{esc(model_id.split("/", 1)[1])}</span>'
-        f'<span role="img" aria-label="{esc(modality_label)}" title="{esc(modality_label)}" class="text-sm text-gray-500 dark:text-gray-400">{esc(modality_text)}</span>'
+        f'{modality_badges(modality_text, modality_label)}'
         '<span class="mt-auto flex flex-col gap-1 pt-2">'
+        '<span class="text-xs text-gray-500 dark:text-gray-400">Starting from</span>'
         f'<span class="text-xl font-semibold text-gray-900 dark:text-white">{esc(price)}</span>'
         f'<span class="text-sm text-gray-500 dark:text-gray-400">{esc(instance_label(cheapest))}</span>'
         "</span>"
@@ -943,12 +970,17 @@ def main() -> None:
 
     toctree = TOCTREE.read_text()
     navigation = [
-        line
-        for model_id in trending_models(models, infos)
-        for line in (
-            f"    - local: recipes/{slug(model_id)}",
-            f"      title: {json.dumps(model_id.split('/', 1)[1])}",
-        )
+        "    - title: Trending models",
+        "      isExpanded: true",
+        "      sections:",
+        *[
+            line
+            for model_id in trending_models(models, infos)
+            for line in (
+                f"        - local: recipes/{slug(model_id)}",
+                f"          title: {json.dumps(model_id.split('/', 1)[1])}",
+            )
+        ],
     ]
     write_if_changed(TOCTREE, replace_between(toctree, TOC_START, TOC_END, navigation, TOCTREE))
 
