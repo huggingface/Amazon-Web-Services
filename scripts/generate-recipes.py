@@ -799,7 +799,7 @@ def slim_deploy(recipe: dict, gated: bool) -> list[str]:
         "",
         '<div class="mt-4 flex flex-col items-start gap-2">'
         f'<a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" '
-        f'style="background:#1a1f1b;color:#f0f2ef;border:1px solid #424943" target="_blank" rel="noopener" '
+        f'style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" '
         f'href="{esc(console_url(recipe, DEFAULT_REGION))}">Deploy on SageMaker ↗</a>'
         '<span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, '
         'with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> '

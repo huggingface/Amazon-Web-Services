@@ -6,13 +6,22 @@ import html
 import math
 
 
-_FONT = "ui-monospace,SFMono-Regular,Menlo,monospace"
 _THEME = (
-    "--fg:#f0f2ef;--muted:#adb5ae;--border:#424943;--surface:#141815;--plot:#0e100f;"
-    "--raised:#1a1f1b;--c1:#80bff0;--c2:#b39adc;--c3:#ff9a93;--c4:#70cc8a;"
-    "--c5:#d5b866;--c6:#8aa0b2;"
-    f"font-family:{_FONT};font-size:13px;line-height:1.45;color:var(--fg);"
-    "background:var(--surface);border:1px solid var(--border);border-radius:6px;margin:20px 0;"
+    "--fg:light-dark(var(--color-gray-900),var(--color-gray-100));"
+    "--muted:light-dark(var(--color-gray-600),var(--color-gray-400));"
+    "--border:light-dark(var(--color-gray-200),var(--color-gray-700));"
+    "--surface:light-dark(var(--color-white,white),var(--color-gray-900));"
+    "--plot:light-dark(var(--color-gray-50),color-mix(in srgb,var(--color-gray-900) 30%,transparent));"
+    "--raised:light-dark(var(--color-white,white),var(--color-gray-900));"
+    "--c1:light-dark(var(--color-blue-600),var(--color-blue-400));"
+    "--c2:light-dark(var(--color-violet-600),var(--color-violet-400));"
+    "--c3:light-dark(var(--color-orange-600),var(--color-orange-400));"
+    "--c4:light-dark(var(--color-emerald-600),var(--color-emerald-400));"
+    "--c5:light-dark(var(--color-pink-600),var(--color-pink-400));"
+    "--c6:light-dark(var(--color-cyan-600),var(--color-cyan-400));"
+    "--action:var(--color-blue-600);--action-ink:var(--color-white,white);"
+    "font-family:inherit;font-size:14px;line-height:1.5;color:var(--fg);"
+    "background:transparent;border:1px solid var(--border);border-radius:8px;margin:20px 0;"
 )
 _WORKLOADS = {
     "concurrency": "Concurrent requests", "single-request": "Single request",
@@ -97,7 +106,7 @@ const label = point.querySelector('[data-point-label]');
 label.setAttribute('x', x > width / 2 ? Math.min(right, x + 12) : Math.max(left, x - 12));
 label.setAttribute('text-anchor', x > width / 2 ? 'end' : 'start');
 label.setAttribute('y', y < top + 44 ? y + Number(point.dataset.radius) + 22 : y - Number(point.dataset.radius) - 12);
-label.setAttribute('font-size', width < 440 ? '11' : '12');
+label.setAttribute('font-size', width < 440 ? '12' : '13');
 }
 }
 };
@@ -250,20 +259,20 @@ def _svg(points: list[dict], suite: str, max_price: float, colors: dict[str, str
         f'<svg data-performance-chart data-xmax="{xmax}" data-ymax="{ymax}" xmlns="http://www.w3.org/2000/svg" '
         f'viewBox="0 0 720 320" role="group" aria-label="{esc(suite)}: output throughput and median time to first token" '
         'style="display:block;width:100%;height:320px;overflow:visible" fill="var(--fg)">',
-        '<text x="58" y="18" font-size="12" fill="var(--muted)">First token (s), faster ↑</text>',
+        '<text x="58" y="18" font-size="13" fill="var(--muted)">First token (s), faster ↑</text>',
     ]
     for tick in range(5):
         ratio = tick / 4
         x, y = left + width * ratio, top + height * ratio
         lines += [
             f'<g data-x-tick="{ratio}"><line x1="{x}" x2="{x}" y1="{top}" y2="{top + height}" stroke="var(--border)" stroke-opacity="0.35" stroke-dasharray="2 5" />'
-            f'<text x="{x}" y="280" text-anchor="middle" font-size="12" fill="var(--muted)">{_fmt(xmax * ratio)}</text></g>',
+            f'<text x="{x}" y="280" text-anchor="middle" font-size="13" fill="var(--muted)">{_fmt(xmax * ratio)}</text></g>',
             f'<g data-y-tick="{ratio}"><line x1="{left}" x2="{left + width}" y1="{y}" y2="{y}" stroke="var(--border)" stroke-opacity="0.55" />'
-            f'<text x="46" y="{y + 4}" text-anchor="end" font-size="12" fill="var(--muted)">{_fmt(ymax * ratio)}</text></g>',
+            f'<text x="46" y="{y + 4}" text-anchor="end" font-size="13" fill="var(--muted)">{_fmt(ymax * ratio)}</text></g>',
         ]
     lines += [
         f'<path data-axis d="M {left} {top} V {top + height} H {left + width}" fill="none" stroke="var(--border)" />',
-        '<text data-x-label x="377" y="310" text-anchor="middle" font-size="12" fill="var(--muted)">Output tokens / second, higher is better →</text>',
+        '<text data-x-label x="377" y="310" text-anchor="middle" font-size="13" fill="var(--muted)">Output tokens / second, higher is better →</text>',
         '<g data-crosshair opacity="0" pointer-events="none" stroke="var(--fg)" stroke-dasharray="3 5">'
         '<line data-crosshair-horizontal x1="58" x2="58" y1="36" y2="36" />'
         '<line data-crosshair-vertical x1="58" x2="58" y1="36" y2="258" /></g>',
@@ -286,7 +295,7 @@ def _svg(points: list[dict], suite: str, max_price: float, colors: dict[str, str
             f'<circle data-bubble cx="{x}" cy="{y}" r="{radius:.6f}" fill="{color}" fill-opacity="0.65" stroke="{color}" stroke-width="2" />',
             f'<circle data-ring cx="{x}" cy="{y}" r="{radius + 5:.6f}" fill="none" stroke="var(--fg)" stroke-width="1.5" opacity="0" pointer-events="none" />',
             f'<circle cx="{x}" cy="{y}" r="{max(24, radius + 6)}" fill="transparent" />',
-            f'<text data-point-label x="{x}" y="{y - radius - 12}" text-anchor="middle" font-size="12" fill="var(--fg)" '
+            f'<text data-point-label x="{x}" y="{y - radius - 12}" text-anchor="middle" font-size="13" fill="var(--fg)" '
             f'stroke="var(--surface)" stroke-width="4" paint-order="stroke" opacity="0" pointer-events="none">{esc(point["label"])}</text>',
             "</g>",
         ]
@@ -301,20 +310,20 @@ def _inspector(point: dict) -> list[str]:
         ("price", "Instance price", f"${point['price']:,.2f}", "/hour"),
     ):
         cells.append(
-            '<div><dt style="font-size:11px;color:var(--muted);margin:0 0 5px">'
+            '<div><dt style="font-size:12px;color:var(--muted);margin:0 0 5px">'
             f'{title}</dt><dd style="margin:0;font-size:clamp(16px,3vw,20px);line-height:1.2;font-variant-numeric:tabular-nums">'
             f'<span data-detail="{field}">{esc(value)}</span>'
-            f'<span style="display:block;white-space:nowrap;font-size:11px;color:var(--muted);margin-top:4px">{unit}</span></dd></div>'
+            f'<span style="display:block;white-space:nowrap;font-size:12px;color:var(--muted);margin-top:4px">{unit}</span></dd></div>'
         )
     return [
         '<div data-inspector role="status" aria-live="polite" style="border-top:1px solid var(--border);padding:16px 20px">',
         '<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">',
-        '<div style="min-width:0"><div data-selection-status style="font-size:11px;color:var(--muted);margin-bottom:5px">Preview configuration</div>'
+        '<div style="min-width:0"><div data-selection-status style="font-size:12px;color:var(--muted);margin-bottom:5px">Preview configuration</div>'
         '<div style="display:flex;align-items:center;gap:8px">'
         '<span data-detail-swatch style="width:8px;height:8px;border-radius:2px;flex-shrink:0;background:var(--c1)"></span>'
         f'<span data-detail="label" style="font-weight:600;overflow-wrap:anywhere">{esc(point["label"])}</span></div></div>',
-        '<button type="button" data-use-configuration style="font:inherit;font-size:12px;font-weight:600;cursor:pointer;'
-        'background:var(--c1);color:var(--plot);border:1px solid transparent;border-radius:4px;padding:8px 12px">Use this configuration</button>',
+        '<button type="button" data-use-configuration style="font:inherit;font-size:13px;font-weight:600;cursor:pointer;'
+        'background:var(--action);color:var(--action-ink);border:1px solid transparent;border-radius:6px;padding:8px 12px">Use this configuration</button>',
         "</div>",
         f'<dl style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0 0">{"".join(cells)}</dl>',
         "</div>",
@@ -353,9 +362,9 @@ def performance_plot(recipes: list[dict]) -> list[str]:
         '<div style="padding:18px 20px 14px;display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap">',
         '<div><div style="font-size:16px;font-weight:600;letter-spacing:-0.02em">Performance</div>'
         '<div data-point-count style="font-size:12px;color:var(--muted);margin-top:4px">Measured configurations</div></div>',
-        '<label style="display:flex;flex-direction:column;gap:5px;font-size:11px;color:var(--muted)">Benchmark workload'
-        '<select name="performance-suite" style="font:inherit;font-size:12px;color:var(--fg);background:var(--raised);'
-        'color-scheme:dark;border:1px solid var(--border);border-radius:4px;padding:7px 10px;max-width:100%">',
+        '<label style="display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--muted)">Benchmark workload'
+        '<select name="performance-suite" style="font:inherit;font-size:13px;color:var(--fg);background:var(--raised);'
+        'border:1px solid var(--border);border-radius:6px;padding:7px 10px;max-width:100%">',
         *[f'<option value="{esc(suite)}">{esc(labels[suite])}</option>' for suite in ordered],
         "</select></label></div>",
         "",
@@ -379,11 +388,11 @@ def performance_plot(recipes: list[dict]) -> list[str]:
         f'background:{colors[scenario]}"></span>{esc(scenario)}</span>' for scenario in scenarios
     )
     lines += [
-        '<div style="padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--muted)">'
+        '<div style="padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted)">'
         f'<div style="display:flex;gap:14px;flex-wrap:wrap">{legend}</div>'
         '<span>Bubble area = hourly price (USD)</span></div>',
         *_inspector(first),
-        '<details style="border-top:1px solid var(--border);padding:12px 20px;font-size:11px;color:var(--muted)">'
+        '<details style="border-top:1px solid var(--border);padding:12px 20px;font-size:12px;color:var(--muted)">'
         '<summary style="cursor:pointer">Measurement details</summary>'
         f'<p data-detail="workload">{esc(first["workload"])}</p>'
         f'<p data-detail="provenance">{esc(first["provenance"])}</p>'
