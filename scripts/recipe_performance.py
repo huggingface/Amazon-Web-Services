@@ -280,7 +280,7 @@ def _svg(points: list[dict], suite: str, max_price: float, colors: dict[str, str
     for point in points:
         x = left + width * point["x"] / xmax
         y = top + height * point["y"] / ymax
-        radius = 22 * math.sqrt(point["price"] / max_price)
+        radius = 10 * math.sqrt(point["price"] / max_price)
         color = colors[point["scenario"]]
         attributes = {
             "x": point["x"], "y": point["y"], "radius": radius, "color": color,
@@ -293,7 +293,7 @@ def _svg(points: list[dict], suite: str, max_price: float, colors: dict[str, str
             f'data-recipe="{esc(point["recipe"])}" data-instance="{esc(point["instance"])}" {data} style="cursor:pointer;outline:none">',
             f'<title>{esc(point["details"])}</title>',
             f'<circle data-bubble cx="{x}" cy="{y}" r="{radius:.6f}" fill="{color}" fill-opacity="0.65" stroke="{color}" stroke-width="2" />',
-            f'<circle data-ring cx="{x}" cy="{y}" r="{radius + 5:.6f}" fill="none" stroke="var(--fg)" stroke-width="1.5" opacity="0" pointer-events="none" />',
+            f'<circle data-ring cx="{x}" cy="{y}" r="{radius + 3:.6f}" fill="none" stroke="var(--fg)" stroke-width="1.5" opacity="0" pointer-events="none" />',
             f'<circle cx="{x}" cy="{y}" r="{max(24, radius + 6)}" fill="transparent" />',
             f'<text data-point-label x="{x}" y="{y - radius - 12}" text-anchor="middle" font-size="13" fill="var(--fg)" '
             f'stroke="var(--surface)" stroke-width="4" paint-order="stroke" opacity="0" pointer-events="none">{esc(point["label"])}</text>',

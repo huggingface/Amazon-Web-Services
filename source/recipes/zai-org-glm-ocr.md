@@ -45,12 +45,12 @@
 <path data-axis d="M 58 36 V 258 H 696" fill="none" stroke="var(--border)" />
 <text data-x-label x="377" y="310" text-anchor="middle" font-size="13" fill="var(--muted)">Output tokens / second, higher is better →</text>
 <g data-crosshair opacity="0" pointer-events="none" stroke="var(--fg)" stroke-dasharray="3 5"><line data-crosshair-horizontal x1="58" x2="58" y1="36" y2="36" /><line data-crosshair-vertical x1="58" x2="58" y1="36" y2="258" /></g>
-<g tabindex="0" role="button" aria-label="ml.g6.xlarge - Balanced; output throughput: 1,686 tokens/s; median TTFT: 4.87 s; instance price: $1.1267/h (us-east-1); workload: concurrency; nominal input tokens: 1,039; nominal output tokens: 257; concurrency: 64; measured in us-west-2 on 2026-11-27. Select configuration." aria-pressed="false" data-recipe="g6-xlarge-vllm-tp1-a90d32f191" data-instance="ml.g6.xlarge" data-x="1685.5762460298245" data-y="4.865123830997618" data-radius="22.0" data-color="var(--c1)" data-label="ml.g6.xlarge - Balanced" data-throughput="1,686" data-latency="4.87" data-price="$1.13" data-provenance="2026-11-27, us-west-2" data-workload="64 concurrent requests, 1,039 input / 257 output tokens" style="cursor:pointer;outline:none">
+<g tabindex="0" role="button" aria-label="ml.g6.xlarge - Balanced; output throughput: 1,686 tokens/s; median TTFT: 4.87 s; instance price: $1.1267/h (us-east-1); workload: concurrency; nominal input tokens: 1,039; nominal output tokens: 257; concurrency: 64; measured in us-west-2 on 2026-11-27. Select configuration." aria-pressed="false" data-recipe="g6-xlarge-vllm-tp1-a90d32f191" data-instance="ml.g6.xlarge" data-x="1685.5762460298245" data-y="4.865123830997618" data-radius="10.0" data-color="var(--c1)" data-label="ml.g6.xlarge - Balanced" data-throughput="1,686" data-latency="4.87" data-price="$1.13" data-provenance="2026-11-27, us-west-2" data-workload="64 concurrent requests, 1,039 input / 257 output tokens" style="cursor:pointer;outline:none">
 <title>ml.g6.xlarge - Balanced; output throughput: 1,686 tokens/s; median TTFT: 4.87 s; instance price: $1.1267/h (us-east-1); workload: concurrency; nominal input tokens: 1,039; nominal output tokens: 257; concurrency: 64; measured in us-west-2 on 2026-11-27</title>
-<circle data-bubble cx="595.6988224835139" cy="252.01149809629425" r="22.000000" fill="var(--c1)" fill-opacity="0.65" stroke="var(--c1)" stroke-width="2" />
-<circle data-ring cx="595.6988224835139" cy="252.01149809629425" r="27.000000" fill="none" stroke="var(--fg)" stroke-width="1.5" opacity="0" pointer-events="none" />
-<circle cx="595.6988224835139" cy="252.01149809629425" r="28.0" fill="transparent" />
-<text data-point-label x="595.6988224835139" y="218.01149809629425" text-anchor="middle" font-size="13" fill="var(--fg)" stroke="var(--surface)" stroke-width="4" paint-order="stroke" opacity="0" pointer-events="none">ml.g6.xlarge - Balanced</text>
+<circle data-bubble cx="595.6988224835139" cy="252.01149809629425" r="10.000000" fill="var(--c1)" fill-opacity="0.65" stroke="var(--c1)" stroke-width="2" />
+<circle data-ring cx="595.6988224835139" cy="252.01149809629425" r="13.000000" fill="none" stroke="var(--fg)" stroke-width="1.5" opacity="0" pointer-events="none" />
+<circle cx="595.6988224835139" cy="252.01149809629425" r="24" fill="transparent" />
+<text data-point-label x="595.6988224835139" y="230.01149809629425" text-anchor="middle" font-size="13" fill="var(--fg)" stroke="var(--surface)" stroke-width="4" paint-order="stroke" opacity="0" pointer-events="none">ml.g6.xlarge - Balanced</text>
 </g>
 </svg>
 </div>
@@ -75,12 +75,12 @@
 <path data-axis d="M 58 36 V 258 H 696" fill="none" stroke="var(--border)" />
 <text data-x-label x="377" y="310" text-anchor="middle" font-size="13" fill="var(--muted)">Output tokens / second, higher is better →</text>
 <g data-crosshair opacity="0" pointer-events="none" stroke="var(--fg)" stroke-dasharray="3 5"><line data-crosshair-horizontal x1="58" x2="58" y1="36" y2="36" /><line data-crosshair-vertical x1="58" x2="58" y1="36" y2="258" /></g>
-<g tabindex="0" role="button" aria-label="ml.g6.xlarge - Balanced; output throughput: 459 tokens/s; median TTFT: 0.112 s; instance price: $1.1267/h (us-east-1); workload: long-decode; nominal input tokens: 1,030; nominal output tokens: 4,096; concurrency: 4; measured in us-west-2 on 2026-11-27. Select configuration." aria-pressed="false" data-recipe="g6-xlarge-vllm-tp1-a90d32f191" data-instance="ml.g6.xlarge" data-x="459.1321875012587" data-y="0.11216137450537644" data-radius="22.0" data-color="var(--c1)" data-label="ml.g6.xlarge - Balanced" data-throughput="459" data-latency="0.112" data-price="$1.13" data-provenance="2026-11-27, us-west-2" data-workload="4 concurrent requests, 1,030 input / 4,096 output tokens" style="cursor:pointer;outline:none">
+<g tabindex="0" role="button" aria-label="ml.g6.xlarge - Balanced; output throughput: 459 tokens/s; median TTFT: 0.112 s; instance price: $1.1267/h (us-east-1); workload: long-decode; nominal input tokens: 1,030; nominal output tokens: 4,096; concurrency: 4; measured in us-west-2 on 2026-11-27. Select configuration." aria-pressed="false" data-recipe="g6-xlarge-vllm-tp1-a90d32f191" data-instance="ml.g6.xlarge" data-x="459.1321875012587" data-y="0.11216137450537644" data-radius="10.0" data-color="var(--c1)" data-label="ml.g6.xlarge - Balanced" data-throughput="459" data-latency="0.112" data-price="$1.13" data-provenance="2026-11-27, us-west-2" data-workload="4 concurrent requests, 1,030 input / 4,096 output tokens" style="cursor:pointer;outline:none">
 <title>ml.g6.xlarge - Balanced; output throughput: 459 tokens/s; median TTFT: 0.112 s; instance price: $1.1267/h (us-east-1); workload: long-decode; nominal input tokens: 1,030; nominal output tokens: 4,096; concurrency: 4; measured in us-west-2 on 2026-11-27</title>
-<circle data-bubble cx="643.8526712516061" cy="160.49912570096785" r="22.000000" fill="var(--c1)" fill-opacity="0.65" stroke="var(--c1)" stroke-width="2" />
-<circle data-ring cx="643.8526712516061" cy="160.49912570096785" r="27.000000" fill="none" stroke="var(--fg)" stroke-width="1.5" opacity="0" pointer-events="none" />
-<circle cx="643.8526712516061" cy="160.49912570096785" r="28.0" fill="transparent" />
-<text data-point-label x="643.8526712516061" y="126.49912570096785" text-anchor="middle" font-size="13" fill="var(--fg)" stroke="var(--surface)" stroke-width="4" paint-order="stroke" opacity="0" pointer-events="none">ml.g6.xlarge - Balanced</text>
+<circle data-bubble cx="643.8526712516061" cy="160.49912570096785" r="10.000000" fill="var(--c1)" fill-opacity="0.65" stroke="var(--c1)" stroke-width="2" />
+<circle data-ring cx="643.8526712516061" cy="160.49912570096785" r="13.000000" fill="none" stroke="var(--fg)" stroke-width="1.5" opacity="0" pointer-events="none" />
+<circle cx="643.8526712516061" cy="160.49912570096785" r="24" fill="transparent" />
+<text data-point-label x="643.8526712516061" y="138.49912570096785" text-anchor="middle" font-size="13" fill="var(--fg)" stroke="var(--surface)" stroke-width="4" paint-order="stroke" opacity="0" pointer-events="none">ml.g6.xlarge - Balanced</text>
 </g>
 </svg>
 </div>
@@ -105,12 +105,12 @@
 <path data-axis d="M 58 36 V 258 H 696" fill="none" stroke="var(--border)" />
 <text data-x-label x="377" y="310" text-anchor="middle" font-size="13" fill="var(--muted)">Output tokens / second, higher is better →</text>
 <g data-crosshair opacity="0" pointer-events="none" stroke="var(--fg)" stroke-dasharray="3 5"><line data-crosshair-horizontal x1="58" x2="58" y1="36" y2="36" /><line data-crosshair-vertical x1="58" x2="58" y1="36" y2="258" /></g>
-<g tabindex="0" role="button" aria-label="ml.g6.xlarge - Balanced; output throughput: 87.5 tokens/s; median TTFT: 2.11 s; instance price: $1.1267/h (us-east-1); workload: long-prefill; nominal input tokens: 16,390; nominal output tokens: 128; concurrency: 4; measured in us-west-2 on 2026-11-27. Select configuration." aria-pressed="false" data-recipe="g6-xlarge-vllm-tp1-a90d32f191" data-instance="ml.g6.xlarge" data-x="87.54794547069653" data-y="2.1110722169978544" data-radius="22.0" data-color="var(--c1)" data-label="ml.g6.xlarge - Balanced" data-throughput="87.5" data-latency="2.11" data-price="$1.13" data-provenance="2026-11-27, us-west-2" data-workload="4 concurrent requests, 16,390 input / 128 output tokens" style="cursor:pointer;outline:none">
+<g tabindex="0" role="button" aria-label="ml.g6.xlarge - Balanced; output throughput: 87.5 tokens/s; median TTFT: 2.11 s; instance price: $1.1267/h (us-east-1); workload: long-prefill; nominal input tokens: 16,390; nominal output tokens: 128; concurrency: 4; measured in us-west-2 on 2026-11-27. Select configuration." aria-pressed="false" data-recipe="g6-xlarge-vllm-tp1-a90d32f191" data-instance="ml.g6.xlarge" data-x="87.54794547069653" data-y="2.1110722169978544" data-radius="10.0" data-color="var(--c1)" data-label="ml.g6.xlarge - Balanced" data-throughput="87.5" data-latency="2.11" data-price="$1.13" data-provenance="2026-11-27, us-west-2" data-workload="4 concurrent requests, 16,390 input / 128 output tokens" style="cursor:pointer;outline:none">
 <title>ml.g6.xlarge - Balanced; output throughput: 87.5 tokens/s; median TTFT: 2.11 s; instance price: $1.1267/h (us-east-1); workload: long-prefill; nominal input tokens: 16,390; nominal output tokens: 128; concurrency: 4; measured in us-west-2 on 2026-11-27</title>
-<circle data-bubble cx="616.5558921030439" cy="223.46321286940946" r="22.000000" fill="var(--c1)" fill-opacity="0.65" stroke="var(--c1)" stroke-width="2" />
-<circle data-ring cx="616.5558921030439" cy="223.46321286940946" r="27.000000" fill="none" stroke="var(--fg)" stroke-width="1.5" opacity="0" pointer-events="none" />
-<circle cx="616.5558921030439" cy="223.46321286940946" r="28.0" fill="transparent" />
-<text data-point-label x="616.5558921030439" y="189.46321286940946" text-anchor="middle" font-size="13" fill="var(--fg)" stroke="var(--surface)" stroke-width="4" paint-order="stroke" opacity="0" pointer-events="none">ml.g6.xlarge - Balanced</text>
+<circle data-bubble cx="616.5558921030439" cy="223.46321286940946" r="10.000000" fill="var(--c1)" fill-opacity="0.65" stroke="var(--c1)" stroke-width="2" />
+<circle data-ring cx="616.5558921030439" cy="223.46321286940946" r="13.000000" fill="none" stroke="var(--fg)" stroke-width="1.5" opacity="0" pointer-events="none" />
+<circle cx="616.5558921030439" cy="223.46321286940946" r="24" fill="transparent" />
+<text data-point-label x="616.5558921030439" y="201.46321286940946" text-anchor="middle" font-size="13" fill="var(--fg)" stroke="var(--surface)" stroke-width="4" paint-order="stroke" opacity="0" pointer-events="none">ml.g6.xlarge - Balanced</text>
 </g>
 </svg>
 </div>
@@ -135,12 +135,12 @@
 <path data-axis d="M 58 36 V 258 H 696" fill="none" stroke="var(--border)" />
 <text data-x-label x="377" y="310" text-anchor="middle" font-size="13" fill="var(--muted)">Output tokens / second, higher is better →</text>
 <g data-crosshair opacity="0" pointer-events="none" stroke="var(--fg)" stroke-dasharray="3 5"><line data-crosshair-horizontal x1="58" x2="58" y1="36" y2="36" /><line data-crosshair-vertical x1="58" x2="58" y1="36" y2="258" /></g>
-<g tabindex="0" role="button" aria-label="ml.g6.xlarge - Balanced; output throughput: 1,140 tokens/s; median TTFT: 0.322 s; instance price: $1.1267/h (us-east-1); workload: prefix; nominal input tokens: 4,358; nominal output tokens: 126; concurrency: 32; measured in us-west-2 on 2026-11-27. Select configuration." aria-pressed="false" data-recipe="g6-xlarge-vllm-tp1-a90d32f191" data-instance="ml.g6.xlarge" data-x="1139.6305511778144" data-y="0.3218287914933171" data-radius="22.0" data-color="var(--c1)" data-label="ml.g6.xlarge - Balanced" data-throughput="1,140" data-latency="0.322" data-price="$1.13" data-provenance="2026-11-27, us-west-2" data-workload="32 concurrent requests, 4,358 input / 126 output tokens" style="cursor:pointer;outline:none">
+<g tabindex="0" role="button" aria-label="ml.g6.xlarge - Balanced; output throughput: 1,140 tokens/s; median TTFT: 0.322 s; instance price: $1.1267/h (us-east-1); workload: prefix; nominal input tokens: 4,358; nominal output tokens: 126; concurrency: 32; measured in us-west-2 on 2026-11-27. Select configuration." aria-pressed="false" data-recipe="g6-xlarge-vllm-tp1-a90d32f191" data-instance="ml.g6.xlarge" data-x="1139.6305511778144" data-y="0.3218287914933171" data-radius="10.0" data-color="var(--c1)" data-label="ml.g6.xlarge - Balanced" data-throughput="1,140" data-latency="0.322" data-price="$1.13" data-provenance="2026-11-27, us-west-2" data-workload="32 concurrent requests, 4,358 input / 126 output tokens" style="cursor:pointer;outline:none">
 <title>ml.g6.xlarge - Balanced; output throughput: 1,140 tokens/s; median TTFT: 0.322 s; instance price: $1.1267/h (us-east-1); workload: prefix; nominal input tokens: 4,358; nominal output tokens: 126; concurrency: 32; measured in us-west-2 on 2026-11-27</title>
-<circle data-bubble cx="421.5421458257228" cy="178.8919834230328" r="22.000000" fill="var(--c1)" fill-opacity="0.65" stroke="var(--c1)" stroke-width="2" />
-<circle data-ring cx="421.5421458257228" cy="178.8919834230328" r="27.000000" fill="none" stroke="var(--fg)" stroke-width="1.5" opacity="0" pointer-events="none" />
-<circle cx="421.5421458257228" cy="178.8919834230328" r="28.0" fill="transparent" />
-<text data-point-label x="421.5421458257228" y="144.8919834230328" text-anchor="middle" font-size="13" fill="var(--fg)" stroke="var(--surface)" stroke-width="4" paint-order="stroke" opacity="0" pointer-events="none">ml.g6.xlarge - Balanced</text>
+<circle data-bubble cx="421.5421458257228" cy="178.8919834230328" r="10.000000" fill="var(--c1)" fill-opacity="0.65" stroke="var(--c1)" stroke-width="2" />
+<circle data-ring cx="421.5421458257228" cy="178.8919834230328" r="13.000000" fill="none" stroke="var(--fg)" stroke-width="1.5" opacity="0" pointer-events="none" />
+<circle cx="421.5421458257228" cy="178.8919834230328" r="24" fill="transparent" />
+<text data-point-label x="421.5421458257228" y="156.8919834230328" text-anchor="middle" font-size="13" fill="var(--fg)" stroke="var(--surface)" stroke-width="4" paint-order="stroke" opacity="0" pointer-events="none">ml.g6.xlarge - Balanced</text>
 </g>
 </svg>
 </div>
@@ -165,12 +165,12 @@
 <path data-axis d="M 58 36 V 258 H 696" fill="none" stroke="var(--border)" />
 <text data-x-label x="377" y="310" text-anchor="middle" font-size="13" fill="var(--muted)">Output tokens / second, higher is better →</text>
 <g data-crosshair opacity="0" pointer-events="none" stroke="var(--fg)" stroke-dasharray="3 5"><line data-crosshair-horizontal x1="58" x2="58" y1="36" y2="36" /><line data-crosshair-vertical x1="58" x2="58" y1="36" y2="258" /></g>
-<g tabindex="0" role="button" aria-label="ml.g6.xlarge - Balanced; output throughput: 2,764 tokens/s; median TTFT: 6.32 s; instance price: $1.1267/h (us-east-1); workload: sharegpt; nominal input tokens: 236; nominal output tokens: 89; concurrency: 256; measured in us-west-2 on 2026-11-27. Select configuration." aria-pressed="false" data-recipe="g6-xlarge-vllm-tp1-a90d32f191" data-instance="ml.g6.xlarge" data-x="2764.190367314523" data-y="6.32431752049888" data-radius="22.0" data-color="var(--c1)" data-label="ml.g6.xlarge - Balanced" data-throughput="2,764" data-latency="6.32" data-price="$1.13" data-provenance="2026-11-27, us-west-2" data-workload="256 concurrent requests, 236 input / 89 output tokens" style="cursor:pointer;outline:none">
+<g tabindex="0" role="button" aria-label="ml.g6.xlarge - Balanced; output throughput: 2,764 tokens/s; median TTFT: 6.32 s; instance price: $1.1267/h (us-east-1); workload: sharegpt; nominal input tokens: 236; nominal output tokens: 89; concurrency: 256; measured in us-west-2 on 2026-11-27. Select configuration." aria-pressed="false" data-recipe="g6-xlarge-vllm-tp1-a90d32f191" data-instance="ml.g6.xlarge" data-x="2764.190367314523" data-y="6.32431752049888" data-radius="10.0" data-color="var(--c1)" data-label="ml.g6.xlarge - Balanced" data-throughput="2,764" data-latency="6.32" data-price="$1.13" data-provenance="2026-11-27, us-west-2" data-workload="256 concurrent requests, 236 input / 89 output tokens" style="cursor:pointer;outline:none">
 <title>ml.g6.xlarge - Balanced; output throughput: 2,764 tokens/s; median TTFT: 6.32 s; instance price: $1.1267/h (us-east-1); workload: sharegpt; nominal input tokens: 236; nominal output tokens: 89; concurrency: 256; measured in us-west-2 on 2026-11-27</title>
-<circle data-bubble cx="410.7106908693331" cy="176.39984895507513" r="22.000000" fill="var(--c1)" fill-opacity="0.65" stroke="var(--c1)" stroke-width="2" />
-<circle data-ring cx="410.7106908693331" cy="176.39984895507513" r="27.000000" fill="none" stroke="var(--fg)" stroke-width="1.5" opacity="0" pointer-events="none" />
-<circle cx="410.7106908693331" cy="176.39984895507513" r="28.0" fill="transparent" />
-<text data-point-label x="410.7106908693331" y="142.39984895507513" text-anchor="middle" font-size="13" fill="var(--fg)" stroke="var(--surface)" stroke-width="4" paint-order="stroke" opacity="0" pointer-events="none">ml.g6.xlarge - Balanced</text>
+<circle data-bubble cx="410.7106908693331" cy="176.39984895507513" r="10.000000" fill="var(--c1)" fill-opacity="0.65" stroke="var(--c1)" stroke-width="2" />
+<circle data-ring cx="410.7106908693331" cy="176.39984895507513" r="13.000000" fill="none" stroke="var(--fg)" stroke-width="1.5" opacity="0" pointer-events="none" />
+<circle cx="410.7106908693331" cy="176.39984895507513" r="24" fill="transparent" />
+<text data-point-label x="410.7106908693331" y="154.39984895507513" text-anchor="middle" font-size="13" fill="var(--fg)" stroke="var(--surface)" stroke-width="4" paint-order="stroke" opacity="0" pointer-events="none">ml.g6.xlarge - Balanced</text>
 </g>
 </svg>
 </div>
@@ -195,12 +195,12 @@
 <path data-axis d="M 58 36 V 258 H 696" fill="none" stroke="var(--border)" />
 <text data-x-label x="377" y="310" text-anchor="middle" font-size="13" fill="var(--muted)">Output tokens / second, higher is better →</text>
 <g data-crosshair opacity="0" pointer-events="none" stroke="var(--fg)" stroke-dasharray="3 5"><line data-crosshair-horizontal x1="58" x2="58" y1="36" y2="36" /><line data-crosshair-vertical x1="58" x2="58" y1="36" y2="258" /></g>
-<g tabindex="0" role="button" aria-label="ml.g6.xlarge - Balanced; output throughput: 169 tokens/s; median TTFT: 0.103 s; instance price: $1.1267/h (us-east-1); workload: single-request; nominal input tokens: 1,030; nominal output tokens: 2,048; concurrency: 1; measured in us-west-2 on 2026-11-27. Select configuration." aria-pressed="false" data-recipe="g6-xlarge-vllm-tp1-a90d32f191" data-instance="ml.g6.xlarge" data-x="169.07512301941236" data-y="0.10324177700385917" data-radius="22.0" data-color="var(--c1)" data-label="ml.g6.xlarge - Balanced" data-throughput="169" data-latency="0.103" data-price="$1.13" data-provenance="2026-11-27, us-west-2" data-workload="1 concurrent requests, 1,030 input / 2,048 output tokens" style="cursor:pointer;outline:none">
+<g tabindex="0" role="button" aria-label="ml.g6.xlarge - Balanced; output throughput: 169 tokens/s; median TTFT: 0.103 s; instance price: $1.1267/h (us-east-1); workload: single-request; nominal input tokens: 1,030; nominal output tokens: 2,048; concurrency: 1; measured in us-west-2 on 2026-11-27. Select configuration." aria-pressed="false" data-recipe="g6-xlarge-vllm-tp1-a90d32f191" data-instance="ml.g6.xlarge" data-x="169.07512301941236" data-y="0.10324177700385917" data-radius="10.0" data-color="var(--c1)" data-label="ml.g6.xlarge - Balanced" data-throughput="169" data-latency="0.103" data-price="$1.13" data-provenance="2026-11-27, us-west-2" data-workload="1 concurrent requests, 1,030 input / 2,048 output tokens" style="cursor:pointer;outline:none">
 <title>ml.g6.xlarge - Balanced; output throughput: 169 tokens/s; median TTFT: 0.103 s; instance price: $1.1267/h (us-east-1); workload: single-request; nominal input tokens: 1,030; nominal output tokens: 2,048; concurrency: 1; measured in us-west-2 on 2026-11-27</title>
-<circle data-bubble cx="597.3496424319254" cy="150.59837247428368" r="22.000000" fill="var(--c1)" fill-opacity="0.65" stroke="var(--c1)" stroke-width="2" />
-<circle data-ring cx="597.3496424319254" cy="150.59837247428368" r="27.000000" fill="none" stroke="var(--fg)" stroke-width="1.5" opacity="0" pointer-events="none" />
-<circle cx="597.3496424319254" cy="150.59837247428368" r="28.0" fill="transparent" />
-<text data-point-label x="597.3496424319254" y="116.59837247428368" text-anchor="middle" font-size="13" fill="var(--fg)" stroke="var(--surface)" stroke-width="4" paint-order="stroke" opacity="0" pointer-events="none">ml.g6.xlarge - Balanced</text>
+<circle data-bubble cx="597.3496424319254" cy="150.59837247428368" r="10.000000" fill="var(--c1)" fill-opacity="0.65" stroke="var(--c1)" stroke-width="2" />
+<circle data-ring cx="597.3496424319254" cy="150.59837247428368" r="13.000000" fill="none" stroke="var(--fg)" stroke-width="1.5" opacity="0" pointer-events="none" />
+<circle cx="597.3496424319254" cy="150.59837247428368" r="24" fill="transparent" />
+<text data-point-label x="597.3496424319254" y="128.59837247428368" text-anchor="middle" font-size="13" fill="var(--fg)" stroke="var(--surface)" stroke-width="4" paint-order="stroke" opacity="0" pointer-events="none">ml.g6.xlarge - Balanced</text>
 </g>
 </svg>
 </div>
