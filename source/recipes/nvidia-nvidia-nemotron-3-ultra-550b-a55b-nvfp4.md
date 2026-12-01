@@ -12,52 +12,45 @@
 
 ## Choose a configuration
 
-<div data-configuration-controls hidden><div class="not-prose my-4 grid grid-cols-1 gap-3 sm:grid-cols-2"><label class="text-sm font-semibold">Instance<select name="instance" class="mt-1 w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm dark:border-gray-700 dark:bg-gray-900"><option value="ml.p4de.24xlarge">ml.p4de.24xlarge ($31.56/h)</option></select></label><label class="text-sm font-semibold">Use case / scenario<select name="scenario" class="mt-1 w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm dark:border-gray-700 dark:bg-gray-900"><option value="p4de-24xlarge-vllm-tp8-9337d7c8c3" data-instance="ml.p4de.24xlarge" data-scenario="default" data-scenario-label="Default">Default</option></select></label></div></div>
+<div data-configuration-controls hidden><div class="not-prose my-4 grid grid-cols-1 gap-3 sm:grid-cols-2"><label class="text-sm font-semibold">Instance<select name="instance" class="mt-1 w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm dark:border-gray-700 dark:bg-gray-900"><option value="ml.p4de.24xlarge">ml.p4de.24xlarge ($31.56/h)</option></select></label><label class="text-sm font-semibold">Use case / scenario<select name="scenario" class="mt-1 w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm dark:border-gray-700 dark:bg-gray-900"><option value="p4de-24xlarge-vllm-tp8-9337d7c8c3" data-instance="ml.p4de.24xlarge" data-scenario="default" data-scenario-label="Balanced">Balanced</option></select></label></div></div>
 
-<div data-performance-plot {@attach (root) => { const workload = root.querySelector('select[name=performance-suite]'); const panels = Array.from(root.querySelectorAll('[data-performance-suite]')); const tooltip = root.querySelector('[data-performance-tooltip]'); const points = Array.from(root.querySelectorAll('[data-recipe]')); let selected = null; const configuration = root.closest('[data-configuration-root]'); const instruction = tooltip.textContent; const highlight = (point) => { for (const other of points) { other.setAttribute('opacity', !point || other === point ? '1' : '0.35'); other.querySelector('circle').setAttribute('stroke-width', other === point ? '3' : '1.5'); } tooltip.textContent = point ? point.dataset.details : instruction; }; const activate = (point) => { selected = point; highlight(point); if (!configuration) { return; } const instance = configuration.querySelector('select[name=instance]'); const scenario = configuration.querySelector('select[name=scenario]'); if (!instance || !scenario) { return; } instance.value = point.dataset.instance; instance.dispatchEvent(new Event('input', { bubbles: true })); instance.dispatchEvent(new Event('change', { bubbles: true })); scenario.value = point.dataset.recipe; scenario.dispatchEvent(new Event('input', { bubbles: true })); scenario.dispatchEvent(new Event('change', { bubbles: true })); }; for (const point of points) { point.addEventListener('mouseenter', () => highlight(point)); point.addEventListener('mouseleave', () => { if (document.activeElement !== point) { highlight(selected); } }); point.addEventListener('focus', () => highlight(point)); point.addEventListener('blur', () => highlight(selected)); point.addEventListener('click', () => activate(point)); point.addEventListener('keydown', (event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); activate(point); } }); } const syncSelection = () => { selected = configuration ? points.find(point => point.dataset.recipe === configuration.dataset.recipe && !point.closest('[data-performance-suite]').hidden) || null : null; highlight(selected); }; if (configuration) { configuration.addEventListener('configurationchange', syncSelection); } if (workload) { workload.addEventListener('change', () => { for (const panel of panels) { panel.hidden = panel.dataset.performanceSuite !== workload.value; } syncSelection(); }); } syncSelection(); return () => { if (configuration) { configuration.removeEventListener('configurationchange', syncSelection); } }; }}>
+<div data-performance-plot style="--fg:#f0f2ef;--muted:#adb5ae;--border:#424943;--surface:#141815;--plot:#0e100f;--raised:#1a1f1b;--c1:#80bff0;--c2:#b39adc;--c3:#ff9a93;--c4:#70cc8a;--c5:#d5b866;--c6:#8aa0b2;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;line-height:1.45;color:var(--fg);background:var(--surface);border:1px solid var(--border);border-radius:6px;margin:20px 0;" {@attach (root) => { const workload = root.querySelector('select[name=performance-suite]'); const panels = Array.from(root.querySelectorAll('[data-performance-suite]')); const points = Array.from(root.querySelectorAll('g[data-recipe]')); const configuration = root.closest('[data-configuration-root]'); const inspector = root.querySelector('[data-inspector]'); const applyButton = root.querySelector('[data-use-configuration]'); const count = root.querySelector('[data-point-count]'); let preview = null; let localSelection = null; const selectedRecipe = () => configuration ? configuration.dataset.recipe : localSelection; const visiblePoints = () => points.filter(point => !point.closest('[data-performance-suite]').hidden); const layout = () => { for (const svg of root.querySelectorAll('[data-performance-chart]')) { const width = Math.max(280, svg.parentElement.clientWidth || 680); const left = 58, right = width - 24, top = 36, bottom = 258; svg.setAttribute('viewBox', '0 0 ' + width + ' 320'); for (const tick of svg.querySelectorAll('[data-x-tick]')) { const x = left + Number(tick.dataset.xTick) * (right - left); tick.querySelector('line').setAttribute('x1', x); tick.querySelector('line').setAttribute('x2', x); tick.querySelector('text').setAttribute('x', x); } for (const tick of svg.querySelectorAll('[data-y-tick]')) { tick.querySelector('line').setAttribute('x2', right); } svg.querySelector('[data-axis]').setAttribute('d', 'M ' + left + ' ' + top + ' V ' + bottom + ' H ' + right); svg.querySelector('[data-x-label]').setAttribute('x', (left + right) / 2); svg.querySelector('[data-x-label]').textContent = width < 440 ? 'Output tokens/s →' : 'Output tokens / second, higher is better →'; for (const point of svg.querySelectorAll('g[data-recipe]')) { const x = left + Number(point.dataset.x) / Number(svg.dataset.xmax) * (right - left); const y = top + Number(point.dataset.y) / Number(svg.dataset.ymax) * (bottom - top); point.dataset.cx = x; point.dataset.cy = y; for (const circle of point.querySelectorAll('circle')) { circle.setAttribute('cx', x); circle.setAttribute('cy', y); } const label = point.querySelector('[data-point-label]'); label.setAttribute('x', x > width / 2 ? Math.min(right, x + 12) : Math.max(left, x - 12)); label.setAttribute('text-anchor', x > width / 2 ? 'end' : 'start'); label.setAttribute('y', y < top + 44 ? y + Number(point.dataset.radius) + 22 : y - Number(point.dataset.radius) - 12); label.setAttribute('font-size', width < 440 ? '11' : '12'); } } }; const render = () => { const available = visiblePoints(); const selected = available.find(point => point.dataset.recipe === selectedRecipe()); const active = preview && available.includes(preview) ? preview : selected || available[0]; count.textContent = available.length + ' measured configuration' + (available.length === 1 ? '' : 's'); for (const point of points) { const focused = point === active; point.setAttribute('opacity', !active || focused ? '1' : '0.5'); point.querySelector('[data-bubble]').setAttribute('fill-opacity', focused ? '0.85' : '0.55'); point.querySelector('[data-ring]').setAttribute('opacity', focused ? '1' : '0'); point.querySelector('[data-point-label]').setAttribute('opacity', focused ? '1' : '0'); point.setAttribute('aria-pressed', point.dataset.recipe === selectedRecipe() ? 'true' : 'false'); } for (const panel of panels) { const crosshair = panel.querySelector('[data-crosshair]'); if (!crosshair) { continue; } const visible = active && !panel.hidden && panel.contains(active); crosshair.setAttribute('opacity', visible ? '0.55' : '0'); if (visible) { const x = active.dataset.cx, y = active.dataset.cy; const horizontal = crosshair.querySelector('[data-crosshair-horizontal]'); horizontal.setAttribute('x2', x); horizontal.setAttribute('y1', y); horizontal.setAttribute('y2', y); const vertical = crosshair.querySelector('[data-crosshair-vertical]'); vertical.setAttribute('x1', x); vertical.setAttribute('x2', x); vertical.setAttribute('y1', y); } } inspector.hidden = !active; if (!active) { return; } for (const field of ['label', 'throughput', 'latency', 'price', 'provenance', 'workload']) { root.querySelector('[data-detail=' + field + ']').textContent = active.dataset[field]; } root.querySelector('[data-detail-swatch]').style.background = active.dataset.color; const isSelected = active.dataset.recipe === selectedRecipe(); root.querySelector('[data-selection-status]').textContent = isSelected ? 'Selected configuration' : 'Preview configuration'; applyButton.textContent = isSelected ? 'Selected' : 'Use this configuration'; applyButton.disabled = isSelected; applyButton.style.opacity = isSelected ? '0.65' : '1'; }; const activate = (point) => { preview = null; localSelection = point.dataset.recipe; if (configuration) { const instance = configuration.querySelector('select[name=instance]'); const scenario = configuration.querySelector('select[name=scenario]'); if (instance && scenario) { instance.value = point.dataset.instance; instance.dispatchEvent(new Event('change', { bubbles: true })); scenario.value = point.dataset.recipe; scenario.dispatchEvent(new Event('change', { bubbles: true })); } } render(); }; for (const point of points) { point.addEventListener('pointerenter', () => { preview = point; render(); }); point.addEventListener('focus', () => { preview = point; render(); }); point.addEventListener('click', () => activate(point)); point.addEventListener('keydown', (event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); activate(point); } if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.key)) { event.preventDefault(); const available = visiblePoints(); const step = event.key === 'ArrowLeft' || event.key === 'ArrowUp' ? -1 : 1; available[(available.indexOf(point) + step + available.length) % available.length].focus(); } if (event.key === 'Escape') { preview = null; render(); } }); } applyButton.addEventListener('click', () => { const available = visiblePoints(); const active = preview || available.find(point => point.dataset.recipe === selectedRecipe()) || available[0]; if (active) { activate(active); } }); root.addEventListener('pointerleave', () => { if (!root.contains(document.activeElement)) { preview = null; render(); } }); root.addEventListener('focusout', () => { queueMicrotask(() => { if (!root.contains(document.activeElement)) { preview = null; render(); } }); }); const sync = () => { preview = null; render(); }; if (configuration) { configuration.addEventListener('configurationchange', sync); } workload.addEventListener('change', () => { for (const panel of panels) { panel.hidden = panel.dataset.performanceSuite !== workload.value; } preview = null; layout(); render(); }); layout(); render(); const observer = new ResizeObserver(() => { layout(); render(); }); observer.observe(root); return () => { observer.disconnect(); if (configuration) { configuration.removeEventListener('configurationchange', sync); } }; }}>
 
-<label class="font-semibold">Workload <select name="performance-suite" class="rounded-lg border border-gray-200 bg-white px-3 py-2 text-gray-900 dark:border-gray-700 dark:bg-gray-950 dark:text-white">
-<option value="concurrency (concurrency: 64)">concurrency (concurrency: 64)</option>
-<option value="long-decode (concurrency: 4)">long-decode (concurrency: 4)</option>
-<option value="long-prefill (concurrency: 4)">long-prefill (concurrency: 4)</option>
-<option value="prefix (concurrency: 32)">prefix (concurrency: 32)</option>
-<option value="sharegpt (concurrency: 256)">sharegpt (concurrency: 256)</option>
-<option value="single-request (concurrency: 1)">single-request (concurrency: 1)</option>
-</select></label>
-
-<p>Both axes come from one measurement record. The selected scope groups benchmark suite and recorded concurrency, not an exact workload definition. Nominal token lengths can vary and are shown in point details. Bubble area represents hourly instance price in us-east-1. Lower latency is at the top. Click a point, or focus it and press Enter, to select its configuration.</p>
+<div style="padding:18px 20px 14px;display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap">
+<div><div style="font-size:16px;font-weight:600;letter-spacing:-0.02em">Performance</div><div data-point-count style="font-size:12px;color:var(--muted);margin-top:4px">Measured configurations</div></div>
+<label style="display:flex;flex-direction:column;gap:5px;font-size:11px;color:var(--muted)">Benchmark workload<select name="performance-suite" style="font:inherit;font-size:12px;color:var(--fg);background:var(--raised);color-scheme:dark;border:1px solid var(--border);border-radius:4px;padding:7px 10px;max-width:100%">
+<option value="concurrency (concurrency: 64)">Concurrent requests / 64 concurrent</option>
+<option value="long-decode (concurrency: 4)">Long answers / 4 concurrent</option>
+<option value="long-prefill (concurrency: 4)">Long prompts / 4 concurrent</option>
+<option value="prefix (concurrency: 32)">Shared prompt prefix / 32 concurrent</option>
+<option value="sharegpt (concurrency: 256)">Conversations / 256 concurrent</option>
+<option value="single-request (concurrency: 1)">Single request / 1 concurrent</option>
+</select></label></div>
 
 <div data-performance-suite="concurrency (concurrency: 64)">
 
-<div class="overflow-x-auto">
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 470" width="840" role="group" aria-label="concurrency (concurrency: 64): output throughput and median time to first token" style="width:100%;min-width:640px;height:auto;color:inherit" fill="currentColor">
-<text x="115" y="23" font-size="16">Median TTFT (seconds), lower is better (top)</text>
-<line x1="115" x2="115" y1="65" y2="355" stroke="currentColor" stroke-opacity="0.13" />
-<line x1="115" x2="755" y1="65" y2="65" stroke="currentColor" stroke-opacity="0.13" />
-<text x="115" y="385" text-anchor="middle" font-size="14">0</text>
-<text x="100" y="69" text-anchor="end" font-size="14">0</text>
-<line x1="275" x2="275" y1="65" y2="355" stroke="currentColor" stroke-opacity="0.13" />
-<line x1="115" x2="755" y1="137.5" y2="137.5" stroke="currentColor" stroke-opacity="0.13" />
-<text x="275" y="385" text-anchor="middle" font-size="14">143</text>
-<text x="100" y="141.5" text-anchor="end" font-size="14">4.77</text>
-<line x1="435" x2="435" y1="65" y2="355" stroke="currentColor" stroke-opacity="0.13" />
-<line x1="115" x2="755" y1="210" y2="210" stroke="currentColor" stroke-opacity="0.13" />
-<text x="435" y="385" text-anchor="middle" font-size="14">287</text>
-<text x="100" y="214" text-anchor="end" font-size="14">9.55</text>
-<line x1="595" x2="595" y1="65" y2="355" stroke="currentColor" stroke-opacity="0.13" />
-<line x1="115" x2="755" y1="282.5" y2="282.5" stroke="currentColor" stroke-opacity="0.13" />
-<text x="595" y="385" text-anchor="middle" font-size="14">430</text>
-<text x="100" y="286.5" text-anchor="end" font-size="14">14.3</text>
-<line x1="755" x2="755" y1="65" y2="355" stroke="currentColor" stroke-opacity="0.13" />
-<line x1="115" x2="755" y1="355" y2="355" stroke="currentColor" stroke-opacity="0.13" />
-<text x="755" y="385" text-anchor="middle" font-size="14">574</text>
-<text x="100" y="359" text-anchor="end" font-size="14">19.1</text>
-<path d="M 115 65 V 355 H 755" fill="none" stroke="currentColor" />
-<text x="435" y="415" text-anchor="middle" font-size="16">Output throughput (tokens/s), higher is better (right)</text>
-<g tabindex="0" role="button" aria-label="ml.p4de.24xlarge - Default; output throughput: 499 tokens/s; median TTFT: 16.6 s; instance price: $31.5641/h (us-east-1); workload: concurrency; nominal input tokens: 1049; nominal output tokens: 257; concurrency: 64; measured in us-east-1 on 2026-11-26. Select configuration." data-recipe="p4de-24xlarge-vllm-tp8-9337d7c8c3" data-instance="ml.p4de.24xlarge" data-details="ml.p4de.24xlarge - Default; output throughput: 499 tokens/s; median TTFT: 16.6 s; instance price: $31.5641/h (us-east-1); workload: concurrency; nominal input tokens: 1049; nominal output tokens: 257; concurrency: 64; measured in us-east-1 on 2026-11-26" style="cursor:pointer">
-<title>ml.p4de.24xlarge - Default; output throughput: 499 tokens/s; median TTFT: 16.6 s; instance price: $31.5641/h (us-east-1); workload: concurrency; nominal input tokens: 1049; nominal output tokens: 257; concurrency: 64; measured in us-east-1 on 2026-11-26</title>
-<circle cx="671.522" cy="317.174" r="24.000000" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="1.5" />
-<text x="671.522" y="285.174" text-anchor="middle" font-size="14" fill="currentColor">ml.p4de.24xlarge - Default</text>
+<div style="margin:0 12px;background:var(--plot);border-radius:4px;padding:8px 0">
+<svg data-performance-chart data-xmax="500" data-ymax="20" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 320" role="group" aria-label="concurrency (concurrency: 64): output throughput and median time to first token" style="display:block;width:100%;height:320px;overflow:visible" fill="var(--fg)">
+<text x="58" y="18" font-size="12" fill="var(--muted)">First token (s), faster ↑</text>
+<g data-x-tick="0.0"><line x1="58.0" x2="58.0" y1="36" y2="258" stroke="var(--border)" stroke-opacity="0.35" stroke-dasharray="2 5" /><text x="58.0" y="280" text-anchor="middle" font-size="12" fill="var(--muted)">0</text></g>
+<g data-y-tick="0.0"><line x1="58" x2="696" y1="36.0" y2="36.0" stroke="var(--border)" stroke-opacity="0.55" /><text x="46" y="40.0" text-anchor="end" font-size="12" fill="var(--muted)">0</text></g>
+<g data-x-tick="0.25"><line x1="217.5" x2="217.5" y1="36" y2="258" stroke="var(--border)" stroke-opacity="0.35" stroke-dasharray="2 5" /><text x="217.5" y="280" text-anchor="middle" font-size="12" fill="var(--muted)">125</text></g>
+<g data-y-tick="0.25"><line x1="58" x2="696" y1="91.5" y2="91.5" stroke="var(--border)" stroke-opacity="0.55" /><text x="46" y="95.5" text-anchor="end" font-size="12" fill="var(--muted)">5</text></g>
+<g data-x-tick="0.5"><line x1="377.0" x2="377.0" y1="36" y2="258" stroke="var(--border)" stroke-opacity="0.35" stroke-dasharray="2 5" /><text x="377.0" y="280" text-anchor="middle" font-size="12" fill="var(--muted)">250</text></g>
+<g data-y-tick="0.5"><line x1="58" x2="696" y1="147.0" y2="147.0" stroke="var(--border)" stroke-opacity="0.55" /><text x="46" y="151.0" text-anchor="end" font-size="12" fill="var(--muted)">10</text></g>
+<g data-x-tick="0.75"><line x1="536.5" x2="536.5" y1="36" y2="258" stroke="var(--border)" stroke-opacity="0.35" stroke-dasharray="2 5" /><text x="536.5" y="280" text-anchor="middle" font-size="12" fill="var(--muted)">375</text></g>
+<g data-y-tick="0.75"><line x1="58" x2="696" y1="202.5" y2="202.5" stroke="var(--border)" stroke-opacity="0.55" /><text x="46" y="206.5" text-anchor="end" font-size="12" fill="var(--muted)">15</text></g>
+<g data-x-tick="1.0"><line x1="696.0" x2="696.0" y1="36" y2="258" stroke="var(--border)" stroke-opacity="0.35" stroke-dasharray="2 5" /><text x="696.0" y="280" text-anchor="middle" font-size="12" fill="var(--muted)">500</text></g>
+<g data-y-tick="1.0"><line x1="58" x2="696" y1="258.0" y2="258.0" stroke="var(--border)" stroke-opacity="0.55" /><text x="46" y="262.0" text-anchor="end" font-size="12" fill="var(--muted)">20</text></g>
+<path data-axis d="M 58 36 V 258 H 696" fill="none" stroke="var(--border)" />
+<text data-x-label x="377" y="310" text-anchor="middle" font-size="12" fill="var(--muted)">Output tokens / second, higher is better →</text>
+<g data-crosshair opacity="0" pointer-events="none" stroke="var(--fg)" stroke-dasharray="3 5"><line data-crosshair-horizontal x1="58" x2="58" y1="36" y2="36" /><line data-crosshair-vertical x1="58" x2="58" y1="36" y2="258" /></g>
+<g tabindex="0" role="button" aria-label="ml.p4de.24xlarge - Balanced; output throughput: 499 tokens/s; median TTFT: 16.6 s; instance price: $31.5641/h (us-east-1); workload: concurrency; nominal input tokens: 1,049; nominal output tokens: 257; concurrency: 64; measured in us-east-1 on 2026-11-26. Select configuration." aria-pressed="false" data-recipe="p4de-24xlarge-vllm-tp8-9337d7c8c3" data-instance="ml.p4de.24xlarge" data-x="499.00492503875074" data-y="16.607541846002277" data-radius="22.0" data-color="var(--c1)" data-label="ml.p4de.24xlarge - Balanced" data-throughput="499" data-latency="16.6" data-price="$31.56" data-provenance="2026-11-26, us-east-1" data-workload="64 concurrent requests, 1,049 input / 257 output tokens" style="cursor:pointer;outline:none">
+<title>ml.p4de.24xlarge - Balanced; output throughput: 499 tokens/s; median TTFT: 16.6 s; instance price: $31.5641/h (us-east-1); workload: concurrency; nominal input tokens: 1,049; nominal output tokens: 257; concurrency: 64; measured in us-east-1 on 2026-11-26</title>
+<circle data-bubble cx="694.7302843494459" cy="220.34371449062527" r="22.000000" fill="var(--c1)" fill-opacity="0.65" stroke="var(--c1)" stroke-width="2" />
+<circle data-ring cx="694.7302843494459" cy="220.34371449062527" r="27.000000" fill="none" stroke="var(--fg)" stroke-width="1.5" opacity="0" pointer-events="none" />
+<circle cx="694.7302843494459" cy="220.34371449062527" r="28.0" fill="transparent" />
+<text data-point-label x="694.7302843494459" y="186.34371449062527" text-anchor="middle" font-size="12" fill="var(--fg)" stroke="var(--surface)" stroke-width="4" paint-order="stroke" opacity="0" pointer-events="none">ml.p4de.24xlarge - Balanced</text>
 </g>
 </svg>
 </div>
@@ -66,35 +59,28 @@
 
 <div data-performance-suite="long-decode (concurrency: 4)" hidden>
 
-<div class="overflow-x-auto">
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 470" width="840" role="group" aria-label="long-decode (concurrency: 4): output throughput and median time to first token" style="width:100%;min-width:640px;height:auto;color:inherit" fill="currentColor">
-<text x="115" y="23" font-size="16">Median TTFT (seconds), lower is better (top)</text>
-<line x1="115" x2="115" y1="65" y2="355" stroke="currentColor" stroke-opacity="0.13" />
-<line x1="115" x2="755" y1="65" y2="65" stroke="currentColor" stroke-opacity="0.13" />
-<text x="115" y="385" text-anchor="middle" font-size="14">0</text>
-<text x="100" y="69" text-anchor="end" font-size="14">0</text>
-<line x1="275" x2="275" y1="65" y2="355" stroke="currentColor" stroke-opacity="0.13" />
-<line x1="115" x2="755" y1="137.5" y2="137.5" stroke="currentColor" stroke-opacity="0.13" />
-<text x="275" y="385" text-anchor="middle" font-size="14">51.9</text>
-<text x="100" y="141.5" text-anchor="end" font-size="14">0.225</text>
-<line x1="435" x2="435" y1="65" y2="355" stroke="currentColor" stroke-opacity="0.13" />
-<line x1="115" x2="755" y1="210" y2="210" stroke="currentColor" stroke-opacity="0.13" />
-<text x="435" y="385" text-anchor="middle" font-size="14">104</text>
-<text x="100" y="214" text-anchor="end" font-size="14">0.451</text>
-<line x1="595" x2="595" y1="65" y2="355" stroke="currentColor" stroke-opacity="0.13" />
-<line x1="115" x2="755" y1="282.5" y2="282.5" stroke="currentColor" stroke-opacity="0.13" />
-<text x="595" y="385" text-anchor="middle" font-size="14">156</text>
-<text x="100" y="286.5" text-anchor="end" font-size="14">0.676</text>
-<line x1="755" x2="755" y1="65" y2="355" stroke="currentColor" stroke-opacity="0.13" />
-<line x1="115" x2="755" y1="355" y2="355" stroke="currentColor" stroke-opacity="0.13" />
-<text x="755" y="385" text-anchor="middle" font-size="14">208</text>
-<text x="100" y="359" text-anchor="end" font-size="14">0.902</text>
-<path d="M 115 65 V 355 H 755" fill="none" stroke="currentColor" />
-<text x="435" y="415" text-anchor="middle" font-size="16">Output throughput (tokens/s), higher is better (right)</text>
-<g tabindex="0" role="button" aria-label="ml.p4de.24xlarge - Default; output throughput: 180 tokens/s; median TTFT: 0.784 s; instance price: $31.5641/h (us-east-1); workload: long-decode; nominal input tokens: 1040; nominal output tokens: 4096; concurrency: 4; measured in us-east-1 on 2026-11-26. Select configuration." data-recipe="p4de-24xlarge-vllm-tp8-9337d7c8c3" data-instance="ml.p4de.24xlarge" data-details="ml.p4de.24xlarge - Default; output throughput: 180 tokens/s; median TTFT: 0.784 s; instance price: $31.5641/h (us-east-1); workload: long-decode; nominal input tokens: 1040; nominal output tokens: 4096; concurrency: 4; measured in us-east-1 on 2026-11-26" style="cursor:pointer">
-<title>ml.p4de.24xlarge - Default; output throughput: 180 tokens/s; median TTFT: 0.784 s; instance price: $31.5641/h (us-east-1); workload: long-decode; nominal input tokens: 1040; nominal output tokens: 4096; concurrency: 4; measured in us-east-1 on 2026-11-26</title>
-<circle cx="671.522" cy="317.174" r="24.000000" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="1.5" />
-<text x="671.522" y="285.174" text-anchor="middle" font-size="14" fill="currentColor">ml.p4de.24xlarge - Default</text>
+<div style="margin:0 12px;background:var(--plot);border-radius:4px;padding:8px 0">
+<svg data-performance-chart data-xmax="200" data-ymax="1.0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 320" role="group" aria-label="long-decode (concurrency: 4): output throughput and median time to first token" style="display:block;width:100%;height:320px;overflow:visible" fill="var(--fg)">
+<text x="58" y="18" font-size="12" fill="var(--muted)">First token (s), faster ↑</text>
+<g data-x-tick="0.0"><line x1="58.0" x2="58.0" y1="36" y2="258" stroke="var(--border)" stroke-opacity="0.35" stroke-dasharray="2 5" /><text x="58.0" y="280" text-anchor="middle" font-size="12" fill="var(--muted)">0</text></g>
+<g data-y-tick="0.0"><line x1="58" x2="696" y1="36.0" y2="36.0" stroke="var(--border)" stroke-opacity="0.55" /><text x="46" y="40.0" text-anchor="end" font-size="12" fill="var(--muted)">0</text></g>
+<g data-x-tick="0.25"><line x1="217.5" x2="217.5" y1="36" y2="258" stroke="var(--border)" stroke-opacity="0.35" stroke-dasharray="2 5" /><text x="217.5" y="280" text-anchor="middle" font-size="12" fill="var(--muted)">50</text></g>
+<g data-y-tick="0.25"><line x1="58" x2="696" y1="91.5" y2="91.5" stroke="var(--border)" stroke-opacity="0.55" /><text x="46" y="95.5" text-anchor="end" font-size="12" fill="var(--muted)">0.25</text></g>
+<g data-x-tick="0.5"><line x1="377.0" x2="377.0" y1="36" y2="258" stroke="var(--border)" stroke-opacity="0.35" stroke-dasharray="2 5" /><text x="377.0" y="280" text-anchor="middle" font-size="12" fill="var(--muted)">100</text></g>
+<g data-y-tick="0.5"><line x1="58" x2="696" y1="147.0" y2="147.0" stroke="var(--border)" stroke-opacity="0.55" /><text x="46" y="151.0" text-anchor="end" font-size="12" fill="var(--muted)">0.5</text></g>
+<g data-x-tick="0.75"><line x1="536.5" x2="536.5" y1="36" y2="258" stroke="var(--border)" stroke-opacity="0.35" stroke-dasharray="2 5" /><text x="536.5" y="280" text-anchor="middle" font-size="12" fill="var(--muted)">150</text></g>
+<g data-y-tick="0.75"><line x1="58" x2="696" y1="202.5" y2="202.5" stroke="var(--border)" stroke-opacity="0.55" /><text x="46" y="206.5" text-anchor="end" font-size="12" fill="var(--muted)">0.75</text></g>
+<g data-x-tick="1.0"><line x1="696.0" x2="696.0" y1="36" y2="258" stroke="var(--border)" stroke-opacity="0.35" stroke-dasharray="2 5" /><text x="696.0" y="280" text-anchor="middle" font-size="12" fill="var(--muted)">200</text></g>
+<g data-y-tick="1.0"><line x1="58" x2="696" y1="258.0" y2="258.0" stroke="var(--border)" stroke-opacity="0.55" /><text x="46" y="262.0" text-anchor="end" font-size="12" fill="var(--muted)">1</text></g>
+<path data-axis d="M 58 36 V 258 H 696" fill="none" stroke="var(--border)" />
+<text data-x-label x="377" y="310" text-anchor="middle" font-size="12" fill="var(--muted)">Output tokens / second, higher is better →</text>
+<g data-crosshair opacity="0" pointer-events="none" stroke="var(--fg)" stroke-dasharray="3 5"><line data-crosshair-horizontal x1="58" x2="58" y1="36" y2="36" /><line data-crosshair-vertical x1="58" x2="58" y1="36" y2="258" /></g>
+<g tabindex="0" role="button" aria-label="ml.p4de.24xlarge - Balanced; output throughput: 180 tokens/s; median TTFT: 0.784 s; instance price: $31.5641/h (us-east-1); workload: long-decode; nominal input tokens: 1,040; nominal output tokens: 4,096; concurrency: 4; measured in us-east-1 on 2026-11-26. Select configuration." aria-pressed="false" data-recipe="p4de-24xlarge-vllm-tp8-9337d7c8c3" data-instance="ml.p4de.24xlarge" data-x="180.4445513860437" data-y="0.7842068214958999" data-radius="22.0" data-color="var(--c1)" data-label="ml.p4de.24xlarge - Balanced" data-throughput="180" data-latency="0.784" data-price="$31.56" data-provenance="2026-11-26, us-east-1" data-workload="4 concurrent requests, 1,040 input / 4,096 output tokens" style="cursor:pointer;outline:none">
+<title>ml.p4de.24xlarge - Balanced; output throughput: 180 tokens/s; median TTFT: 0.784 s; instance price: $31.5641/h (us-east-1); workload: long-decode; nominal input tokens: 1,040; nominal output tokens: 4,096; concurrency: 4; measured in us-east-1 on 2026-11-26</title>
+<circle data-bubble cx="633.6181189214794" cy="210.09391437208978" r="22.000000" fill="var(--c1)" fill-opacity="0.65" stroke="var(--c1)" stroke-width="2" />
+<circle data-ring cx="633.6181189214794" cy="210.09391437208978" r="27.000000" fill="none" stroke="var(--fg)" stroke-width="1.5" opacity="0" pointer-events="none" />
+<circle cx="633.6181189214794" cy="210.09391437208978" r="28.0" fill="transparent" />
+<text data-point-label x="633.6181189214794" y="176.09391437208978" text-anchor="middle" font-size="12" fill="var(--fg)" stroke="var(--surface)" stroke-width="4" paint-order="stroke" opacity="0" pointer-events="none">ml.p4de.24xlarge - Balanced</text>
 </g>
 </svg>
 </div>
@@ -103,35 +89,28 @@
 
 <div data-performance-suite="long-prefill (concurrency: 4)" hidden>
 
-<div class="overflow-x-auto">
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 470" width="840" role="group" aria-label="long-prefill (concurrency: 4): output throughput and median time to first token" style="width:100%;min-width:640px;height:auto;color:inherit" fill="currentColor">
-<text x="115" y="23" font-size="16">Median TTFT (seconds), lower is better (top)</text>
-<line x1="115" x2="115" y1="65" y2="355" stroke="currentColor" stroke-opacity="0.13" />
-<line x1="115" x2="755" y1="65" y2="65" stroke="currentColor" stroke-opacity="0.13" />
-<text x="115" y="385" text-anchor="middle" font-size="14">0</text>
-<text x="100" y="69" text-anchor="end" font-size="14">0</text>
-<line x1="275" x2="275" y1="65" y2="355" stroke="currentColor" stroke-opacity="0.13" />
-<line x1="115" x2="755" y1="137.5" y2="137.5" stroke="currentColor" stroke-opacity="0.13" />
-<text x="275" y="385" text-anchor="middle" font-size="14">8.34</text>
-<text x="100" y="141.5" text-anchor="end" font-size="14">1.89</text>
-<line x1="435" x2="435" y1="65" y2="355" stroke="currentColor" stroke-opacity="0.13" />
-<line x1="115" x2="755" y1="210" y2="210" stroke="currentColor" stroke-opacity="0.13" />
-<text x="435" y="385" text-anchor="middle" font-size="14">16.7</text>
-<text x="100" y="214" text-anchor="end" font-size="14">3.79</text>
-<line x1="595" x2="595" y1="65" y2="355" stroke="currentColor" stroke-opacity="0.13" />
-<line x1="115" x2="755" y1="282.5" y2="282.5" stroke="currentColor" stroke-opacity="0.13" />
-<text x="595" y="385" text-anchor="middle" font-size="14">25</text>
-<text x="100" y="286.5" text-anchor="end" font-size="14">5.68</text>
-<line x1="755" x2="755" y1="65" y2="355" stroke="currentColor" stroke-opacity="0.13" />
-<line x1="115" x2="755" y1="355" y2="355" stroke="currentColor" stroke-opacity="0.13" />
-<text x="755" y="385" text-anchor="middle" font-size="14">33.3</text>
-<text x="100" y="359" text-anchor="end" font-size="14">7.58</text>
-<path d="M 115 65 V 355 H 755" fill="none" stroke="currentColor" />
-<text x="435" y="415" text-anchor="middle" font-size="16">Output throughput (tokens/s), higher is better (right)</text>
-<g tabindex="0" role="button" aria-label="ml.p4de.24xlarge - Default; output throughput: 29 tokens/s; median TTFT: 6.59 s; instance price: $31.5641/h (us-east-1); workload: long-prefill; nominal input tokens: 16400; nominal output tokens: 128; concurrency: 4; measured in us-east-1 on 2026-11-26. Select configuration." data-recipe="p4de-24xlarge-vllm-tp8-9337d7c8c3" data-instance="ml.p4de.24xlarge" data-details="ml.p4de.24xlarge - Default; output throughput: 29 tokens/s; median TTFT: 6.59 s; instance price: $31.5641/h (us-east-1); workload: long-prefill; nominal input tokens: 16400; nominal output tokens: 128; concurrency: 4; measured in us-east-1 on 2026-11-26" style="cursor:pointer">
-<title>ml.p4de.24xlarge - Default; output throughput: 29 tokens/s; median TTFT: 6.59 s; instance price: $31.5641/h (us-east-1); workload: long-prefill; nominal input tokens: 16400; nominal output tokens: 128; concurrency: 4; measured in us-east-1 on 2026-11-26</title>
-<circle cx="671.522" cy="317.174" r="24.000000" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="1.5" />
-<text x="671.522" y="285.174" text-anchor="middle" font-size="14" fill="currentColor">ml.p4de.24xlarge - Default</text>
+<div style="margin:0 12px;background:var(--plot);border-radius:4px;padding:8px 0">
+<svg data-performance-chart data-xmax="50" data-ymax="10" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 320" role="group" aria-label="long-prefill (concurrency: 4): output throughput and median time to first token" style="display:block;width:100%;height:320px;overflow:visible" fill="var(--fg)">
+<text x="58" y="18" font-size="12" fill="var(--muted)">First token (s), faster ↑</text>
+<g data-x-tick="0.0"><line x1="58.0" x2="58.0" y1="36" y2="258" stroke="var(--border)" stroke-opacity="0.35" stroke-dasharray="2 5" /><text x="58.0" y="280" text-anchor="middle" font-size="12" fill="var(--muted)">0</text></g>
+<g data-y-tick="0.0"><line x1="58" x2="696" y1="36.0" y2="36.0" stroke="var(--border)" stroke-opacity="0.55" /><text x="46" y="40.0" text-anchor="end" font-size="12" fill="var(--muted)">0</text></g>
+<g data-x-tick="0.25"><line x1="217.5" x2="217.5" y1="36" y2="258" stroke="var(--border)" stroke-opacity="0.35" stroke-dasharray="2 5" /><text x="217.5" y="280" text-anchor="middle" font-size="12" fill="var(--muted)">12.5</text></g>
+<g data-y-tick="0.25"><line x1="58" x2="696" y1="91.5" y2="91.5" stroke="var(--border)" stroke-opacity="0.55" /><text x="46" y="95.5" text-anchor="end" font-size="12" fill="var(--muted)">2.5</text></g>
+<g data-x-tick="0.5"><line x1="377.0" x2="377.0" y1="36" y2="258" stroke="var(--border)" stroke-opacity="0.35" stroke-dasharray="2 5" /><text x="377.0" y="280" text-anchor="middle" font-size="12" fill="var(--muted)">25</text></g>
+<g data-y-tick="0.5"><line x1="58" x2="696" y1="147.0" y2="147.0" stroke="var(--border)" stroke-opacity="0.55" /><text x="46" y="151.0" text-anchor="end" font-size="12" fill="var(--muted)">5</text></g>
+<g data-x-tick="0.75"><line x1="536.5" x2="536.5" y1="36" y2="258" stroke="var(--border)" stroke-opacity="0.35" stroke-dasharray="2 5" /><text x="536.5" y="280" text-anchor="middle" font-size="12" fill="var(--muted)">37.5</text></g>
+<g data-y-tick="0.75"><line x1="58" x2="696" y1="202.5" y2="202.5" stroke="var(--border)" stroke-opacity="0.55" /><text x="46" y="206.5" text-anchor="end" font-size="12" fill="var(--muted)">7.5</text></g>
+<g data-x-tick="1.0"><line x1="696.0" x2="696.0" y1="36" y2="258" stroke="var(--border)" stroke-opacity="0.35" stroke-dasharray="2 5" /><text x="696.0" y="280" text-anchor="middle" font-size="12" fill="var(--muted)">50</text></g>
+<g data-y-tick="1.0"><line x1="58" x2="696" y1="258.0" y2="258.0" stroke="var(--border)" stroke-opacity="0.55" /><text x="46" y="262.0" text-anchor="end" font-size="12" fill="var(--muted)">10</text></g>
+<path data-axis d="M 58 36 V 258 H 696" fill="none" stroke="var(--border)" />
+<text data-x-label x="377" y="310" text-anchor="middle" font-size="12" fill="var(--muted)">Output tokens / second, higher is better →</text>
+<g data-crosshair opacity="0" pointer-events="none" stroke="var(--fg)" stroke-dasharray="3 5"><line data-crosshair-horizontal x1="58" x2="58" y1="36" y2="36" /><line data-crosshair-vertical x1="58" x2="58" y1="36" y2="258" /></g>
+<g tabindex="0" role="button" aria-label="ml.p4de.24xlarge - Balanced; output throughput: 29 tokens/s; median TTFT: 6.59 s; instance price: $31.5641/h (us-east-1); workload: long-prefill; nominal input tokens: 16,400; nominal output tokens: 128; concurrency: 4; measured in us-east-1 on 2026-11-26. Select configuration." aria-pressed="false" data-recipe="p4de-24xlarge-vllm-tp8-9337d7c8c3" data-instance="ml.p4de.24xlarge" data-x="28.99932901298772" data-y="6.590408023002965" data-radius="22.0" data-color="var(--c1)" data-label="ml.p4de.24xlarge - Balanced" data-throughput="29" data-latency="6.59" data-price="$31.56" data-provenance="2026-11-26, us-east-1" data-workload="4 concurrent requests, 16,400 input / 128 output tokens" style="cursor:pointer;outline:none">
+<title>ml.p4de.24xlarge - Balanced; output throughput: 29 tokens/s; median TTFT: 6.59 s; instance price: $31.5641/h (us-east-1); workload: long-prefill; nominal input tokens: 16,400; nominal output tokens: 128; concurrency: 4; measured in us-east-1 on 2026-11-26</title>
+<circle data-bubble cx="428.0314382057233" cy="182.30705811066582" r="22.000000" fill="var(--c1)" fill-opacity="0.65" stroke="var(--c1)" stroke-width="2" />
+<circle data-ring cx="428.0314382057233" cy="182.30705811066582" r="27.000000" fill="none" stroke="var(--fg)" stroke-width="1.5" opacity="0" pointer-events="none" />
+<circle cx="428.0314382057233" cy="182.30705811066582" r="28.0" fill="transparent" />
+<text data-point-label x="428.0314382057233" y="148.30705811066582" text-anchor="middle" font-size="12" fill="var(--fg)" stroke="var(--surface)" stroke-width="4" paint-order="stroke" opacity="0" pointer-events="none">ml.p4de.24xlarge - Balanced</text>
 </g>
 </svg>
 </div>
@@ -140,35 +119,28 @@
 
 <div data-performance-suite="prefix (concurrency: 32)" hidden>
 
-<div class="overflow-x-auto">
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 470" width="840" role="group" aria-label="prefix (concurrency: 32): output throughput and median time to first token" style="width:100%;min-width:640px;height:auto;color:inherit" fill="currentColor">
-<text x="115" y="23" font-size="16">Median TTFT (seconds), lower is better (top)</text>
-<line x1="115" x2="115" y1="65" y2="355" stroke="currentColor" stroke-opacity="0.13" />
-<line x1="115" x2="755" y1="65" y2="65" stroke="currentColor" stroke-opacity="0.13" />
-<text x="115" y="385" text-anchor="middle" font-size="14">0</text>
-<text x="100" y="69" text-anchor="end" font-size="14">0</text>
-<line x1="275" x2="275" y1="65" y2="355" stroke="currentColor" stroke-opacity="0.13" />
-<line x1="115" x2="755" y1="137.5" y2="137.5" stroke="currentColor" stroke-opacity="0.13" />
-<text x="275" y="385" text-anchor="middle" font-size="14">57.5</text>
-<text x="100" y="141.5" text-anchor="end" font-size="14">0.569</text>
-<line x1="435" x2="435" y1="65" y2="355" stroke="currentColor" stroke-opacity="0.13" />
-<line x1="115" x2="755" y1="210" y2="210" stroke="currentColor" stroke-opacity="0.13" />
-<text x="435" y="385" text-anchor="middle" font-size="14">115</text>
-<text x="100" y="214" text-anchor="end" font-size="14">1.14</text>
-<line x1="595" x2="595" y1="65" y2="355" stroke="currentColor" stroke-opacity="0.13" />
-<line x1="115" x2="755" y1="282.5" y2="282.5" stroke="currentColor" stroke-opacity="0.13" />
-<text x="595" y="385" text-anchor="middle" font-size="14">172</text>
-<text x="100" y="286.5" text-anchor="end" font-size="14">1.71</text>
-<line x1="755" x2="755" y1="65" y2="355" stroke="currentColor" stroke-opacity="0.13" />
-<line x1="115" x2="755" y1="355" y2="355" stroke="currentColor" stroke-opacity="0.13" />
-<text x="755" y="385" text-anchor="middle" font-size="14">230</text>
-<text x="100" y="359" text-anchor="end" font-size="14">2.28</text>
-<path d="M 115 65 V 355 H 755" fill="none" stroke="currentColor" />
-<text x="435" y="415" text-anchor="middle" font-size="16">Output throughput (tokens/s), higher is better (right)</text>
-<g tabindex="0" role="button" aria-label="ml.p4de.24xlarge - Default; output throughput: 200 tokens/s; median TTFT: 1.98 s; instance price: $31.5641/h (us-east-1); workload: prefix; nominal input tokens: 4368; nominal output tokens: 128; concurrency: 32; measured in us-east-1 on 2026-11-26. Select configuration." data-recipe="p4de-24xlarge-vllm-tp8-9337d7c8c3" data-instance="ml.p4de.24xlarge" data-details="ml.p4de.24xlarge - Default; output throughput: 200 tokens/s; median TTFT: 1.98 s; instance price: $31.5641/h (us-east-1); workload: prefix; nominal input tokens: 4368; nominal output tokens: 128; concurrency: 32; measured in us-east-1 on 2026-11-26" style="cursor:pointer">
-<title>ml.p4de.24xlarge - Default; output throughput: 200 tokens/s; median TTFT: 1.98 s; instance price: $31.5641/h (us-east-1); workload: prefix; nominal input tokens: 4368; nominal output tokens: 128; concurrency: 32; measured in us-east-1 on 2026-11-26</title>
-<circle cx="671.522" cy="317.174" r="24.000000" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="1.5" />
-<text x="671.522" y="285.174" text-anchor="middle" font-size="14" fill="currentColor">ml.p4de.24xlarge - Default</text>
+<div style="margin:0 12px;background:var(--plot);border-radius:4px;padding:8px 0">
+<svg data-performance-chart data-xmax="200" data-ymax="2" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 320" role="group" aria-label="prefix (concurrency: 32): output throughput and median time to first token" style="display:block;width:100%;height:320px;overflow:visible" fill="var(--fg)">
+<text x="58" y="18" font-size="12" fill="var(--muted)">First token (s), faster ↑</text>
+<g data-x-tick="0.0"><line x1="58.0" x2="58.0" y1="36" y2="258" stroke="var(--border)" stroke-opacity="0.35" stroke-dasharray="2 5" /><text x="58.0" y="280" text-anchor="middle" font-size="12" fill="var(--muted)">0</text></g>
+<g data-y-tick="0.0"><line x1="58" x2="696" y1="36.0" y2="36.0" stroke="var(--border)" stroke-opacity="0.55" /><text x="46" y="40.0" text-anchor="end" font-size="12" fill="var(--muted)">0</text></g>
+<g data-x-tick="0.25"><line x1="217.5" x2="217.5" y1="36" y2="258" stroke="var(--border)" stroke-opacity="0.35" stroke-dasharray="2 5" /><text x="217.5" y="280" text-anchor="middle" font-size="12" fill="var(--muted)">50</text></g>
+<g data-y-tick="0.25"><line x1="58" x2="696" y1="91.5" y2="91.5" stroke="var(--border)" stroke-opacity="0.55" /><text x="46" y="95.5" text-anchor="end" font-size="12" fill="var(--muted)">0.5</text></g>
+<g data-x-tick="0.5"><line x1="377.0" x2="377.0" y1="36" y2="258" stroke="var(--border)" stroke-opacity="0.35" stroke-dasharray="2 5" /><text x="377.0" y="280" text-anchor="middle" font-size="12" fill="var(--muted)">100</text></g>
+<g data-y-tick="0.5"><line x1="58" x2="696" y1="147.0" y2="147.0" stroke="var(--border)" stroke-opacity="0.55" /><text x="46" y="151.0" text-anchor="end" font-size="12" fill="var(--muted)">1</text></g>
+<g data-x-tick="0.75"><line x1="536.5" x2="536.5" y1="36" y2="258" stroke="var(--border)" stroke-opacity="0.35" stroke-dasharray="2 5" /><text x="536.5" y="280" text-anchor="middle" font-size="12" fill="var(--muted)">150</text></g>
+<g data-y-tick="0.75"><line x1="58" x2="696" y1="202.5" y2="202.5" stroke="var(--border)" stroke-opacity="0.55" /><text x="46" y="206.5" text-anchor="end" font-size="12" fill="var(--muted)">1.5</text></g>
+<g data-x-tick="1.0"><line x1="696.0" x2="696.0" y1="36" y2="258" stroke="var(--border)" stroke-opacity="0.35" stroke-dasharray="2 5" /><text x="696.0" y="280" text-anchor="middle" font-size="12" fill="var(--muted)">200</text></g>
+<g data-y-tick="1.0"><line x1="58" x2="696" y1="258.0" y2="258.0" stroke="var(--border)" stroke-opacity="0.55" /><text x="46" y="262.0" text-anchor="end" font-size="12" fill="var(--muted)">2</text></g>
+<path data-axis d="M 58 36 V 258 H 696" fill="none" stroke="var(--border)" />
+<text data-x-label x="377" y="310" text-anchor="middle" font-size="12" fill="var(--muted)">Output tokens / second, higher is better →</text>
+<g data-crosshair opacity="0" pointer-events="none" stroke="var(--fg)" stroke-dasharray="3 5"><line data-crosshair-horizontal x1="58" x2="58" y1="36" y2="36" /><line data-crosshair-vertical x1="58" x2="58" y1="36" y2="258" /></g>
+<g tabindex="0" role="button" aria-label="ml.p4de.24xlarge - Balanced; output throughput: 200 tokens/s; median TTFT: 1.98 s; instance price: $31.5641/h (us-east-1); workload: prefix; nominal input tokens: 4,368; nominal output tokens: 128; concurrency: 32; measured in us-east-1 on 2026-11-26. Select configuration." aria-pressed="false" data-recipe="p4de-24xlarge-vllm-tp8-9337d7c8c3" data-instance="ml.p4de.24xlarge" data-x="199.86135925699745" data-y="1.9786680460019852" data-radius="22.0" data-color="var(--c1)" data-label="ml.p4de.24xlarge - Balanced" data-throughput="200" data-latency="1.98" data-price="$31.56" data-provenance="2026-11-26, us-east-1" data-workload="32 concurrent requests, 4,368 input / 128 output tokens" style="cursor:pointer;outline:none">
+<title>ml.p4de.24xlarge - Balanced; output throughput: 200 tokens/s; median TTFT: 1.98 s; instance price: $31.5641/h (us-east-1); workload: prefix; nominal input tokens: 4,368; nominal output tokens: 128; concurrency: 32; measured in us-east-1 on 2026-11-26</title>
+<circle data-bubble cx="695.5577360298219" cy="255.63215310622036" r="22.000000" fill="var(--c1)" fill-opacity="0.65" stroke="var(--c1)" stroke-width="2" />
+<circle data-ring cx="695.5577360298219" cy="255.63215310622036" r="27.000000" fill="none" stroke="var(--fg)" stroke-width="1.5" opacity="0" pointer-events="none" />
+<circle cx="695.5577360298219" cy="255.63215310622036" r="28.0" fill="transparent" />
+<text data-point-label x="695.5577360298219" y="221.63215310622036" text-anchor="middle" font-size="12" fill="var(--fg)" stroke="var(--surface)" stroke-width="4" paint-order="stroke" opacity="0" pointer-events="none">ml.p4de.24xlarge - Balanced</text>
 </g>
 </svg>
 </div>
@@ -177,35 +149,28 @@
 
 <div data-performance-suite="sharegpt (concurrency: 256)" hidden>
 
-<div class="overflow-x-auto">
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 470" width="840" role="group" aria-label="sharegpt (concurrency: 256): output throughput and median time to first token" style="width:100%;min-width:640px;height:auto;color:inherit" fill="currentColor">
-<text x="115" y="23" font-size="16">Median TTFT (seconds), lower is better (top)</text>
-<line x1="115" x2="115" y1="65" y2="355" stroke="currentColor" stroke-opacity="0.13" />
-<line x1="115" x2="755" y1="65" y2="65" stroke="currentColor" stroke-opacity="0.13" />
-<text x="115" y="385" text-anchor="middle" font-size="14">0</text>
-<text x="100" y="69" text-anchor="end" font-size="14">0</text>
-<line x1="275" x2="275" y1="65" y2="355" stroke="currentColor" stroke-opacity="0.13" />
-<line x1="115" x2="755" y1="137.5" y2="137.5" stroke="currentColor" stroke-opacity="0.13" />
-<text x="275" y="385" text-anchor="middle" font-size="14">178</text>
-<text x="100" y="141.5" text-anchor="end" font-size="14">21</text>
-<line x1="435" x2="435" y1="65" y2="355" stroke="currentColor" stroke-opacity="0.13" />
-<line x1="115" x2="755" y1="210" y2="210" stroke="currentColor" stroke-opacity="0.13" />
-<text x="435" y="385" text-anchor="middle" font-size="14">355</text>
-<text x="100" y="214" text-anchor="end" font-size="14">42</text>
-<line x1="595" x2="595" y1="65" y2="355" stroke="currentColor" stroke-opacity="0.13" />
-<line x1="115" x2="755" y1="282.5" y2="282.5" stroke="currentColor" stroke-opacity="0.13" />
-<text x="595" y="385" text-anchor="middle" font-size="14">533</text>
-<text x="100" y="286.5" text-anchor="end" font-size="14">63</text>
-<line x1="755" x2="755" y1="65" y2="355" stroke="currentColor" stroke-opacity="0.13" />
-<line x1="115" x2="755" y1="355" y2="355" stroke="currentColor" stroke-opacity="0.13" />
-<text x="755" y="385" text-anchor="middle" font-size="14">710</text>
-<text x="100" y="359" text-anchor="end" font-size="14">83.9</text>
-<path d="M 115 65 V 355 H 755" fill="none" stroke="currentColor" />
-<text x="435" y="415" text-anchor="middle" font-size="16">Output throughput (tokens/s), higher is better (right)</text>
-<g tabindex="0" role="button" aria-label="ml.p4de.24xlarge - Default; output throughput: 617 tokens/s; median TTFT: 73 s; instance price: $31.5641/h (us-east-1); workload: sharegpt; nominal input tokens: 239; nominal output tokens: 205; concurrency: 256; measured in us-east-1 on 2026-11-26. Select configuration." data-recipe="p4de-24xlarge-vllm-tp8-9337d7c8c3" data-instance="ml.p4de.24xlarge" data-details="ml.p4de.24xlarge - Default; output throughput: 617 tokens/s; median TTFT: 73 s; instance price: $31.5641/h (us-east-1); workload: sharegpt; nominal input tokens: 239; nominal output tokens: 205; concurrency: 256; measured in us-east-1 on 2026-11-26" style="cursor:pointer">
-<title>ml.p4de.24xlarge - Default; output throughput: 617 tokens/s; median TTFT: 73 s; instance price: $31.5641/h (us-east-1); workload: sharegpt; nominal input tokens: 239; nominal output tokens: 205; concurrency: 256; measured in us-east-1 on 2026-11-26</title>
-<circle cx="671.522" cy="317.174" r="24.000000" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="1.5" />
-<text x="671.522" y="285.174" text-anchor="middle" font-size="14" fill="currentColor">ml.p4de.24xlarge - Default</text>
+<div style="margin:0 12px;background:var(--plot);border-radius:4px;padding:8px 0">
+<svg data-performance-chart data-xmax="1000" data-ymax="100" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 320" role="group" aria-label="sharegpt (concurrency: 256): output throughput and median time to first token" style="display:block;width:100%;height:320px;overflow:visible" fill="var(--fg)">
+<text x="58" y="18" font-size="12" fill="var(--muted)">First token (s), faster ↑</text>
+<g data-x-tick="0.0"><line x1="58.0" x2="58.0" y1="36" y2="258" stroke="var(--border)" stroke-opacity="0.35" stroke-dasharray="2 5" /><text x="58.0" y="280" text-anchor="middle" font-size="12" fill="var(--muted)">0</text></g>
+<g data-y-tick="0.0"><line x1="58" x2="696" y1="36.0" y2="36.0" stroke="var(--border)" stroke-opacity="0.55" /><text x="46" y="40.0" text-anchor="end" font-size="12" fill="var(--muted)">0</text></g>
+<g data-x-tick="0.25"><line x1="217.5" x2="217.5" y1="36" y2="258" stroke="var(--border)" stroke-opacity="0.35" stroke-dasharray="2 5" /><text x="217.5" y="280" text-anchor="middle" font-size="12" fill="var(--muted)">250</text></g>
+<g data-y-tick="0.25"><line x1="58" x2="696" y1="91.5" y2="91.5" stroke="var(--border)" stroke-opacity="0.55" /><text x="46" y="95.5" text-anchor="end" font-size="12" fill="var(--muted)">25</text></g>
+<g data-x-tick="0.5"><line x1="377.0" x2="377.0" y1="36" y2="258" stroke="var(--border)" stroke-opacity="0.35" stroke-dasharray="2 5" /><text x="377.0" y="280" text-anchor="middle" font-size="12" fill="var(--muted)">500</text></g>
+<g data-y-tick="0.5"><line x1="58" x2="696" y1="147.0" y2="147.0" stroke="var(--border)" stroke-opacity="0.55" /><text x="46" y="151.0" text-anchor="end" font-size="12" fill="var(--muted)">50</text></g>
+<g data-x-tick="0.75"><line x1="536.5" x2="536.5" y1="36" y2="258" stroke="var(--border)" stroke-opacity="0.35" stroke-dasharray="2 5" /><text x="536.5" y="280" text-anchor="middle" font-size="12" fill="var(--muted)">750</text></g>
+<g data-y-tick="0.75"><line x1="58" x2="696" y1="202.5" y2="202.5" stroke="var(--border)" stroke-opacity="0.55" /><text x="46" y="206.5" text-anchor="end" font-size="12" fill="var(--muted)">75</text></g>
+<g data-x-tick="1.0"><line x1="696.0" x2="696.0" y1="36" y2="258" stroke="var(--border)" stroke-opacity="0.35" stroke-dasharray="2 5" /><text x="696.0" y="280" text-anchor="middle" font-size="12" fill="var(--muted)">1,000</text></g>
+<g data-y-tick="1.0"><line x1="58" x2="696" y1="258.0" y2="258.0" stroke="var(--border)" stroke-opacity="0.55" /><text x="46" y="262.0" text-anchor="end" font-size="12" fill="var(--muted)">100</text></g>
+<path data-axis d="M 58 36 V 258 H 696" fill="none" stroke="var(--border)" />
+<text data-x-label x="377" y="310" text-anchor="middle" font-size="12" fill="var(--muted)">Output tokens / second, higher is better →</text>
+<g data-crosshair opacity="0" pointer-events="none" stroke="var(--fg)" stroke-dasharray="3 5"><line data-crosshair-horizontal x1="58" x2="58" y1="36" y2="36" /><line data-crosshair-vertical x1="58" x2="58" y1="36" y2="258" /></g>
+<g tabindex="0" role="button" aria-label="ml.p4de.24xlarge - Balanced; output throughput: 617 tokens/s; median TTFT: 73 s; instance price: $31.5641/h (us-east-1); workload: sharegpt; nominal input tokens: 239; nominal output tokens: 205; concurrency: 256; measured in us-east-1 on 2026-11-26. Select configuration." aria-pressed="false" data-recipe="p4de-24xlarge-vllm-tp8-9337d7c8c3" data-instance="ml.p4de.24xlarge" data-x="617.4781037051023" data-y="72.99808945399127" data-radius="22.0" data-color="var(--c1)" data-label="ml.p4de.24xlarge - Balanced" data-throughput="617" data-latency="73" data-price="$31.56" data-provenance="2026-11-26, us-east-1" data-workload="256 concurrent requests, 239 input / 205 output tokens" style="cursor:pointer;outline:none">
+<title>ml.p4de.24xlarge - Balanced; output throughput: 617 tokens/s; median TTFT: 73 s; instance price: $31.5641/h (us-east-1); workload: sharegpt; nominal input tokens: 239; nominal output tokens: 205; concurrency: 256; measured in us-east-1 on 2026-11-26</title>
+<circle data-bubble cx="451.95103016385525" cy="198.05575858786062" r="22.000000" fill="var(--c1)" fill-opacity="0.65" stroke="var(--c1)" stroke-width="2" />
+<circle data-ring cx="451.95103016385525" cy="198.05575858786062" r="27.000000" fill="none" stroke="var(--fg)" stroke-width="1.5" opacity="0" pointer-events="none" />
+<circle cx="451.95103016385525" cy="198.05575858786062" r="28.0" fill="transparent" />
+<text data-point-label x="451.95103016385525" y="164.05575858786062" text-anchor="middle" font-size="12" fill="var(--fg)" stroke="var(--surface)" stroke-width="4" paint-order="stroke" opacity="0" pointer-events="none">ml.p4de.24xlarge - Balanced</text>
 </g>
 </svg>
 </div>
@@ -214,59 +179,51 @@
 
 <div data-performance-suite="single-request (concurrency: 1)" hidden>
 
-<div class="overflow-x-auto">
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 470" width="840" role="group" aria-label="single-request (concurrency: 1): output throughput and median time to first token" style="width:100%;min-width:640px;height:auto;color:inherit" fill="currentColor">
-<text x="115" y="23" font-size="16">Median TTFT (seconds), lower is better (top)</text>
-<line x1="115" x2="115" y1="65" y2="355" stroke="currentColor" stroke-opacity="0.13" />
-<line x1="115" x2="755" y1="65" y2="65" stroke="currentColor" stroke-opacity="0.13" />
-<text x="115" y="385" text-anchor="middle" font-size="14">0</text>
-<text x="100" y="69" text-anchor="end" font-size="14">0</text>
-<line x1="275" x2="275" y1="65" y2="355" stroke="currentColor" stroke-opacity="0.13" />
-<line x1="115" x2="755" y1="137.5" y2="137.5" stroke="currentColor" stroke-opacity="0.13" />
-<text x="275" y="385" text-anchor="middle" font-size="14">14.9</text>
-<text x="100" y="141.5" text-anchor="end" font-size="14">0.0837</text>
-<line x1="435" x2="435" y1="65" y2="355" stroke="currentColor" stroke-opacity="0.13" />
-<line x1="115" x2="755" y1="210" y2="210" stroke="currentColor" stroke-opacity="0.13" />
-<text x="435" y="385" text-anchor="middle" font-size="14">29.8</text>
-<text x="100" y="214" text-anchor="end" font-size="14">0.167</text>
-<line x1="595" x2="595" y1="65" y2="355" stroke="currentColor" stroke-opacity="0.13" />
-<line x1="115" x2="755" y1="282.5" y2="282.5" stroke="currentColor" stroke-opacity="0.13" />
-<text x="595" y="385" text-anchor="middle" font-size="14">44.7</text>
-<text x="100" y="286.5" text-anchor="end" font-size="14">0.251</text>
-<line x1="755" x2="755" y1="65" y2="355" stroke="currentColor" stroke-opacity="0.13" />
-<line x1="115" x2="755" y1="355" y2="355" stroke="currentColor" stroke-opacity="0.13" />
-<text x="755" y="385" text-anchor="middle" font-size="14">59.6</text>
-<text x="100" y="359" text-anchor="end" font-size="14">0.335</text>
-<path d="M 115 65 V 355 H 755" fill="none" stroke="currentColor" />
-<text x="435" y="415" text-anchor="middle" font-size="16">Output throughput (tokens/s), higher is better (right)</text>
-<g tabindex="0" role="button" aria-label="ml.p4de.24xlarge - Default; output throughput: 51.8 tokens/s; median TTFT: 0.291 s; instance price: $31.5641/h (us-east-1); workload: single-request; nominal input tokens: 1040; nominal output tokens: 2048; concurrency: 1; measured in us-east-1 on 2026-11-26. Select configuration." data-recipe="p4de-24xlarge-vllm-tp8-9337d7c8c3" data-instance="ml.p4de.24xlarge" data-details="ml.p4de.24xlarge - Default; output throughput: 51.8 tokens/s; median TTFT: 0.291 s; instance price: $31.5641/h (us-east-1); workload: single-request; nominal input tokens: 1040; nominal output tokens: 2048; concurrency: 1; measured in us-east-1 on 2026-11-26" style="cursor:pointer">
-<title>ml.p4de.24xlarge - Default; output throughput: 51.8 tokens/s; median TTFT: 0.291 s; instance price: $31.5641/h (us-east-1); workload: single-request; nominal input tokens: 1040; nominal output tokens: 2048; concurrency: 1; measured in us-east-1 on 2026-11-26</title>
-<circle cx="671.522" cy="317.174" r="24.000000" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="1.5" />
-<text x="671.522" y="285.174" text-anchor="middle" font-size="14" fill="currentColor">ml.p4de.24xlarge - Default</text>
+<div style="margin:0 12px;background:var(--plot);border-radius:4px;padding:8px 0">
+<svg data-performance-chart data-xmax="100" data-ymax="0.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 320" role="group" aria-label="single-request (concurrency: 1): output throughput and median time to first token" style="display:block;width:100%;height:320px;overflow:visible" fill="var(--fg)">
+<text x="58" y="18" font-size="12" fill="var(--muted)">First token (s), faster ↑</text>
+<g data-x-tick="0.0"><line x1="58.0" x2="58.0" y1="36" y2="258" stroke="var(--border)" stroke-opacity="0.35" stroke-dasharray="2 5" /><text x="58.0" y="280" text-anchor="middle" font-size="12" fill="var(--muted)">0</text></g>
+<g data-y-tick="0.0"><line x1="58" x2="696" y1="36.0" y2="36.0" stroke="var(--border)" stroke-opacity="0.55" /><text x="46" y="40.0" text-anchor="end" font-size="12" fill="var(--muted)">0</text></g>
+<g data-x-tick="0.25"><line x1="217.5" x2="217.5" y1="36" y2="258" stroke="var(--border)" stroke-opacity="0.35" stroke-dasharray="2 5" /><text x="217.5" y="280" text-anchor="middle" font-size="12" fill="var(--muted)">25</text></g>
+<g data-y-tick="0.25"><line x1="58" x2="696" y1="91.5" y2="91.5" stroke="var(--border)" stroke-opacity="0.55" /><text x="46" y="95.5" text-anchor="end" font-size="12" fill="var(--muted)">0.125</text></g>
+<g data-x-tick="0.5"><line x1="377.0" x2="377.0" y1="36" y2="258" stroke="var(--border)" stroke-opacity="0.35" stroke-dasharray="2 5" /><text x="377.0" y="280" text-anchor="middle" font-size="12" fill="var(--muted)">50</text></g>
+<g data-y-tick="0.5"><line x1="58" x2="696" y1="147.0" y2="147.0" stroke="var(--border)" stroke-opacity="0.55" /><text x="46" y="151.0" text-anchor="end" font-size="12" fill="var(--muted)">0.25</text></g>
+<g data-x-tick="0.75"><line x1="536.5" x2="536.5" y1="36" y2="258" stroke="var(--border)" stroke-opacity="0.35" stroke-dasharray="2 5" /><text x="536.5" y="280" text-anchor="middle" font-size="12" fill="var(--muted)">75</text></g>
+<g data-y-tick="0.75"><line x1="58" x2="696" y1="202.5" y2="202.5" stroke="var(--border)" stroke-opacity="0.55" /><text x="46" y="206.5" text-anchor="end" font-size="12" fill="var(--muted)">0.375</text></g>
+<g data-x-tick="1.0"><line x1="696.0" x2="696.0" y1="36" y2="258" stroke="var(--border)" stroke-opacity="0.35" stroke-dasharray="2 5" /><text x="696.0" y="280" text-anchor="middle" font-size="12" fill="var(--muted)">100</text></g>
+<g data-y-tick="1.0"><line x1="58" x2="696" y1="258.0" y2="258.0" stroke="var(--border)" stroke-opacity="0.55" /><text x="46" y="262.0" text-anchor="end" font-size="12" fill="var(--muted)">0.5</text></g>
+<path data-axis d="M 58 36 V 258 H 696" fill="none" stroke="var(--border)" />
+<text data-x-label x="377" y="310" text-anchor="middle" font-size="12" fill="var(--muted)">Output tokens / second, higher is better →</text>
+<g data-crosshair opacity="0" pointer-events="none" stroke="var(--fg)" stroke-dasharray="3 5"><line data-crosshair-horizontal x1="58" x2="58" y1="36" y2="36" /><line data-crosshair-vertical x1="58" x2="58" y1="36" y2="258" /></g>
+<g tabindex="0" role="button" aria-label="ml.p4de.24xlarge - Balanced; output throughput: 51.8 tokens/s; median TTFT: 0.291 s; instance price: $31.5641/h (us-east-1); workload: single-request; nominal input tokens: 1,040; nominal output tokens: 2,048; concurrency: 1; measured in us-east-1 on 2026-11-26. Select configuration." aria-pressed="false" data-recipe="p4de-24xlarge-vllm-tp8-9337d7c8c3" data-instance="ml.p4de.24xlarge" data-x="51.806309045820505" data-y="0.2911968610060285" data-radius="22.0" data-color="var(--c1)" data-label="ml.p4de.24xlarge - Balanced" data-throughput="51.8" data-latency="0.291" data-price="$31.56" data-provenance="2026-11-26, us-east-1" data-workload="1 concurrent requests, 1,040 input / 2,048 output tokens" style="cursor:pointer;outline:none">
+<title>ml.p4de.24xlarge - Balanced; output throughput: 51.8 tokens/s; median TTFT: 0.291 s; instance price: $31.5641/h (us-east-1); workload: single-request; nominal input tokens: 1,040; nominal output tokens: 2,048; concurrency: 1; measured in us-east-1 on 2026-11-26</title>
+<circle data-bubble cx="388.52425171233483" cy="165.29140628667665" r="22.000000" fill="var(--c1)" fill-opacity="0.65" stroke="var(--c1)" stroke-width="2" />
+<circle data-ring cx="388.52425171233483" cy="165.29140628667665" r="27.000000" fill="none" stroke="var(--fg)" stroke-width="1.5" opacity="0" pointer-events="none" />
+<circle cx="388.52425171233483" cy="165.29140628667665" r="28.0" fill="transparent" />
+<text data-point-label x="388.52425171233483" y="131.29140628667665" text-anchor="middle" font-size="12" fill="var(--fg)" stroke="var(--surface)" stroke-width="4" paint-order="stroke" opacity="0" pointer-events="none">ml.p4de.24xlarge - Balanced</text>
 </g>
 </svg>
 </div>
 
 </div>
 
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 65" width="600" role="img" aria-label="Bubble area price legend, US dollars per hour in us-east-1" style="width:100%;max-width:600px;height:auto;color:inherit">
-<circle cx="30" cy="30" r="12.000000" fill="currentColor" fill-opacity="0.22" stroke="currentColor" />
-<text x="62" y="35" fill="currentColor" font-size="12">$7.89/h</text>
-<circle cx="225" cy="30" r="16.970563" fill="currentColor" fill-opacity="0.22" stroke="currentColor" />
-<text x="257" y="35" fill="currentColor" font-size="12">$15.78/h</text>
-<circle cx="420" cy="30" r="24.000000" fill="currentColor" fill-opacity="0.22" stroke="currentColor" />
-<text x="452" y="35" fill="currentColor" font-size="12">$31.56/h</text>
-</svg>
-
-<p data-performance-tooltip role="status" aria-live="polite" class="rounded-lg border border-gray-200 p-3 text-sm dark:border-gray-700">Hover or focus a point for its configuration, measurements, nominal token counts, concurrency, region and date.</p>
+<div style="padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--muted)"><div style="display:flex;gap:14px;flex-wrap:wrap"><span style="display:inline-flex;align-items:center;gap:6px"><span style="width:8px;height:8px;border-radius:2px;background:var(--c1)"></span>Balanced</span></div><span>Bubble area = hourly price (USD)</span></div>
+<div data-inspector role="status" aria-live="polite" style="border-top:1px solid var(--border);padding:16px 20px">
+<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+<div style="min-width:0"><div data-selection-status style="font-size:11px;color:var(--muted);margin-bottom:5px">Preview configuration</div><div style="display:flex;align-items:center;gap:8px"><span data-detail-swatch style="width:8px;height:8px;border-radius:2px;flex-shrink:0;background:var(--c1)"></span><span data-detail="label" style="font-weight:600;overflow-wrap:anywhere">ml.p4de.24xlarge - Balanced</span></div></div>
+<button type="button" data-use-configuration style="font:inherit;font-size:12px;font-weight:600;cursor:pointer;background:var(--c1);color:var(--plot);border:1px solid transparent;border-radius:4px;padding:8px 12px">Use this configuration</button>
+</div>
+<dl style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0 0"><div><dt style="font-size:11px;color:var(--muted);margin:0 0 5px">Throughput</dt><dd style="margin:0;font-size:clamp(16px,3vw,20px);line-height:1.2;font-variant-numeric:tabular-nums"><span data-detail="throughput">499</span><span style="font-size:11px;color:var(--muted);margin-left:5px">tokens/s</span></dd></div><div><dt style="font-size:11px;color:var(--muted);margin:0 0 5px">First token</dt><dd style="margin:0;font-size:clamp(16px,3vw,20px);line-height:1.2;font-variant-numeric:tabular-nums"><span data-detail="latency">16.6</span><span style="font-size:11px;color:var(--muted);margin-left:5px">seconds</span></dd></div><div><dt style="font-size:11px;color:var(--muted);margin:0 0 5px">Instance price</dt><dd style="margin:0;font-size:clamp(16px,3vw,20px);line-height:1.2;font-variant-numeric:tabular-nums"><span data-detail="price">$31.56</span><span style="font-size:11px;color:var(--muted);margin-left:5px">/hour</span></dd></div></dl>
+</div>
+<details style="border-top:1px solid var(--border);padding:12px 20px;font-size:11px;color:var(--muted)"><summary style="cursor:pointer">Measurement details</summary><p data-detail="workload">64 concurrent requests, 1,049 input / 257 output tokens</p><p data-detail="provenance">2026-11-26, us-east-1</p><p>Points share a benchmark suite and concurrency, not an exact workload definition. Prompt and output lengths can vary. Prices are for us-east-1. Latency is median time to first token, not full answer time. <a href="./methodology#compare-configurations" style="color:var(--c1)">Methodology</a></p></details>
 
 </div>
 
 <div data-configuration-panel="p4de-24xlarge-vllm-tp8-9337d7c8c3">
 
-<p data-configuration-label class="font-semibold">ml.p4de.24xlarge: Default</p>
+<p data-configuration-label class="font-semibold">ml.p4de.24xlarge: Balanced</p>
 
-<div class="not-prose my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800"><div class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Selected configuration: Default</div><div class="mt-1 text-xl font-semibold text-gray-900 dark:text-white">8x NVIDIA A100<span class="ml-2 text-sm font-normal text-gray-500 dark:text-gray-400">ml.p4de.24xlarge, 80 GB each</span></div><span class="mt-2 flex flex-wrap gap-1.5 text-xs"><span class="rounded-md px-1.5 py-0.5 bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-300">Tools</span><span class="rounded-md px-1.5 py-0.5 bg-purple-50 text-purple-600 dark:bg-purple-500/10 dark:text-purple-300">Reasoning</span></span><dl class="mt-3 grid grid-cols-1 gap-x-6 gap-y-2 sm:grid-cols-3"><div><dt class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Price</dt><dd class="mt-1 font-semibold text-gray-900 dark:text-white">$31.56 per hour</dd></div><div><dt class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Context</dt><dd class="mt-1 font-semibold text-gray-900 dark:text-white">32,768 tokens</dd></div><div><dt class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Engine</dt><dd class="mt-1 font-semibold text-gray-900 dark:text-white">vLLM 0.34.0, Hugging Face DLC</dd></div></dl></div>
+<div class="not-prose my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800"><div class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Selected configuration: Balanced</div><div class="mt-1 text-xl font-semibold text-gray-900 dark:text-white">8x NVIDIA A100<span class="ml-2 text-sm font-normal text-gray-500 dark:text-gray-400">ml.p4de.24xlarge, 80 GB each</span></div><span class="mt-2 flex flex-wrap gap-1.5 text-xs"><span class="rounded-md px-1.5 py-0.5 bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-300">Tools</span><span class="rounded-md px-1.5 py-0.5 bg-purple-50 text-purple-600 dark:bg-purple-500/10 dark:text-purple-300">Reasoning</span></span><dl class="mt-3 grid grid-cols-1 gap-x-6 gap-y-2 sm:grid-cols-3"><div><dt class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Price</dt><dd class="mt-1 font-semibold text-gray-900 dark:text-white">$31.56 per hour</dd></div><div><dt class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Context</dt><dd class="mt-1 font-semibold text-gray-900 dark:text-white">32,768 tokens</dd></div><div><dt class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Engine</dt><dd class="mt-1 font-semibold text-gray-900 dark:text-white">vLLM 0.34.0, Hugging Face DLC</dd></div></dl></div>
 
 Measured on 26 Nov 2026 in `us-east-1`. Instance pricing is for `us-east-1`.
 
@@ -279,14 +236,14 @@ Measurements use the benchmark text workload, not the full configured context le
 
 <div data-configuration-panel="p4de-24xlarge-vllm-tp8-9337d7c8c3">
 
-<p data-configuration-label class="font-semibold">ml.p4de.24xlarge: Default</p>
+<p data-configuration-label class="font-semibold">ml.p4de.24xlarge: Balanced</p>
 
 <div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
 
 <hfoptions id="deploy">
 <hfoption id="AWS console">
 
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg bg-black px-5 text-sm font-semibold text-white no-underline! hover:bg-gray-800 dark:bg-white dark:text-black dark:hover:bg-gray-200" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fnvidia-nvidia-nemotron-3-ultra-550b-a55b-nvfp4%2Fp4de-24xlarge-vllm-tp8-9337d7c8c3.json&amp;stackName=nvidia-nemotron-3-ultra-550b-a55b-nvfp4-p4de-24xlarg-9ac7669be8&amp;param_EndpointName=nvidia-nemotron-3-ultra-550b-a55b-nvfp4-p4de-24xlarg-9ac7669be8">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/nvidia-nvidia-nemotron-3-ultra-550b-a55b-nvfp4/p4de-24xlarge-vllm-tp8-9337d7c8c3.json">copy the template URL</a>.</span></div>
+<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:#1a1f1b;color:#f0f2ef;border:1px solid #424943" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fnvidia-nvidia-nemotron-3-ultra-550b-a55b-nvfp4%2Fp4de-24xlarge-vllm-tp8-9337d7c8c3.json&amp;stackName=nvidia-nemotron-3-ultra-550b-a55b-nvfp4-p4de-24xlarg-9ac7669be8&amp;param_EndpointName=nvidia-nemotron-3-ultra-550b-a55b-nvfp4-p4de-24xlarg-9ac7669be8">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/nvidia-nvidia-nemotron-3-ultra-550b-a55b-nvfp4/p4de-24xlarge-vllm-tp8-9337d7c8c3.json">copy the template URL</a>.</span></div>
 
 </hfoption>
 <hfoption id="Hugging Face CLI">
@@ -350,7 +307,7 @@ Use the OpenAI client to send chat requests to compatible endpoints. The SageMak
 
 <div data-configuration-panel="p4de-24xlarge-vllm-tp8-9337d7c8c3">
 
-<p data-configuration-label class="font-semibold">ml.p4de.24xlarge: Default</p>
+<p data-configuration-label class="font-semibold">ml.p4de.24xlarge: Balanced</p>
 
 ```python
 from openai import OpenAI
@@ -381,7 +338,7 @@ Use this endpoint as the model behind [Pi](https://pi.dev/) or [OpenCode](https:
 
 <div data-configuration-panel="p4de-24xlarge-vllm-tp8-9337d7c8c3">
 
-<p data-configuration-label class="font-semibold">ml.p4de.24xlarge: Default</p>
+<p data-configuration-label class="font-semibold">ml.p4de.24xlarge: Balanced</p>
 
 ```bash
 hf aws pi nvidia-nemotron-3-ultra-550b-a55b-nvfp4-p4de-24xlarg-9ac7669be8 --region us-east-1
@@ -397,7 +354,7 @@ See [Connect an agent harness](../agents/agent-harnesses) for prerequisites, con
 
 <div data-configuration-panel="p4de-24xlarge-vllm-tp8-9337d7c8c3">
 
-<p data-configuration-label class="font-semibold">ml.p4de.24xlarge: Default</p>
+<p data-configuration-label class="font-semibold">ml.p4de.24xlarge: Balanced</p>
 
 Endpoints incur charges while running, even without traffic. Delete the endpoint when you're done.
 

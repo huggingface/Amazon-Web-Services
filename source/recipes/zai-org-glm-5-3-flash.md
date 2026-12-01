@@ -12,15 +12,15 @@
 
 ## Choose a configuration
 
-<div data-configuration-controls hidden><div class="not-prose my-4 grid grid-cols-1 gap-3 sm:grid-cols-2"><label class="text-sm font-semibold">Instance<select name="instance" class="mt-1 w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm dark:border-gray-700 dark:bg-gray-900"><option value="ml.g7e.24xlarge">ml.g7e.24xlarge ($20.72/h)</option></select></label><label class="text-sm font-semibold">Use case / scenario<select name="scenario" class="mt-1 w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm dark:border-gray-700 dark:bg-gray-900"><option value="g7e-24xlarge-vllm-tp4-8f44004060" data-instance="ml.g7e.24xlarge" data-scenario="default" data-scenario-label="Default">Default</option></select></label></div></div>
+<div data-configuration-controls hidden><div class="not-prose my-4 grid grid-cols-1 gap-3 sm:grid-cols-2"><label class="text-sm font-semibold">Instance<select name="instance" class="mt-1 w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm dark:border-gray-700 dark:bg-gray-900"><option value="ml.g7e.24xlarge">ml.g7e.24xlarge ($20.72/h)</option></select></label><label class="text-sm font-semibold">Use case / scenario<select name="scenario" class="mt-1 w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm dark:border-gray-700 dark:bg-gray-900"><option value="g7e-24xlarge-vllm-tp4-8f44004060" data-instance="ml.g7e.24xlarge" data-scenario="default" data-scenario-label="Balanced">Balanced</option></select></label></div></div>
 
-Performance comparison is unavailable: no measured configuration has both output throughput and median TTFT for the same workload, plus a known positive us-east-1 instance price.
+<p style="font-size:13px">Performance comparison is unavailable: paired latency and throughput measurements or instance pricing are missing.</p>
 
 <div data-configuration-panel="g7e-24xlarge-vllm-tp4-8f44004060">
 
-<p data-configuration-label class="font-semibold">ml.g7e.24xlarge: Default</p>
+<p data-configuration-label class="font-semibold">ml.g7e.24xlarge: Balanced</p>
 
-<div class="not-prose my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800"><div class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Selected configuration: Default</div><div class="mt-1 text-xl font-semibold text-gray-900 dark:text-white">4x NVIDIA RTX PRO 6000<span class="ml-2 text-sm font-normal text-gray-500 dark:text-gray-400">ml.g7e.24xlarge, 96 GB each</span></div><span class="mt-2 flex flex-wrap gap-1.5 text-xs"><span class="rounded-md px-1.5 py-0.5 bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-300">Tools</span><span class="rounded-md px-1.5 py-0.5 bg-purple-50 text-purple-600 dark:bg-purple-500/10 dark:text-purple-300">Reasoning</span><span class="rounded-md px-1.5 py-0.5 bg-orange-50 text-orange-600 dark:bg-orange-500/10 dark:text-orange-300">Vision</span></span><dl class="mt-3 grid grid-cols-1 gap-x-6 gap-y-2 sm:grid-cols-3"><div><dt class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Price</dt><dd class="mt-1 font-semibold text-gray-900 dark:text-white">$20.72 per hour</dd></div><div><dt class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Context</dt><dd class="mt-1 font-semibold text-gray-900 dark:text-white">16,384 tokens</dd></div><div><dt class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Engine</dt><dd class="mt-1 font-semibold text-gray-900 dark:text-white">vLLM 0.25.0, Hugging Face DLC</dd></div></dl></div>
+<div class="not-prose my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800"><div class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Selected configuration: Balanced</div><div class="mt-1 text-xl font-semibold text-gray-900 dark:text-white">4x NVIDIA RTX PRO 6000<span class="ml-2 text-sm font-normal text-gray-500 dark:text-gray-400">ml.g7e.24xlarge, 96 GB each</span></div><span class="mt-2 flex flex-wrap gap-1.5 text-xs"><span class="rounded-md px-1.5 py-0.5 bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-300">Tools</span><span class="rounded-md px-1.5 py-0.5 bg-purple-50 text-purple-600 dark:bg-purple-500/10 dark:text-purple-300">Reasoning</span><span class="rounded-md px-1.5 py-0.5 bg-orange-50 text-orange-600 dark:bg-orange-500/10 dark:text-orange-300">Vision</span></span><dl class="mt-3 grid grid-cols-1 gap-x-6 gap-y-2 sm:grid-cols-3"><div><dt class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Price</dt><dd class="mt-1 font-semibold text-gray-900 dark:text-white">$20.72 per hour</dd></div><div><dt class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Context</dt><dd class="mt-1 font-semibold text-gray-900 dark:text-white">16,384 tokens</dd></div><div><dt class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Engine</dt><dd class="mt-1 font-semibold text-gray-900 dark:text-white">vLLM 0.25.0, Hugging Face DLC</dd></div></dl></div>
 
 Benchmark results are not available for this configuration.
 
@@ -35,14 +35,14 @@ Measurements use the benchmark text workload, not the full configured context le
 
 <div data-configuration-panel="g7e-24xlarge-vllm-tp4-8f44004060">
 
-<p data-configuration-label class="font-semibold">ml.g7e.24xlarge: Default</p>
+<p data-configuration-label class="font-semibold">ml.g7e.24xlarge: Balanced</p>
 
 <div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
 
 <hfoptions id="deploy">
 <hfoption id="AWS console">
 
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg bg-black px-5 text-sm font-semibold text-white no-underline! hover:bg-gray-800 dark:bg-white dark:text-black dark:hover:bg-gray-200" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fzai-org-glm-5-3-flash%2Fg7e-24xlarge-vllm-tp4-8f44004060.json&amp;stackName=glm-5-3-flash-g7e-24xlarge-default-cc3a17b0e7&amp;param_EndpointName=glm-5-3-flash-g7e-24xlarge-default-cc3a17b0e7">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/zai-org-glm-5-3-flash/g7e-24xlarge-vllm-tp4-8f44004060.json">copy the template URL</a>.</span></div>
+<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:#1a1f1b;color:#f0f2ef;border:1px solid #424943" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fzai-org-glm-5-3-flash%2Fg7e-24xlarge-vllm-tp4-8f44004060.json&amp;stackName=glm-5-3-flash-g7e-24xlarge-default-cc3a17b0e7&amp;param_EndpointName=glm-5-3-flash-g7e-24xlarge-default-cc3a17b0e7">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/zai-org-glm-5-3-flash/g7e-24xlarge-vllm-tp4-8f44004060.json">copy the template URL</a>.</span></div>
 
 </hfoption>
 <hfoption id="Hugging Face CLI">
@@ -97,7 +97,7 @@ Use the OpenAI client to send chat requests to compatible endpoints. The SageMak
 
 <div data-configuration-panel="g7e-24xlarge-vllm-tp4-8f44004060">
 
-<p data-configuration-label class="font-semibold">ml.g7e.24xlarge: Default</p>
+<p data-configuration-label class="font-semibold">ml.g7e.24xlarge: Balanced</p>
 
 ```python
 from openai import OpenAI
@@ -128,7 +128,7 @@ Use this endpoint as the model behind [Pi](https://pi.dev/) or [OpenCode](https:
 
 <div data-configuration-panel="g7e-24xlarge-vllm-tp4-8f44004060">
 
-<p data-configuration-label class="font-semibold">ml.g7e.24xlarge: Default</p>
+<p data-configuration-label class="font-semibold">ml.g7e.24xlarge: Balanced</p>
 
 ```bash
 hf aws pi glm-5-3-flash-g7e-24xlarge-default-cc3a17b0e7 --region us-east-1
@@ -144,7 +144,7 @@ See [Connect an agent harness](../agents/agent-harnesses) for prerequisites, con
 
 <div data-configuration-panel="g7e-24xlarge-vllm-tp4-8f44004060">
 
-<p data-configuration-label class="font-semibold">ml.g7e.24xlarge: Default</p>
+<p data-configuration-label class="font-semibold">ml.g7e.24xlarge: Balanced</p>
 
 Endpoints incur charges while running, even without traffic. Delete the endpoint when you're done.
 

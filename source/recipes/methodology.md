@@ -14,7 +14,7 @@ The configuration records:
 
 The guided CloudFormation deployment and the hf-aws command use the configuration shown on each model page. A digest-pinned image improves reproducibility, but matching the configuration does not guarantee identical performance.
 
-On a model page, choose the instance first to set the hourly price, then choose a use case from the configurations available on that instance. The deployment commands, request examples, and cleanup instructions follow that selection. Configurations without a recorded use-case name appear as **Default**, not as a claimed optimization for a particular workload.
+On a model page, choose the instance first to set the hourly price, then choose a use case from the configurations available on that instance. The deployment commands, request examples, and cleanup instructions follow that selection. The baseline configuration is displayed as **Balanced**; explicit optimization objectives come from the published use-case metadata.
 
 ## Validation
 

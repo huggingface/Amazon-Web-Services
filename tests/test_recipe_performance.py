@@ -30,14 +30,13 @@ class PerformancePlotTests(unittest.TestCase):
     def render(self, rows):
         return "\n".join(performance.performance_plot(rows))
 
-    def test_point_discloses_measurement_context(self):
-        output = self.render([recipe()])
-        self.assertIn('data-recipe="measured" data-instance="ml.g6e.xlarge"', output)
-        self.assertIn('tabindex="0" role="button"', output)
-        self.assertIn("output throughput: 120 tokens/s; median TTFT: 0.8 s", output)
-        self.assertIn("nominal input tokens: 1024", output)
-        self.assertIn("nominal output tokens: 256; concurrency: 64", output)
-        self.assertIn("measured in us-east-2 on 2026-11-25", output)
+    def test_point_converts_latency_units_and_preserves_provenance(self):
+        point = performance._point(recipe(), recipe()["metrics"][0])
+        self.assertEqual(point["x"], 120)
+        self.assertEqual(point["y"], 0.8)
+        self.assertEqual(point["price"], 4)
+        self.assertIn("us-east-2", point["provenance"])
+        self.assertIn("2026-11-25", point["provenance"])
 
     def test_does_not_combine_latency_and_throughput_from_different_records(self):
         row = recipe()
@@ -53,7 +52,7 @@ class PerformancePlotTests(unittest.TestCase):
         other = recipe("long")
         other["metrics"][0]["suite"] = "long-decode"
         output = self.render([recipe(), other])
-        self.assertIn('<option value="concurrency (concurrency: 64)">concurrency (concurrency: 64)</option>', output)
+        self.assertIn('value="concurrency (concurrency: 64)"', output)
         self.assertIn('<div data-performance-suite="long-decode (concurrency: 64)" hidden>', output)
         self.assertEqual(output.count("1 configuration(s) unavailable"), 2)
         self.assertEqual(output.count('data-recipe="'), 2)
@@ -91,7 +90,6 @@ class PerformancePlotTests(unittest.TestCase):
         output = self.render([recipe(throughput=0, ttft=0)])
         self.assertIn('data-recipe="measured"', output)
         self.assertIn("0 tokens/s; median TTFT: 0 s", output)
-        self.assertIn("lower is better (top)", output)
         for value in re.findall(r'(?:cx|cy|r)="([\d.]+)"', output):
             self.assertTrue(math.isfinite(float(value)))
         self.assertNotIn('="nan"', output)
@@ -99,7 +97,7 @@ class PerformancePlotTests(unittest.TestCase):
 
     def test_area_is_proportional_to_price(self):
         output = self.render([recipe("cheap", price=1), recipe("expensive", price=4)])
-        radii = [float(radius) for radius in re.findall(r'<circle cx="[^\"]+" cy="[^\"]+" r="([^\"]+)"', output)]
+        radii = [float(radius) for radius in re.findall(r'<circle data-bubble[^>]+ r="([^\"]+)"', output)]
         self.assertAlmostEqual(radii[1] ** 2 / radii[0] ** 2, 4)
 
     def test_escaping_and_legacy_default_do_not_mutate_input(self):
@@ -108,7 +106,7 @@ class PerformancePlotTests(unittest.TestCase):
         original = copy.deepcopy(row)
         output = self.render([row])
         self.assertIn('data-recipe="config&#123;&lt;&quot;"', output)
-        self.assertIn("ml.g6e.xlarge - Default", output)
+        self.assertIn("ml.g6e.xlarge - Balanced", output)
         self.assertEqual(row, original)
 
 

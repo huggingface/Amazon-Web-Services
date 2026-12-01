@@ -74,7 +74,7 @@ class ConfigurationTests(unittest.TestCase):
         for row in rows:
             self.assertIn(f'<option value="{row["recipe_name"]}"', page)
 
-    def test_legacy_rows_remain_explicitly_default(self):
+    def test_legacy_rows_display_balanced_without_changing_identity(self):
         recipe = configurations()[0]
         row = {
             "model_id": recipe["model_id"], "recipe": recipe["recipe_name"],
@@ -86,5 +86,5 @@ class ConfigurationTests(unittest.TestCase):
             "model_revision": recipe["model_revision"], "cloudformation_template_url": recipe["template_url"],
         }
         original = copy.deepcopy(row)
-        self.assertEqual(GENERATOR["recipe_from_row"](row)["scenario"], {"id": "default", "label": "Default"})
+        self.assertEqual(GENERATOR["recipe_from_row"](row)["scenario"], {"id": "default", "label": "Balanced"})
         self.assertEqual(row, original)

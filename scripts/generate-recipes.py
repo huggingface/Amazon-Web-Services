@@ -362,7 +362,7 @@ def recipe_from_row(row: dict) -> dict:
         raise SystemExit(f"{where}: malformed failed_checks {failed!r}")
     if not isinstance(row["instance"].get("price_per_hour_usd"), (int, float, type(None))):
         raise SystemExit(f"{where}: malformed price {row['instance'].get('price_per_hour_usd')!r}")
-    scenario = row.get("scenario", {"id": "default", "label": "Default"})
+    scenario = row.get("scenario", {"id": "default", "label": "Balanced"})
     if not isinstance(scenario, dict) or any(
         not isinstance(scenario.get(field), str) or not scenario[field].strip() for field in ("id", "label")
     ):
@@ -383,7 +383,7 @@ def recipe_from_row(row: dict) -> dict:
         "failed_checks": failed,
         "template_url": row["cloudformation_template_url"],
         "recipe_name": row["recipe"],
-        "scenario": {"id": scenario["id"], "label": scenario["label"]},
+        "scenario": {"id": scenario["id"], "label": "Balanced" if scenario["label"] == "Default" else scenario["label"]},
     }
 
 
@@ -798,8 +798,8 @@ def slim_deploy(recipe: dict, gated: bool) -> list[str]:
         '<hfoption id="AWS console">',
         "",
         '<div class="mt-4 flex flex-col items-start gap-2">'
-        f'<a class="inline-flex h-10 items-center rounded-lg bg-black px-5 text-sm font-semibold text-white no-underline! '
-        f'hover:bg-gray-800 dark:bg-white dark:text-black dark:hover:bg-gray-200" target="_blank" rel="noopener" '
+        f'<a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" '
+        f'style="background:#1a1f1b;color:#f0f2ef;border:1px solid #424943" target="_blank" rel="noopener" '
         f'href="{esc(console_url(recipe, DEFAULT_REGION))}">Deploy on SageMaker ↗</a>'
         '<span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, '
         'with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> '

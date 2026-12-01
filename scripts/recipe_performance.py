@@ -1,9 +1,24 @@
-"""Render same-workload measured configurations without browser chart dependencies."""
+"""Render measured configuration comparisons without browser chart dependencies."""
 
 from __future__ import annotations
 
 import html
 import math
+
+
+_FONT = "ui-monospace,SFMono-Regular,Menlo,monospace"
+_THEME = (
+    "--fg:#f0f2ef;--muted:#adb5ae;--border:#424943;--surface:#141815;--plot:#0e100f;"
+    "--raised:#1a1f1b;--c1:#80bff0;--c2:#b39adc;--c3:#ff9a93;--c4:#70cc8a;"
+    "--c5:#d5b866;--c6:#8aa0b2;"
+    f"font-family:{_FONT};font-size:13px;line-height:1.45;color:var(--fg);"
+    "background:var(--surface);border:1px solid var(--border);border-radius:6px;margin:20px 0;"
+)
+_WORKLOADS = {
+    "concurrency": "Concurrent requests", "single-request": "Single request",
+    "long-decode": "Long answers", "long-prefill": "Long prompts",
+    "prefix": "Shared prompt prefix", "sharegpt": "Conversations",
+}
 
 
 def esc(value: object) -> str:
@@ -20,7 +35,22 @@ def _number(value: object, *, positive: bool = False) -> bool:
 
 
 def _fmt(value: float) -> str:
-    return f"{value:,.3g}"
+    if value == 0:
+        return "0"
+    if abs(value) >= 100:
+        return f"{value:,.0f}"
+    return f"{value:.3g}"
+
+
+def _limit(value: float) -> float:
+    if value <= 0:
+        return 1
+    scale = 10 ** math.floor(math.log10(value))
+    for step in (1, 2, 2.5, 5, 10):
+        bound = step * scale
+        if math.isfinite(bound) and bound > value:
+            return bound
+    return value
 
 
 _SCRIPT = " ".join(
@@ -28,60 +58,155 @@ _SCRIPT = " ".join(
 (root) => {
 const workload = root.querySelector('select[name=performance-suite]');
 const panels = Array.from(root.querySelectorAll('[data-performance-suite]'));
-const tooltip = root.querySelector('[data-performance-tooltip]');
-const points = Array.from(root.querySelectorAll('[data-recipe]'));
-let selected = null;
+const points = Array.from(root.querySelectorAll('g[data-recipe]'));
 const configuration = root.closest('[data-configuration-root]');
-const instruction = tooltip.textContent;
-const highlight = (point) => {
-for (const other of points) {
-other.setAttribute('opacity', !point || other === point ? '1' : '0.35');
-other.querySelector('circle').setAttribute('stroke-width', other === point ? '3' : '1.5');
+const inspector = root.querySelector('[data-inspector]');
+const applyButton = root.querySelector('[data-use-configuration]');
+const count = root.querySelector('[data-point-count]');
+let preview = null;
+let localSelection = null;
+const selectedRecipe = () => configuration ? configuration.dataset.recipe : localSelection;
+const visiblePoints = () => points.filter(point => !point.closest('[data-performance-suite]').hidden);
+const layout = () => {
+for (const svg of root.querySelectorAll('[data-performance-chart]')) {
+const width = Math.max(280, svg.parentElement.clientWidth || 680);
+const left = 58, right = width - 24, top = 36, bottom = 258;
+svg.setAttribute('viewBox', '0 0 ' + width + ' 320');
+for (const tick of svg.querySelectorAll('[data-x-tick]')) {
+const x = left + Number(tick.dataset.xTick) * (right - left);
+tick.querySelector('line').setAttribute('x1', x);
+tick.querySelector('line').setAttribute('x2', x);
+tick.querySelector('text').setAttribute('x', x);
 }
-tooltip.textContent = point ? point.dataset.details : instruction;
+for (const tick of svg.querySelectorAll('[data-y-tick]')) {
+tick.querySelector('line').setAttribute('x2', right);
+}
+svg.querySelector('[data-axis]').setAttribute('d', 'M ' + left + ' ' + top + ' V ' + bottom + ' H ' + right);
+svg.querySelector('[data-x-label]').setAttribute('x', (left + right) / 2);
+svg.querySelector('[data-x-label]').textContent = width < 440 ? 'Output tokens/s →' : 'Output tokens / second, higher is better →';
+for (const point of svg.querySelectorAll('g[data-recipe]')) {
+const x = left + Number(point.dataset.x) / Number(svg.dataset.xmax) * (right - left);
+const y = top + Number(point.dataset.y) / Number(svg.dataset.ymax) * (bottom - top);
+point.dataset.cx = x;
+point.dataset.cy = y;
+for (const circle of point.querySelectorAll('circle')) {
+circle.setAttribute('cx', x);
+circle.setAttribute('cy', y);
+}
+const label = point.querySelector('[data-point-label]');
+label.setAttribute('x', x > width / 2 ? Math.min(right, x + 12) : Math.max(left, x - 12));
+label.setAttribute('text-anchor', x > width / 2 ? 'end' : 'start');
+label.setAttribute('y', y < top + 44 ? y + Number(point.dataset.radius) + 22 : y - Number(point.dataset.radius) - 12);
+label.setAttribute('font-size', width < 440 ? '11' : '12');
+}
+}
+};
+const render = () => {
+const available = visiblePoints();
+const selected = available.find(point => point.dataset.recipe === selectedRecipe());
+const active = preview && available.includes(preview) ? preview : selected || available[0];
+count.textContent = available.length + ' measured configuration' + (available.length === 1 ? '' : 's');
+for (const point of points) {
+const focused = point === active;
+point.setAttribute('opacity', !active || focused ? '1' : '0.5');
+point.querySelector('[data-bubble]').setAttribute('fill-opacity', focused ? '0.85' : '0.55');
+point.querySelector('[data-ring]').setAttribute('opacity', focused ? '1' : '0');
+point.querySelector('[data-point-label]').setAttribute('opacity', focused ? '1' : '0');
+point.setAttribute('aria-pressed', point.dataset.recipe === selectedRecipe() ? 'true' : 'false');
+}
+for (const panel of panels) {
+const crosshair = panel.querySelector('[data-crosshair]');
+if (!crosshair) { continue; }
+const visible = active && !panel.hidden && panel.contains(active);
+crosshair.setAttribute('opacity', visible ? '0.55' : '0');
+if (visible) {
+const x = active.dataset.cx, y = active.dataset.cy;
+const horizontal = crosshair.querySelector('[data-crosshair-horizontal]');
+horizontal.setAttribute('x2', x);
+horizontal.setAttribute('y1', y);
+horizontal.setAttribute('y2', y);
+const vertical = crosshair.querySelector('[data-crosshair-vertical]');
+vertical.setAttribute('x1', x);
+vertical.setAttribute('x2', x);
+vertical.setAttribute('y1', y);
+}
+}
+inspector.hidden = !active;
+if (!active) { return; }
+for (const field of ['label', 'throughput', 'latency', 'price', 'provenance', 'workload']) {
+root.querySelector('[data-detail=' + field + ']').textContent = active.dataset[field];
+}
+root.querySelector('[data-detail-swatch]').style.background = active.dataset.color;
+const isSelected = active.dataset.recipe === selectedRecipe();
+root.querySelector('[data-selection-status]').textContent = isSelected ? 'Selected configuration' : 'Preview configuration';
+applyButton.textContent = isSelected ? 'Selected' : 'Use this configuration';
+applyButton.disabled = isSelected;
+applyButton.style.opacity = isSelected ? '0.65' : '1';
 };
 const activate = (point) => {
-selected = point;
-highlight(point);
-if (!configuration) { return; }
+preview = null;
+localSelection = point.dataset.recipe;
+if (configuration) {
 const instance = configuration.querySelector('select[name=instance]');
 const scenario = configuration.querySelector('select[name=scenario]');
-if (!instance || !scenario) { return; }
+if (instance && scenario) {
 instance.value = point.dataset.instance;
-instance.dispatchEvent(new Event('input', { bubbles: true }));
 instance.dispatchEvent(new Event('change', { bubbles: true }));
 scenario.value = point.dataset.recipe;
-scenario.dispatchEvent(new Event('input', { bubbles: true }));
 scenario.dispatchEvent(new Event('change', { bubbles: true }));
+}
+}
+render();
 };
 for (const point of points) {
-point.addEventListener('mouseenter', () => highlight(point));
-point.addEventListener('mouseleave', () => { if (document.activeElement !== point) { highlight(selected); } });
-point.addEventListener('focus', () => highlight(point));
-point.addEventListener('blur', () => highlight(selected));
+point.addEventListener('pointerenter', () => { preview = point; render(); });
+point.addEventListener('focus', () => { preview = point; render(); });
 point.addEventListener('click', () => activate(point));
 point.addEventListener('keydown', (event) => {
 if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); activate(point); }
+if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.key)) {
+event.preventDefault();
+const available = visiblePoints();
+const step = event.key === 'ArrowLeft' || event.key === 'ArrowUp' ? -1 : 1;
+available[(available.indexOf(point) + step + available.length) % available.length].focus();
+}
+if (event.key === 'Escape') { preview = null; render(); }
 });
 }
-const syncSelection = () => {
-selected = configuration ? points.find(point => point.dataset.recipe === configuration.dataset.recipe && !point.closest('[data-performance-suite]').hidden) || null : null;
-highlight(selected);
-};
-if (configuration) { configuration.addEventListener('configurationchange', syncSelection); }
-if (workload) {
+applyButton.addEventListener('click', () => {
+const available = visiblePoints();
+const active = preview || available.find(point => point.dataset.recipe === selectedRecipe()) || available[0];
+if (active) { activate(active); }
+});
+root.addEventListener('pointerleave', () => {
+if (!root.contains(document.activeElement)) { preview = null; render(); }
+});
+root.addEventListener('focusout', () => {
+queueMicrotask(() => { if (!root.contains(document.activeElement)) { preview = null; render(); } });
+});
+const sync = () => { preview = null; render(); };
+if (configuration) { configuration.addEventListener('configurationchange', sync); }
 workload.addEventListener('change', () => {
 for (const panel of panels) { panel.hidden = panel.dataset.performanceSuite !== workload.value; }
-syncSelection();
+preview = null;
+layout();
+render();
 });
-}
-syncSelection();
+layout();
+render();
+const observer = new ResizeObserver(() => { layout(); render(); });
+observer.observe(root);
 return () => {
-if (configuration) { configuration.removeEventListener('configurationchange', syncSelection); }
+observer.disconnect();
+if (configuration) { configuration.removeEventListener('configurationchange', sync); }
 };
 }
 """.split()
 )
+
+
+def _nominal(value: object) -> str:
+    return _fmt(value) if _number(value) else "not recorded"
 
 
 def _point(recipe: dict, metric: dict) -> dict | None:
@@ -90,21 +215,17 @@ def _point(recipe: dict, metric: dict) -> dict | None:
     price = instance.get("price_per_hour_usd")
     throughput, latency = metric.get("output_throughput"), metric.get("median_ttft_ms")
     if not (
-        measured.get("region")
-        and measured.get("date")
-        and instance.get("type")
-        and recipe.get("recipe_name")
-        and instance.get("price_region", "us-east-1") == "us-east-1"
-        and _number(price, positive=True)
-        and _number(throughput)
-        and _number(latency)
+        measured.get("region") and measured.get("date") and instance.get("type")
+        and recipe.get("recipe_name") and instance.get("price_region", "us-east-1") == "us-east-1"
+        and _number(price, positive=True) and _number(throughput) and _number(latency)
     ):
         return None
-    scenario = (recipe.get("scenario") or {}).get("label") or "Default"
+    scenario = (recipe.get("scenario") or {}).get("label") or "Balanced"
+    if scenario == "Default":
+        scenario = "Balanced"
     label = f"{instance['type']} - {scenario}"
     details = (
-        f"{label}; "
-        f"output throughput: {_fmt(throughput)} tokens/s; median TTFT: {_fmt(latency / 1000)} s; "
+        f"{label}; output throughput: {_fmt(throughput)} tokens/s; median TTFT: {_fmt(latency / 1000)} s; "
         f"instance price: ${price:,.4f}/h (us-east-1); workload: {metric['suite']}; "
         f"nominal input tokens: {_nominal(metric.get('input_tokens'))}; "
         f"nominal output tokens: {_nominal(metric.get('output_tokens'))}; "
@@ -112,94 +233,131 @@ def _point(recipe: dict, metric: dict) -> dict | None:
         f"measured in {measured['region']} on {measured['date']}"
     )
     return {
-        "recipe": recipe["recipe_name"], "instance": instance["type"], "label": label,
+        "recipe": recipe["recipe_name"], "instance": instance["type"], "label": label, "scenario": scenario,
         "details": details, "x": throughput, "y": latency / 1000, "price": price,
+        "throughput": _fmt(throughput), "latency": _fmt(latency / 1000),
+        "provenance": f"{measured['date']}, {measured['region']}",
+        "workload": f"{_nominal(metric.get('concurrency'))} concurrent requests, "
+                    f"{_nominal(metric.get('input_tokens'))} input / {_nominal(metric.get('output_tokens'))} output tokens",
     }
 
 
-def _nominal(value: object) -> str:
-    return str(value) if _number(value) else "not recorded"
-
-
-def _svg(points: list[dict], suite: str, max_price: float) -> list[str]:
-    # Zero-based axes retain honest comparisons and give zero-valued records room.
-    xmax = max((point["x"] for point in points), default=0) * 1.15 or 1
-    ymax = max((point["y"] for point in points), default=0) * 1.15 or 1
-    if not math.isfinite(xmax):
-        xmax = max(point["x"] for point in points)
-    if not math.isfinite(ymax):
-        ymax = max(point["y"] for point in points)
-    left, top, width, height = 115, 65, 640, 290
+def _svg(points: list[dict], suite: str, max_price: float, colors: dict[str, str]) -> list[str]:
+    xmax = _limit(max(point["x"] for point in points))
+    ymax = _limit(max(point["y"] for point in points))
+    left, top, width, height = 58, 36, 638, 222
     lines = [
-        '<div class="overflow-x-auto">',
-        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 470" width="840" role="group" '
-        f'aria-label="{esc(suite)}: output throughput and median time to first token" '
-        'style="width:100%;min-width:640px;height:auto;color:inherit" fill="currentColor">',
-        '<text x="115" y="23" font-size="16">Median TTFT (seconds), lower is better (top)</text>',
+        f'<svg data-performance-chart data-xmax="{xmax}" data-ymax="{ymax}" xmlns="http://www.w3.org/2000/svg" '
+        f'viewBox="0 0 720 320" role="group" aria-label="{esc(suite)}: output throughput and median time to first token" '
+        'style="display:block;width:100%;height:320px;overflow:visible" fill="var(--fg)">',
+        '<text x="58" y="18" font-size="12" fill="var(--muted)">First token (s), faster ↑</text>',
     ]
     for tick in range(5):
         ratio = tick / 4
         x, y = left + width * ratio, top + height * ratio
         lines += [
-            f'<line x1="{x:g}" x2="{x:g}" y1="{top}" y2="{top + height}" stroke="currentColor" stroke-opacity="0.13" />',
-            f'<line x1="{left}" x2="{left + width}" y1="{y:g}" y2="{y:g}" stroke="currentColor" stroke-opacity="0.13" />',
-            f'<text x="{x:g}" y="385" text-anchor="middle" font-size="14">{_fmt(xmax * ratio)}</text>',
-            f'<text x="100" y="{y + 4:g}" text-anchor="end" font-size="14">{_fmt(ymax * ratio)}</text>',
+            f'<g data-x-tick="{ratio}"><line x1="{x}" x2="{x}" y1="{top}" y2="{top + height}" stroke="var(--border)" stroke-opacity="0.35" stroke-dasharray="2 5" />'
+            f'<text x="{x}" y="280" text-anchor="middle" font-size="12" fill="var(--muted)">{_fmt(xmax * ratio)}</text></g>',
+            f'<g data-y-tick="{ratio}"><line x1="{left}" x2="{left + width}" y1="{y}" y2="{y}" stroke="var(--border)" stroke-opacity="0.55" />'
+            f'<text x="46" y="{y + 4}" text-anchor="end" font-size="12" fill="var(--muted)">{_fmt(ymax * ratio)}</text></g>',
         ]
     lines += [
-        f'<path d="M {left} {top} V {top + height} H {left + width}" fill="none" stroke="currentColor" />',
-        '<text x="435" y="415" text-anchor="middle" font-size="16">Output throughput (tokens/s), higher is better (right)</text>',
+        f'<path data-axis d="M {left} {top} V {top + height} H {left + width}" fill="none" stroke="var(--border)" />',
+        '<text data-x-label x="377" y="310" text-anchor="middle" font-size="12" fill="var(--muted)">Output tokens / second, higher is better →</text>',
+        '<g data-crosshair opacity="0" pointer-events="none" stroke="var(--fg)" stroke-dasharray="3 5">'
+        '<line data-crosshair-horizontal x1="58" x2="58" y1="36" y2="36" />'
+        '<line data-crosshair-vertical x1="58" x2="58" y1="36" y2="258" /></g>',
     ]
     for point in points:
-        x = left + width * (point["x"] / xmax)
-        y = top + height * (point["y"] / ymax)
-        radius = 24 * math.sqrt(point["price"] / max_price)
+        x = left + width * point["x"] / xmax
+        y = top + height * point["y"] / ymax
+        radius = 22 * math.sqrt(point["price"] / max_price)
+        color = colors[point["scenario"]]
+        attributes = {
+            "x": point["x"], "y": point["y"], "radius": radius, "color": color,
+            "label": point["label"], "throughput": point["throughput"], "latency": point["latency"],
+            "price": f"${point['price']:,.2f}", "provenance": point["provenance"], "workload": point["workload"],
+        }
+        data = " ".join(f'data-{key}="{esc(value)}"' for key, value in attributes.items())
         lines += [
-            f'<g tabindex="0" role="button" aria-label="{esc(point["details"])}. Select configuration." '
-            f'data-recipe="{esc(point["recipe"])}" data-instance="{esc(point["instance"])}" '
-            f'data-details="{esc(point["details"])}" style="cursor:pointer">',
+            f'<g tabindex="0" role="button" aria-label="{esc(point["details"])}. Select configuration." aria-pressed="false" '
+            f'data-recipe="{esc(point["recipe"])}" data-instance="{esc(point["instance"])}" {data} style="cursor:pointer;outline:none">',
             f'<title>{esc(point["details"])}</title>',
-            f'<circle cx="{x:.3f}" cy="{y:.3f}" r="{radius:.6f}" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="1.5" />',
-            f'<text x="{x:.3f}" y="{y - radius - 8:.3f}" text-anchor="middle" font-size="14" fill="currentColor">{esc(point["label"])}</text>',
-            '</g>',
+            f'<circle data-bubble cx="{x}" cy="{y}" r="{radius:.6f}" fill="{color}" fill-opacity="0.65" stroke="{color}" stroke-width="2" />',
+            f'<circle data-ring cx="{x}" cy="{y}" r="{radius + 5:.6f}" fill="none" stroke="var(--fg)" stroke-width="1.5" opacity="0" pointer-events="none" />',
+            f'<circle cx="{x}" cy="{y}" r="{max(24, radius + 6)}" fill="transparent" />',
+            f'<text data-point-label x="{x}" y="{y - radius - 12}" text-anchor="middle" font-size="12" fill="var(--fg)" '
+            f'stroke="var(--surface)" stroke-width="4" paint-order="stroke" opacity="0" pointer-events="none">{esc(point["label"])}</text>',
+            "</g>",
         ]
-    lines += ['</svg>', '</div>']
-    return lines
+    return [*lines, "</svg>"]
+
+
+def _inspector(point: dict) -> list[str]:
+    cells = []
+    for field, title, value, unit in (
+        ("throughput", "Throughput", point["throughput"], "tokens/s"),
+        ("latency", "First token", point["latency"], "seconds"),
+        ("price", "Instance price", f"${point['price']:,.2f}", "/hour"),
+    ):
+        cells.append(
+            '<div><dt style="font-size:11px;color:var(--muted);margin:0 0 5px">'
+            f'{title}</dt><dd style="margin:0;font-size:clamp(16px,3vw,20px);line-height:1.2;font-variant-numeric:tabular-nums">'
+            f'<span data-detail="{field}">{esc(value)}</span>'
+            f'<span style="font-size:11px;color:var(--muted);margin-left:5px">{unit}</span></dd></div>'
+        )
+    return [
+        '<div data-inspector role="status" aria-live="polite" style="border-top:1px solid var(--border);padding:16px 20px">',
+        '<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">',
+        '<div style="min-width:0"><div data-selection-status style="font-size:11px;color:var(--muted);margin-bottom:5px">Preview configuration</div>'
+        '<div style="display:flex;align-items:center;gap:8px">'
+        '<span data-detail-swatch style="width:8px;height:8px;border-radius:2px;flex-shrink:0;background:var(--c1)"></span>'
+        f'<span data-detail="label" style="font-weight:600;overflow-wrap:anywhere">{esc(point["label"])}</span></div></div>',
+        '<button type="button" data-use-configuration style="font:inherit;font-size:12px;font-weight:600;cursor:pointer;'
+        'background:var(--c1);color:var(--plot);border:1px solid transparent;border-radius:4px;padding:8px 12px">Use this configuration</button>',
+        "</div>",
+        f'<dl style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0 0">{"".join(cells)}</dl>',
+        "</div>",
+    ]
 
 
 def performance_plot(recipes: list[dict]) -> list[str]:
-    """Return Markdown-safe HTML lines for already publication-eligible model rows.
-
-    Each point uses X and Y from one metric record. A suite is shared by the whole
-    visible chart; configurations without a usable record are explicitly omitted.
-    The caller retains responsibility for publication/validation gating.
-    """
+    """Compare publication-eligible rows using paired metrics, never estimates."""
     suites: dict[str, list[dict]] = {}
+    labels = {}
     for recipe in recipes:
         for metric in recipe.get("metrics") or []:
             suite = metric.get("suite")
             if not isinstance(suite, str) or not suite:
                 continue
-            scope = f"{suite} (concurrency: {_nominal(metric.get('concurrency'))})"
-            points = suites.setdefault(scope, [])
+            concurrency = _nominal(metric.get("concurrency"))
+            scope = f"{suite} (concurrency: {concurrency})"
+            labels[scope] = f"{_WORKLOADS.get(suite, suite)} / {concurrency} concurrent"
             point = _point(recipe, metric)
+            suites.setdefault(scope, [])
             if point is not None:
-                points.append(point)
+                suites[scope].append(point)
     if not any(suites.values()):
         return [
-            "Performance comparison is unavailable: no measured configuration has both output throughput and median TTFT for the same workload, plus a known positive us-east-1 instance price.",
+            '<p style="font-size:13px">Performance comparison is unavailable: paired latency and throughput measurements or instance pricing are missing.</p>',
             "",
         ]
-    ordered = sorted(suites, key=lambda scope: (not scope.startswith("concurrency ("), scope))
+    ordered = sorted(suites, key=lambda scope: (not suites[scope], not scope.startswith("concurrency ("), scope))
+    scenarios = sorted({point["scenario"] for points in suites.values() for point in points})
+    colors = {scenario: f"var(--c{index % 6 + 1})" for index, scenario in enumerate(scenarios)}
     max_price = max(point["price"] for points in suites.values() for point in points)
+    first = next(point for suite in ordered for point in suites[suite])
     lines = [
-        f'<div data-performance-plot {{@attach {_SCRIPT}}}>',
+        f'<div data-performance-plot style="{_THEME}" {{@attach {_SCRIPT}}}>',
         "",
-        '<label class="font-semibold">Workload <select name="performance-suite" class="rounded-lg border border-gray-200 bg-white px-3 py-2 text-gray-900 dark:border-gray-700 dark:bg-gray-950 dark:text-white">',
-        *[f'<option value="{esc(suite)}">{esc(suite)}</option>' for suite in ordered],
-        '</select></label>',
-        "",
-        '<p>Both axes come from one measurement record. The selected scope groups benchmark suite and recorded concurrency, not an exact workload definition. Nominal token lengths can vary and are shown in point details. Bubble area represents hourly instance price in us-east-1. Lower latency is at the top. Click a point, or focus it and press Enter, to select its configuration.</p>',
+        '<div style="padding:18px 20px 14px;display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap">',
+        '<div><div style="font-size:16px;font-weight:600;letter-spacing:-0.02em">Performance</div>'
+        '<div data-point-count style="font-size:12px;color:var(--muted);margin-top:4px">Measured configurations</div></div>',
+        '<label style="display:flex;flex-direction:column;gap:5px;font-size:11px;color:var(--muted)">Benchmark workload'
+        '<select name="performance-suite" style="font:inherit;font-size:12px;color:var(--fg);background:var(--raised);'
+        'color-scheme:dark;border:1px solid var(--border);border-radius:4px;padding:7px 10px;max-width:100%">',
+        *[f'<option value="{esc(suite)}">{esc(labels[suite])}</option>' for suite in ordered],
+        "</select></label></div>",
         "",
     ]
     for index, suite in enumerate(ordered):
@@ -207,24 +365,31 @@ def performance_plot(recipes: list[dict]) -> list[str]:
         missing = len(recipes) - len({(point["instance"], point["recipe"]) for point in points})
         lines += [f'<div data-performance-suite="{esc(suite)}"{" hidden" if index else ""}>', ""]
         if points:
-            lines += _svg(points, suite, max_price)
+            lines += [
+                '<div style="margin:0 12px;background:var(--plot);border-radius:4px;padding:8px 0">',
+                *_svg(points, suite, max_price, colors), "</div>",
+            ]
         else:
-            lines += ['<p>Performance comparison is unavailable for this workload: no configuration has paired finite metrics and a known positive us-east-1 price.</p>']
-        if missing > 0:
-            lines += [f'<p>{missing} configuration(s) unavailable for this workload: paired measurements or a known positive us-east-1 price are missing.</p>']
-        lines += ["", '</div>', ""]
+            lines += ['<p style="padding:12px 20px;color:var(--muted)">Performance comparison is unavailable for this workload.</p>']
+        if missing:
+            lines += [f'<p style="padding:0 20px;font-size:12px;color:var(--muted)">{missing} configuration(s) unavailable for this workload.</p>']
+        lines += ["", "</div>", ""]
+    legend = "".join(
+        f'<span style="display:inline-flex;align-items:center;gap:6px"><span style="width:8px;height:8px;border-radius:2px;'
+        f'background:{colors[scenario]}"></span>{esc(scenario)}</span>' for scenario in scenarios
+    )
     lines += [
-        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 65" width="600" role="img" aria-label="Bubble area price legend, US dollars per hour in us-east-1" style="width:100%;max-width:600px;height:auto;color:inherit">',
-    ]
-    for index, fraction in enumerate((0.25, 0.5, 1)):
-        x, radius = 30 + index * 195, 24 * math.sqrt(fraction)
-        lines += [
-            f'<circle cx="{x}" cy="30" r="{radius:.6f}" fill="currentColor" fill-opacity="0.22" stroke="currentColor" />',
-            f'<text x="{x + 32}" y="35" fill="currentColor" font-size="12">${max_price * fraction:,.2f}/h</text>',
-        ]
-    lines += [
-        '</svg>', "",
-        '<p data-performance-tooltip role="status" aria-live="polite" class="rounded-lg border border-gray-200 p-3 text-sm dark:border-gray-700">Hover or focus a point for its configuration, measurements, nominal token counts, concurrency, region and date.</p>',
-        "", '</div>', "",
+        '<div style="padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--muted)">'
+        f'<div style="display:flex;gap:14px;flex-wrap:wrap">{legend}</div>'
+        '<span>Bubble area = hourly price (USD)</span></div>',
+        *_inspector(first),
+        '<details style="border-top:1px solid var(--border);padding:12px 20px;font-size:11px;color:var(--muted)">'
+        '<summary style="cursor:pointer">Measurement details</summary>'
+        f'<p data-detail="workload">{esc(first["workload"])}</p>'
+        f'<p data-detail="provenance">{esc(first["provenance"])}</p>'
+        '<p>Points share a benchmark suite and concurrency, not an exact workload definition. Prompt and output lengths can vary. '
+        'Prices are for us-east-1. Latency is median time to first token, not full answer time. '
+        '<a href="./methodology#compare-configurations" style="color:var(--c1)">Methodology</a></p></details>',
+        "", "</div>", "",
     ]
     return lines
