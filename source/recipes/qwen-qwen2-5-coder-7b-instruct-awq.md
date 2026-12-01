@@ -227,7 +227,7 @@
 
 Measured on 27 Nov 2026 in `us-east-1`. Instance pricing is for `us-east-1`.
 
-Measurements use the benchmark text workload, not the full configured context length. Token cost assumes sustained load at the measured throughput. See [Benchmark methodology](./methodology#benchmarks) for workloads, pricing assumptions, and measurement limits.
+Measurements use the benchmark text workload, not the full configured context length. Token cost assumes sustained load at the measured throughput. See [How to read the metrics](./methodology#how-to-read-the-metrics) to interpret the results.
 
 </div>
 
@@ -264,7 +264,7 @@ hf aws deploy Qwen/Qwen2.5-Coder-7B-Instruct-AWQ \
 
 </div>
 
-Before deploying, make sure your [SageMaker quota](https://us-east-1.console.aws.amazon.com/servicequotas/home/services/sagemaker/quotas) allows at least one `ml.g5.16xlarge` endpoint instance in `us-east-1`. The tool calling capability was not validated successfully with these settings. See [Validation](./methodology#validation) before relying on them.
+Before deploying, make sure your [SageMaker quota](https://us-east-1.console.aws.amazon.com/servicequotas/home/services/sagemaker/quotas) allows at least one `ml.g5.16xlarge` endpoint instance in `us-east-1`. The tool calling capability was not validated successfully with these settings. See [How deployments are benchmarked](./methodology) before relying on them.
 
 <details class="my-3 rounded-xl border border-gray-200 px-5 py-4 dark:border-gray-800">
 <summary class="cursor-pointer font-semibold text-gray-900 dark:text-white">Configuration details</summary>

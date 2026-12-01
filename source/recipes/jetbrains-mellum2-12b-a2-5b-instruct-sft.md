@@ -233,7 +233,7 @@ In JetBrains' own evaluation, this checkpoint scores 43.1 on BFCL v3 against 66.
 
 Measured on 28 Nov 2026 in `us-east-2`. Instance pricing is for `us-east-1`.
 
-Measurements use the benchmark text workload, not the full configured context length. Token cost assumes sustained load at the measured throughput. See [Benchmark methodology](./methodology#benchmarks) for workloads, pricing assumptions, and measurement limits.
+Measurements use the benchmark text workload, not the full configured context length. Token cost assumes sustained load at the measured throughput. See [How to read the metrics](./methodology#how-to-read-the-metrics) to interpret the results.
 
 </div>
 

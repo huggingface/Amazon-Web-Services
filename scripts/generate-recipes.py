@@ -779,7 +779,7 @@ def slim_deploy(recipe: dict, gated: bool) -> list[str]:
     if failed:
         notes.append(
             f"The {join(failed)} {'capability was' if len(failed) == 1 else 'capabilities were'} not validated successfully "
-            "with these settings. See [Validation](./methodology#validation) before relying on them."
+            "with these settings. See [How deployments are benchmarked](./methodology) before relying on them."
         )
     console = [
         '<hfoption id="AWS console">',
@@ -903,7 +903,7 @@ def slim_results(recipe: dict) -> list[str]:
     lines += [
         "Measurements use the benchmark text workload, not the full configured context length. "
         "Token cost assumes sustained load at the measured throughput. "
-        "See [Benchmark methodology](./methodology#benchmarks) for workloads, pricing assumptions, and measurement limits."
+        "See [How to read the metrics](./methodology#how-to-read-the-metrics) to interpret the results."
     ]
     return lines
 
