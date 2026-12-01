@@ -471,14 +471,11 @@ def index_page(models: dict[str, list[dict]], infos: dict[str, dict], metadata: 
         "",
         GENERATED_NOTE,
         "",
-        "Recipes are deployment configurations for open models from the Hugging Face Hub on Amazon SageMaker AI. Each "
-        "recipe sets the instance type, the Hugging Face Deep Learning Container (DLC), and the engine settings, and was "
-        "deployed and checked on SageMaker AI before being listed here. Each model page has a CloudFormation template "
-        "that you can launch from the AWS console or with the AWS CLI, benchmark results where available, and the code "
-        "to send requests.",
+        "Recipes bring together the instance type, Hugging Face Deep Learning Container (DLC), and engine settings "
+        "for deploying open models from the Hugging Face Hub on Amazon SageMaker AI.",
         "",
-        "To deploy from Python, see [Deploy a model](./deploy-a-recipe). To learn how recipes are checked and "
-        "benchmarked, see [How deployments are benchmarked](./methodology).",
+        "Choose a model below, then follow [Deploy a model](./deploy-a-recipe) to get started. "
+        "For details on validation and performance measurements, see [How deployments are benchmarked](./methodology).",
         "",
         "## Trending",
         "",
