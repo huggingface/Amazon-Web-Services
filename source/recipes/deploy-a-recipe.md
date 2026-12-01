@@ -122,6 +122,8 @@ for chunk in stream:
 
 An endpoint is billed for every hour it runs, even without traffic. Delete it when you are done:
 
+<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+
 <hfoptions id="deploy">
 <hfoption id="AWS console">
 
@@ -138,3 +140,5 @@ hf aws deployments delete qwen3-4b-instruct-2507-g6e-xlarge --wait --region us-e
 
 </hfoption>
 </hfoptions>
+
+</div>
