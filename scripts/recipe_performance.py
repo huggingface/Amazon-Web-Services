@@ -132,10 +132,10 @@ def _svg(points: list[dict], suite: str, max_price: float) -> list[str]:
     left, top, width, height = 115, 65, 640, 290
     lines = [
         '<div class="overflow-x-auto">',
-        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 470" width="960" role="group" '
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 470" width="840" role="group" '
         f'aria-label="{esc(suite)}: output throughput and median time to first token" '
         'style="width:100%;min-width:640px;height:auto;color:inherit" fill="currentColor">',
-        '<text x="115" y="23" font-size="13">Median TTFT (seconds), lower is better (top)</text>',
+        '<text x="115" y="23" font-size="16">Median TTFT (seconds), lower is better (top)</text>',
     ]
     for tick in range(5):
         ratio = tick / 4
@@ -143,12 +143,12 @@ def _svg(points: list[dict], suite: str, max_price: float) -> list[str]:
         lines += [
             f'<line x1="{x:g}" x2="{x:g}" y1="{top}" y2="{top + height}" stroke="currentColor" stroke-opacity="0.13" />',
             f'<line x1="{left}" x2="{left + width}" y1="{y:g}" y2="{y:g}" stroke="currentColor" stroke-opacity="0.13" />',
-            f'<text x="{x:g}" y="385" text-anchor="middle" font-size="12">{_fmt(xmax * ratio)}</text>',
-            f'<text x="100" y="{y + 4:g}" text-anchor="end" font-size="12">{_fmt(ymax * ratio)}</text>',
+            f'<text x="{x:g}" y="385" text-anchor="middle" font-size="14">{_fmt(xmax * ratio)}</text>',
+            f'<text x="100" y="{y + 4:g}" text-anchor="end" font-size="14">{_fmt(ymax * ratio)}</text>',
         ]
     lines += [
         f'<path d="M {left} {top} V {top + height} H {left + width}" fill="none" stroke="currentColor" />',
-        '<text x="435" y="415" text-anchor="middle" font-size="13">Output throughput (tokens/s), higher is better (right)</text>',
+        '<text x="435" y="415" text-anchor="middle" font-size="16">Output throughput (tokens/s), higher is better (right)</text>',
     ]
     for point in points:
         x = left + width * (point["x"] / xmax)
@@ -160,7 +160,7 @@ def _svg(points: list[dict], suite: str, max_price: float) -> list[str]:
             f'data-details="{esc(point["details"])}" style="cursor:pointer">',
             f'<title>{esc(point["details"])}</title>',
             f'<circle cx="{x:.3f}" cy="{y:.3f}" r="{radius:.6f}" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="1.5" />',
-            f'<text x="{x:.3f}" y="{y - radius - 8:.3f}" text-anchor="middle" font-size="11" fill="currentColor">{esc(point["label"])}</text>',
+            f'<text x="{x:.3f}" y="{y - radius - 8:.3f}" text-anchor="middle" font-size="14" fill="currentColor">{esc(point["label"])}</text>',
             '</g>',
         ]
     lines += ['</svg>', '</div>']

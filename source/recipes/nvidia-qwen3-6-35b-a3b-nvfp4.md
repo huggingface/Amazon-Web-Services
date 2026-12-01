@@ -30,34 +30,34 @@
 <div data-performance-suite="concurrency (concurrency: 64)">
 
 <div class="overflow-x-auto">
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 470" width="960" role="group" aria-label="concurrency (concurrency: 64): output throughput and median time to first token" style="width:100%;min-width:640px;height:auto;color:inherit" fill="currentColor">
-<text x="115" y="23" font-size="13">Median TTFT (seconds), lower is better (top)</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 470" width="840" role="group" aria-label="concurrency (concurrency: 64): output throughput and median time to first token" style="width:100%;min-width:640px;height:auto;color:inherit" fill="currentColor">
+<text x="115" y="23" font-size="16">Median TTFT (seconds), lower is better (top)</text>
 <line x1="115" x2="115" y1="65" y2="355" stroke="currentColor" stroke-opacity="0.13" />
 <line x1="115" x2="755" y1="65" y2="65" stroke="currentColor" stroke-opacity="0.13" />
-<text x="115" y="385" text-anchor="middle" font-size="12">0</text>
-<text x="100" y="69" text-anchor="end" font-size="12">0</text>
+<text x="115" y="385" text-anchor="middle" font-size="14">0</text>
+<text x="100" y="69" text-anchor="end" font-size="14">0</text>
 <line x1="275" x2="275" y1="65" y2="355" stroke="currentColor" stroke-opacity="0.13" />
 <line x1="115" x2="755" y1="137.5" y2="137.5" stroke="currentColor" stroke-opacity="0.13" />
-<text x="275" y="385" text-anchor="middle" font-size="12">283</text>
-<text x="100" y="141.5" text-anchor="end" font-size="12">2.43</text>
+<text x="275" y="385" text-anchor="middle" font-size="14">283</text>
+<text x="100" y="141.5" text-anchor="end" font-size="14">2.43</text>
 <line x1="435" x2="435" y1="65" y2="355" stroke="currentColor" stroke-opacity="0.13" />
 <line x1="115" x2="755" y1="210" y2="210" stroke="currentColor" stroke-opacity="0.13" />
-<text x="435" y="385" text-anchor="middle" font-size="12">567</text>
-<text x="100" y="214" text-anchor="end" font-size="12">4.85</text>
+<text x="435" y="385" text-anchor="middle" font-size="14">567</text>
+<text x="100" y="214" text-anchor="end" font-size="14">4.85</text>
 <line x1="595" x2="595" y1="65" y2="355" stroke="currentColor" stroke-opacity="0.13" />
 <line x1="115" x2="755" y1="282.5" y2="282.5" stroke="currentColor" stroke-opacity="0.13" />
-<text x="595" y="385" text-anchor="middle" font-size="12">850</text>
-<text x="100" y="286.5" text-anchor="end" font-size="12">7.28</text>
+<text x="595" y="385" text-anchor="middle" font-size="14">850</text>
+<text x="100" y="286.5" text-anchor="end" font-size="14">7.28</text>
 <line x1="755" x2="755" y1="65" y2="355" stroke="currentColor" stroke-opacity="0.13" />
 <line x1="115" x2="755" y1="355" y2="355" stroke="currentColor" stroke-opacity="0.13" />
-<text x="755" y="385" text-anchor="middle" font-size="12">1.13e+03</text>
-<text x="100" y="359" text-anchor="end" font-size="12">9.7</text>
+<text x="755" y="385" text-anchor="middle" font-size="14">1.13e+03</text>
+<text x="100" y="359" text-anchor="end" font-size="14">9.7</text>
 <path d="M 115 65 V 355 H 755" fill="none" stroke="currentColor" />
-<text x="435" y="415" text-anchor="middle" font-size="13">Output throughput (tokens/s), higher is better (right)</text>
+<text x="435" y="415" text-anchor="middle" font-size="16">Output throughput (tokens/s), higher is better (right)</text>
 <g tabindex="0" role="button" aria-label="ml.g6e.xlarge - Default; output throughput: 985 tokens/s; median TTFT: 8.44 s; instance price: $2.6054/h (us-east-1); workload: concurrency; nominal input tokens: 1004; nominal output tokens: 257; concurrency: 64; measured in us-east-1 on 2026-11-26. Select configuration." data-recipe="g6e-xlarge-vllm-tp1-7a7aec3b9c" data-instance="ml.g6e.xlarge" data-details="ml.g6e.xlarge - Default; output throughput: 985 tokens/s; median TTFT: 8.44 s; instance price: $2.6054/h (us-east-1); workload: concurrency; nominal input tokens: 1004; nominal output tokens: 257; concurrency: 64; measured in us-east-1 on 2026-11-26" style="cursor:pointer">
 <title>ml.g6e.xlarge - Default; output throughput: 985 tokens/s; median TTFT: 8.44 s; instance price: $2.6054/h (us-east-1); workload: concurrency; nominal input tokens: 1004; nominal output tokens: 257; concurrency: 64; measured in us-east-1 on 2026-11-26</title>
 <circle cx="671.522" cy="317.174" r="24.000000" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="1.5" />
-<text x="671.522" y="285.174" text-anchor="middle" font-size="11" fill="currentColor">ml.g6e.xlarge - Default</text>
+<text x="671.522" y="285.174" text-anchor="middle" font-size="14" fill="currentColor">ml.g6e.xlarge - Default</text>
 </g>
 </svg>
 </div>
@@ -67,34 +67,34 @@
 <div data-performance-suite="long-decode (concurrency: 4)" hidden>
 
 <div class="overflow-x-auto">
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 470" width="960" role="group" aria-label="long-decode (concurrency: 4): output throughput and median time to first token" style="width:100%;min-width:640px;height:auto;color:inherit" fill="currentColor">
-<text x="115" y="23" font-size="13">Median TTFT (seconds), lower is better (top)</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 470" width="840" role="group" aria-label="long-decode (concurrency: 4): output throughput and median time to first token" style="width:100%;min-width:640px;height:auto;color:inherit" fill="currentColor">
+<text x="115" y="23" font-size="16">Median TTFT (seconds), lower is better (top)</text>
 <line x1="115" x2="115" y1="65" y2="355" stroke="currentColor" stroke-opacity="0.13" />
 <line x1="115" x2="755" y1="65" y2="65" stroke="currentColor" stroke-opacity="0.13" />
-<text x="115" y="385" text-anchor="middle" font-size="12">0</text>
-<text x="100" y="69" text-anchor="end" font-size="12">0</text>
+<text x="115" y="385" text-anchor="middle" font-size="14">0</text>
+<text x="100" y="69" text-anchor="end" font-size="14">0</text>
 <line x1="275" x2="275" y1="65" y2="355" stroke="currentColor" stroke-opacity="0.13" />
 <line x1="115" x2="755" y1="137.5" y2="137.5" stroke="currentColor" stroke-opacity="0.13" />
-<text x="275" y="385" text-anchor="middle" font-size="12">129</text>
-<text x="100" y="141.5" text-anchor="end" font-size="12">0.0836</text>
+<text x="275" y="385" text-anchor="middle" font-size="14">129</text>
+<text x="100" y="141.5" text-anchor="end" font-size="14">0.0836</text>
 <line x1="435" x2="435" y1="65" y2="355" stroke="currentColor" stroke-opacity="0.13" />
 <line x1="115" x2="755" y1="210" y2="210" stroke="currentColor" stroke-opacity="0.13" />
-<text x="435" y="385" text-anchor="middle" font-size="12">259</text>
-<text x="100" y="214" text-anchor="end" font-size="12">0.167</text>
+<text x="435" y="385" text-anchor="middle" font-size="14">259</text>
+<text x="100" y="214" text-anchor="end" font-size="14">0.167</text>
 <line x1="595" x2="595" y1="65" y2="355" stroke="currentColor" stroke-opacity="0.13" />
 <line x1="115" x2="755" y1="282.5" y2="282.5" stroke="currentColor" stroke-opacity="0.13" />
-<text x="595" y="385" text-anchor="middle" font-size="12">388</text>
-<text x="100" y="286.5" text-anchor="end" font-size="12">0.251</text>
+<text x="595" y="385" text-anchor="middle" font-size="14">388</text>
+<text x="100" y="286.5" text-anchor="end" font-size="14">0.251</text>
 <line x1="755" x2="755" y1="65" y2="355" stroke="currentColor" stroke-opacity="0.13" />
 <line x1="115" x2="755" y1="355" y2="355" stroke="currentColor" stroke-opacity="0.13" />
-<text x="755" y="385" text-anchor="middle" font-size="12">518</text>
-<text x="100" y="359" text-anchor="end" font-size="12">0.334</text>
+<text x="755" y="385" text-anchor="middle" font-size="14">518</text>
+<text x="100" y="359" text-anchor="end" font-size="14">0.334</text>
 <path d="M 115 65 V 355 H 755" fill="none" stroke="currentColor" />
-<text x="435" y="415" text-anchor="middle" font-size="13">Output throughput (tokens/s), higher is better (right)</text>
+<text x="435" y="415" text-anchor="middle" font-size="16">Output throughput (tokens/s), higher is better (right)</text>
 <g tabindex="0" role="button" aria-label="ml.g6e.xlarge - Default; output throughput: 450 tokens/s; median TTFT: 0.291 s; instance price: $2.6054/h (us-east-1); workload: long-decode; nominal input tokens: 982; nominal output tokens: 4096; concurrency: 4; measured in us-east-1 on 2026-11-26. Select configuration." data-recipe="g6e-xlarge-vllm-tp1-7a7aec3b9c" data-instance="ml.g6e.xlarge" data-details="ml.g6e.xlarge - Default; output throughput: 450 tokens/s; median TTFT: 0.291 s; instance price: $2.6054/h (us-east-1); workload: long-decode; nominal input tokens: 982; nominal output tokens: 4096; concurrency: 4; measured in us-east-1 on 2026-11-26" style="cursor:pointer">
 <title>ml.g6e.xlarge - Default; output throughput: 450 tokens/s; median TTFT: 0.291 s; instance price: $2.6054/h (us-east-1); workload: long-decode; nominal input tokens: 982; nominal output tokens: 4096; concurrency: 4; measured in us-east-1 on 2026-11-26</title>
 <circle cx="671.522" cy="317.174" r="24.000000" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="1.5" />
-<text x="671.522" y="285.174" text-anchor="middle" font-size="11" fill="currentColor">ml.g6e.xlarge - Default</text>
+<text x="671.522" y="285.174" text-anchor="middle" font-size="14" fill="currentColor">ml.g6e.xlarge - Default</text>
 </g>
 </svg>
 </div>
@@ -104,34 +104,34 @@
 <div data-performance-suite="long-prefill (concurrency: 4)" hidden>
 
 <div class="overflow-x-auto">
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 470" width="960" role="group" aria-label="long-prefill (concurrency: 4): output throughput and median time to first token" style="width:100%;min-width:640px;height:auto;color:inherit" fill="currentColor">
-<text x="115" y="23" font-size="13">Median TTFT (seconds), lower is better (top)</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 470" width="840" role="group" aria-label="long-prefill (concurrency: 4): output throughput and median time to first token" style="width:100%;min-width:640px;height:auto;color:inherit" fill="currentColor">
+<text x="115" y="23" font-size="16">Median TTFT (seconds), lower is better (top)</text>
 <line x1="115" x2="115" y1="65" y2="355" stroke="currentColor" stroke-opacity="0.13" />
 <line x1="115" x2="755" y1="65" y2="65" stroke="currentColor" stroke-opacity="0.13" />
-<text x="115" y="385" text-anchor="middle" font-size="12">0</text>
-<text x="100" y="69" text-anchor="end" font-size="12">0</text>
+<text x="115" y="385" text-anchor="middle" font-size="14">0</text>
+<text x="100" y="69" text-anchor="end" font-size="14">0</text>
 <line x1="275" x2="275" y1="65" y2="355" stroke="currentColor" stroke-opacity="0.13" />
 <line x1="115" x2="755" y1="137.5" y2="137.5" stroke="currentColor" stroke-opacity="0.13" />
-<text x="275" y="385" text-anchor="middle" font-size="12">23.4</text>
-<text x="100" y="141.5" text-anchor="end" font-size="12">0.642</text>
+<text x="275" y="385" text-anchor="middle" font-size="14">23.4</text>
+<text x="100" y="141.5" text-anchor="end" font-size="14">0.642</text>
 <line x1="435" x2="435" y1="65" y2="355" stroke="currentColor" stroke-opacity="0.13" />
 <line x1="115" x2="755" y1="210" y2="210" stroke="currentColor" stroke-opacity="0.13" />
-<text x="435" y="385" text-anchor="middle" font-size="12">46.8</text>
-<text x="100" y="214" text-anchor="end" font-size="12">1.28</text>
+<text x="435" y="385" text-anchor="middle" font-size="14">46.8</text>
+<text x="100" y="214" text-anchor="end" font-size="14">1.28</text>
 <line x1="595" x2="595" y1="65" y2="355" stroke="currentColor" stroke-opacity="0.13" />
 <line x1="115" x2="755" y1="282.5" y2="282.5" stroke="currentColor" stroke-opacity="0.13" />
-<text x="595" y="385" text-anchor="middle" font-size="12">70.2</text>
-<text x="100" y="286.5" text-anchor="end" font-size="12">1.93</text>
+<text x="595" y="385" text-anchor="middle" font-size="14">70.2</text>
+<text x="100" y="286.5" text-anchor="end" font-size="14">1.93</text>
 <line x1="755" x2="755" y1="65" y2="355" stroke="currentColor" stroke-opacity="0.13" />
 <line x1="115" x2="755" y1="355" y2="355" stroke="currentColor" stroke-opacity="0.13" />
-<text x="755" y="385" text-anchor="middle" font-size="12">93.5</text>
-<text x="100" y="359" text-anchor="end" font-size="12">2.57</text>
+<text x="755" y="385" text-anchor="middle" font-size="14">93.5</text>
+<text x="100" y="359" text-anchor="end" font-size="14">2.57</text>
 <path d="M 115 65 V 355 H 755" fill="none" stroke="currentColor" />
-<text x="435" y="415" text-anchor="middle" font-size="13">Output throughput (tokens/s), higher is better (right)</text>
+<text x="435" y="415" text-anchor="middle" font-size="16">Output throughput (tokens/s), higher is better (right)</text>
 <g tabindex="0" role="button" aria-label="ml.g6e.xlarge - Default; output throughput: 81.3 tokens/s; median TTFT: 2.23 s; instance price: $2.6054/h (us-east-1); workload: long-prefill; nominal input tokens: 15714; nominal output tokens: 128; concurrency: 4; measured in us-east-1 on 2026-11-26. Select configuration." data-recipe="g6e-xlarge-vllm-tp1-7a7aec3b9c" data-instance="ml.g6e.xlarge" data-details="ml.g6e.xlarge - Default; output throughput: 81.3 tokens/s; median TTFT: 2.23 s; instance price: $2.6054/h (us-east-1); workload: long-prefill; nominal input tokens: 15714; nominal output tokens: 128; concurrency: 4; measured in us-east-1 on 2026-11-26" style="cursor:pointer">
 <title>ml.g6e.xlarge - Default; output throughput: 81.3 tokens/s; median TTFT: 2.23 s; instance price: $2.6054/h (us-east-1); workload: long-prefill; nominal input tokens: 15714; nominal output tokens: 128; concurrency: 4; measured in us-east-1 on 2026-11-26</title>
 <circle cx="671.522" cy="317.174" r="24.000000" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="1.5" />
-<text x="671.522" y="285.174" text-anchor="middle" font-size="11" fill="currentColor">ml.g6e.xlarge - Default</text>
+<text x="671.522" y="285.174" text-anchor="middle" font-size="14" fill="currentColor">ml.g6e.xlarge - Default</text>
 </g>
 </svg>
 </div>
@@ -141,34 +141,34 @@
 <div data-performance-suite="prefix (concurrency: 32)" hidden>
 
 <div class="overflow-x-auto">
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 470" width="960" role="group" aria-label="prefix (concurrency: 32): output throughput and median time to first token" style="width:100%;min-width:640px;height:auto;color:inherit" fill="currentColor">
-<text x="115" y="23" font-size="13">Median TTFT (seconds), lower is better (top)</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 470" width="840" role="group" aria-label="prefix (concurrency: 32): output throughput and median time to first token" style="width:100%;min-width:640px;height:auto;color:inherit" fill="currentColor">
+<text x="115" y="23" font-size="16">Median TTFT (seconds), lower is better (top)</text>
 <line x1="115" x2="115" y1="65" y2="355" stroke="currentColor" stroke-opacity="0.13" />
 <line x1="115" x2="755" y1="65" y2="65" stroke="currentColor" stroke-opacity="0.13" />
-<text x="115" y="385" text-anchor="middle" font-size="12">0</text>
-<text x="100" y="69" text-anchor="end" font-size="12">0</text>
+<text x="115" y="385" text-anchor="middle" font-size="14">0</text>
+<text x="100" y="69" text-anchor="end" font-size="14">0</text>
 <line x1="275" x2="275" y1="65" y2="355" stroke="currentColor" stroke-opacity="0.13" />
 <line x1="115" x2="755" y1="137.5" y2="137.5" stroke="currentColor" stroke-opacity="0.13" />
-<text x="275" y="385" text-anchor="middle" font-size="12">264</text>
-<text x="100" y="141.5" text-anchor="end" font-size="12">0.0982</text>
+<text x="275" y="385" text-anchor="middle" font-size="14">264</text>
+<text x="100" y="141.5" text-anchor="end" font-size="14">0.0982</text>
 <line x1="435" x2="435" y1="65" y2="355" stroke="currentColor" stroke-opacity="0.13" />
 <line x1="115" x2="755" y1="210" y2="210" stroke="currentColor" stroke-opacity="0.13" />
-<text x="435" y="385" text-anchor="middle" font-size="12">528</text>
-<text x="100" y="214" text-anchor="end" font-size="12">0.196</text>
+<text x="435" y="385" text-anchor="middle" font-size="14">528</text>
+<text x="100" y="214" text-anchor="end" font-size="14">0.196</text>
 <line x1="595" x2="595" y1="65" y2="355" stroke="currentColor" stroke-opacity="0.13" />
 <line x1="115" x2="755" y1="282.5" y2="282.5" stroke="currentColor" stroke-opacity="0.13" />
-<text x="595" y="385" text-anchor="middle" font-size="12">792</text>
-<text x="100" y="286.5" text-anchor="end" font-size="12">0.295</text>
+<text x="595" y="385" text-anchor="middle" font-size="14">792</text>
+<text x="100" y="286.5" text-anchor="end" font-size="14">0.295</text>
 <line x1="755" x2="755" y1="65" y2="355" stroke="currentColor" stroke-opacity="0.13" />
 <line x1="115" x2="755" y1="355" y2="355" stroke="currentColor" stroke-opacity="0.13" />
-<text x="755" y="385" text-anchor="middle" font-size="12">1.06e+03</text>
-<text x="100" y="359" text-anchor="end" font-size="12">0.393</text>
+<text x="755" y="385" text-anchor="middle" font-size="14">1.06e+03</text>
+<text x="100" y="359" text-anchor="end" font-size="14">0.393</text>
 <path d="M 115 65 V 355 H 755" fill="none" stroke="currentColor" />
-<text x="435" y="415" text-anchor="middle" font-size="13">Output throughput (tokens/s), higher is better (right)</text>
+<text x="435" y="415" text-anchor="middle" font-size="16">Output throughput (tokens/s), higher is better (right)</text>
 <g tabindex="0" role="button" aria-label="ml.g6e.xlarge - Default; output throughput: 919 tokens/s; median TTFT: 0.342 s; instance price: $2.6054/h (us-east-1); workload: prefix; nominal input tokens: 4164; nominal output tokens: 128; concurrency: 32; measured in us-east-1 on 2026-11-26. Select configuration." data-recipe="g6e-xlarge-vllm-tp1-7a7aec3b9c" data-instance="ml.g6e.xlarge" data-details="ml.g6e.xlarge - Default; output throughput: 919 tokens/s; median TTFT: 0.342 s; instance price: $2.6054/h (us-east-1); workload: prefix; nominal input tokens: 4164; nominal output tokens: 128; concurrency: 32; measured in us-east-1 on 2026-11-26" style="cursor:pointer">
 <title>ml.g6e.xlarge - Default; output throughput: 919 tokens/s; median TTFT: 0.342 s; instance price: $2.6054/h (us-east-1); workload: prefix; nominal input tokens: 4164; nominal output tokens: 128; concurrency: 32; measured in us-east-1 on 2026-11-26</title>
 <circle cx="671.522" cy="317.174" r="24.000000" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="1.5" />
-<text x="671.522" y="285.174" text-anchor="middle" font-size="11" fill="currentColor">ml.g6e.xlarge - Default</text>
+<text x="671.522" y="285.174" text-anchor="middle" font-size="14" fill="currentColor">ml.g6e.xlarge - Default</text>
 </g>
 </svg>
 </div>
@@ -178,34 +178,34 @@
 <div data-performance-suite="sharegpt (concurrency: 256)" hidden>
 
 <div class="overflow-x-auto">
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 470" width="960" role="group" aria-label="sharegpt (concurrency: 256): output throughput and median time to first token" style="width:100%;min-width:640px;height:auto;color:inherit" fill="currentColor">
-<text x="115" y="23" font-size="13">Median TTFT (seconds), lower is better (top)</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 470" width="840" role="group" aria-label="sharegpt (concurrency: 256): output throughput and median time to first token" style="width:100%;min-width:640px;height:auto;color:inherit" fill="currentColor">
+<text x="115" y="23" font-size="16">Median TTFT (seconds), lower is better (top)</text>
 <line x1="115" x2="115" y1="65" y2="355" stroke="currentColor" stroke-opacity="0.13" />
 <line x1="115" x2="755" y1="65" y2="65" stroke="currentColor" stroke-opacity="0.13" />
-<text x="115" y="385" text-anchor="middle" font-size="12">0</text>
-<text x="100" y="69" text-anchor="end" font-size="12">0</text>
+<text x="115" y="385" text-anchor="middle" font-size="14">0</text>
+<text x="100" y="69" text-anchor="end" font-size="14">0</text>
 <line x1="275" x2="275" y1="65" y2="355" stroke="currentColor" stroke-opacity="0.13" />
 <line x1="115" x2="755" y1="137.5" y2="137.5" stroke="currentColor" stroke-opacity="0.13" />
-<text x="275" y="385" text-anchor="middle" font-size="12">295</text>
-<text x="100" y="141.5" text-anchor="end" font-size="12">13</text>
+<text x="275" y="385" text-anchor="middle" font-size="14">295</text>
+<text x="100" y="141.5" text-anchor="end" font-size="14">13</text>
 <line x1="435" x2="435" y1="65" y2="355" stroke="currentColor" stroke-opacity="0.13" />
 <line x1="115" x2="755" y1="210" y2="210" stroke="currentColor" stroke-opacity="0.13" />
-<text x="435" y="385" text-anchor="middle" font-size="12">589</text>
-<text x="100" y="214" text-anchor="end" font-size="12">26</text>
+<text x="435" y="385" text-anchor="middle" font-size="14">589</text>
+<text x="100" y="214" text-anchor="end" font-size="14">26</text>
 <line x1="595" x2="595" y1="65" y2="355" stroke="currentColor" stroke-opacity="0.13" />
 <line x1="115" x2="755" y1="282.5" y2="282.5" stroke="currentColor" stroke-opacity="0.13" />
-<text x="595" y="385" text-anchor="middle" font-size="12">884</text>
-<text x="100" y="286.5" text-anchor="end" font-size="12">39</text>
+<text x="595" y="385" text-anchor="middle" font-size="14">884</text>
+<text x="100" y="286.5" text-anchor="end" font-size="14">39</text>
 <line x1="755" x2="755" y1="65" y2="355" stroke="currentColor" stroke-opacity="0.13" />
 <line x1="115" x2="755" y1="355" y2="355" stroke="currentColor" stroke-opacity="0.13" />
-<text x="755" y="385" text-anchor="middle" font-size="12">1.18e+03</text>
-<text x="100" y="359" text-anchor="end" font-size="12">52</text>
+<text x="755" y="385" text-anchor="middle" font-size="14">1.18e+03</text>
+<text x="100" y="359" text-anchor="end" font-size="14">52</text>
 <path d="M 115 65 V 355 H 755" fill="none" stroke="currentColor" />
-<text x="435" y="415" text-anchor="middle" font-size="13">Output throughput (tokens/s), higher is better (right)</text>
+<text x="435" y="415" text-anchor="middle" font-size="16">Output throughput (tokens/s), higher is better (right)</text>
 <g tabindex="0" role="button" aria-label="ml.g6e.xlarge - Default; output throughput: 1.02e+03 tokens/s; median TTFT: 45.2 s; instance price: $2.6054/h (us-east-1); workload: sharegpt; nominal input tokens: 235; nominal output tokens: 208; concurrency: 256; measured in us-east-1 on 2026-11-26. Select configuration." data-recipe="g6e-xlarge-vllm-tp1-7a7aec3b9c" data-instance="ml.g6e.xlarge" data-details="ml.g6e.xlarge - Default; output throughput: 1.02e+03 tokens/s; median TTFT: 45.2 s; instance price: $2.6054/h (us-east-1); workload: sharegpt; nominal input tokens: 235; nominal output tokens: 208; concurrency: 256; measured in us-east-1 on 2026-11-26" style="cursor:pointer">
 <title>ml.g6e.xlarge - Default; output throughput: 1.02e+03 tokens/s; median TTFT: 45.2 s; instance price: $2.6054/h (us-east-1); workload: sharegpt; nominal input tokens: 235; nominal output tokens: 208; concurrency: 256; measured in us-east-1 on 2026-11-26</title>
 <circle cx="671.522" cy="317.174" r="24.000000" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="1.5" />
-<text x="671.522" y="285.174" text-anchor="middle" font-size="11" fill="currentColor">ml.g6e.xlarge - Default</text>
+<text x="671.522" y="285.174" text-anchor="middle" font-size="14" fill="currentColor">ml.g6e.xlarge - Default</text>
 </g>
 </svg>
 </div>
@@ -215,34 +215,34 @@
 <div data-performance-suite="single-request (concurrency: 1)" hidden>
 
 <div class="overflow-x-auto">
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 470" width="960" role="group" aria-label="single-request (concurrency: 1): output throughput and median time to first token" style="width:100%;min-width:640px;height:auto;color:inherit" fill="currentColor">
-<text x="115" y="23" font-size="13">Median TTFT (seconds), lower is better (top)</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 470" width="840" role="group" aria-label="single-request (concurrency: 1): output throughput and median time to first token" style="width:100%;min-width:640px;height:auto;color:inherit" fill="currentColor">
+<text x="115" y="23" font-size="16">Median TTFT (seconds), lower is better (top)</text>
 <line x1="115" x2="115" y1="65" y2="355" stroke="currentColor" stroke-opacity="0.13" />
 <line x1="115" x2="755" y1="65" y2="65" stroke="currentColor" stroke-opacity="0.13" />
-<text x="115" y="385" text-anchor="middle" font-size="12">0</text>
-<text x="100" y="69" text-anchor="end" font-size="12">0</text>
+<text x="115" y="385" text-anchor="middle" font-size="14">0</text>
+<text x="100" y="69" text-anchor="end" font-size="14">0</text>
 <line x1="275" x2="275" y1="65" y2="355" stroke="currentColor" stroke-opacity="0.13" />
 <line x1="115" x2="755" y1="137.5" y2="137.5" stroke="currentColor" stroke-opacity="0.13" />
-<text x="275" y="385" text-anchor="middle" font-size="12">49.1</text>
-<text x="100" y="141.5" text-anchor="end" font-size="12">0.0318</text>
+<text x="275" y="385" text-anchor="middle" font-size="14">49.1</text>
+<text x="100" y="141.5" text-anchor="end" font-size="14">0.0318</text>
 <line x1="435" x2="435" y1="65" y2="355" stroke="currentColor" stroke-opacity="0.13" />
 <line x1="115" x2="755" y1="210" y2="210" stroke="currentColor" stroke-opacity="0.13" />
-<text x="435" y="385" text-anchor="middle" font-size="12">98.2</text>
-<text x="100" y="214" text-anchor="end" font-size="12">0.0636</text>
+<text x="435" y="385" text-anchor="middle" font-size="14">98.2</text>
+<text x="100" y="214" text-anchor="end" font-size="14">0.0636</text>
 <line x1="595" x2="595" y1="65" y2="355" stroke="currentColor" stroke-opacity="0.13" />
 <line x1="115" x2="755" y1="282.5" y2="282.5" stroke="currentColor" stroke-opacity="0.13" />
-<text x="595" y="385" text-anchor="middle" font-size="12">147</text>
-<text x="100" y="286.5" text-anchor="end" font-size="12">0.0954</text>
+<text x="595" y="385" text-anchor="middle" font-size="14">147</text>
+<text x="100" y="286.5" text-anchor="end" font-size="14">0.0954</text>
 <line x1="755" x2="755" y1="65" y2="355" stroke="currentColor" stroke-opacity="0.13" />
 <line x1="115" x2="755" y1="355" y2="355" stroke="currentColor" stroke-opacity="0.13" />
-<text x="755" y="385" text-anchor="middle" font-size="12">196</text>
-<text x="100" y="359" text-anchor="end" font-size="12">0.127</text>
+<text x="755" y="385" text-anchor="middle" font-size="14">196</text>
+<text x="100" y="359" text-anchor="end" font-size="14">0.127</text>
 <path d="M 115 65 V 355 H 755" fill="none" stroke="currentColor" />
-<text x="435" y="415" text-anchor="middle" font-size="13">Output throughput (tokens/s), higher is better (right)</text>
+<text x="435" y="415" text-anchor="middle" font-size="16">Output throughput (tokens/s), higher is better (right)</text>
 <g tabindex="0" role="button" aria-label="ml.g6e.xlarge - Default; output throughput: 171 tokens/s; median TTFT: 0.111 s; instance price: $2.6054/h (us-east-1); workload: single-request; nominal input tokens: 984; nominal output tokens: 2048; concurrency: 1; measured in us-east-1 on 2026-11-26. Select configuration." data-recipe="g6e-xlarge-vllm-tp1-7a7aec3b9c" data-instance="ml.g6e.xlarge" data-details="ml.g6e.xlarge - Default; output throughput: 171 tokens/s; median TTFT: 0.111 s; instance price: $2.6054/h (us-east-1); workload: single-request; nominal input tokens: 984; nominal output tokens: 2048; concurrency: 1; measured in us-east-1 on 2026-11-26" style="cursor:pointer">
 <title>ml.g6e.xlarge - Default; output throughput: 171 tokens/s; median TTFT: 0.111 s; instance price: $2.6054/h (us-east-1); workload: single-request; nominal input tokens: 984; nominal output tokens: 2048; concurrency: 1; measured in us-east-1 on 2026-11-26</title>
 <circle cx="671.522" cy="317.174" r="24.000000" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="1.5" />
-<text x="671.522" y="285.174" text-anchor="middle" font-size="11" fill="currentColor">ml.g6e.xlarge - Default</text>
+<text x="671.522" y="285.174" text-anchor="middle" font-size="14" fill="currentColor">ml.g6e.xlarge - Default</text>
 </g>
 </svg>
 </div>
