@@ -14,6 +14,8 @@ The configuration records:
 
 The guided CloudFormation deployment and the hf-aws command use the configuration shown on each model page. A digest-pinned image improves reproducibility, but matching the configuration does not guarantee identical performance.
 
+On a model page, choose the instance first to set the hourly price, then choose a use case from the configurations available on that instance. The deployment commands, request examples, and cleanup instructions follow that selection. Configurations without a recorded use-case name appear as **Default**, not as a claimed optimization for a particular workload.
+
 ## Validation
 
 Validation checks a small set of requests against the deployed endpoint:
@@ -24,7 +26,7 @@ Validation checks a small set of requests against the deployed endpoint:
 - **Reasoning**: with reasoning turned on, the reasoning parser returns the reasoning separately from the final answer. A second request turns reasoning off and expects an answer without reasoning.
 - **Image and video input**: the model describes an image or a short video, for models that accept them.
 
-Checks run only for capabilities the model is expected to support. Chat must pass for a configuration to be listed. Model pages show passed and failed checks for the selected instance.
+Checks run only for capabilities the model is expected to support. Chat must pass for a configuration to be listed. Validation results apply to the selected instance and use-case configuration.
 
 A passed check shows that the tested request worked with these settings, not that every prompt or client will work. A failed check means you should not rely on that capability for this configuration. In particular, a tool-calling check does not establish reliability across a full agent workflow.
 
@@ -46,6 +48,16 @@ These are text-generation workloads, including for models that accept images or 
 | Real conversations (`sharegpt`) | 256 | varies | varies | 1,000 real conversations from the ShareGPT dataset |
 
 No workload uses more than 256 concurrent requests. Higher concurrency produced HTTP 429 responses in our runs. Those responses do not establish which layer rejected the requests or a general SageMaker concurrency limit.
+
+### Compare configurations
+
+The performance plot compares configurations on the same benchmark workload. Each point represents an instance and use-case configuration:
+
+- Further right means higher total output throughput, in tokens per second.
+- Higher up means lower median time to first token, in seconds. This measures how soon generation starts, not how long the full answer takes.
+- Bubble area is proportional to the instance's hourly price in `us-east-1`.
+
+Hover over or focus a point to inspect its measurements and workload. Select it to view that configuration's deployment instructions. A configuration without the required latency, throughput, or price measurements is not plotted; no measurements are estimated or borrowed from another configuration. A page with one measured configuration has one point, not a comparison against untested alternatives.
 
 ## How to read the metrics
 

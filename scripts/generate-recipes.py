@@ -18,16 +18,21 @@ from __future__ import annotations
 
 import argparse
 import functools
+import hashlib
 import html
 import json
 import os
 import re
+import sys
 import urllib.error
 import urllib.parse
 import urllib.request
 from collections import defaultdict
 from datetime import datetime
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from recipe_performance import performance_plot
 
 ROOT = Path(__file__).resolve().parent.parent
 RECIPES_SNAPSHOT = ROOT / "recipes" / "recipes.jsonl"
@@ -149,6 +154,64 @@ apply();
 """.split()
 )
 
+CONFIGURATION_SCRIPT = " ".join(
+    """
+(root) => {
+const controls = root.querySelector("[data-configuration-controls]");
+const instance = controls.querySelector("select[name=instance]");
+const scenario = controls.querySelector("select[name=scenario]");
+const choices = Array.from(scenario.options).map(option => ({
+option, value: option.value, instance: option.dataset.instance, scenario: option.dataset.scenario, label: option.dataset.scenarioLabel
+}));
+const panels = Array.from(root.querySelectorAll("[data-configuration-panel]"));
+const apply = (choice) => {
+instance.value = choice.instance;
+scenario.replaceChildren(...choices.filter(item => item.instance === choice.instance).map(item => item.option));
+scenario.value = choice.value;
+for (const panel of panels) {
+panel.hidden = panel.dataset.configurationPanel !== choice.value;
+}
+for (const label of root.querySelectorAll("[data-configuration-label]")) { label.hidden = true; }
+root.dataset.recipe = choice.value;
+const url = new URL(window.location.href);
+url.searchParams.set("instance", choice.instance);
+url.searchParams.set("scenario", choice.value);
+history.replaceState(history.state, "", url.toString());
+root.dispatchEvent(new Event("configurationchange"));
+};
+const restore = () => {
+const params = new URLSearchParams(window.location.search);
+const requested = choices.find(choice => choice.value === params.get("scenario"));
+const type = choices.some(choice => choice.instance === params.get("instance"))
+? params.get("instance") : (requested ? requested.instance : choices[0].instance);
+const available = choices.filter(choice => choice.instance === type);
+apply(available.find(choice => choice === requested) || available[0]);
+};
+const changeInstance = () => {
+const previous = choices.find(choice => choice.value === scenario.value);
+const available = choices.filter(choice => choice.instance === instance.value);
+apply(available.find(choice => choice === previous)
+|| available.find(choice => previous && choice.scenario === previous.scenario)
+|| available.find(choice => previous && choice.label === previous.label) || available[0]);
+};
+const changeScenario = () => {
+const choice = choices.find(item => item.value === scenario.value && item.instance === instance.value);
+if (choice) { apply(choice); }
+};
+instance.addEventListener("change", changeInstance);
+scenario.addEventListener("change", changeScenario);
+window.addEventListener("popstate", restore);
+restore();
+controls.hidden = false;
+return () => {
+instance.removeEventListener("change", changeInstance);
+scenario.removeEventListener("change", changeScenario);
+window.removeEventListener("popstate", restore);
+};
+}
+""".split()
+)
+
 
 def slug(value: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", value.lower()).strip("-")
@@ -173,21 +236,19 @@ def day(value: str) -> str:
     return f"{date.day} {date:%b %Y}"
 
 
-def per_user(metric: dict) -> float | None:
-    tpot = metric.get("median_tpot_ms")
-    return 1000 / tpot if tpot else None
-
-
 def image_reference(recipe: dict) -> str:
     image = recipe["image"]
     return f"{image['repository']}@{image['digest']}" if image["digest"] else f"{image['repository']}:{image['tag']}"
 
 
 def endpoint_name(recipe: dict) -> str:
-    name = slug(f"{recipe['model_id'].split('/')[-1]}-{recipe['instance']['type'].removeprefix('ml.')}")
+    name = slug(
+        f"{recipe['model_id'].split('/')[-1]}-{recipe['instance']['type'].removeprefix('ml.')}-{recipe['scenario']['id']}"
+    )
     if not name[0].isalpha():
         name = f"hf-{name}"
-    return name[:63].strip("-")
+    suffix = hashlib.sha256(recipe["id"].encode()).hexdigest()[:10]
+    return f"{name[:52].rstrip('-')}-{suffix}"
 
 
 def console_url(recipe: dict, region: str) -> str:
@@ -301,6 +362,11 @@ def recipe_from_row(row: dict) -> dict:
         raise SystemExit(f"{where}: malformed failed_checks {failed!r}")
     if not isinstance(row["instance"].get("price_per_hour_usd"), (int, float, type(None))):
         raise SystemExit(f"{where}: malformed price {row['instance'].get('price_per_hour_usd')!r}")
+    scenario = row.get("scenario", {"id": "default", "label": "Default"})
+    if not isinstance(scenario, dict) or any(
+        not isinstance(scenario.get(field), str) or not scenario[field].strip() for field in ("id", "label")
+    ):
+        raise SystemExit(f"{where}: malformed scenario {scenario!r}")
     account, repository, tag, digest = match.groups()
     return {
         "id": f"{slug(row['model_id'])}--{row['recipe']}",
@@ -317,6 +383,7 @@ def recipe_from_row(row: dict) -> dict:
         "failed_checks": failed,
         "template_url": row["cloudformation_template_url"],
         "recipe_name": row["recipe"],
+        "scenario": {"id": scenario["id"], "label": scenario["label"]},
     }
 
 
@@ -367,19 +434,6 @@ def load_hub() -> dict[str, dict]:
 
 def default_order(recipe: dict) -> tuple:
     return (not recipe["metrics"], recipe["instance"]["price_per_hour_usd"], recipe["instance"]["type"], recipe["id"])
-
-
-def one_per_instance(recipes: list[dict]) -> list[dict]:
-    def latest(recipe: dict) -> tuple:
-        version = tuple(int(part) for part in re.findall(r"\d+", recipe["engine"]["version"] or ""))
-        return (recipe["measured"]["date"], version)
-
-    best: dict[str, dict] = {}
-    for recipe in recipes:
-        current = best.get(recipe["instance"]["type"])
-        if current is None or latest(recipe) > latest(current):
-            best[recipe["instance"]["type"]] = recipe
-    return [recipe for recipe in recipes if best[recipe["instance"]["type"]] is recipe]
 
 
 def logo(info: dict, size: str) -> str:
@@ -561,13 +615,64 @@ def index_page(models: dict[str, list[dict]], infos: dict[str, dict], metadata: 
     return "\n".join(lines)
 
 
-def instance_tabs(recipes: list[dict], body) -> list[str]:
-    if len(recipes) == 1:
-        return body(recipes[0])
-    lines = ['<hfoptions id="instance">']
+def configuration_selectors(recipes: list[dict]) -> list[str]:
+    instances = {}
     for recipe in recipes:
-        lines += [f'<hfoption id="{instance_label(recipe)}">', "", *body(recipe), "", "</hfoption>"]
-    return [*lines, "</hfoptions>"]
+        instance = recipe["instance"]
+        instances.setdefault(instance["type"], f"{instance['type']} ({usd(instance['price_per_hour_usd'])}/h)")
+    instance_options = "".join(
+        f'<option value="{esc(value)}">{esc(label)}</option>' for value, label in instances.items()
+    )
+    scenario_options = []
+    for recipe in recipes:
+        label = recipe["scenario"]["label"]
+        alternatives = [
+            other for other in recipes
+            if other["instance"]["type"] == recipe["instance"]["type"] and other["scenario"]["label"] == label
+        ]
+        if len(alternatives) > 1:
+            details = [engine_label(recipe)]
+            if recipe["context_length"]:
+                details.append(f"{recipe['context_length']:,} token context")
+            environments = [other["deployment"]["environment"] for other in alternatives]
+            for key in sorted({key for environment in environments for key in environment}):
+                if len({json.dumps(environment.get(key), sort_keys=True) for environment in environments}) > 1:
+                    flag = vllm_flag(key) if key.startswith("SM_VLLM_") else key
+                    details.append(f"{flag}={recipe['deployment']['environment'].get(key, 'not set')}")
+            details.append(f"configuration {alternatives.index(recipe) + 1}")
+            label = f"{label} ({'; '.join(details)})"
+        scenario_options.append(
+            f'<option value="{esc(recipe["recipe_name"])}" data-instance="{esc(recipe["instance"]["type"])}" '
+            f'data-scenario="{esc(recipe["scenario"]["id"])}" data-scenario-label="{esc(recipe["scenario"]["label"])}">{esc(label)}</option>'
+        )
+    select_class = "mt-1 w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm dark:border-gray-700 dark:bg-gray-900"
+    return [
+        '<div data-configuration-controls hidden>'
+        '<div class="not-prose my-4 grid grid-cols-1 gap-3 sm:grid-cols-2">'
+        '<label class="text-sm font-semibold">Instance'
+        f'<select name="instance" class="{select_class}">{instance_options}</select></label>'
+        '<label class="text-sm font-semibold">Use case / scenario'
+        f'<select name="scenario" class="{select_class}">{"".join(scenario_options)}</select></label>'
+        "</div></div>",
+        "",
+    ]
+
+
+def configuration_panels(recipes: list[dict], body) -> list[str]:
+    lines = []
+    for recipe in recipes:
+        lines += [
+            f'<div data-configuration-panel="{esc(recipe["recipe_name"])}">',
+            "",
+            f'<p data-configuration-label class="font-semibold">{esc(recipe["instance"]["type"])}: '
+            f'{esc(recipe["scenario"]["label"])}</p>',
+            "",
+            *body(recipe),
+            "",
+            "</div>",
+            "",
+        ]
+    return lines
 
 
 def join(items: list[str]) -> str:
@@ -735,7 +840,7 @@ def hf_aws_deploy(recipe: dict, gated: bool) -> list[str]:
         "hf extensions install huggingface/hf-aws",
         f"hf aws deploy {recipe['model_id']} --recipe {recipe['recipe_name']} --inspect",
         f"hf aws deploy {recipe['model_id']} \\",
-        f"    --instance-type {recipe['instance']['type']} \\",
+        f"    --recipe {recipe['recipe_name']} \\",
         f"    --name {name} --region {DEFAULT_REGION} \\",
         "    --role-name YOUR_SAGEMAKER_EXECUTION_ROLE",
         "```",
@@ -759,9 +864,10 @@ def deploy_panel(recipe: dict) -> str:
     )
     return (
         '<div class="not-prose my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">'
-        f'<div class="{label}">Instance</div>'
+        f'<div class="{label}">Selected configuration: {esc(recipe["scenario"]["label"])}</div>'
         f'<div class="mt-1 text-xl font-semibold text-gray-900 dark:text-white">{esc(hardware)}'
         f'<span class="ml-2 text-sm font-normal text-gray-500 dark:text-gray-400">{esc(instance["type"])}{esc(memory)}</span></div>'
+        f'<span class="mt-2 flex flex-wrap gap-1.5 text-xs">{chips([recipe], None)}</span>'
         f'<dl class="mt-3 grid grid-cols-1 gap-x-6 gap-y-2 sm:grid-cols-3">{cells}</dl>'
         "</div>"
     )
@@ -800,26 +906,8 @@ def slim_cleanup(recipe: dict) -> list[str]:
 
 
 def slim_results(recipe: dict) -> list[str]:
-    metrics = {m["suite"]: m for m in recipe["metrics"]}
-    single, busy = metrics.get("single-request"), metrics.get("concurrency")
     lines = []
-    if single or busy:
-        rate = per_user(single) if single else None
-        ttft = single.get("median_ttft_ms") if single else None
-        throughput = busy.get("output_throughput") if busy else None
-        cost = busy.get("cost_per_million_output_tokens_usd") if busy else None
-        concurrency = busy.get("concurrency") if busy else None
-        lines += [
-            "| Performance | Measured value |",
-            "|---|---|",
-            f"| Single-request output speed | {f'{rate:,.0f} tokens/s' if rate is not None else NA} |",
-            f"| Median time to first token, single request | {f'{ttft / 1000:,.2f} s' if ttft is not None else NA} |",
-            f"| Concurrent requests | {concurrency if concurrency is not None else NA} |",
-            f"| Total output throughput at concurrency | {f'{throughput:,.0f} tokens/s' if throughput is not None else NA} |",
-            f"| Cost per 1M output tokens at concurrency | {usd(cost)} |",
-            "",
-        ]
-    else:
+    if not recipe["metrics"]:
         lines += ["Benchmark results are not available for this configuration.", ""]
     measured = recipe["measured"]
     if measured:
@@ -867,9 +955,8 @@ def model_page(model_id: str, recipes: list[dict], info: dict, model: dict, guid
     header = (
         '<div class="not-prose my-4 flex items-center gap-3">'
         f"{logo(info, 'size-12')}"
-        '<div class="flex flex-col gap-2">'
         f'<span class="text-base text-gray-700 dark:text-gray-300">{esc(info["org_name"])}</span>'
-        f'<span class="flex flex-wrap gap-1.5 text-xs">{chips(recipes, None)}</span></div></div>'
+        "</div>"
     )
     lines = [
         f"# Deploy {model_id} on Amazon SageMaker AI",
@@ -883,9 +970,13 @@ def model_page(model_id: str, recipes: list[dict], info: dict, model: dict, guid
         slim_introduction(model_id, info, model),
         "",
         *([guide["Overview"], ""] if "Overview" in guide else []),
+        f'<div data-configuration-root {{@attach {CONFIGURATION_SCRIPT}}}>',
+        "",
         "## Choose a configuration",
         "",
-        *instance_tabs(recipes, lambda recipe: [
+        *configuration_selectors(recipes),
+        *performance_plot(recipes),
+        *configuration_panels(recipes, lambda recipe: [
             deploy_panel(recipe), "", *slim_results(recipe),
         ]),
         "",
@@ -899,42 +990,42 @@ def model_page(model_id: str, recipes: list[dict], info: dict, model: dict, guid
             "For the CLI, sign in with `hf auth login`.",
             "",
         ]
-    lines += [*instance_tabs(recipes, lambda recipe: slim_deploy(recipe, info["gated"])), ""]
+    lines += [*configuration_panels(recipes, lambda recipe: slim_deploy(recipe, info["gated"])), ""]
     lines += ["## Use the endpoint", ""]
-    if all(recipe["engine"]["name"] in OPENAI_ENGINES for recipe in recipes):
-        lines += [
-            "Use the OpenAI client to send chat requests to your endpoint. The SageMaker SDK authenticates "
-            "requests with a short-lived token generated from your AWS credentials:",
-            "",
-            *instance_tabs(recipes, slim_usage),
-        ]
-    else:
-        lines.append(
-            "Send requests with the SageMaker runtime `invoke_endpoint` API, as shown in "
-            "[Deploy a model](./deploy-a-recipe#invoke-the-endpoint)."
-        )
+    lines += [
+        "Use the OpenAI client to send chat requests to compatible endpoints. The SageMaker SDK authenticates "
+        "requests with a short-lived token generated from your AWS credentials:",
+        "",
+        *configuration_panels(recipes, lambda recipe: slim_usage(recipe)
+            if recipe["engine"]["name"] in OPENAI_ENGINES else [
+                f"Send requests to `{endpoint_name(recipe)}` with the SageMaker runtime `invoke_endpoint` API, "
+                "as shown in [Deploy a model](./deploy-a-recipe#invoke-the-endpoint)."
+            ]),
+    ]
     for name, body in guide.items():
         if name != "Overview":
             lines += ["", f"### {name}", "", body]
-    if all(recipe["engine"]["name"] in OPENAI_ENGINES for recipe in recipes):
-        if all(recipe["checks"]["tool_calling"] is True for recipe in recipes):
-            lines += [
-                "",
-                "### Connect an agent harness",
-                "",
-                "Use this endpoint as the model behind [Pi](https://pi.dev/) or [OpenCode](https://opencode.ai/) "
-                "with hf-aws. Install your chosen harness, then launch it from your project directory:",
-                "",
-                *instance_tabs(recipes, lambda recipe: [
-                    "```bash",
-                    f"hf aws pi {endpoint_name(recipe)} --region {DEFAULT_REGION}",
-                    f"hf aws opencode {endpoint_name(recipe)} --region {DEFAULT_REGION}",
-                    "```",
-                ]),
-                "",
-                "See [Connect an agent harness](../agents/agent-harnesses) for prerequisites, configuration, and other harnesses.",
-            ]
-    lines += ["", "## Clean up", "", *instance_tabs(recipes, slim_cleanup), ""]
+    if any(recipe["engine"]["name"] in OPENAI_ENGINES and recipe["checks"]["tool_calling"] is True for recipe in recipes):
+        lines += [
+            "",
+            "### Connect an agent harness",
+            "",
+            "Use this endpoint as the model behind [Pi](https://pi.dev/) or [OpenCode](https://opencode.ai/) "
+            "with hf-aws. Install your chosen harness, then launch it from your project directory:",
+            "",
+            *configuration_panels(recipes, lambda recipe: [
+                "```bash",
+                f"hf aws pi {endpoint_name(recipe)} --region {DEFAULT_REGION}",
+                f"hf aws opencode {endpoint_name(recipe)} --region {DEFAULT_REGION}",
+                "```",
+            ] if recipe["engine"]["name"] in OPENAI_ENGINES and recipe["checks"]["tool_calling"] is True else [
+                "Tool calling has not been validated for this configuration. Choose a configuration with validated "
+                "tool calling before connecting an agent harness."
+            ]),
+            "",
+            "See [Connect an agent harness](../agents/agent-harnesses) for prerequisites, configuration, and other harnesses.",
+        ]
+    lines += ["", "## Clean up", "", *configuration_panels(recipes, slim_cleanup), "", "</div>", ""]
     return "\n".join(lines)
 
 
@@ -965,7 +1056,7 @@ def main() -> None:
     models: dict[str, list[dict]] = defaultdict(list)
     for recipe in sorted(load_recipes(), key=default_order):
         models[recipe["model_id"]].append(recipe)
-    models = {model_id: one_per_instance(recipes) for model_id, recipes in sorted(models.items(), key=lambda item: item[0].lower())}
+    models = dict(sorted(models.items(), key=lambda item: item[0].lower()))
     for snapshot, rows in ((MODELS_SNAPSHOT, metadata), (HUB_SNAPSHOT, infos)):
         missing = [model_id for model_id in models if model_id not in rows]
         if missing:

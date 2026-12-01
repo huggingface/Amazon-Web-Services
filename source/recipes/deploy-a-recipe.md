@@ -21,7 +21,7 @@ Deploy a model from the [optimized deployments catalog](./index) as an Amazon Sa
 <hfoptions id="deploy">
 <hfoption id="AWS console">
 
-1. Open a model page in the catalog, choose an instance, and select **Deploy on SageMaker**. Sign in to the AWS console if prompted.
+1. Open a model page in the catalog, choose an instance and an available use-case configuration, and select **Deploy on SageMaker**. Sign in to the AWS console if prompted.
 2. In CloudFormation, review the deployment settings and parameters:
    - **EndpointName**: a name for your endpoint.
    - **ExecutionRoleArn**: leave it empty to let CloudFormation create a role, or provide an existing SageMaker execution role.
@@ -41,7 +41,7 @@ hf extensions install huggingface/hf-aws
 
 Use your configured AWS credentials, or pass `--profile` to select an AWS profile. For gated models, sign in with `hf auth login`.
 
-On the model page, copy the CLI command for your chosen instance. Add `--inspect` to review the configuration's container, engine settings, and benchmarks before deploying.
+On the model page, choose an instance and a use-case configuration, then copy its CLI command. Add `--inspect` to review the configuration's container, engine settings, and benchmarks before deploying.
 
 For example, deploy Qwen3-4B on `ml.g6e.xlarge` with the following command. Replace `YOUR_SAGEMAKER_EXECUTION_ROLE` with your execution role name:
 
