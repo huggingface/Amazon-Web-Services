@@ -1,10 +1,10 @@
 # How deployments are benchmarked
 
-A recipe records the settings used to serve one Hub model on one Amazon SageMaker AI instance type. Use these settings to reproduce a deployment, and the validation results and benchmarks to decide whether it suits your workload. For deployment steps, see [Deploy a model](./deploy-a-recipe).
+An optimized deployment configuration records the settings used to serve one Hub model on one Amazon SageMaker AI instance type. Use these settings to reproduce a deployment, and the validation results and benchmarks to decide whether it suits your workload. Optimized does not mean best for every workload. For deployment steps, see [Deploy a model](./deploy-a-recipe).
 
 ## Reproduce a deployment
 
-The recipe records:
+The configuration records:
 
 - **Model**: the Hub model ID and the model revision passed to the container.
 - **Container**: the Hugging Face Deep Learning Container (DLC) and serving engine version. An image digest identifies the exact image; a tag alone can change.
@@ -12,7 +12,7 @@ The recipe records:
 - **Engine settings**: the environment variables passed to the container. In the vLLM DLC, `SM_VLLM_TENSOR_PARALLEL_SIZE=4` becomes `--tensor-parallel-size 4`, and `SM_VLLM_MAX_MODEL_LEN` sets the context length.
 - **Endpoint settings**: the inference AMI version, for example `al2023-ami-sagemaker-inference-gpu-4-1`, and the container startup health check timeout.
 
-The guided CloudFormation deployment and the hf-aws command use the recipe settings shown on each model page. A digest-pinned image improves reproducibility, but matching the configuration does not guarantee identical performance.
+The guided CloudFormation deployment and the hf-aws command use the configuration shown on each model page. A digest-pinned image improves reproducibility, but matching the configuration does not guarantee identical performance.
 
 ## Validation
 
@@ -24,15 +24,15 @@ Validation checks a small set of requests against the deployed endpoint:
 - **Reasoning**: with reasoning turned on, the reasoning parser returns the reasoning separately from the final answer. A second request turns reasoning off and expects an answer without reasoning.
 - **Image and video input**: the model describes an image or a short video, for models that accept them.
 
-Checks run only for capabilities the model is expected to support. Chat must pass for a recipe to be listed. The **Tools**, **Reasoning**, and **Vision** tags reflect passed checks for the selected recipe; failed checks appear below the instance.
+Checks run only for capabilities the model is expected to support. Chat must pass for a configuration to be listed. Model pages show passed and failed checks for the selected instance.
 
-A passed check shows that the tested request worked with these settings, not that every prompt or client will work. A failed check means you should not rely on that capability for this recipe. In particular, a tool-calling check does not establish reliability across a full agent workflow.
+A passed check shows that the tested request worked with these settings, not that every prompt or client will work. A failed check means you should not rely on that capability for this configuration. In particular, a tool-calling check does not establish reliability across a full agent workflow.
 
 Requests to the OpenAI Responses API (`/v1/responses`) returned HTTP 404 through the SageMaker OpenAI-compatible route in our runs. Model pages omit this check. Use the chat completions API shown in [Deploy a model](./deploy-a-recipe).
 
 ## Benchmarks
 
-Benchmarks use [`vllm bench serve`](https://docs.vllm.ai/en/latest/cli/bench/serve.html) against the endpoint's OpenAI-compatible route. Results include the SageMaker front end and the network between the benchmark client and the AWS region, not just the serving engine. Some recipes have no benchmark results.
+Benchmarks use [`vllm bench serve`](https://docs.vllm.ai/en/latest/cli/bench/serve.html) against the endpoint's OpenAI-compatible route. Results include the SageMaker front end and the network between the benchmark client and the AWS region, not just the serving engine. Some configurations have no benchmark results.
 
 These are text-generation workloads, including for models that accept images or video. They do not measure multimodal performance or answer quality. Input and output lengths are nominal: random prompts vary in length, and measured averages can differ.
 

@@ -37,12 +37,12 @@ Accept the access terms on the [model page](https://huggingface.co/meta-llama/Me
 <hfoptions id="deploy">
 <hfoption id="AWS console">
 
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg bg-black px-5 text-sm font-semibold text-white no-underline! hover:bg-gray-800 dark:bg-white dark:text-black dark:hover:bg-gray-200" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fmeta-llama-meta-llama-3-8b-instruct%2Fg6e-xlarge-vllm-tp1-554dd97e94.json&amp;stackName=meta-llama-3-8b-instruct-g6e-xlarge&amp;param_EndpointName=meta-llama-3-8b-instruct-g6e-xlarge">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the recipe settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/meta-llama-meta-llama-3-8b-instruct/g6e-xlarge-vllm-tp1-554dd97e94.json">copy the template URL</a>.</span></div>
+<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg bg-black px-5 text-sm font-semibold text-white no-underline! hover:bg-gray-800 dark:bg-white dark:text-black dark:hover:bg-gray-200" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fmeta-llama-meta-llama-3-8b-instruct%2Fg6e-xlarge-vllm-tp1-554dd97e94.json&amp;stackName=meta-llama-3-8b-instruct-g6e-xlarge&amp;param_EndpointName=meta-llama-3-8b-instruct-g6e-xlarge">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/meta-llama-meta-llama-3-8b-instruct/g6e-xlarge-vllm-tp1-554dd97e94.json">copy the template URL</a>.</span></div>
 
 </hfoption>
 <hfoption id="Hugging Face CLI">
 
-Prefer the terminal? Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI. Preview the recipe with `--inspect`, then deploy it using your SageMaker execution role. For gated model access, sign in with `hf auth login` or pass `--token`.
+Prefer the terminal? Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI. Preview the configuration with `--inspect`, then deploy it using your SageMaker execution role. For gated model access, sign in with `hf auth login` or pass `--token`.
 
 ```bash
 hf extensions install huggingface/hf-aws
@@ -118,7 +118,7 @@ print(response.choices[0].message.content)
 
 The chat template supports only system, user and assistant turns. This endpoint does not support tool calling.
 
-This recipe serves the full native 8,192-token window, shared by the prompt and output. For longer documents or conversations, consider Llama 3.1 8B Instruct, whose native context is 131,072 tokens.
+This configuration serves the full native 8,192-token window, shared by the prompt and output. For longer documents or conversations, consider Llama 3.1 8B Instruct, whose native context is 131,072 tokens.
 
 ## Clean up
 

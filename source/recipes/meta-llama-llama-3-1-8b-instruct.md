@@ -37,12 +37,12 @@ Accept the access terms on the [model page](https://huggingface.co/meta-llama/Ll
 <hfoptions id="deploy">
 <hfoption id="AWS console">
 
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg bg-black px-5 text-sm font-semibold text-white no-underline! hover:bg-gray-800 dark:bg-white dark:text-black dark:hover:bg-gray-200" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fmeta-llama-llama-3-1-8b-instruct%2Fg6e-2xlarge-vllm-tp1-e8ff79a870.json&amp;stackName=llama-3-1-8b-instruct-g6e-2xlarge&amp;param_EndpointName=llama-3-1-8b-instruct-g6e-2xlarge">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the recipe settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/meta-llama-llama-3-1-8b-instruct/g6e-2xlarge-vllm-tp1-e8ff79a870.json">copy the template URL</a>.</span></div>
+<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg bg-black px-5 text-sm font-semibold text-white no-underline! hover:bg-gray-800 dark:bg-white dark:text-black dark:hover:bg-gray-200" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fmeta-llama-llama-3-1-8b-instruct%2Fg6e-2xlarge-vllm-tp1-e8ff79a870.json&amp;stackName=llama-3-1-8b-instruct-g6e-2xlarge&amp;param_EndpointName=llama-3-1-8b-instruct-g6e-2xlarge">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/meta-llama-llama-3-1-8b-instruct/g6e-2xlarge-vllm-tp1-e8ff79a870.json">copy the template URL</a>.</span></div>
 
 </hfoption>
 <hfoption id="Hugging Face CLI">
 
-Prefer the terminal? Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI. Preview the recipe with `--inspect`, then deploy it using your SageMaker execution role. For gated model access, sign in with `hf auth login` or pass `--token`.
+Prefer the terminal? Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI. Preview the configuration with `--inspect`, then deploy it using your SageMaker execution role. For gated model access, sign in with `hf auth login` or pass `--token`.
 
 ```bash
 hf extensions install huggingface/hf-aws
@@ -101,7 +101,7 @@ print(response.choices[0].message.content)
 
 ### Usage notes
 
-The model's `generation_config.json` sets `temperature=0.6` and `top_p=0.9`, and this recipe's engine (vLLM) applies these defaults to requests that do not set their own.
+The model's `generation_config.json` sets `temperature=0.6` and `top_p=0.9`, and the serving engine (vLLM) applies these defaults to requests that do not set their own.
 
 The chat template writes a system header with the knowledge cutoff and a "Today Date" line, which defaults to 26 Jul 2024. Pass the real date through the template's `date_string` argument when it matters to the answer:
 
@@ -116,7 +116,7 @@ print(response.choices[0].message.content)
 
 Tool calling uses Llama 3.1's JSON format: the chat template puts your `tools` into the first user message and asks the model to answer with `{"name": ..., "parameters": ...}`, which the endpoint returns as standard `tool_calls` ([prompt format](https://www.llama.com/docs/model-cards-and-prompt-formats/llama3_1/)). Include a user message for the tool definitions, and keep each assistant turn to one tool call. The template rejects assistant messages with multiple calls.
 
-This recipe serves a 32,768-token window shared by the prompt and output. The model's native context is 131,072 tokens.
+This configuration serves a 32,768-token window shared by the prompt and output. The model's native context is 131,072 tokens.
 
 ### Connect an agent harness
 

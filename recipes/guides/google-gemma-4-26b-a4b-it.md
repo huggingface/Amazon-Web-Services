@@ -26,4 +26,4 @@ In multi-turn conversations, send back only the final answers from earlier turns
 
 For images, send an `image_url` content part and place it before the text, as the card recommends. The model encodes each image into a visual token budget of 70, 140, 280, 560 or 1,120 tokens: higher budgets keep more detail for OCR, documents and small text, lower ones suit captioning, classification and video frames.
 
-This recipe serves a 65,536-token window shared by the prompt, images and output. The model's native context is 262,144 tokens.
+This configuration serves a 65,536-token window shared by the prompt, images and output. The model's native context is 262,144 tokens.

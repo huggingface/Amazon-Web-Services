@@ -33,12 +33,12 @@ Measurements use the benchmark text workload, not the full configured context le
 <hfoptions id="deploy">
 <hfoption id="AWS console">
 
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg bg-black px-5 text-sm font-semibold text-white no-underline! hover:bg-gray-800 dark:bg-white dark:text-black dark:hover:bg-gray-200" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fjetbrains-mellum2-12b-a2-5b-thinking%2Fg6e-xlarge-vllm-tp1-45a0ded917.json&amp;stackName=mellum2-12b-a2-5b-thinking-g6e-xlarge&amp;param_EndpointName=mellum2-12b-a2-5b-thinking-g6e-xlarge">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the recipe settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/jetbrains-mellum2-12b-a2-5b-thinking/g6e-xlarge-vllm-tp1-45a0ded917.json">copy the template URL</a>.</span></div>
+<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg bg-black px-5 text-sm font-semibold text-white no-underline! hover:bg-gray-800 dark:bg-white dark:text-black dark:hover:bg-gray-200" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fjetbrains-mellum2-12b-a2-5b-thinking%2Fg6e-xlarge-vllm-tp1-45a0ded917.json&amp;stackName=mellum2-12b-a2-5b-thinking-g6e-xlarge&amp;param_EndpointName=mellum2-12b-a2-5b-thinking-g6e-xlarge">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/jetbrains-mellum2-12b-a2-5b-thinking/g6e-xlarge-vllm-tp1-45a0ded917.json">copy the template URL</a>.</span></div>
 
 </hfoption>
 <hfoption id="Hugging Face CLI">
 
-Prefer the terminal? Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI. Preview the recipe with `--inspect`, then deploy it using your SageMaker execution role.
+Prefer the terminal? Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI. Preview the configuration with `--inspect`, then deploy it using your SageMaker execution role.
 
 ```bash
 hf extensions install huggingface/hf-aws
@@ -105,7 +105,7 @@ print(message.content)  # the answer
 
 - Sample at `temperature=0.6`, `top_p=0.95` and `top_k=20` ([model card](https://huggingface.co/JetBrains/Mellum2-12B-A2.5B-Thinking#quickstart)). Pass `top_k` in `extra_body`.
 - To skip reasoning, pass `extra_body={"chat_template_kwargs": {"enable_thinking": False}}`: the chat template then starts the answer with an empty think block ([chat template](https://huggingface.co/JetBrains/Mellum2-12B-A2.5B-Thinking/blob/main/chat_template.jinja)). The model card does not document this mode, and JetBrains recommends the Instruct model for direct answers.
-- This recipe serves a 32,768-token window shared by the prompt, reasoning and answer. The `max_tokens=81920` in the [model card](https://huggingface.co/JetBrains/Mellum2-12B-A2.5B-Thinking#quickstart) example exceeds this limit. Set `max_tokens` to fit the space remaining after your prompt.
+- This configuration serves a 32,768-token window shared by the prompt, reasoning and answer. The `max_tokens=81920` in the [model card](https://huggingface.co/JetBrains/Mellum2-12B-A2.5B-Thinking#quickstart) example exceeds this limit. Set `max_tokens` to fit the space remaining after your prompt.
 - Tool calls are written as JSON inside `<tool_call></tool_call>` tags ([chat template](https://huggingface.co/JetBrains/Mellum2-12B-A2.5B-Thinking/blob/main/chat_template.jinja)), and the endpoint returns them as standard `tool_calls`.
 
 With the client from [Send a request](#send-a-request):

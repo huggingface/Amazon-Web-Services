@@ -12,7 +12,7 @@ Qwen3.8-27B is a dense vision-language model in the Qwen3.8 family. It accepts t
 
 The language model has 27B parameters across 64 layers arranged in 16 blocks. Each block contains three Gated DeltaNet layers, a form of linear attention, followed by one Gated Attention layer with 24 query heads and 4 KV heads. The checkpoint also includes a multi-token prediction (MTP) head. The native context is 262,144 tokens, and the card describes extending it to about 1M with YaRN ([model card](https://huggingface.co/Qwen/Qwen3.8-27B#model-overview)).
 
-This recipe serves the BF16 weights. Qwen also publishes an FP8 version, [Qwen3.8-27B-FP8](https://huggingface.co/Qwen/Qwen3.8-27B-FP8).
+This configuration serves the BF16 weights. Qwen also publishes an FP8 version, [Qwen3.8-27B-FP8](https://huggingface.co/Qwen/Qwen3.8-27B-FP8).
 
 ## Choose a configuration
 
@@ -37,12 +37,12 @@ Measurements use the benchmark text workload, not the full configured context le
 <hfoptions id="deploy">
 <hfoption id="AWS console">
 
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg bg-black px-5 text-sm font-semibold text-white no-underline! hover:bg-gray-800 dark:bg-white dark:text-black dark:hover:bg-gray-200" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fqwen-qwen3-8-27b%2Fg7e-8xlarge-vllm-tp1-46fcab0c02.json&amp;stackName=qwen3-8-27b-g7e-8xlarge&amp;param_EndpointName=qwen3-8-27b-g7e-8xlarge">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the recipe settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/qwen-qwen3-8-27b/g7e-8xlarge-vllm-tp1-46fcab0c02.json">copy the template URL</a>.</span></div>
+<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg bg-black px-5 text-sm font-semibold text-white no-underline! hover:bg-gray-800 dark:bg-white dark:text-black dark:hover:bg-gray-200" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fqwen-qwen3-8-27b%2Fg7e-8xlarge-vllm-tp1-46fcab0c02.json&amp;stackName=qwen3-8-27b-g7e-8xlarge&amp;param_EndpointName=qwen3-8-27b-g7e-8xlarge">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/qwen-qwen3-8-27b/g7e-8xlarge-vllm-tp1-46fcab0c02.json">copy the template URL</a>.</span></div>
 
 </hfoption>
 <hfoption id="Hugging Face CLI">
 
-Prefer the terminal? Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI. Preview the recipe with `--inspect`, then deploy it using your SageMaker execution role.
+Prefer the terminal? Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI. Preview the configuration with `--inspect`, then deploy it using your SageMaker execution role.
 
 ```bash
 hf extensions install huggingface/hf-aws
@@ -134,7 +134,7 @@ To keep thinking on at a lower depth, pass `extra_body={"chat_template_kwargs": 
 
 Tools go in the standard `tools` parameter and calls come back as `tool_calls`. Images go in as `image_url` content parts, as in the card's examples.
 
-This recipe serves a 32,768-token window shared by the prompt, reasoning and answer, below the native 262,144-token limit. The card's output budgets for agentic work (up to 262,144 tokens of reasoning and 131,072 of final answer) assume a much longer window, so requests can reach `finish_reason="length"` before completing their reasoning or answer.
+This configuration serves a 32,768-token window shared by the prompt, reasoning and answer, below the native 262,144-token limit. The card's output budgets for agentic work (up to 262,144 tokens of reasoning and 131,072 of final answer) assume a much longer window, so requests can reach `finish_reason="length"` before completing their reasoning or answer.
 
 ### Connect an agent harness
 

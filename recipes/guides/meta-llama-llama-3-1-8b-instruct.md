@@ -6,7 +6,7 @@ It is a dense transformer with 32 layers and grouped-query attention (32 query h
 
 ### Usage notes
 
-The model's `generation_config.json` sets `temperature=0.6` and `top_p=0.9`, and this recipe's engine (vLLM) applies these defaults to requests that do not set their own.
+The model's `generation_config.json` sets `temperature=0.6` and `top_p=0.9`, and the serving engine (vLLM) applies these defaults to requests that do not set their own.
 
 The chat template writes a system header with the knowledge cutoff and a "Today Date" line, which defaults to 26 Jul 2024. Pass the real date through the template's `date_string` argument when it matters to the answer:
 
@@ -21,4 +21,4 @@ print(response.choices[0].message.content)
 
 Tool calling uses Llama 3.1's JSON format: the chat template puts your `tools` into the first user message and asks the model to answer with `{"name": ..., "parameters": ...}`, which the endpoint returns as standard `tool_calls` ([prompt format](https://www.llama.com/docs/model-cards-and-prompt-formats/llama3_1/)). Include a user message for the tool definitions, and keep each assistant turn to one tool call. The template rejects assistant messages with multiple calls.
 
-This recipe serves a 32,768-token window shared by the prompt and output. The model's native context is 131,072 tokens.
+This configuration serves a 32,768-token window shared by the prompt and output. The model's native context is 131,072 tokens.

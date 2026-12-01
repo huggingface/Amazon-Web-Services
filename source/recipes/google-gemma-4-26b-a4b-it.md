@@ -35,12 +35,12 @@ Measurements use the benchmark text workload, not the full configured context le
 <hfoptions id="deploy">
 <hfoption id="AWS console">
 
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg bg-black px-5 text-sm font-semibold text-white no-underline! hover:bg-gray-800 dark:bg-white dark:text-black dark:hover:bg-gray-200" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fgoogle-gemma-4-26b-a4b-it%2Fg6e-12xlarge-vllm-tp4-742bececbd.json&amp;stackName=gemma-4-26b-a4b-it-g6e-12xlarge&amp;param_EndpointName=gemma-4-26b-a4b-it-g6e-12xlarge">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the recipe settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/google-gemma-4-26b-a4b-it/g6e-12xlarge-vllm-tp4-742bececbd.json">copy the template URL</a>.</span></div>
+<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg bg-black px-5 text-sm font-semibold text-white no-underline! hover:bg-gray-800 dark:bg-white dark:text-black dark:hover:bg-gray-200" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fgoogle-gemma-4-26b-a4b-it%2Fg6e-12xlarge-vllm-tp4-742bececbd.json&amp;stackName=gemma-4-26b-a4b-it-g6e-12xlarge&amp;param_EndpointName=gemma-4-26b-a4b-it-g6e-12xlarge">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/google-gemma-4-26b-a4b-it/g6e-12xlarge-vllm-tp4-742bececbd.json">copy the template URL</a>.</span></div>
 
 </hfoption>
 <hfoption id="Hugging Face CLI">
 
-Prefer the terminal? Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI. Preview the recipe with `--inspect`, then deploy it using your SageMaker execution role.
+Prefer the terminal? Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI. Preview the configuration with `--inspect`, then deploy it using your SageMaker execution role.
 
 ```bash
 hf extensions install huggingface/hf-aws
@@ -125,7 +125,7 @@ In multi-turn conversations, send back only the final answers from earlier turns
 
 For images, send an `image_url` content part and place it before the text, as the card recommends. The model encodes each image into a visual token budget of 70, 140, 280, 560 or 1,120 tokens: higher budgets keep more detail for OCR, documents and small text, lower ones suit captioning, classification and video frames.
 
-This recipe serves a 65,536-token window shared by the prompt, images and output. The model's native context is 262,144 tokens.
+This configuration serves a 65,536-token window shared by the prompt, images and output. The model's native context is 262,144 tokens.
 
 ### Connect an agent harness
 

@@ -6,7 +6,7 @@ Mellum2 Thinking is the reasoning model of JetBrains' Mellum2 family. It writes 
 
 - Sample at `temperature=0.6`, `top_p=0.95` and `top_k=20` ([model card](https://huggingface.co/JetBrains/Mellum2-12B-A2.5B-Thinking#quickstart)). Pass `top_k` in `extra_body`.
 - To skip reasoning, pass `extra_body={"chat_template_kwargs": {"enable_thinking": False}}`: the chat template then starts the answer with an empty think block ([chat template](https://huggingface.co/JetBrains/Mellum2-12B-A2.5B-Thinking/blob/main/chat_template.jinja)). The model card does not document this mode, and JetBrains recommends the Instruct model for direct answers.
-- This recipe serves a 32,768-token window shared by the prompt, reasoning and answer. The `max_tokens=81920` in the [model card](https://huggingface.co/JetBrains/Mellum2-12B-A2.5B-Thinking#quickstart) example exceeds this limit. Set `max_tokens` to fit the space remaining after your prompt.
+- This configuration serves a 32,768-token window shared by the prompt, reasoning and answer. The `max_tokens=81920` in the [model card](https://huggingface.co/JetBrains/Mellum2-12B-A2.5B-Thinking#quickstart) example exceeds this limit. Set `max_tokens` to fit the space remaining after your prompt.
 - Tool calls are written as JSON inside `<tool_call></tool_call>` tags ([chat template](https://huggingface.co/JetBrains/Mellum2-12B-A2.5B-Thinking/blob/main/chat_template.jinja)), and the endpoint returns them as standard `tool_calls`.
 
 With the client from [Send a request](#send-a-request):

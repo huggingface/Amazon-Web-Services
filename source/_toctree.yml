@@ -20,8 +20,20 @@
     - local: recipes/methodology
       title: How deployments are benchmarked
 # GENERATED RECIPES DO NOT EDIT!
+    - local: recipes/qwen-qwen3-8-27b
+      title: "Qwen3.8-27B"
+    - local: recipes/deepseek-ai-deepseek-v4-1-flash-1017
+      title: "DeepSeek-V4.1-Flash-1017"
+    - local: recipes/meta-llama-meta-llama-3-8b-instruct
+      title: "Meta-Llama-3-8B-Instruct"
+    - local: recipes/webai-official-twil-8b
+      title: "TwIL-8B"
+    - local: recipes/google-gemma-4-e4b-it
+      title: "gemma-4-E4B-it"
+    - local: recipes/tencent-hy-mt3-7b
+      title: "Hy-MT3-7B"
 # END GENERATED RECIPES
-  title: Recipes
+  title: Optimized deployments
   isExpanded: true
 - sections:
     - local: agents/agent-harnesses

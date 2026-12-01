@@ -4,7 +4,7 @@ Qwen3.8-27B is a dense vision-language model in the Qwen3.8 family. It accepts t
 
 The language model has 27B parameters across 64 layers arranged in 16 blocks. Each block contains three Gated DeltaNet layers, a form of linear attention, followed by one Gated Attention layer with 24 query heads and 4 KV heads. The checkpoint also includes a multi-token prediction (MTP) head. The native context is 262,144 tokens, and the card describes extending it to about 1M with YaRN ([model card](https://huggingface.co/Qwen/Qwen3.8-27B#model-overview)).
 
-This recipe serves the BF16 weights. Qwen also publishes an FP8 version, [Qwen3.8-27B-FP8](https://huggingface.co/Qwen/Qwen3.8-27B-FP8).
+This configuration serves the BF16 weights. Qwen also publishes an FP8 version, [Qwen3.8-27B-FP8](https://huggingface.co/Qwen/Qwen3.8-27B-FP8).
 
 ### Usage notes
 
@@ -33,4 +33,4 @@ To keep thinking on at a lower depth, pass `extra_body={"chat_template_kwargs": 
 
 Tools go in the standard `tools` parameter and calls come back as `tool_calls`. Images go in as `image_url` content parts, as in the card's examples.
 
-This recipe serves a 32,768-token window shared by the prompt, reasoning and answer, below the native 262,144-token limit. The card's output budgets for agentic work (up to 262,144 tokens of reasoning and 131,072 of final answer) assume a much longer window, so requests can reach `finish_reason="length"` before completing their reasoning or answer.
+This configuration serves a 32,768-token window shared by the prompt, reasoning and answer, below the native 262,144-token limit. The card's output budgets for agentic work (up to 262,144 tokens of reasoning and 131,072 of final answer) assume a much longer window, so requests can reach `finish_reason="length"` before completing their reasoning or answer.

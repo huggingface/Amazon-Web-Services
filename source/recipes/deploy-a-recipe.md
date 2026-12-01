@@ -1,8 +1,8 @@
 # Deploy a model
 
-Deploy a model from the [catalog](./index) as an Amazon SageMaker AI real-time endpoint, send it requests, and clean up when you're done. Choose how you want to deploy:
+Deploy a model from the [optimized deployments catalog](./index) as an Amazon SageMaker AI real-time endpoint, send it requests, and clean up when you're done. Choose how you want to deploy:
 
-- **AWS console**: a guided deployment through the CloudFormation UI, with the recipe settings already filled in.
+- **AWS console**: a guided deployment through the CloudFormation UI, with the configuration already filled in.
 - **Hugging Face CLI**: deploy and manage your endpoint from the terminal with [hf-aws](https://github.com/huggingface/hf-aws).
 
 ## Prerequisites
@@ -22,7 +22,7 @@ Deploy a model from the [catalog](./index) as an Amazon SageMaker AI real-time e
 <hfoption id="AWS console">
 
 1. Open a model page in the catalog, choose an instance, and select **Deploy on SageMaker**. Sign in to the AWS console if prompted.
-2. In CloudFormation, review the recipe settings and parameters:
+2. In CloudFormation, review the deployment settings and parameters:
    - **EndpointName**: a name for your endpoint.
    - **ExecutionRoleArn**: leave it empty to let CloudFormation create a role, or provide an existing SageMaker execution role.
    - **HuggingFaceToken**: your Hugging Face access token for a gated model. Leave it empty for public models that don't require authentication.
@@ -41,7 +41,7 @@ hf extensions install huggingface/hf-aws
 
 Use your configured AWS credentials, or pass `--profile` to select an AWS profile. For gated models, sign in with `hf auth login`.
 
-On the model page, copy the CLI command for your chosen instance. Add `--inspect` to review the recipe's container, engine settings, and benchmarks before deploying.
+On the model page, copy the CLI command for your chosen instance. Add `--inspect` to review the configuration's container, engine settings, and benchmarks before deploying.
 
 For example, deploy Qwen3-4B on `ml.g6e.xlarge` with the following command. Replace `YOUR_SAGEMAKER_EXECUTION_ROLE` with your execution role name:
 
@@ -65,7 +65,7 @@ If deployment fails, check the endpoint status and logs in the SageMaker console
 
 ## Invoke the endpoint
 
-The recipes in the catalog serve the OpenAI chat completions API. The examples below use Qwen3-4B; replace the model ID, endpoint name, and region with yours. Send a request with `invoke_endpoint`:
+The optimized deployments in the catalog serve the OpenAI chat completions API. The examples below use Qwen3-4B; replace the model ID, endpoint name, and region with yours. Send a request with `invoke_endpoint`:
 
 ```python
 import json

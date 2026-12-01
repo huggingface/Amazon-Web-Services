@@ -35,12 +35,12 @@ Measurements use the benchmark text workload, not the full configured context le
 <hfoptions id="deploy">
 <hfoption id="AWS console">
 
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg bg-black px-5 text-sm font-semibold text-white no-underline! hover:bg-gray-800 dark:bg-white dark:text-black dark:hover:bg-gray-200" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fdeepseek-ai-deepseek-v4-1-flash-1017%2Fg7e-24xlarge-vllm-tp4-f1d8aea157.json&amp;stackName=deepseek-v4-1-flash-1017-g7e-24xlarge&amp;param_EndpointName=deepseek-v4-1-flash-1017-g7e-24xlarge">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the recipe settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/deepseek-ai-deepseek-v4-1-flash-1017/g7e-24xlarge-vllm-tp4-f1d8aea157.json">copy the template URL</a>.</span></div>
+<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg bg-black px-5 text-sm font-semibold text-white no-underline! hover:bg-gray-800 dark:bg-white dark:text-black dark:hover:bg-gray-200" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fdeepseek-ai-deepseek-v4-1-flash-1017%2Fg7e-24xlarge-vllm-tp4-f1d8aea157.json&amp;stackName=deepseek-v4-1-flash-1017-g7e-24xlarge&amp;param_EndpointName=deepseek-v4-1-flash-1017-g7e-24xlarge">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/deepseek-ai-deepseek-v4-1-flash-1017/g7e-24xlarge-vllm-tp4-f1d8aea157.json">copy the template URL</a>.</span></div>
 
 </hfoption>
 <hfoption id="Hugging Face CLI">
 
-Prefer the terminal? Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI. Preview the recipe with `--inspect`, then deploy it using your SageMaker execution role.
+Prefer the terminal? Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI. Preview the configuration with `--inspect`, then deploy it using your SageMaker execution role.
 
 ```bash
 hf extensions install huggingface/hf-aws
@@ -114,7 +114,7 @@ print(message.content)  # the answer
 
 ### Usage notes
 
-DeepSeek recommends `temperature=1.0` and `top_p=1.0`, with a 1M-token context window and `max_tokens` of at least 256K ([model card](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017#minimal-inference)). This recipe serves a 32,768-token window shared by the prompt and the output, so choose an output budget that fits after your prompt rather than using the model card's budget.
+DeepSeek recommends `temperature=1.0` and `top_p=1.0`, with a 1M-token context window and `max_tokens` of at least 256K ([model card](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017#minimal-inference)). This configuration serves a 32,768-token window shared by the prompt and the output, so choose an output budget that fits after your prompt rather than using the model card's budget.
 
 In thinking mode the model reasons inside `<think>...</think>` before answering, and a numeric reasoning effort from 1 to 100 sets how long it thinks. The named levels map to `low` = 50, `high` = 75 and `max` = 100, and `high` is the default ([prompt encoding](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017/blob/main/encoding/README.md)). DeepSeek's evaluation shows efforts between 60 and 80 recovering most of the accuracy of 100 at less than half the output tokens, and suggests keeping `max` for the hardest tasks ([technical report](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/DeepSeek_V41_Tech_Report.pdf)).
 
@@ -133,7 +133,7 @@ print(response.choices[0].message.content)
 
 To keep thinking on at a moderate effort, pass `extra_body={"chat_template_kwargs": {"reasoning_effort": 60}}` instead.
 
-The release has no Jinja chat template. DeepSeek documents its prompt format in the [`encoding`](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017/blob/main/encoding/README.md) reference implementation, and this recipe's engine builds prompts in that format for you. The model writes tool calls as DSML tag blocks, which the endpoint returns as standard `tool_calls`; when tools are declared, the encoding keeps the reasoning of every earlier turn in the prompt. Images go in as `image_url` content parts.
+The release has no Jinja chat template. DeepSeek documents its prompt format in the [`encoding`](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017/blob/main/encoding/README.md) reference implementation, and the serving engine builds prompts in that format for you. The model writes tool calls as DSML tag blocks, which the endpoint returns as standard `tool_calls`; when tools are declared, the encoding keeps the reasoning of every earlier turn in the prompt. Images go in as `image_url` content parts.
 
 ### Connect an agent harness
 

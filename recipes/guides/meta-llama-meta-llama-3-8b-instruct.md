@@ -23,4 +23,4 @@ print(response.choices[0].message.content)
 
 The chat template supports only system, user and assistant turns. This endpoint does not support tool calling.
 
-This recipe serves the full native 8,192-token window, shared by the prompt and output. For longer documents or conversations, consider Llama 3.1 8B Instruct, whose native context is 131,072 tokens.
+This configuration serves the full native 8,192-token window, shared by the prompt and output. For longer documents or conversations, consider Llama 3.1 8B Instruct, whose native context is 131,072 tokens.

@@ -35,12 +35,12 @@ Measurements use the benchmark text workload, not the full configured context le
 <hfoptions id="deploy">
 <hfoption id="AWS console">
 
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg bg-black px-5 text-sm font-semibold text-white no-underline! hover:bg-gray-800 dark:bg-white dark:text-black dark:hover:bg-gray-200" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Ftencent-hy-mt3-7b%2Fg6e-16xlarge-vllm-tp1-0d5e24c08d.json&amp;stackName=hy-mt3-7b-g6e-16xlarge&amp;param_EndpointName=hy-mt3-7b-g6e-16xlarge">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the recipe settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/tencent-hy-mt3-7b/g6e-16xlarge-vllm-tp1-0d5e24c08d.json">copy the template URL</a>.</span></div>
+<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg bg-black px-5 text-sm font-semibold text-white no-underline! hover:bg-gray-800 dark:bg-white dark:text-black dark:hover:bg-gray-200" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Ftencent-hy-mt3-7b%2Fg6e-16xlarge-vllm-tp1-0d5e24c08d.json&amp;stackName=hy-mt3-7b-g6e-16xlarge&amp;param_EndpointName=hy-mt3-7b-g6e-16xlarge">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/tencent-hy-mt3-7b/g6e-16xlarge-vllm-tp1-0d5e24c08d.json">copy the template URL</a>.</span></div>
 
 </hfoption>
 <hfoption id="Hugging Face CLI">
 
-Prefer the terminal? Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI. Preview the recipe with `--inspect`, then deploy it using your SageMaker execution role.
+Prefer the terminal? Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI. Preview the configuration with `--inspect`, then deploy it using your SageMaker execution role.
 
 ```bash
 hf extensions install huggingface/hf-aws
@@ -105,7 +105,7 @@ print(response.choices[0].message.content)
 
 Write translation requests as instructions. The model card provides templates for default translation, terminology, style, personalization, delimiters and structured data, in Chinese and English ([model card](https://huggingface.co/tencent/Hy-MT3-7B#hy-mt3-translation-task-instruction-examples-chinese-english-comparison)). Write language names in full, using Chinese names in Chinese prompts and English names in English prompts. The model has no default system prompt.
 
-For the 1.8B and 7B models, Tencent recommends `temperature=0.7`, `top_p=0.6`, `top_k=20`, `repetition_penalty=1.05` and `max_tokens=4096`. The model's `generation_config.json` sets `top_p=0.8`, and this recipe's engine (vLLM) applies it to requests that do not set their own, so send the card's values explicitly. `top_k` and `repetition_penalty` go in `extra_body`:
+For the 1.8B and 7B models, Tencent recommends `temperature=0.7`, `top_p=0.6`, `top_k=20`, `repetition_penalty=1.05` and `max_tokens=4096`. The model's `generation_config.json` sets `top_p=0.8`, and the serving engine (vLLM) applies it to requests that do not set their own, so send the card's values explicitly. `top_k` and `repetition_penalty` go in `extra_body`:
 
 ```python
 source_text = "今天天气真好。"
@@ -126,7 +126,7 @@ response = client.chat.completions.create(
 print(response.choices[0].message.content)
 ```
 
-This endpoint returns translations without a reasoning trace and does not support tool calling. The card lists an inference context of 8,192 tokens, and this recipe serves a 32,768-token window shared by the prompt and the output.
+This endpoint returns translations without a reasoning trace and does not support tool calling. The card lists an inference context of 8,192 tokens, and this configuration serves a 32,768-token window shared by the prompt and the output.
 
 ## Clean up
 

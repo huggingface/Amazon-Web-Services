@@ -407,14 +407,34 @@ def instance_label(recipe: dict) -> str:
     return f"{gpus}{instance['accelerator']} ({instance['type']})"
 
 
+def modality(pipeline_tag: str | None) -> tuple[str, str]:
+    modalities = {
+        "text-generation": ("T → T", "Text input to text output"),
+        "text2text-generation": ("T → T", "Text input to text output"),
+        "image-text-to-text": ("T + I → T", "Text and image input to text output"),
+        "image-to-text": ("I → T", "Image input to text output"),
+        "video-text-to-text": ("T + V → T", "Text and video input to text output"),
+        "audio-text-to-text": ("T + A → T", "Text and audio input to text output"),
+        "automatic-speech-recognition": ("A → T", "Audio input to text output"),
+        "text-to-image": ("T → I", "Text input to image output"),
+        "text-to-audio": ("T → A", "Text input to audio output"),
+        "text-to-speech": ("T → A", "Text input to audio output"),
+    }
+    return modalities.get(pipeline_tag, ("Modality unknown", "Input and output modalities are not specified"))
+
+
 def card(model_id: str, recipes: list[dict], info: dict, model: dict) -> str:
-    default = recipes[0]
-    if len(recipes) == 1:
-        footer = [f"{usd(default['instance']['price_per_hour_usd'])}/h", instance_label(default)]
-    else:
-        footer = [f"from {usd(min(r['instance']['price_per_hour_usd'] for r in recipes))}/h", f"{len(recipes)} instances"]
-    if info["gated"]:
-        footer.insert(1, "gated")
+    cheapest = min(recipes, key=lambda recipe: (recipe["instance"]["price_per_hour_usd"], recipe["instance"]["type"], recipe["id"]))
+    price = f"{'from ' if len(recipes) > 1 else ''}{usd(cheapest['instance']['price_per_hour_usd'])}/h"
+    modality_text, modality_label = modality(info["pipeline_tag"])
+    gated = (
+        '<svg role="img" aria-label="Gated model: request access on the Hub" '
+        'xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" '
+        'fill="none" stroke="currentColor" stroke-width="2" class="shrink-0">'
+        '<rect x="4" y="10" width="16" height="11" rx="2"></rect>'
+        '<path d="M8 10V6a4 4 0 0 1 8 0v4"></path></svg>'
+        if info["gated"] else ""
+    )
     data = {"search": f"{model_id.lower()} {info['org_name'].lower()} {model['description'].lower()}", "lab": info["org"]}
     attributes = " ".join(f'data-{key}="{esc(value)}"' for key, value in data.items())
     return (
@@ -424,11 +444,13 @@ def card(model_id: str, recipes: list[dict], info: dict, model: dict) -> str:
         '<span class="flex items-center gap-2">'
         f"{logo(info, 'size-8')}"
         f'<span class="min-w-0 flex-1 truncate text-sm text-gray-500 dark:text-gray-400">{esc(info["org_name"])}</span>'
-        "</span>"
+        f"{gated}</span>"
         f'<span class="line-clamp-2 break-all text-lg font-semibold leading-snug text-gray-900 dark:text-white" title="{esc(model_id)}">{esc(model_id.split("/", 1)[1])}</span>'
-        f'<span class="line-clamp-2 text-sm text-gray-600 dark:text-gray-400">{esc(model["description"])}</span>'
-        f'<span class="flex flex-wrap gap-1.5 text-xs">{chips(recipes, model["parameters"])}</span>'
-        f'<span class="mt-auto truncate pt-1 text-sm text-gray-500 dark:text-gray-400">{esc(", ".join(footer))}</span>'
+        f'<span role="img" aria-label="{esc(modality_label)}" title="{esc(modality_label)}" class="text-sm text-gray-500 dark:text-gray-400">{esc(modality_text)}</span>'
+        '<span class="mt-auto flex flex-col gap-1 pt-2">'
+        f'<span class="text-xl font-semibold text-gray-900 dark:text-white">{esc(price)}</span>'
+        f'<span class="text-sm text-gray-500 dark:text-gray-400">{esc(instance_label(cheapest))}</span>'
+        "</span>"
         "</a></div>"
     )
 
@@ -463,16 +485,20 @@ def catalog(models: dict[str, list[dict]], infos: dict[str, dict], metadata: dic
     ]
 
 
+def trending_models(models: dict[str, list[dict]], infos: dict[str, dict]) -> list[str]:
+    return sorted(models, key=lambda model_id: (-infos[model_id]["trending"], model_id.lower()))[:TRENDING_ON_OVERVIEW]
+
+
 def index_page(models: dict[str, list[dict]], infos: dict[str, dict], metadata: dict[str, dict]) -> str:
-    trending = sorted(models, key=lambda model_id: (-infos[model_id]["trending"], model_id.lower()))[:TRENDING_ON_OVERVIEW]
+    trending = trending_models(models, infos)
     trending_cards = [card(model_id, models[model_id], infos[model_id], metadata[model_id]) for model_id in trending]
     lines = [
-        "# Deploy open models on Amazon SageMaker AI",
+        "# Optimized deployments on Amazon SageMaker AI",
         "",
         GENERATED_NOTE,
         "",
-        "Recipes bring together the instance type, Hugging Face Deep Learning Container (DLC), and engine settings "
-        "for deploying open models from the Hugging Face Hub on Amazon SageMaker AI.",
+        "Optimized deployments combine model-specific engine settings, a Hugging Face Deep Learning Container (DLC), "
+        "and a matching instance type to serve open models from the Hugging Face Hub on Amazon SageMaker AI.",
         "",
         "Choose a model below, then follow [Deploy a model](./deploy-a-recipe) to get started. "
         "For details on validation and performance measurements, see [How deployments are benchmarked](./methodology).",
@@ -625,7 +651,7 @@ def slim_deploy(recipe: dict, gated: bool) -> list[str]:
         f'hover:bg-gray-800 dark:bg-white dark:text-black dark:hover:bg-gray-200" target="_blank" rel="noopener" '
         f'href="{esc(console_url(recipe, DEFAULT_REGION))}">Deploy on SageMaker ↗</a>'
         '<span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, '
-        'with the recipe settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> '
+        'with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> '
         f'for the steps, or <a class="underline" href="{esc(recipe["template_url"])}">copy the template URL</a>.</span>'
         "</div>",
         "",
@@ -657,7 +683,7 @@ def hf_aws_deploy(recipe: dict, gated: bool) -> list[str]:
     lead = "Prefer the terminal? Deploy" if recipe["template_url"] else "Deploy"
     return [
         f"{lead} with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI. "
-        f"Preview the recipe with `--inspect`, then deploy it using your SageMaker execution role.{token}",
+        f"Preview the configuration with `--inspect`, then deploy it using your SageMaker execution role.{token}",
         "",
         "```bash",
         "hf extensions install huggingface/hf-aws",
@@ -748,7 +774,7 @@ def slim_results(recipe: dict) -> list[str]:
             "",
         ]
     else:
-        lines += ["Benchmark results are not available for this recipe.", ""]
+        lines += ["Benchmark results are not available for this configuration.", ""]
     measured = recipe["measured"]
     if measured:
         lines += [f"Measured on {day(measured['date'])} in `{measured['region']}`. "
@@ -916,7 +942,15 @@ def main() -> None:
         write_if_changed(path, content)
 
     toctree = TOCTREE.read_text()
-    write_if_changed(TOCTREE, replace_between(toctree, TOC_START, TOC_END, [], TOCTREE))
+    navigation = [
+        line
+        for model_id in trending_models(models, infos)
+        for line in (
+            f"    - local: recipes/{slug(model_id)}",
+            f"      title: {json.dumps(model_id.split('/', 1)[1])}",
+        )
+    ]
+    write_if_changed(TOCTREE, replace_between(toctree, TOC_START, TOC_END, navigation, TOCTREE))
 
 
 if __name__ == "__main__":

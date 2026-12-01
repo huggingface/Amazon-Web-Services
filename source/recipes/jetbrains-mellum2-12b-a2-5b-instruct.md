@@ -37,12 +37,12 @@ Measurements use the benchmark text workload, not the full configured context le
 <hfoptions id="deploy">
 <hfoption id="AWS console">
 
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg bg-black px-5 text-sm font-semibold text-white no-underline! hover:bg-gray-800 dark:bg-white dark:text-black dark:hover:bg-gray-200" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fjetbrains-mellum2-12b-a2-5b-instruct%2Fg6e-xlarge-vllm-tp1-897b1f93d3.json&amp;stackName=mellum2-12b-a2-5b-instruct-g6e-xlarge&amp;param_EndpointName=mellum2-12b-a2-5b-instruct-g6e-xlarge">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the recipe settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/jetbrains-mellum2-12b-a2-5b-instruct/g6e-xlarge-vllm-tp1-897b1f93d3.json">copy the template URL</a>.</span></div>
+<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg bg-black px-5 text-sm font-semibold text-white no-underline! hover:bg-gray-800 dark:bg-white dark:text-black dark:hover:bg-gray-200" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fjetbrains-mellum2-12b-a2-5b-instruct%2Fg6e-xlarge-vllm-tp1-897b1f93d3.json&amp;stackName=mellum2-12b-a2-5b-instruct-g6e-xlarge&amp;param_EndpointName=mellum2-12b-a2-5b-instruct-g6e-xlarge">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/jetbrains-mellum2-12b-a2-5b-instruct/g6e-xlarge-vllm-tp1-897b1f93d3.json">copy the template URL</a>.</span></div>
 
 </hfoption>
 <hfoption id="Hugging Face CLI">
 
-Prefer the terminal? Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI. Preview the recipe with `--inspect`, then deploy it using your SageMaker execution role.
+Prefer the terminal? Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI. Preview the configuration with `--inspect`, then deploy it using your SageMaker execution role.
 
 ```bash
 hf extensions install huggingface/hf-aws
@@ -119,7 +119,7 @@ print(response.choices[0].message.content)
 
 For tool calling, the chat template lists your `tools` in the system prompt and asks the model to write each call as JSON with `name` and `arguments` inside `<tool_call></tool_call>` tags; the endpoint returns these as standard `tool_calls`. Tool results go back as messages with the `tool` role, which the template wraps in `<tool_response>` tags ([chat template](https://huggingface.co/JetBrains/Mellum2-12B-A2.5B-Instruct/blob/main/chat_template.jinja)).
 
-This recipe serves a 32,768-token window shared by the prompt and output. The model card's `max_tokens=81920` example assumes the native 131,072-token window. Set `max_tokens` to fit the space remaining after your prompt.
+This configuration serves a 32,768-token window shared by the prompt and output. The model card's `max_tokens=81920` example assumes the native 131,072-token window. Set `max_tokens` to fit the space remaining after your prompt.
 
 ### Connect an agent harness
 

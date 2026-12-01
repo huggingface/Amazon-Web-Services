@@ -26,4 +26,4 @@ The shared Thinking chat template accepts `extra_body={"chat_template_kwargs": {
 
 For tool calling, the template lists your `tools` in the system prompt and the model answers with JSON calls inside `<tool_call></tool_call>` tags, which the endpoint returns as standard `tool_calls`.
 
-This recipe serves a 32,768-token window shared by the prompt, reasoning and answer. The model card's `max_tokens=81920` example assumes the native 131,072-token window. Set `max_tokens` to fit the space remaining after your prompt.
+This configuration serves a 32,768-token window shared by the prompt, reasoning and answer. The model card's `max_tokens=81920` example assumes the native 131,072-token window. Set `max_tokens` to fit the space remaining after your prompt.

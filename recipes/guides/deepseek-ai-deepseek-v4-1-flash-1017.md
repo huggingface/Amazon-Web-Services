@@ -6,7 +6,7 @@ The model is a multimodal Mixture-of-Experts that takes images and text and writ
 
 ### Usage notes
 
-DeepSeek recommends `temperature=1.0` and `top_p=1.0`, with a 1M-token context window and `max_tokens` of at least 256K ([model card](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017#minimal-inference)). This recipe serves a 32,768-token window shared by the prompt and the output, so choose an output budget that fits after your prompt rather than using the model card's budget.
+DeepSeek recommends `temperature=1.0` and `top_p=1.0`, with a 1M-token context window and `max_tokens` of at least 256K ([model card](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017#minimal-inference)). This configuration serves a 32,768-token window shared by the prompt and the output, so choose an output budget that fits after your prompt rather than using the model card's budget.
 
 In thinking mode the model reasons inside `<think>...</think>` before answering, and a numeric reasoning effort from 1 to 100 sets how long it thinks. The named levels map to `low` = 50, `high` = 75 and `max` = 100, and `high` is the default ([prompt encoding](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017/blob/main/encoding/README.md)). DeepSeek's evaluation shows efforts between 60 and 80 recovering most of the accuracy of 100 at less than half the output tokens, and suggests keeping `max` for the hardest tasks ([technical report](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/DeepSeek_V41_Tech_Report.pdf)).
 
@@ -25,4 +25,4 @@ print(response.choices[0].message.content)
 
 To keep thinking on at a moderate effort, pass `extra_body={"chat_template_kwargs": {"reasoning_effort": 60}}` instead.
 
-The release has no Jinja chat template. DeepSeek documents its prompt format in the [`encoding`](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017/blob/main/encoding/README.md) reference implementation, and this recipe's engine builds prompts in that format for you. The model writes tool calls as DSML tag blocks, which the endpoint returns as standard `tool_calls`; when tools are declared, the encoding keeps the reasoning of every earlier turn in the prompt. Images go in as `image_url` content parts.
+The release has no Jinja chat template. DeepSeek documents its prompt format in the [`encoding`](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017/blob/main/encoding/README.md) reference implementation, and the serving engine builds prompts in that format for you. The model writes tool calls as DSML tag blocks, which the endpoint returns as standard `tool_calls`; when tools are declared, the encoding keeps the reasoning of every earlier turn in the prompt. Images go in as `image_url` content parts.

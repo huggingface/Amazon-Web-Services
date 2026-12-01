@@ -22,8 +22,8 @@ For Amazon Bedrock, select a model that supports the [Chat Completions API](http
 
 [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI, connects [Pi](https://pi.dev/) or [OpenCode](https://opencode.ai/) to an existing SageMaker AI endpoint. It reads the served model and context window from the endpoint and authenticates requests with your AWS credentials, without a provider configuration file.
 
-1. Choose a model with streaming and tool calling. The [recipe catalog](../recipes/index) shows tool-calling checks for each recipe. A passed check is a useful starting point, not a guarantee of compatibility with every harness or tool schema.
-2. [Deploy the recipe](../recipes/deploy-a-recipe) and wait for the endpoint to reach `InService`.
+1. Choose a model with streaming and tool calling. The [optimized deployments catalog](../recipes/index) shows tool-calling checks for each configuration. A passed check is a useful starting point, not a guarantee of compatibility with every harness or tool schema.
+2. [Deploy the model](../recipes/deploy-a-recipe) and wait for the endpoint to reach `InService`.
 3. Install the Hugging Face CLI, the hf-aws extension, and the harness you want to use. With AWS credentials configured and the invocation permissions listed above, run one of these commands from your project directory:
 
 hf-aws also needs `sagemaker:DescribeEndpoint`, `sagemaker:DescribeEndpointConfig`, and `sagemaker:DescribeModel` to read the deployment settings.

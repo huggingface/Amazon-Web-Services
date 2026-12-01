@@ -23,4 +23,4 @@ print(response.choices[0].message.content)
 
 For tool calling, the chat template lists your `tools` in the system prompt and asks the model to write each call as JSON with `name` and `arguments` inside `<tool_call></tool_call>` tags; the endpoint returns these as standard `tool_calls`. Tool results go back as messages with the `tool` role, which the template wraps in `<tool_response>` tags ([chat template](https://huggingface.co/JetBrains/Mellum2-12B-A2.5B-Instruct/blob/main/chat_template.jinja)).
 
-This recipe serves a 32,768-token window shared by the prompt and output. The model card's `max_tokens=81920` example assumes the native 131,072-token window. Set `max_tokens` to fit the space remaining after your prompt.
+This configuration serves a 32,768-token window shared by the prompt and output. The model card's `max_tokens=81920` example assumes the native 131,072-token window. Set `max_tokens` to fit the space remaining after your prompt.
