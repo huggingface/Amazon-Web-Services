@@ -29,12 +29,12 @@
           title: "DeepSeek-V4.1-Flash-1017"
         - local: recipes/meta-llama-meta-llama-3-8b-instruct
           title: "Meta-Llama-3-8B-Instruct"
-        - local: recipes/webai-official-twil-8b
-          title: "TwIL-8B"
+        - local: recipes/google-gemma-4-31b-it
+          title: "gemma-4-31B-it"
+        - local: recipes/qwen-qwen3-6-35b-a3b
+          title: "Qwen3.6-35B-A3B"
         - local: recipes/google-gemma-4-e4b-it
           title: "gemma-4-E4B-it"
-        - local: recipes/tencent-hy-mt3-7b
-          title: "Hy-MT3-7B"
 # END GENERATED RECIPES
   title: Optimized deployments
   isExpanded: true
