@@ -617,10 +617,33 @@ def slim_deploy(recipe: dict, gated: bool) -> list[str]:
             f"The {join(failed)} {'capability was' if len(failed) == 1 else 'capabilities were'} not validated successfully "
             "with these settings. See [Validation](./methodology#validation) before relying on them."
         )
+    console = [
+        '<hfoption id="AWS console">',
+        "",
+        '<div class="mt-4 flex flex-col items-start gap-2">'
+        f'<a class="inline-flex h-10 items-center rounded-lg bg-black px-5 text-sm font-semibold text-white no-underline! '
+        f'hover:bg-gray-800 dark:bg-white dark:text-black dark:hover:bg-gray-200" target="_blank" rel="noopener" '
+        f'href="{esc(console_url(recipe, DEFAULT_REGION))}">Deploy on SageMaker ↗</a>'
+        '<span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, '
+        'with the recipe settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> '
+        f'for the steps, or <a class="underline" href="{esc(recipe["template_url"])}">copy the template URL</a>.</span>'
+        "</div>",
+        "",
+        "</hfoption>",
+    ] if recipe["template_url"] else []
     return [
-        deploy_panel(recipe),
+        '<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">',
+        "",
+        '<hfoptions id="deploy">',
+        *console,
+        '<hfoption id="Hugging Face CLI">',
         "",
         *hf_aws_deploy(recipe, gated),
+        "",
+        "</hfoption>",
+        "</hfoptions>",
+        "",
+        "</div>",
         "",
         " ".join(notes),
         "",
@@ -662,64 +685,80 @@ def deploy_panel(recipe: dict) -> str:
         f'<div><dt class="{label}">{name}</dt><dd class="mt-1 font-semibold text-gray-900 dark:text-white">{esc(value)}</dd></div>'
         for name, value in stats
     )
-    button = (
-        '<div class="mt-4 flex flex-col items-start gap-2">'
-        f'<a class="inline-flex h-10 items-center rounded-lg bg-black px-5 text-sm font-semibold text-white no-underline! '
-        f'hover:bg-gray-800 dark:bg-white dark:text-black dark:hover:bg-gray-200" target="_blank" rel="noopener" '
-        f'href="{esc(console_url(recipe, DEFAULT_REGION))}">Deploy on SageMaker ↗</a>'
-        '<span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, '
-        'with the recipe settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> '
-        f'for the steps, or <a class="underline" href="{esc(recipe["template_url"])}">copy the template URL</a>.</span>'
-        "</div>"
-        if recipe["template_url"]
-        else ""
-    )
     return (
-        '<div class="not-prose my-4 rounded-xl border border-orange-100 bg-linear-to-br from-orange-50 px-5 py-4 shadow-sm '
-        'dark:border-gray-850 dark:from-orange-500/10">'
+        '<div class="not-prose my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">'
         f'<div class="{label}">Instance</div>'
         f'<div class="mt-1 text-xl font-semibold text-gray-900 dark:text-white">{esc(hardware)}'
         f'<span class="ml-2 text-sm font-normal text-gray-500 dark:text-gray-400">{esc(instance["type"])}{esc(memory)}</span></div>'
         f'<dl class="mt-3 grid grid-cols-1 gap-x-6 gap-y-2 sm:grid-cols-3">{cells}</dl>'
-        f"{button}"
         "</div>"
     )
 
 
 def slim_cleanup(recipe: dict) -> list[str]:
     name = endpoint_name(recipe)
-    console = (
-        f"For a console deployment, delete the `{name}` stack in the "
-        f"[CloudFormation console](https://{DEFAULT_REGION}.console.aws.amazon.com/cloudformation/home) to remove its resources."
-        if recipe["template_url"] else ""
-    )
+    console = [
+        '<hfoption id="AWS console">',
+        "",
+        f"Delete the `{name}` stack in the "
+        f"[CloudFormation console](https://{DEFAULT_REGION}.console.aws.amazon.com/cloudformation/home) to remove its resources.",
+        "",
+        "</hfoption>",
+    ] if recipe["template_url"] else []
     return [
-        "Endpoints incur charges while running, even without traffic. When you're done, delete a CLI deployment with:",
+        "Endpoints incur charges while running, even without traffic. Delete the endpoint when you're done.",
+        "",
+        '<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">',
+        "",
+        '<hfoptions id="deploy">',
+        *console,
+        '<hfoption id="Hugging Face CLI">',
+        "",
+        "Delete the CLI deployment with:",
         "",
         "```bash",
         f"hf aws deployments delete {name} --yes --wait --region {DEFAULT_REGION}",
         "```",
-        *(["", console] if console else []),
+        "",
+        "</hfoption>",
+        "</hfoptions>",
+        "",
+        "</div>",
     ]
 
 
 def slim_results(recipe: dict) -> list[str]:
     metrics = {m["suite"]: m for m in recipe["metrics"]}
     single, busy = metrics.get("single-request"), metrics.get("concurrency")
-    sentences = []
-    if single and per_user(single) and single["median_ttft_ms"] is not None:
-        sentences.append(
-            f"In the single-request benchmark, output arrived at about {per_user(single):,.0f} tokens per second, "
-            f"with a median time to first token of {single['median_ttft_ms'] / 1000:,.2f} s."
-        )
-    if busy and busy["output_throughput"] and busy["cost_per_million_output_tokens_usd"]:
-        sentences.append(
-            f"At {busy['concurrency']} concurrent requests, the instance produced {busy['output_throughput']:,.0f} output tokens "
-            f"per second, equivalent to about {usd(busy['cost_per_million_output_tokens_usd'])} per 1M output tokens at sustained load."
-        )
-    if not sentences:
-        return ["Benchmark results are not available for this recipe."]
-    return [" ".join(sentences) + " See [Benchmark methodology](./methodology#benchmarks) for workloads, pricing assumptions, and measurement limits."]
+    lines = []
+    if single or busy:
+        rate = per_user(single) if single else None
+        ttft = single.get("median_ttft_ms") if single else None
+        throughput = busy.get("output_throughput") if busy else None
+        cost = busy.get("cost_per_million_output_tokens_usd") if busy else None
+        concurrency = busy.get("concurrency") if busy else None
+        lines += [
+            "| Performance | Measured value |",
+            "|---|---|",
+            f"| Single-request output speed | {f'{rate:,.0f} tokens/s' if rate is not None else NA} |",
+            f"| Median time to first token, single request | {f'{ttft / 1000:,.2f} s' if ttft is not None else NA} |",
+            f"| Concurrent requests | {concurrency if concurrency is not None else NA} |",
+            f"| Total output throughput at concurrency | {f'{throughput:,.0f} tokens/s' if throughput is not None else NA} |",
+            f"| Cost per 1M output tokens at concurrency | {usd(cost)} |",
+            "",
+        ]
+    else:
+        lines += ["Benchmark results are not available for this recipe.", ""]
+    measured = recipe["measured"]
+    if measured:
+        lines += [f"Measured on {day(measured['date'])} in `{measured['region']}`. "
+                  f"Instance pricing is for `{DEFAULT_REGION}`.", ""]
+    lines += [
+        "Measurements use the benchmark text workload, not the full configured context length. "
+        "Token cost assumes sustained load at the measured throughput. "
+        "See [Benchmark methodology](./methodology#benchmarks) for workloads, pricing assumptions, and measurement limits."
+    ]
+    return lines
 
 
 def slim_usage(recipe: dict) -> list[str]:
@@ -767,7 +806,16 @@ def model_page(model_id: str, recipes: list[dict], info: dict, model: dict, guid
         "",
         header,
         "",
+        "## About the model",
+        "",
         slim_introduction(model_id, info, model),
+        "",
+        *([guide["Overview"], ""] if "Overview" in guide else []),
+        "## Choose a configuration",
+        "",
+        *instance_tabs(recipes, lambda recipe: [
+            deploy_panel(recipe), "", *slim_results(recipe),
+        ]),
         "",
         "## Deploy",
         "",
@@ -780,12 +828,7 @@ def model_page(model_id: str, recipes: list[dict], info: dict, model: dict, guid
             "",
         ]
     lines += [*instance_tabs(recipes, lambda recipe: slim_deploy(recipe, info["gated"])), ""]
-    if guide:
-        lines += ["## Guide", ""]
-        for name in GUIDE_SECTIONS:
-            if name in guide:
-                lines += [f"### {name}", "", guide[name], ""]
-    lines += ["## Results", "", *instance_tabs(recipes, slim_results), "", "## Send a request", ""]
+    lines += ["## Use the endpoint", ""]
     if all(recipe["engine"]["name"] in OPENAI_ENGINES for recipe in recipes):
         lines += [
             "Use the OpenAI client to send chat requests to your endpoint. The SageMaker SDK authenticates "
@@ -793,8 +836,19 @@ def model_page(model_id: str, recipes: list[dict], info: dict, model: dict, guid
             "",
             *instance_tabs(recipes, slim_usage),
         ]
+    else:
+        lines.append(
+            "Send requests with the SageMaker runtime `invoke_endpoint` API, as shown in "
+            "[Deploy a model](./deploy-a-recipe#invoke-the-endpoint)."
+        )
+    for name, body in guide.items():
+        if name != "Overview":
+            lines += ["", f"### {name}", "", body]
+    if all(recipe["engine"]["name"] in OPENAI_ENGINES for recipe in recipes):
         if all(recipe["checks"]["tool_calling"] is True for recipe in recipes):
             lines += [
+                "",
+                "### Connect an agent harness",
                 "",
                 "Use this endpoint as the model behind [Pi](https://pi.dev/) or [OpenCode](https://opencode.ai/) "
                 "with hf-aws. Install your chosen harness, then launch it from your project directory:",
@@ -808,11 +862,6 @@ def model_page(model_id: str, recipes: list[dict], info: dict, model: dict, guid
                 "",
                 "See [Connect an agent harness](../agents/agent-harnesses) for prerequisites, configuration, and other harnesses.",
             ]
-    else:
-        lines.append(
-            "Send requests with the SageMaker runtime `invoke_endpoint` API, as shown in "
-            "[Deploy a model](./deploy-a-recipe#invoke-the-endpoint)."
-        )
     lines += ["", "## Clean up", "", *instance_tabs(recipes, slim_cleanup), ""]
     return "\n".join(lines)
 

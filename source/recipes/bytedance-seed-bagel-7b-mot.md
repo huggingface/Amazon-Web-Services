@@ -4,11 +4,37 @@
 
 <div class="not-prose my-4 flex items-center gap-3"><img src="https://cdn-avatars.huggingface.co/v1/production/uploads/6535c9e88bde2fae19b6fb25/flkDUqd_YEuFsjeNET3r-.png" alt="ByteDance Seed logo" loading="lazy" style="background-color: #fff" class="size-12 shrink-0 rounded-md border border-gray-200 object-contain p-0.5 dark:border-gray-700"><div class="flex flex-col gap-2"><span class="text-base text-gray-700 dark:text-gray-300">ByteDance Seed</span><span class="flex flex-wrap gap-1.5 text-xs"></span></div></div>
 
+## About the model
+
 [ByteDance-Seed/BAGEL-7B-MoT](https://huggingface.co/ByteDance-Seed/BAGEL-7B-MoT) is a 14B-total, 7B-active BAGEL multimodal model for image understanding, text-to-image generation, and image editing, released under the [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0) license.
+
+## Choose a configuration
+
+<div class="not-prose my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800"><div class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Instance</div><div class="mt-1 text-xl font-semibold text-gray-900 dark:text-white">NVIDIA L40S<span class="ml-2 text-sm font-normal text-gray-500 dark:text-gray-400">ml.g6e.xlarge, 48 GB</span></div><dl class="mt-3 grid grid-cols-1 gap-x-6 gap-y-2 sm:grid-cols-3"><div><dt class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Price</dt><dd class="mt-1 font-semibold text-gray-900 dark:text-white">$2.61 per hour</dd></div><div><dt class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Context</dt><dd class="mt-1 font-semibold text-gray-900 dark:text-white">32,768 tokens</dd></div><div><dt class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Engine</dt><dd class="mt-1 font-semibold text-gray-900 dark:text-white">vLLM 0.34.0, Hugging Face DLC</dd></div></dl></div>
+
+| Performance | Measured value |
+|---|---|
+| Single-request output speed | 49 tokens/s |
+| Median time to first token, single request | 0.11 s |
+| Concurrent requests | 64 |
+| Total output throughput at concurrency | 890 tokens/s |
+| Cost per 1M output tokens at concurrency | $0.81 |
+
+Measured on 27 Nov 2026 in `us-east-2`. Instance pricing is for `us-east-1`.
+
+Measurements use the benchmark text workload, not the full configured context length. Token cost assumes sustained load at the measured throughput. See [Benchmark methodology](./methodology#benchmarks) for workloads, pricing assumptions, and measurement limits.
 
 ## Deploy
 
-<div class="not-prose my-4 rounded-xl border border-orange-100 bg-linear-to-br from-orange-50 px-5 py-4 shadow-sm dark:border-gray-850 dark:from-orange-500/10"><div class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Instance</div><div class="mt-1 text-xl font-semibold text-gray-900 dark:text-white">NVIDIA L40S<span class="ml-2 text-sm font-normal text-gray-500 dark:text-gray-400">ml.g6e.xlarge, 48 GB</span></div><dl class="mt-3 grid grid-cols-1 gap-x-6 gap-y-2 sm:grid-cols-3"><div><dt class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Price</dt><dd class="mt-1 font-semibold text-gray-900 dark:text-white">$2.61 per hour</dd></div><div><dt class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Context</dt><dd class="mt-1 font-semibold text-gray-900 dark:text-white">32,768 tokens</dd></div><div><dt class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Engine</dt><dd class="mt-1 font-semibold text-gray-900 dark:text-white">vLLM 0.34.0, Hugging Face DLC</dd></div></dl><div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg bg-black px-5 text-sm font-semibold text-white no-underline! hover:bg-gray-800 dark:bg-white dark:text-black dark:hover:bg-gray-200" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fbytedance-seed-bagel-7b-mot%2Fg6e-xlarge-vllm-tp1-0b78f8630c.json&amp;stackName=bagel-7b-mot-g6e-xlarge&amp;param_EndpointName=bagel-7b-mot-g6e-xlarge">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the recipe settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/bytedance-seed-bagel-7b-mot/g6e-xlarge-vllm-tp1-0b78f8630c.json">copy the template URL</a>.</span></div></div>
+<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+
+<hfoptions id="deploy">
+<hfoption id="AWS console">
+
+<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg bg-black px-5 text-sm font-semibold text-white no-underline! hover:bg-gray-800 dark:bg-white dark:text-black dark:hover:bg-gray-200" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fbytedance-seed-bagel-7b-mot%2Fg6e-xlarge-vllm-tp1-0b78f8630c.json&amp;stackName=bagel-7b-mot-g6e-xlarge&amp;param_EndpointName=bagel-7b-mot-g6e-xlarge">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the recipe settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/bytedance-seed-bagel-7b-mot/g6e-xlarge-vllm-tp1-0b78f8630c.json">copy the template URL</a>.</span></div>
+
+</hfoption>
+<hfoption id="Hugging Face CLI">
 
 Prefer the terminal? Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI. Preview the recipe with `--inspect`, then deploy it using your SageMaker execution role.
 
@@ -20,6 +46,11 @@ hf aws deploy ByteDance-Seed/BAGEL-7B-MoT \
     --name bagel-7b-mot-g6e-xlarge --region us-east-1 \
     --role-name YOUR_SAGEMAKER_EXECUTION_ROLE
 ```
+
+</hfoption>
+</hfoptions>
+
+</div>
 
 Before deploying, make sure your [SageMaker quota](https://us-east-1.console.aws.amazon.com/servicequotas/home/services/sagemaker/quotas) allows at least one `ml.g6e.xlarge` endpoint instance in `us-east-1`. The tool calling capability was not validated successfully with these settings. See [Validation](./methodology#validation) before relying on them.
 
@@ -45,11 +76,7 @@ Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e956374
 
 </details>
 
-## Results
-
-In the single-request benchmark, output arrived at about 49 tokens per second, with a median time to first token of 0.11 s. At 64 concurrent requests, the instance produced 890 output tokens per second, equivalent to about $0.81 per 1M output tokens at sustained load. See [Benchmark methodology](./methodology#benchmarks) for workloads, pricing assumptions, and measurement limits.
-
-## Send a request
+## Use the endpoint
 
 Use the OpenAI client to send chat requests to your endpoint. The SageMaker SDK authenticates requests with a short-lived token generated from your AWS credentials:
 
@@ -73,10 +100,25 @@ print(response.choices[0].message.content)
 
 ## Clean up
 
-Endpoints incur charges while running, even without traffic. When you're done, delete a CLI deployment with:
+Endpoints incur charges while running, even without traffic. Delete the endpoint when you're done.
+
+<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+
+<hfoptions id="deploy">
+<hfoption id="AWS console">
+
+Delete the `bagel-7b-mot-g6e-xlarge` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
+
+</hfoption>
+<hfoption id="Hugging Face CLI">
+
+Delete the CLI deployment with:
 
 ```bash
 hf aws deployments delete bagel-7b-mot-g6e-xlarge --yes --wait --region us-east-1
 ```
 
-For a console deployment, delete the `bagel-7b-mot-g6e-xlarge` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
+</hfoption>
+</hfoptions>
+
+</div>

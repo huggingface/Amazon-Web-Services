@@ -4,11 +4,43 @@
 
 <div class="not-prose my-4 flex items-center gap-3"><img src="https://cdn-avatars.huggingface.co/v1/production/uploads/6645d54b780d46f274dd4145/8RHS3MzGGBFWtH1-bynJ0.png" alt="JetBrains logo" loading="lazy" style="background-color: #fff" class="size-12 shrink-0 rounded-md border border-gray-200 object-contain p-0.5 dark:border-gray-700"><div class="flex flex-col gap-2"><span class="text-base text-gray-700 dark:text-gray-300">JetBrains</span><span class="flex flex-wrap gap-1.5 text-xs"><span class="rounded-md px-1.5 py-0.5 bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-300">Tools</span></span></div></div>
 
+## About the model
+
 [JetBrains/Mellum2-12B-A2.5B-Instruct-SFT](https://huggingface.co/JetBrains/Mellum2-12B-A2.5B-Instruct-SFT) is the SFT-only 12B-total, 2.5B-active Mellum2 Instruct checkpoint for direct answers, tool use, and 128K context, released under the [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0) license.
+
+Mellum2 Instruct SFT is JetBrains' research checkpoint after supervised fine-tuning (SFT). Use it to study instruction fine-tuning, compare training stages, or apply further preference tuning or reinforcement learning with verifiable rewards (RLVR). For production instruction following, the model card points to [Mellum2 Instruct](https://huggingface.co/JetBrains/Mellum2-12B-A2.5B-Instruct) ([model card](https://huggingface.co/JetBrains/Mellum2-12B-A2.5B-Instruct-SFT)).
+
+The checkpoint comes from [Mellum2-12B-A2.5B-Base](https://huggingface.co/JetBrains/Mellum2-12B-A2.5B-Base) after three epochs of SFT on a mix of coding, agentic, tool use, instruction following, general chat, identity and safety data. It answers directly, without a reasoning trace. It uses the Mellum2 Mixture-of-Experts architecture: 12B total parameters, 2.5B active per token, 28 layers, 64 experts per layer and 8 routed per token, sliding-window attention over 1,024 tokens in three of every four layers, and a 131,072-token native context ([config.json](https://huggingface.co/JetBrains/Mellum2-12B-A2.5B-Instruct-SFT/blob/main/config.json)).
+
+In JetBrains' own evaluation, this checkpoint scores 43.1 on BFCL v3 against 66.3 for the final Instruct model, and 29.9 on AIME against 41.7. It has the lower HarmBench harmful rate of the two, 8.4 against 23.1 ([evaluation table](https://huggingface.co/JetBrains/Mellum2-12B-A2.5B-Instruct#evaluation)).
+
+## Choose a configuration
+
+<div class="not-prose my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800"><div class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Instance</div><div class="mt-1 text-xl font-semibold text-gray-900 dark:text-white">NVIDIA L40S<span class="ml-2 text-sm font-normal text-gray-500 dark:text-gray-400">ml.g6e.xlarge, 48 GB</span></div><dl class="mt-3 grid grid-cols-1 gap-x-6 gap-y-2 sm:grid-cols-3"><div><dt class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Price</dt><dd class="mt-1 font-semibold text-gray-900 dark:text-white">$2.61 per hour</dd></div><div><dt class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Context</dt><dd class="mt-1 font-semibold text-gray-900 dark:text-white">32,768 tokens</dd></div><div><dt class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Engine</dt><dd class="mt-1 font-semibold text-gray-900 dark:text-white">vLLM 0.34.0, Hugging Face DLC</dd></div></dl></div>
+
+| Performance | Measured value |
+|---|---|
+| Single-request output speed | 130 tokens/s |
+| Median time to first token, single request | 0.09 s |
+| Concurrent requests | 64 |
+| Total output throughput at concurrency | 871 tokens/s |
+| Cost per 1M output tokens at concurrency | $0.83 |
+
+Measured on 28 Nov 2026 in `us-east-2`. Instance pricing is for `us-east-1`.
+
+Measurements use the benchmark text workload, not the full configured context length. Token cost assumes sustained load at the measured throughput. See [Benchmark methodology](./methodology#benchmarks) for workloads, pricing assumptions, and measurement limits.
 
 ## Deploy
 
-<div class="not-prose my-4 rounded-xl border border-orange-100 bg-linear-to-br from-orange-50 px-5 py-4 shadow-sm dark:border-gray-850 dark:from-orange-500/10"><div class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Instance</div><div class="mt-1 text-xl font-semibold text-gray-900 dark:text-white">NVIDIA L40S<span class="ml-2 text-sm font-normal text-gray-500 dark:text-gray-400">ml.g6e.xlarge, 48 GB</span></div><dl class="mt-3 grid grid-cols-1 gap-x-6 gap-y-2 sm:grid-cols-3"><div><dt class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Price</dt><dd class="mt-1 font-semibold text-gray-900 dark:text-white">$2.61 per hour</dd></div><div><dt class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Context</dt><dd class="mt-1 font-semibold text-gray-900 dark:text-white">32,768 tokens</dd></div><div><dt class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Engine</dt><dd class="mt-1 font-semibold text-gray-900 dark:text-white">vLLM 0.34.0, Hugging Face DLC</dd></div></dl><div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg bg-black px-5 text-sm font-semibold text-white no-underline! hover:bg-gray-800 dark:bg-white dark:text-black dark:hover:bg-gray-200" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fjetbrains-mellum2-12b-a2-5b-instruct-sft%2Fg6e-xlarge-vllm-tp1-c80c08b648.json&amp;stackName=mellum2-12b-a2-5b-instruct-sft-g6e-xlarge&amp;param_EndpointName=mellum2-12b-a2-5b-instruct-sft-g6e-xlarge">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the recipe settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/jetbrains-mellum2-12b-a2-5b-instruct-sft/g6e-xlarge-vllm-tp1-c80c08b648.json">copy the template URL</a>.</span></div></div>
+<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+
+<hfoptions id="deploy">
+<hfoption id="AWS console">
+
+<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg bg-black px-5 text-sm font-semibold text-white no-underline! hover:bg-gray-800 dark:bg-white dark:text-black dark:hover:bg-gray-200" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fjetbrains-mellum2-12b-a2-5b-instruct-sft%2Fg6e-xlarge-vllm-tp1-c80c08b648.json&amp;stackName=mellum2-12b-a2-5b-instruct-sft-g6e-xlarge&amp;param_EndpointName=mellum2-12b-a2-5b-instruct-sft-g6e-xlarge">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the recipe settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/jetbrains-mellum2-12b-a2-5b-instruct-sft/g6e-xlarge-vllm-tp1-c80c08b648.json">copy the template URL</a>.</span></div>
+
+</hfoption>
+<hfoption id="Hugging Face CLI">
 
 Prefer the terminal? Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI. Preview the recipe with `--inspect`, then deploy it using your SageMaker execution role.
 
@@ -20,6 +52,11 @@ hf aws deploy JetBrains/Mellum2-12B-A2.5B-Instruct-SFT \
     --name mellum2-12b-a2-5b-instruct-sft-g6e-xlarge --region us-east-1 \
     --role-name YOUR_SAGEMAKER_EXECUTION_ROLE
 ```
+
+</hfoption>
+</hfoptions>
+
+</div>
 
 Before deploying, make sure your [SageMaker quota](https://us-east-1.console.aws.amazon.com/servicequotas/home/services/sagemaker/quotas) allows at least one `ml.g6e.xlarge` endpoint instance in `us-east-1`.
 
@@ -43,40 +80,7 @@ Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e956374
 
 </details>
 
-## Guide
-
-### Overview
-
-Mellum2 Instruct SFT is JetBrains' research checkpoint after supervised fine-tuning (SFT). Use it to study instruction fine-tuning, compare training stages, or apply further preference tuning or reinforcement learning with verifiable rewards (RLVR). For production instruction following, the model card points to [Mellum2 Instruct](https://huggingface.co/JetBrains/Mellum2-12B-A2.5B-Instruct) ([model card](https://huggingface.co/JetBrains/Mellum2-12B-A2.5B-Instruct-SFT)).
-
-The checkpoint comes from [Mellum2-12B-A2.5B-Base](https://huggingface.co/JetBrains/Mellum2-12B-A2.5B-Base) after three epochs of SFT on a mix of coding, agentic, tool use, instruction following, general chat, identity and safety data. It answers directly, without a reasoning trace. It uses the Mellum2 Mixture-of-Experts architecture: 12B total parameters, 2.5B active per token, 28 layers, 64 experts per layer and 8 routed per token, sliding-window attention over 1,024 tokens in three of every four layers, and a 131,072-token native context ([config.json](https://huggingface.co/JetBrains/Mellum2-12B-A2.5B-Instruct-SFT/blob/main/config.json)).
-
-In JetBrains' own evaluation, this checkpoint scores 43.1 on BFCL v3 against 66.3 for the final Instruct model, and 29.9 on AIME against 41.7. It has the lower HarmBench harmful rate of the two, 8.4 against 23.1 ([evaluation table](https://huggingface.co/JetBrains/Mellum2-12B-A2.5B-Instruct#evaluation)).
-
-### Usage notes
-
-The model card samples at `temperature=0.6`, `top_p=0.95` and `top_k=20`, the same settings as the final Instruct model ([model card](https://huggingface.co/JetBrains/Mellum2-12B-A2.5B-Instruct-SFT#quickstart)). Pass `top_k` in `extra_body`:
-
-```python
-response = client.chat.completions.create(
-    model="JetBrains/Mellum2-12B-A2.5B-Instruct-SFT",
-    messages=[{"role": "user", "content": "Write a Python function to reverse a string."}],
-    temperature=0.6,
-    top_p=0.95,
-    extra_body={"top_k": 20},
-)
-print(response.choices[0].message.content)
-```
-
-For tool calling, the chat template lists your `tools` in the system prompt and the model answers with JSON calls inside `<tool_call></tool_call>` tags, which the endpoint returns as standard `tool_calls` ([chat template](https://huggingface.co/JetBrains/Mellum2-12B-A2.5B-Instruct-SFT/blob/main/chat_template.jinja)). Given the BFCL gap above, expect less reliable calls than from the final Instruct model.
-
-This recipe serves a 32,768-token window shared by the prompt and output. The model card's `max_tokens=81920` example assumes the native 131,072-token window. Set `max_tokens` to fit the space remaining after your prompt.
-
-## Results
-
-In the single-request benchmark, output arrived at about 130 tokens per second, with a median time to first token of 0.09 s. At 64 concurrent requests, the instance produced 871 output tokens per second, equivalent to about $0.83 per 1M output tokens at sustained load. See [Benchmark methodology](./methodology#benchmarks) for workloads, pricing assumptions, and measurement limits.
-
-## Send a request
+## Use the endpoint
 
 Use the OpenAI client to send chat requests to your endpoint. The SageMaker SDK authenticates requests with a short-lived token generated from your AWS credentials:
 
@@ -98,6 +102,27 @@ response = client.chat.completions.create(
 print(response.choices[0].message.content)
 ```
 
+### Usage notes
+
+The model card samples at `temperature=0.6`, `top_p=0.95` and `top_k=20`, the same settings as the final Instruct model ([model card](https://huggingface.co/JetBrains/Mellum2-12B-A2.5B-Instruct-SFT#quickstart)). Pass `top_k` in `extra_body`:
+
+```python
+response = client.chat.completions.create(
+    model="JetBrains/Mellum2-12B-A2.5B-Instruct-SFT",
+    messages=[{"role": "user", "content": "Write a Python function to reverse a string."}],
+    temperature=0.6,
+    top_p=0.95,
+    extra_body={"top_k": 20},
+)
+print(response.choices[0].message.content)
+```
+
+For tool calling, the chat template lists your `tools` in the system prompt and the model answers with JSON calls inside `<tool_call></tool_call>` tags, which the endpoint returns as standard `tool_calls` ([chat template](https://huggingface.co/JetBrains/Mellum2-12B-A2.5B-Instruct-SFT/blob/main/chat_template.jinja)). Given the BFCL gap above, expect less reliable calls than from the final Instruct model.
+
+This recipe serves a 32,768-token window shared by the prompt and output. The model card's `max_tokens=81920` example assumes the native 131,072-token window. Set `max_tokens` to fit the space remaining after your prompt.
+
+### Connect an agent harness
+
 Use this endpoint as the model behind [Pi](https://pi.dev/) or [OpenCode](https://opencode.ai/) with hf-aws. Install your chosen harness, then launch it from your project directory:
 
 ```bash
@@ -109,10 +134,25 @@ See [Connect an agent harness](../agents/agent-harnesses) for prerequisites, con
 
 ## Clean up
 
-Endpoints incur charges while running, even without traffic. When you're done, delete a CLI deployment with:
+Endpoints incur charges while running, even without traffic. Delete the endpoint when you're done.
+
+<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+
+<hfoptions id="deploy">
+<hfoption id="AWS console">
+
+Delete the `mellum2-12b-a2-5b-instruct-sft-g6e-xlarge` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
+
+</hfoption>
+<hfoption id="Hugging Face CLI">
+
+Delete the CLI deployment with:
 
 ```bash
 hf aws deployments delete mellum2-12b-a2-5b-instruct-sft-g6e-xlarge --yes --wait --region us-east-1
 ```
 
-For a console deployment, delete the `mellum2-12b-a2-5b-instruct-sft-g6e-xlarge` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
+</hfoption>
+</hfoptions>
+
+</div>

@@ -4,11 +4,41 @@
 
 <div class="not-prose my-4 flex items-center gap-3"><img src="https://cdn-avatars.huggingface.co/v1/production/uploads/5dd96eb166059660ed1ee413/WtA3YYitedOr9n02eHfJe.png" alt="Google logo" loading="lazy" style="background-color: #fff" class="size-12 shrink-0 rounded-md border border-gray-200 object-contain p-0.5 dark:border-gray-700"><div class="flex flex-col gap-2"><span class="text-base text-gray-700 dark:text-gray-300">Google</span><span class="flex flex-wrap gap-1.5 text-xs"><span class="rounded-md px-1.5 py-0.5 bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-300">Tools</span><span class="rounded-md px-1.5 py-0.5 bg-purple-50 text-purple-600 dark:bg-purple-500/10 dark:text-purple-300">Reasoning</span><span class="rounded-md px-1.5 py-0.5 bg-orange-50 text-orange-600 dark:bg-orange-500/10 dark:text-orange-300">Vision</span></span></div></div>
 
+## About the model
+
 [google/gemma-4-26B-A4B-it](https://huggingface.co/google/gemma-4-26B-A4B-it) is a 26B-total, 4B-active instruction-tuned Gemma 4 MoE for text and image input, reasoning, tool use, and 256K context, released under the [Apache 2.0](https://ai.google.dev/gemma/docs/gemma_4_license) license.
+
+Gemma 4 26B A4B is the Mixture-of-Experts member of Google DeepMind's Gemma 4 family, served here as an instruction-tuned checkpoint. It reads text and images, writes text, and supports a configurable thinking mode and native function calling. Google positions it as a fast alternative to the dense [Gemma 4 31B](https://huggingface.co/google/gemma-4-31B-it): with 3.8B of its 25.2B parameters active per token, Google reports speed close to a 4B model ([model card](https://huggingface.co/google/gemma-4-26B-A4B-it)).
+
+Each of its 30 layers routes a token to 8 of 128 experts plus one shared expert. Attention is hybrid: most layers use sliding-window attention over 1,024 tokens, 5 of the 30 use global attention, and the last layer is always global. The native context is 262,144 tokens, and a vision encoder of about 550M parameters handles images at variable aspect ratio and resolution ([model card](https://huggingface.co/google/gemma-4-26B-A4B-it#models-overview), [config.json](https://huggingface.co/google/gemma-4-26B-A4B-it/blob/main/config.json)). Unlike the smaller E2B, E4B and 12B models of the family, it takes no audio input.
+
+## Choose a configuration
+
+<div class="not-prose my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800"><div class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Instance</div><div class="mt-1 text-xl font-semibold text-gray-900 dark:text-white">4x NVIDIA L40S<span class="ml-2 text-sm font-normal text-gray-500 dark:text-gray-400">ml.g6e.12xlarge, 48 GB each</span></div><dl class="mt-3 grid grid-cols-1 gap-x-6 gap-y-2 sm:grid-cols-3"><div><dt class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Price</dt><dd class="mt-1 font-semibold text-gray-900 dark:text-white">$13.12 per hour</dd></div><div><dt class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Context</dt><dd class="mt-1 font-semibold text-gray-900 dark:text-white">65,536 tokens</dd></div><div><dt class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Engine</dt><dd class="mt-1 font-semibold text-gray-900 dark:text-white">vLLM 0.34.0, Hugging Face DLC</dd></div></dl></div>
+
+| Performance | Measured value |
+|---|---|
+| Single-request output speed | 157 tokens/s |
+| Median time to first token, single request | 0.26 s |
+| Concurrent requests | 64 |
+| Total output throughput at concurrency | 709 tokens/s |
+| Cost per 1M output tokens at concurrency | $5.14 |
+
+Measured on 25 Nov 2026 in `us-east-2`. Instance pricing is for `us-east-1`.
+
+Measurements use the benchmark text workload, not the full configured context length. Token cost assumes sustained load at the measured throughput. See [Benchmark methodology](./methodology#benchmarks) for workloads, pricing assumptions, and measurement limits.
 
 ## Deploy
 
-<div class="not-prose my-4 rounded-xl border border-orange-100 bg-linear-to-br from-orange-50 px-5 py-4 shadow-sm dark:border-gray-850 dark:from-orange-500/10"><div class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Instance</div><div class="mt-1 text-xl font-semibold text-gray-900 dark:text-white">4x NVIDIA L40S<span class="ml-2 text-sm font-normal text-gray-500 dark:text-gray-400">ml.g6e.12xlarge, 48 GB each</span></div><dl class="mt-3 grid grid-cols-1 gap-x-6 gap-y-2 sm:grid-cols-3"><div><dt class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Price</dt><dd class="mt-1 font-semibold text-gray-900 dark:text-white">$13.12 per hour</dd></div><div><dt class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Context</dt><dd class="mt-1 font-semibold text-gray-900 dark:text-white">65,536 tokens</dd></div><div><dt class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Engine</dt><dd class="mt-1 font-semibold text-gray-900 dark:text-white">vLLM 0.34.0, Hugging Face DLC</dd></div></dl><div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg bg-black px-5 text-sm font-semibold text-white no-underline! hover:bg-gray-800 dark:bg-white dark:text-black dark:hover:bg-gray-200" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fgoogle-gemma-4-26b-a4b-it%2Fg6e-12xlarge-vllm-tp4-742bececbd.json&amp;stackName=gemma-4-26b-a4b-it-g6e-12xlarge&amp;param_EndpointName=gemma-4-26b-a4b-it-g6e-12xlarge">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the recipe settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/google-gemma-4-26b-a4b-it/g6e-12xlarge-vllm-tp4-742bececbd.json">copy the template URL</a>.</span></div></div>
+<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+
+<hfoptions id="deploy">
+<hfoption id="AWS console">
+
+<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg bg-black px-5 text-sm font-semibold text-white no-underline! hover:bg-gray-800 dark:bg-white dark:text-black dark:hover:bg-gray-200" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fgoogle-gemma-4-26b-a4b-it%2Fg6e-12xlarge-vllm-tp4-742bececbd.json&amp;stackName=gemma-4-26b-a4b-it-g6e-12xlarge&amp;param_EndpointName=gemma-4-26b-a4b-it-g6e-12xlarge">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the recipe settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/google-gemma-4-26b-a4b-it/g6e-12xlarge-vllm-tp4-742bececbd.json">copy the template URL</a>.</span></div>
+
+</hfoption>
+<hfoption id="Hugging Face CLI">
 
 Prefer the terminal? Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI. Preview the recipe with `--inspect`, then deploy it using your SageMaker execution role.
 
@@ -20,6 +50,11 @@ hf aws deploy google/gemma-4-26B-A4B-it \
     --name gemma-4-26b-a4b-it-g6e-12xlarge --region us-east-1 \
     --role-name YOUR_SAGEMAKER_EXECUTION_ROLE
 ```
+
+</hfoption>
+</hfoptions>
+
+</div>
 
 Before deploying, make sure your [SageMaker quota](https://us-east-1.console.aws.amazon.com/servicequotas/home/services/sagemaker/quotas) allows at least one `ml.g6e.12xlarge` endpoint instance in `us-east-1`.
 
@@ -44,13 +79,29 @@ Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e956374
 
 </details>
 
-## Guide
+## Use the endpoint
 
-### Overview
+Use the OpenAI client to send chat requests to your endpoint. The SageMaker SDK authenticates requests with a short-lived token generated from your AWS credentials:
 
-Gemma 4 26B A4B is the Mixture-of-Experts member of Google DeepMind's Gemma 4 family, served here as an instruction-tuned checkpoint. It reads text and images, writes text, and supports a configurable thinking mode and native function calling. Google positions it as a fast alternative to the dense [Gemma 4 31B](https://huggingface.co/google/gemma-4-31B-it): with 3.8B of its 25.2B parameters active per token, Google reports speed close to a 4B model ([model card](https://huggingface.co/google/gemma-4-26B-A4B-it)).
+```python
+from openai import OpenAI
+from sagemaker.core.token_generator import generate_token
 
-Each of its 30 layers routes a token to 8 of 128 experts plus one shared expert. Attention is hybrid: most layers use sliding-window attention over 1,024 tokens, 5 of the 30 use global attention, and the last layer is always global. The native context is 262,144 tokens, and a vision encoder of about 550M parameters handles images at variable aspect ratio and resolution ([model card](https://huggingface.co/google/gemma-4-26B-A4B-it#models-overview), [config.json](https://huggingface.co/google/gemma-4-26B-A4B-it/blob/main/config.json)). Unlike the smaller E2B, E4B and 12B models of the family, it takes no audio input.
+region = "us-east-1"
+endpoint_name = "gemma-4-26b-a4b-it-g6e-12xlarge"
+client = OpenAI(
+    base_url=f"https://runtime.sagemaker.{region}.amazonaws.com/endpoints/{endpoint_name}/openai/v1",
+    api_key=generate_token(region=region),  # valid for up to 12 hours
+)
+
+response = client.chat.completions.create(
+    model="google/gemma-4-26B-A4B-it",
+    messages=[{"role": "user", "content": "Explain what a hash table is in two sentences."}],
+)
+message = response.choices[0].message
+print(message.reasoning)  # the reasoning
+print(message.content)  # the answer
+```
 
 ### Usage notes
 
@@ -76,33 +127,7 @@ For images, send an `image_url` content part and place it before the text, as th
 
 This recipe serves a 65,536-token window shared by the prompt, images and output. The model's native context is 262,144 tokens.
 
-## Results
-
-In the single-request benchmark, output arrived at about 157 tokens per second, with a median time to first token of 0.26 s. At 64 concurrent requests, the instance produced 709 output tokens per second, equivalent to about $5.14 per 1M output tokens at sustained load. See [Benchmark methodology](./methodology#benchmarks) for workloads, pricing assumptions, and measurement limits.
-
-## Send a request
-
-Use the OpenAI client to send chat requests to your endpoint. The SageMaker SDK authenticates requests with a short-lived token generated from your AWS credentials:
-
-```python
-from openai import OpenAI
-from sagemaker.core.token_generator import generate_token
-
-region = "us-east-1"
-endpoint_name = "gemma-4-26b-a4b-it-g6e-12xlarge"
-client = OpenAI(
-    base_url=f"https://runtime.sagemaker.{region}.amazonaws.com/endpoints/{endpoint_name}/openai/v1",
-    api_key=generate_token(region=region),  # valid for up to 12 hours
-)
-
-response = client.chat.completions.create(
-    model="google/gemma-4-26B-A4B-it",
-    messages=[{"role": "user", "content": "Explain what a hash table is in two sentences."}],
-)
-message = response.choices[0].message
-print(message.reasoning)  # the reasoning
-print(message.content)  # the answer
-```
+### Connect an agent harness
 
 Use this endpoint as the model behind [Pi](https://pi.dev/) or [OpenCode](https://opencode.ai/) with hf-aws. Install your chosen harness, then launch it from your project directory:
 
@@ -115,10 +140,25 @@ See [Connect an agent harness](../agents/agent-harnesses) for prerequisites, con
 
 ## Clean up
 
-Endpoints incur charges while running, even without traffic. When you're done, delete a CLI deployment with:
+Endpoints incur charges while running, even without traffic. Delete the endpoint when you're done.
+
+<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+
+<hfoptions id="deploy">
+<hfoption id="AWS console">
+
+Delete the `gemma-4-26b-a4b-it-g6e-12xlarge` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
+
+</hfoption>
+<hfoption id="Hugging Face CLI">
+
+Delete the CLI deployment with:
 
 ```bash
 hf aws deployments delete gemma-4-26b-a4b-it-g6e-12xlarge --yes --wait --region us-east-1
 ```
 
-For a console deployment, delete the `gemma-4-26b-a4b-it-g6e-12xlarge` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
+</hfoption>
+</hfoptions>
+
+</div>
