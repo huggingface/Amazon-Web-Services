@@ -304,7 +304,7 @@ def _inspector(point: dict) -> list[str]:
             '<div><dt style="font-size:11px;color:var(--muted);margin:0 0 5px">'
             f'{title}</dt><dd style="margin:0;font-size:clamp(16px,3vw,20px);line-height:1.2;font-variant-numeric:tabular-nums">'
             f'<span data-detail="{field}">{esc(value)}</span>'
-            f'<span style="font-size:11px;color:var(--muted);margin-left:5px">{unit}</span></dd></div>'
+            f'<span style="display:block;white-space:nowrap;font-size:11px;color:var(--muted);margin-top:4px">{unit}</span></dd></div>'
         )
     return [
         '<div data-inspector role="status" aria-live="polite" style="border-top:1px solid var(--border);padding:16px 20px">',
