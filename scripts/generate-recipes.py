@@ -62,7 +62,7 @@ RECIPE_FIELDS = [
     "failed_checks",
     "cloudformation_template_url",
 ]
-MODEL_FIELDS = ["model_id", "description", "parameters", "context"]
+MODEL_FIELDS = ["model_id", "description", "parameters", "context", "capabilities"]
 HUB_FIELDS = [
     "model_id",
     "org",
@@ -407,10 +407,11 @@ def instance_label(recipe: dict) -> str:
     return f"{gpus}{instance['accelerator']} ({instance['type']})"
 
 
-def modality(pipeline_tag: str | None) -> tuple[str, str]:
+def modality(info: dict, model: dict, recipes: list[dict]) -> tuple[str, str]:
     modalities = {
         "text-generation": ("T → T", "Text input to text output"),
         "text2text-generation": ("T → T", "Text input to text output"),
+        "translation": ("T → T", "Text input to text output"),
         "image-text-to-text": ("T + I → T", "Text and image input to text output"),
         "image-to-text": ("I → T", "Image input to text output"),
         "video-text-to-text": ("T + V → T", "Text and video input to text output"),
@@ -420,7 +421,25 @@ def modality(pipeline_tag: str | None) -> tuple[str, str]:
         "text-to-audio": ("T → A", "Text input to audio output"),
         "text-to-speech": ("T → A", "Text input to audio output"),
     }
-    return modalities.get(pipeline_tag, ("Modality unknown", "Input and output modalities are not specified"))
+    resolved = modalities.get(info["pipeline_tag"])
+    if resolved is None:
+        if not recipes or not all(recipe["checks"]["chat"] is True for recipe in recipes):
+            return "Modality unknown", "Input and output modalities are not specified"
+        resolved = ("T → T", "Text input to text output")
+    text, label = resolved
+    inputs, output = text.split(" → ")
+    if output != "T":
+        return resolved
+    symbols = set(inputs.split(" + "))
+    for capability, symbol in (("vision", "I"), ("audio", "A")):
+        if capability in model["capabilities"]:
+            symbols.add(symbol)
+    names = {"T": "text", "I": "image", "V": "video", "A": "audio"}
+    ordered = [symbol for symbol in names if symbol in symbols]
+    return (
+        f"{' + '.join(ordered)} → T",
+        f"{join([names[symbol] for symbol in ordered]).capitalize()} input to text output",
+    )
 
 
 def modality_badges(text: str, label: str) -> str:
@@ -452,7 +471,7 @@ def modality_badges(text: str, label: str) -> str:
 def card(model_id: str, recipes: list[dict], info: dict, model: dict) -> str:
     cheapest = min(recipes, key=lambda recipe: (recipe["instance"]["price_per_hour_usd"], recipe["instance"]["type"], recipe["id"]))
     price = f"{usd(cheapest['instance']['price_per_hour_usd'])}/h"
-    modality_text, modality_label = modality(info["pipeline_tag"])
+    modality_text, modality_label = modality(info, model, recipes)
     gated = (
         '<svg role="img" aria-label="Gated model: request access on the Hub" '
         'xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" '
