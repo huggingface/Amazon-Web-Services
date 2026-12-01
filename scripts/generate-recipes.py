@@ -554,9 +554,9 @@ def settings_table(recipe: dict, summary: str) -> list[str]:
         f'<details class="{DETAILS_CLASS}">',
         f'<summary class="{SUMMARY_CLASS}">{summary}</summary>',
         "",
-        f"Image `{image_reference(recipe)}` from account `{recipe['image']['registry_account']}`, inference AMI "
-        f"`{deployment['inference_ami_version']}`, container startup health check timeout "
-        f"{deployment['startup_health_check_timeout_s']:,} seconds.",
+        f"Container image: `{image_reference(recipe)}`. The endpoint uses inference AMI "
+        f"`{deployment['inference_ami_version']}` and allows "
+        f"{deployment['startup_health_check_timeout_s']:,} seconds for the container to start.",
         "",
         header,
         divider,
@@ -610,12 +610,12 @@ def slim_introduction(model_id: str, info: dict, model: dict) -> str:
 def slim_deploy(recipe: dict, gated: bool) -> list[str]:
     instance = recipe["instance"]
     quotas = f"https://{DEFAULT_REGION}.console.aws.amazon.com/servicequotas/home/services/sagemaker/quotas"
-    notes = [f"Check that your `{instance['type']} for endpoint usage` quota in [Service Quotas]({quotas}) is at least 1."]
+    notes = [f"Before deploying, make sure your [SageMaker quota]({quotas}) allows at least one `{instance['type']}` endpoint instance in `{DEFAULT_REGION}`."]
     failed = [FAILED_CHECKS.get(check, check.replace("-", " ")) for check in recipe["failed_checks"] if check not in IGNORED_CHECKS]
     if failed:
         notes.append(
-            f"The {join(failed)} {'check' if len(failed) == 1 else 'checks'} failed with this recipe, see "
-            "[How deployments are benchmarked](./methodology#validation)."
+            f"The {join(failed)} {'capability was' if len(failed) == 1 else 'capabilities were'} not validated successfully "
+            "with these settings. See [Validation](./methodology#validation) before relying on them."
         )
     return [
         deploy_panel(recipe),
@@ -630,11 +630,11 @@ def slim_deploy(recipe: dict, gated: bool) -> list[str]:
 
 def hf_aws_deploy(recipe: dict, gated: bool) -> list[str]:
     name = endpoint_name(recipe)
-    token = " For this gated model, run `hf auth login` first or pass `--token`." if gated else ""
-    lead = "Or deploy from a terminal" if recipe["template_url"] else "Deploy"
+    token = " For gated model access, sign in with `hf auth login` or pass `--token`." if gated else ""
+    lead = "Prefer the terminal? Deploy" if recipe["template_url"] else "Deploy"
     return [
-        f"{lead} with the [hf aws](https://github.com/huggingface/hf-aws) extension of the Hugging Face CLI. "
-        f"`--inspect` shows the container, engine settings, and benchmarks before you deploy.{token}",
+        f"{lead} with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI. "
+        f"Preview the recipe with `--inspect`, then deploy it using your SageMaker execution role.{token}",
         "",
         "```bash",
         "hf extensions install huggingface/hf-aws",
@@ -642,7 +642,7 @@ def hf_aws_deploy(recipe: dict, gated: bool) -> list[str]:
         f"hf aws deploy {recipe['model_id']} \\",
         f"    --instance-type {recipe['instance']['type']} \\",
         f"    --name {name} --region {DEFAULT_REGION} \\",
-        "    --role-name YOUR_SAGEMAKER_EXECUTION_ROLE  # if different from your current session's role",
+        "    --role-name YOUR_SAGEMAKER_EXECUTION_ROLE",
         "```",
     ]
 
@@ -667,9 +667,9 @@ def deploy_panel(recipe: dict) -> str:
         f'<a class="inline-flex h-10 items-center rounded-lg bg-black px-5 text-sm font-semibold text-white no-underline! '
         f'hover:bg-gray-800 dark:bg-white dark:text-black dark:hover:bg-gray-200" target="_blank" rel="noopener" '
         f'href="{esc(console_url(recipe, DEFAULT_REGION))}">Deploy on SageMaker ↗</a>'
-        '<span class="text-sm text-gray-600 dark:text-gray-400">Opens AWS CloudFormation with the recipe filled in, then choose '
-        "<strong>Create stack</strong>. With AWS multi-session sign-in, create the stack from the "
-        f'<a class="underline" href="{esc(recipe["template_url"])}">template URL</a> instead.</span>'
+        '<span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, '
+        'with the recipe settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> '
+        f'for the steps, or <a class="underline" href="{esc(recipe["template_url"])}">copy the template URL</a>.</span>'
         "</div>"
         if recipe["template_url"]
         else ""
@@ -689,11 +689,13 @@ def deploy_panel(recipe: dict) -> str:
 def slim_cleanup(recipe: dict) -> list[str]:
     name = endpoint_name(recipe)
     console = (
-        f"If you deployed from the AWS console, delete the `{name}` stack in the "
-        f"[CloudFormation console](https://{DEFAULT_REGION}.console.aws.amazon.com/cloudformation/home) instead."
+        f"For a console deployment, delete the `{name}` stack in the "
+        f"[CloudFormation console](https://{DEFAULT_REGION}.console.aws.amazon.com/cloudformation/home) to remove its resources."
         if recipe["template_url"] else ""
     )
     return [
+        "Endpoints incur charges while running, even without traffic. When you're done, delete a CLI deployment with:",
+        "",
         "```bash",
         f"hf aws deployments delete {name} --yes --wait --region {DEFAULT_REGION}",
         "```",
@@ -707,17 +709,17 @@ def slim_results(recipe: dict) -> list[str]:
     sentences = []
     if single and per_user(single) and single["median_ttft_ms"] is not None:
         sentences.append(
-            f"One user gets about {per_user(single):,.0f} tokens per second, with the first token after "
-            f"{single['median_ttft_ms'] / 1000:,.2f} s."
+            f"In the single-request benchmark, output arrived at about {per_user(single):,.0f} tokens per second, "
+            f"with a median time to first token of {single['median_ttft_ms'] / 1000:,.2f} s."
         )
     if busy and busy["output_throughput"] and busy["cost_per_million_output_tokens_usd"]:
         sentences.append(
-            f"With {busy['concurrency']} users at once the instance generates {busy['output_throughput']:,.0f} tokens "
-            f"per second, about {usd(busy['cost_per_million_output_tokens_usd'])} per 1M output tokens."
+            f"At {busy['concurrency']} concurrent requests, the instance produced {busy['output_throughput']:,.0f} output tokens "
+            f"per second, equivalent to about {usd(busy['cost_per_million_output_tokens_usd'])} per 1M output tokens at sustained load."
         )
     if not sentences:
-        return ["This recipe has no benchmark results yet."]
-    return [" ".join(sentences) + " [How deployments are benchmarked](./methodology#benchmarks) has all the workloads."]
+        return ["Benchmark results are not available for this recipe."]
+    return [" ".join(sentences) + " See [Benchmark methodology](./methodology#benchmarks) for workloads, pricing assumptions, and measurement limits."]
 
 
 def slim_usage(recipe: dict) -> list[str]:
@@ -772,9 +774,9 @@ def model_page(model_id: str, recipes: list[dict], info: dict, model: dict, guid
     ]
     if info["gated"]:
         lines += [
-            f"The model is gated: accept its terms on the [model page]({HUB}/{model_id}), then pass an "
-            f"[access token]({HUB}/settings/tokens) as the **HuggingFaceToken** parameter, or export it as `HF_TOKEN` "
-            "before the AWS CLI command.",
+            f"Accept the access terms on the [model page]({HUB}/{model_id}) before deploying. "
+            f"For the console, provide a read-only [access token]({HUB}/settings/tokens) in **HuggingFaceToken**. "
+            "For the CLI, sign in with `hf auth login`.",
             "",
         ]
     lines += [*instance_tabs(recipes, lambda recipe: slim_deploy(recipe, info["gated"])), ""]
@@ -786,17 +788,16 @@ def model_page(model_id: str, recipes: list[dict], info: dict, model: dict, guid
     lines += ["## Results", "", *instance_tabs(recipes, slim_results), "", "## Send a request", ""]
     if all(recipe["engine"]["name"] in OPENAI_ENGINES for recipe in recipes):
         lines += [
-            "The endpoint serves the OpenAI chat completions API, and `generate_token` signs a short-lived token with "
-            "your AWS credentials:",
+            "Use the OpenAI client to send chat requests to your endpoint. The SageMaker SDK authenticates "
+            "requests with a short-lived token generated from your AWS credentials:",
             "",
             *instance_tabs(recipes, slim_usage),
         ]
         if all(recipe["checks"]["tool_calling"] is True for recipe in recipes):
             lines += [
                 "",
-                "To work with the endpoint from a coding agent, launch [Pi](https://pi.dev/) or "
-                "[OpenCode](https://opencode.ai/) against it from your project directory. "
-                "[Use AWS-hosted models with agent harnesses](../agents/agent-harnesses) covers the other harnesses.",
+                "Use this endpoint as the model behind [Pi](https://pi.dev/) or [OpenCode](https://opencode.ai/) "
+                "with hf-aws. Install your chosen harness, then launch it from your project directory:",
                 "",
                 *instance_tabs(recipes, lambda recipe: [
                     "```bash",
@@ -804,6 +805,8 @@ def model_page(model_id: str, recipes: list[dict], info: dict, model: dict, guid
                     f"hf aws opencode {endpoint_name(recipe)} --region {DEFAULT_REGION}",
                     "```",
                 ]),
+                "",
+                "See [Connect an agent harness](../agents/agent-harnesses) for prerequisites, configuration, and other harnesses.",
             ]
     else:
         lines.append(

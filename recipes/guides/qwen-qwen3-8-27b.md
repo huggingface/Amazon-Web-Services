@@ -1,8 +1,8 @@
 ### Overview
 
-Qwen3.8-27B is the dense, deployment-sized member of the Qwen3.8 family. It is a native vision-language model that reads images and video next to text, aimed at coding, professional work, research and long-horizon agentic tasks, and it thinks before answering by default ([model card](https://huggingface.co/Qwen/Qwen3.8-27B)).
+Qwen3.8-27B is a dense vision-language model in the Qwen3.8 family. It accepts text, images and video for coding, professional work, research and long-running agentic tasks. Thinking is on by default ([model card](https://huggingface.co/Qwen/Qwen3.8-27B)).
 
-The language model has 27B parameters in 64 layers, and most of them skip standard attention. The layers come in 16 blocks of four: three Gated DeltaNet layers, a form of linear attention, followed by one Gated Attention layer with 24 query heads and 4 KV heads. The checkpoint also carries a multi-token prediction (MTP) head. The native context is 262,144 tokens, and the card describes extending it to about 1M with YaRN ([model card](https://huggingface.co/Qwen/Qwen3.8-27B#model-overview)).
+The language model has 27B parameters across 64 layers arranged in 16 blocks. Each block contains three Gated DeltaNet layers, a form of linear attention, followed by one Gated Attention layer with 24 query heads and 4 KV heads. The checkpoint also includes a multi-token prediction (MTP) head. The native context is 262,144 tokens, and the card describes extending it to about 1M with YaRN ([model card](https://huggingface.co/Qwen/Qwen3.8-27B#model-overview)).
 
 This recipe serves the BF16 weights. Qwen also publishes an FP8 version, [Qwen3.8-27B-FP8](https://huggingface.co/Qwen/Qwen3.8-27B-FP8).
 
@@ -13,9 +13,9 @@ Qwen recommends two sets of sampling parameters ([model card](https://huggingfac
 - Thinking mode: `temperature=1.0`, `top_p=0.95`, `top_k=20`, `min_p=0.0`, `presence_penalty=0.0`, `repetition_penalty=1.0`.
 - Non-thinking mode: `temperature=0.7`, `top_p=0.8`, `top_k=20`, `min_p=0.0`, `presence_penalty=1.5`, `repetition_penalty=1.0`.
 
-If the model repeats itself, the card suggests raising `presence_penalty` anywhere between 0 and 2, at the risk of occasional language mixing. With this recipe's engine (vLLM), the reasoning trace arrives in `message.reasoning` and the answer in `message.content`.
+If the model repeats itself, the card suggests raising `presence_penalty` anywhere between 0 and 2, at the risk of occasional language mixing. vLLM returns the reasoning trace in `message.reasoning` and the answer in `message.content`.
 
-Thinking is controlled through chat template arguments. `enable_thinking` turns it off, `reasoning_effort` sets its depth to `xhigh` (the default), `medium` or `low`, and `preserve_thinking`, on by default, keeps the reasoning of earlier turns in the prompt. This call asks for a direct answer with the non-thinking settings:
+Control thinking through chat template arguments. Set `enable_thinking=False` for direct answers. `reasoning_effort` sets the reasoning depth to `xhigh` (the default), `medium` or `low`, and `preserve_thinking=True` (the default) keeps earlier reasoning in the prompt. This call asks for a direct answer with the non-thinking settings:
 
 ```python
 response = client.chat.completions.create(
@@ -33,4 +33,4 @@ To keep thinking on at a lower depth, pass `extra_body={"chat_template_kwargs": 
 
 Tools go in the standard `tools` parameter and calls come back as `tool_calls`. Images go in as `image_url` content parts, as in the card's examples.
 
-This recipe serves a 32,768-token window, an eighth of the native 262,144, and the prompt and the output, reasoning included, share it. The card's output budgets for agentic work (up to 262,144 tokens of reasoning and 131,072 of final answer) assume a much longer window, so long reasoning runs here stop with `finish_reason="length"` well before those numbers.
+This recipe serves a 32,768-token window shared by the prompt, reasoning and answer, below the native 262,144-token limit. The card's output budgets for agentic work (up to 262,144 tokens of reasoning and 131,072 of final answer) assume a much longer window, so requests can reach `finish_reason="length"` before completing their reasoning or answer.

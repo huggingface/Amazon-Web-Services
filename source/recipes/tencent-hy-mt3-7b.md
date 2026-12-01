@@ -8,9 +8,9 @@ Hy-MT3 is the third generation of the Tencent Hy multilingual translation model 
 
 ## Deploy
 
-<div class="not-prose my-4 rounded-xl border border-orange-100 bg-linear-to-br from-orange-50 px-5 py-4 shadow-sm dark:border-gray-850 dark:from-orange-500/10"><div class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Instance</div><div class="mt-1 text-xl font-semibold text-gray-900 dark:text-white">NVIDIA L40S<span class="ml-2 text-sm font-normal text-gray-500 dark:text-gray-400">ml.g6e.16xlarge, 48 GB</span></div><dl class="mt-3 grid grid-cols-1 gap-x-6 gap-y-2 sm:grid-cols-3"><div><dt class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Price</dt><dd class="mt-1 font-semibold text-gray-900 dark:text-white">$9.47 per hour</dd></div><div><dt class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Context</dt><dd class="mt-1 font-semibold text-gray-900 dark:text-white">32,768 tokens</dd></div><div><dt class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Engine</dt><dd class="mt-1 font-semibold text-gray-900 dark:text-white">vLLM 0.34.0, Hugging Face DLC</dd></div></dl><div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg bg-black px-5 text-sm font-semibold text-white no-underline! hover:bg-gray-800 dark:bg-white dark:text-black dark:hover:bg-gray-200" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Ftencent-hy-mt3-7b%2Fg6e-16xlarge-vllm-tp1-0d5e24c08d.json&amp;stackName=hy-mt3-7b-g6e-16xlarge&amp;param_EndpointName=hy-mt3-7b-g6e-16xlarge">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Opens AWS CloudFormation with the recipe filled in, then choose <strong>Create stack</strong>. With AWS multi-session sign-in, create the stack from the <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/tencent-hy-mt3-7b/g6e-16xlarge-vllm-tp1-0d5e24c08d.json">template URL</a> instead.</span></div></div>
+<div class="not-prose my-4 rounded-xl border border-orange-100 bg-linear-to-br from-orange-50 px-5 py-4 shadow-sm dark:border-gray-850 dark:from-orange-500/10"><div class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Instance</div><div class="mt-1 text-xl font-semibold text-gray-900 dark:text-white">NVIDIA L40S<span class="ml-2 text-sm font-normal text-gray-500 dark:text-gray-400">ml.g6e.16xlarge, 48 GB</span></div><dl class="mt-3 grid grid-cols-1 gap-x-6 gap-y-2 sm:grid-cols-3"><div><dt class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Price</dt><dd class="mt-1 font-semibold text-gray-900 dark:text-white">$9.47 per hour</dd></div><div><dt class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Context</dt><dd class="mt-1 font-semibold text-gray-900 dark:text-white">32,768 tokens</dd></div><div><dt class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Engine</dt><dd class="mt-1 font-semibold text-gray-900 dark:text-white">vLLM 0.34.0, Hugging Face DLC</dd></div></dl><div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg bg-black px-5 text-sm font-semibold text-white no-underline! hover:bg-gray-800 dark:bg-white dark:text-black dark:hover:bg-gray-200" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Ftencent-hy-mt3-7b%2Fg6e-16xlarge-vllm-tp1-0d5e24c08d.json&amp;stackName=hy-mt3-7b-g6e-16xlarge&amp;param_EndpointName=hy-mt3-7b-g6e-16xlarge">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the recipe settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/tencent-hy-mt3-7b/g6e-16xlarge-vllm-tp1-0d5e24c08d.json">copy the template URL</a>.</span></div></div>
 
-Or deploy from a terminal with the [hf aws](https://github.com/huggingface/hf-aws) extension of the Hugging Face CLI. `--inspect` shows the container, engine settings, and benchmarks before you deploy.
+Prefer the terminal? Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI. Preview the recipe with `--inspect`, then deploy it using your SageMaker execution role.
 
 ```bash
 hf extensions install huggingface/hf-aws
@@ -18,15 +18,15 @@ hf aws deploy tencent/Hy-MT3-7B --recipe g6e-16xlarge-vllm-tp1-0d5e24c08d --insp
 hf aws deploy tencent/Hy-MT3-7B \
     --instance-type ml.g6e.16xlarge \
     --name hy-mt3-7b-g6e-16xlarge --region us-east-1 \
-    --role-name YOUR_SAGEMAKER_EXECUTION_ROLE  # if different from your current session's role
+    --role-name YOUR_SAGEMAKER_EXECUTION_ROLE
 ```
 
-Check that your `ml.g6e.16xlarge for endpoint usage` quota in [Service Quotas](https://us-east-1.console.aws.amazon.com/servicequotas/home/services/sagemaker/quotas) is at least 1.
+Before deploying, make sure your [SageMaker quota](https://us-east-1.console.aws.amazon.com/servicequotas/home/services/sagemaker/quotas) allows at least one `ml.g6e.16xlarge` endpoint instance in `us-east-1`.
 
 <details class="my-3 rounded-xl border border-gray-200 px-5 py-4 dark:border-gray-800">
 <summary class="cursor-pointer font-semibold text-gray-900 dark:text-white">Engine settings</summary>
 
-Image `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e9563743fd763d2934c110191568cfe39` from account `763104351884`, inference AMI `al2023-ami-sagemaker-inference-gpu-4-1`, container startup health check timeout 3,600 seconds.
+Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e9563743fd763d2934c110191568cfe39`. The endpoint uses inference AMI `al2023-ami-sagemaker-inference-gpu-4-1` and allows 3,600 seconds for the container to start.
 
 | Environment variable | vLLM flag | Value |
 |---|---|---|
@@ -54,7 +54,7 @@ The 7B model is a dense transformer with 32 layers and grouped-query attention (
 
 ### Usage notes
 
-The model is trained on instruction-style prompts, and the model card lists templates for default translation, terminology, style, personalization, delimiters and structured data, each in a Chinese and an English version ([model card](https://huggingface.co/tencent/Hy-MT3-7B#hy-mt3-translation-task-instruction-examples-chinese-english-comparison)). Write language names in full, using Chinese names in Chinese prompts and English names in English prompts. The model has no default system prompt.
+Write translation requests as instructions. The model card provides templates for default translation, terminology, style, personalization, delimiters and structured data, in Chinese and English ([model card](https://huggingface.co/tencent/Hy-MT3-7B#hy-mt3-translation-task-instruction-examples-chinese-english-comparison)). Write language names in full, using Chinese names in Chinese prompts and English names in English prompts. The model has no default system prompt.
 
 For the 1.8B and 7B models, Tencent recommends `temperature=0.7`, `top_p=0.6`, `top_k=20`, `repetition_penalty=1.05` and `max_tokens=4096`. The model's `generation_config.json` sets `top_p=0.8`, and this recipe's engine (vLLM) applies it to requests that do not set their own, so send the card's values explicitly. `top_k` and `repetition_penalty` go in `extra_body`:
 
@@ -77,15 +77,15 @@ response = client.chat.completions.create(
 print(response.choices[0].message.content)
 ```
 
-This endpoint has no reasoning or tool calling; every request is a translation instruction and its result. The card lists an inference context of 8,192 tokens, and this recipe serves a 32,768-token window shared by the prompt and the output.
+This endpoint returns translations without a reasoning trace and does not support tool calling. The card lists an inference context of 8,192 tokens, and this recipe serves a 32,768-token window shared by the prompt and the output.
 
 ## Results
 
-One user gets about 46 tokens per second, with the first token after 0.16 s. With 64 users at once the instance generates 803 tokens per second, about $3.28 per 1M output tokens. [How deployments are benchmarked](./methodology#benchmarks) has all the workloads.
+In the single-request benchmark, output arrived at about 46 tokens per second, with a median time to first token of 0.16 s. At 64 concurrent requests, the instance produced 803 output tokens per second, equivalent to about $3.28 per 1M output tokens at sustained load. See [Benchmark methodology](./methodology#benchmarks) for workloads, pricing assumptions, and measurement limits.
 
 ## Send a request
 
-The endpoint serves the OpenAI chat completions API, and `generate_token` signs a short-lived token with your AWS credentials:
+Use the OpenAI client to send chat requests to your endpoint. The SageMaker SDK authenticates requests with a short-lived token generated from your AWS credentials:
 
 ```python
 from openai import OpenAI
@@ -107,8 +107,10 @@ print(response.choices[0].message.content)
 
 ## Clean up
 
+Endpoints incur charges while running, even without traffic. When you're done, delete a CLI deployment with:
+
 ```bash
 hf aws deployments delete hy-mt3-7b-g6e-16xlarge --yes --wait --region us-east-1
 ```
 
-If you deployed from the AWS console, delete the `hy-mt3-7b-g6e-16xlarge` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) instead.
+For a console deployment, delete the `hy-mt3-7b-g6e-16xlarge` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.

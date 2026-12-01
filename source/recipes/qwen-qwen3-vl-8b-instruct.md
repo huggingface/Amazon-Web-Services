@@ -8,9 +8,9 @@
 
 ## Deploy
 
-<div class="not-prose my-4 rounded-xl border border-orange-100 bg-linear-to-br from-orange-50 px-5 py-4 shadow-sm dark:border-gray-850 dark:from-orange-500/10"><div class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Instance</div><div class="mt-1 text-xl font-semibold text-gray-900 dark:text-white">NVIDIA L40S<span class="ml-2 text-sm font-normal text-gray-500 dark:text-gray-400">ml.g6e.xlarge, 48 GB</span></div><dl class="mt-3 grid grid-cols-1 gap-x-6 gap-y-2 sm:grid-cols-3"><div><dt class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Price</dt><dd class="mt-1 font-semibold text-gray-900 dark:text-white">$2.61 per hour</dd></div><div><dt class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Context</dt><dd class="mt-1 font-semibold text-gray-900 dark:text-white">131,072 tokens</dd></div><div><dt class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Engine</dt><dd class="mt-1 font-semibold text-gray-900 dark:text-white">vLLM 0.34.0, Hugging Face DLC</dd></div></dl><div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg bg-black px-5 text-sm font-semibold text-white no-underline! hover:bg-gray-800 dark:bg-white dark:text-black dark:hover:bg-gray-200" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fqwen-qwen3-vl-8b-instruct%2Fg6e-xlarge-vllm-tp1-5ee698e71f.json&amp;stackName=qwen3-vl-8b-instruct-g6e-xlarge&amp;param_EndpointName=qwen3-vl-8b-instruct-g6e-xlarge">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Opens AWS CloudFormation with the recipe filled in, then choose <strong>Create stack</strong>. With AWS multi-session sign-in, create the stack from the <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/qwen-qwen3-vl-8b-instruct/g6e-xlarge-vllm-tp1-5ee698e71f.json">template URL</a> instead.</span></div></div>
+<div class="not-prose my-4 rounded-xl border border-orange-100 bg-linear-to-br from-orange-50 px-5 py-4 shadow-sm dark:border-gray-850 dark:from-orange-500/10"><div class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Instance</div><div class="mt-1 text-xl font-semibold text-gray-900 dark:text-white">NVIDIA L40S<span class="ml-2 text-sm font-normal text-gray-500 dark:text-gray-400">ml.g6e.xlarge, 48 GB</span></div><dl class="mt-3 grid grid-cols-1 gap-x-6 gap-y-2 sm:grid-cols-3"><div><dt class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Price</dt><dd class="mt-1 font-semibold text-gray-900 dark:text-white">$2.61 per hour</dd></div><div><dt class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Context</dt><dd class="mt-1 font-semibold text-gray-900 dark:text-white">131,072 tokens</dd></div><div><dt class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Engine</dt><dd class="mt-1 font-semibold text-gray-900 dark:text-white">vLLM 0.34.0, Hugging Face DLC</dd></div></dl><div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg bg-black px-5 text-sm font-semibold text-white no-underline! hover:bg-gray-800 dark:bg-white dark:text-black dark:hover:bg-gray-200" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fqwen-qwen3-vl-8b-instruct%2Fg6e-xlarge-vllm-tp1-5ee698e71f.json&amp;stackName=qwen3-vl-8b-instruct-g6e-xlarge&amp;param_EndpointName=qwen3-vl-8b-instruct-g6e-xlarge">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the recipe settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/qwen-qwen3-vl-8b-instruct/g6e-xlarge-vllm-tp1-5ee698e71f.json">copy the template URL</a>.</span></div></div>
 
-Or deploy from a terminal with the [hf aws](https://github.com/huggingface/hf-aws) extension of the Hugging Face CLI. `--inspect` shows the container, engine settings, and benchmarks before you deploy.
+Prefer the terminal? Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI. Preview the recipe with `--inspect`, then deploy it using your SageMaker execution role.
 
 ```bash
 hf extensions install huggingface/hf-aws
@@ -18,15 +18,15 @@ hf aws deploy Qwen/Qwen3-VL-8B-Instruct --recipe g6e-xlarge-vllm-tp1-5ee698e71f 
 hf aws deploy Qwen/Qwen3-VL-8B-Instruct \
     --instance-type ml.g6e.xlarge \
     --name qwen3-vl-8b-instruct-g6e-xlarge --region us-east-1 \
-    --role-name YOUR_SAGEMAKER_EXECUTION_ROLE  # if different from your current session's role
+    --role-name YOUR_SAGEMAKER_EXECUTION_ROLE
 ```
 
-Check that your `ml.g6e.xlarge for endpoint usage` quota in [Service Quotas](https://us-east-1.console.aws.amazon.com/servicequotas/home/services/sagemaker/quotas) is at least 1.
+Before deploying, make sure your [SageMaker quota](https://us-east-1.console.aws.amazon.com/servicequotas/home/services/sagemaker/quotas) allows at least one `ml.g6e.xlarge` endpoint instance in `us-east-1`.
 
 <details class="my-3 rounded-xl border border-gray-200 px-5 py-4 dark:border-gray-800">
 <summary class="cursor-pointer font-semibold text-gray-900 dark:text-white">Engine settings</summary>
 
-Image `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e9563743fd763d2934c110191568cfe39` from account `763104351884`, inference AMI `al2023-ami-sagemaker-inference-gpu-4-1`, container startup health check timeout 3,600 seconds.
+Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e9563743fd763d2934c110191568cfe39`. The endpoint uses inference AMI `al2023-ami-sagemaker-inference-gpu-4-1` and allows 3,600 seconds for the container to start.
 
 | Environment variable | vLLM flag | Value |
 |---|---|---|
@@ -45,11 +45,11 @@ Image `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e9563743fd763d2934
 
 ## Results
 
-One user gets about 45 tokens per second, with the first token after 0.12 s. With 64 users at once the instance generates 1,042 tokens per second, about $0.69 per 1M output tokens. [How deployments are benchmarked](./methodology#benchmarks) has all the workloads.
+In the single-request benchmark, output arrived at about 45 tokens per second, with a median time to first token of 0.12 s. At 64 concurrent requests, the instance produced 1,042 output tokens per second, equivalent to about $0.69 per 1M output tokens at sustained load. See [Benchmark methodology](./methodology#benchmarks) for workloads, pricing assumptions, and measurement limits.
 
 ## Send a request
 
-The endpoint serves the OpenAI chat completions API, and `generate_token` signs a short-lived token with your AWS credentials:
+Use the OpenAI client to send chat requests to your endpoint. The SageMaker SDK authenticates requests with a short-lived token generated from your AWS credentials:
 
 ```python
 from openai import OpenAI
@@ -69,17 +69,21 @@ response = client.chat.completions.create(
 print(response.choices[0].message.content)
 ```
 
-To work with the endpoint from a coding agent, launch [Pi](https://pi.dev/) or [OpenCode](https://opencode.ai/) against it from your project directory. [Use AWS-hosted models with agent harnesses](../agents/agent-harnesses) covers the other harnesses.
+Use this endpoint as the model behind [Pi](https://pi.dev/) or [OpenCode](https://opencode.ai/) with hf-aws. Install your chosen harness, then launch it from your project directory:
 
 ```bash
 hf aws pi qwen3-vl-8b-instruct-g6e-xlarge --region us-east-1
 hf aws opencode qwen3-vl-8b-instruct-g6e-xlarge --region us-east-1
 ```
 
+See [Connect an agent harness](../agents/agent-harnesses) for prerequisites, configuration, and other harnesses.
+
 ## Clean up
+
+Endpoints incur charges while running, even without traffic. When you're done, delete a CLI deployment with:
 
 ```bash
 hf aws deployments delete qwen3-vl-8b-instruct-g6e-xlarge --yes --wait --region us-east-1
 ```
 
-If you deployed from the AWS console, delete the `qwen3-vl-8b-instruct-g6e-xlarge` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) instead.
+For a console deployment, delete the `qwen3-vl-8b-instruct-g6e-xlarge` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.

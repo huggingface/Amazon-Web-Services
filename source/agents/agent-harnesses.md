@@ -20,7 +20,13 @@ For Amazon Bedrock, select a model that supports the [Chat Completions API](http
 
 ## Launch Pi or OpenCode with hf aws
 
-The [hf aws](https://github.com/huggingface/hf-aws) extension of the Hugging Face CLI launches [Pi](https://pi.dev/) or [OpenCode](https://opencode.ai/) already connected to an `InService` SageMaker AI endpoint, with no configuration file to write. It reads the served model and its context window from the endpoint, and signs requests with your AWS credentials. Install the harness, then run it from your project directory:
+[hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI, connects [Pi](https://pi.dev/) or [OpenCode](https://opencode.ai/) to an existing SageMaker AI endpoint. It reads the served model and context window from the endpoint and authenticates requests with your AWS credentials, without a provider configuration file.
+
+1. Choose a model with streaming and tool calling. The [recipe catalog](../recipes/index) shows tool-calling checks for each recipe. A passed check is a useful starting point, not a guarantee of compatibility with every harness or tool schema.
+2. [Deploy the recipe](../recipes/deploy-a-recipe) and wait for the endpoint to reach `InService`.
+3. Install the Hugging Face CLI, the hf-aws extension, and the harness you want to use. With AWS credentials configured and the invocation permissions listed above, run one of these commands from your project directory:
+
+hf-aws also needs `sagemaker:DescribeEndpoint`, `sagemaker:DescribeEndpointConfig`, and `sagemaker:DescribeModel` to read the deployment settings.
 
 ```bash
 hf extensions install huggingface/hf-aws
@@ -28,9 +34,9 @@ hf aws pi ENDPOINT_NAME --region us-east-1
 hf aws opencode ENDPOINT_NAME --region us-east-1
 ```
 
-Arguments after `--` go to the harness, for example `hf aws pi ENDPOINT_NAME -- -p "Explain this repository"`. Use `--context-window` and `--max-tokens` to override the limits, and `--model` to override the model ID sent to the endpoint. The [recipes](../recipes/index) list models validated on SageMaker AI, and the models whose tool calling check passed work with both harnesses.
+Replace the endpoint name and region with yours. Arguments after `--` go to the harness, for example `hf aws pi ENDPOINT_NAME -- -p "Explain this repository"`. Use `--context-window` and `--max-tokens` to override the limits, and `--model` to override the model ID sent to the endpoint.
 
-For other harnesses, or to configure Pi by hand, follow the steps below.
+Try a small tool-calling task before using the model for a larger agent workflow. For other harnesses, or to configure Pi by hand, follow the steps below.
 
 ## Connect to SageMaker AI or JumpStart
 

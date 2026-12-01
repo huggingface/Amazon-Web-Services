@@ -8,11 +8,11 @@
 
 ## Deploy
 
-The model is gated: accept its terms on the [model page](https://huggingface.co/google/gemma-3-12b-it), then pass an [access token](https://huggingface.co/settings/tokens) as the **HuggingFaceToken** parameter, or export it as `HF_TOKEN` before the AWS CLI command.
+Accept the access terms on the [model page](https://huggingface.co/google/gemma-3-12b-it) before deploying. For the console, provide a read-only [access token](https://huggingface.co/settings/tokens) in **HuggingFaceToken**. For the CLI, sign in with `hf auth login`.
 
-<div class="not-prose my-4 rounded-xl border border-orange-100 bg-linear-to-br from-orange-50 px-5 py-4 shadow-sm dark:border-gray-850 dark:from-orange-500/10"><div class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Instance</div><div class="mt-1 text-xl font-semibold text-gray-900 dark:text-white">4x NVIDIA A10G<span class="ml-2 text-sm font-normal text-gray-500 dark:text-gray-400">ml.g5.12xlarge, 24 GB each</span></div><dl class="mt-3 grid grid-cols-1 gap-x-6 gap-y-2 sm:grid-cols-3"><div><dt class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Price</dt><dd class="mt-1 font-semibold text-gray-900 dark:text-white">$7.09 per hour</dd></div><div><dt class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Context</dt><dd class="mt-1 font-semibold text-gray-900 dark:text-white">32,768 tokens</dd></div><div><dt class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Engine</dt><dd class="mt-1 font-semibold text-gray-900 dark:text-white">vLLM 0.34.0, Hugging Face DLC</dd></div></dl><div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg bg-black px-5 text-sm font-semibold text-white no-underline! hover:bg-gray-800 dark:bg-white dark:text-black dark:hover:bg-gray-200" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fgoogle-gemma-3-12b-it%2Fg5-12xlarge-vllm-tp4-cd0a420404.json&amp;stackName=gemma-3-12b-it-g5-12xlarge&amp;param_EndpointName=gemma-3-12b-it-g5-12xlarge">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Opens AWS CloudFormation with the recipe filled in, then choose <strong>Create stack</strong>. With AWS multi-session sign-in, create the stack from the <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/google-gemma-3-12b-it/g5-12xlarge-vllm-tp4-cd0a420404.json">template URL</a> instead.</span></div></div>
+<div class="not-prose my-4 rounded-xl border border-orange-100 bg-linear-to-br from-orange-50 px-5 py-4 shadow-sm dark:border-gray-850 dark:from-orange-500/10"><div class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Instance</div><div class="mt-1 text-xl font-semibold text-gray-900 dark:text-white">4x NVIDIA A10G<span class="ml-2 text-sm font-normal text-gray-500 dark:text-gray-400">ml.g5.12xlarge, 24 GB each</span></div><dl class="mt-3 grid grid-cols-1 gap-x-6 gap-y-2 sm:grid-cols-3"><div><dt class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Price</dt><dd class="mt-1 font-semibold text-gray-900 dark:text-white">$7.09 per hour</dd></div><div><dt class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Context</dt><dd class="mt-1 font-semibold text-gray-900 dark:text-white">32,768 tokens</dd></div><div><dt class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Engine</dt><dd class="mt-1 font-semibold text-gray-900 dark:text-white">vLLM 0.34.0, Hugging Face DLC</dd></div></dl><div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg bg-black px-5 text-sm font-semibold text-white no-underline! hover:bg-gray-800 dark:bg-white dark:text-black dark:hover:bg-gray-200" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fgoogle-gemma-3-12b-it%2Fg5-12xlarge-vllm-tp4-cd0a420404.json&amp;stackName=gemma-3-12b-it-g5-12xlarge&amp;param_EndpointName=gemma-3-12b-it-g5-12xlarge">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the recipe settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/google-gemma-3-12b-it/g5-12xlarge-vllm-tp4-cd0a420404.json">copy the template URL</a>.</span></div></div>
 
-Or deploy from a terminal with the [hf aws](https://github.com/huggingface/hf-aws) extension of the Hugging Face CLI. `--inspect` shows the container, engine settings, and benchmarks before you deploy. For this gated model, run `hf auth login` first or pass `--token`.
+Prefer the terminal? Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI. Preview the recipe with `--inspect`, then deploy it using your SageMaker execution role. For gated model access, sign in with `hf auth login` or pass `--token`.
 
 ```bash
 hf extensions install huggingface/hf-aws
@@ -20,15 +20,15 @@ hf aws deploy google/gemma-3-12b-it --recipe g5-12xlarge-vllm-tp4-cd0a420404 --i
 hf aws deploy google/gemma-3-12b-it \
     --instance-type ml.g5.12xlarge \
     --name gemma-3-12b-it-g5-12xlarge --region us-east-1 \
-    --role-name YOUR_SAGEMAKER_EXECUTION_ROLE  # if different from your current session's role
+    --role-name YOUR_SAGEMAKER_EXECUTION_ROLE
 ```
 
-Check that your `ml.g5.12xlarge for endpoint usage` quota in [Service Quotas](https://us-east-1.console.aws.amazon.com/servicequotas/home/services/sagemaker/quotas) is at least 1. The video input check failed with this recipe, see [How deployments are benchmarked](./methodology#validation).
+Before deploying, make sure your [SageMaker quota](https://us-east-1.console.aws.amazon.com/servicequotas/home/services/sagemaker/quotas) allows at least one `ml.g5.12xlarge` endpoint instance in `us-east-1`. The video input capability was not validated successfully with these settings. See [Validation](./methodology#validation) before relying on them.
 
 <details class="my-3 rounded-xl border border-gray-200 px-5 py-4 dark:border-gray-800">
 <summary class="cursor-pointer font-semibold text-gray-900 dark:text-white">Engine settings</summary>
 
-Image `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e9563743fd763d2934c110191568cfe39` from account `763104351884`, inference AMI `al2023-ami-sagemaker-inference-gpu-4-1`, container startup health check timeout 3,600 seconds.
+Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e9563743fd763d2934c110191568cfe39`. The endpoint uses inference AMI `al2023-ami-sagemaker-inference-gpu-4-1` and allows 3,600 seconds for the container to start.
 
 | Environment variable | vLLM flag | Value |
 |---|---|---|
@@ -44,11 +44,11 @@ Image `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e9563743fd763d2934
 
 ## Results
 
-One user gets about 54 tokens per second, with the first token after 0.46 s. With 64 users at once the instance generates 345 tokens per second, about $5.71 per 1M output tokens. [How deployments are benchmarked](./methodology#benchmarks) has all the workloads.
+In the single-request benchmark, output arrived at about 54 tokens per second, with a median time to first token of 0.46 s. At 64 concurrent requests, the instance produced 345 output tokens per second, equivalent to about $5.71 per 1M output tokens at sustained load. See [Benchmark methodology](./methodology#benchmarks) for workloads, pricing assumptions, and measurement limits.
 
 ## Send a request
 
-The endpoint serves the OpenAI chat completions API, and `generate_token` signs a short-lived token with your AWS credentials:
+Use the OpenAI client to send chat requests to your endpoint. The SageMaker SDK authenticates requests with a short-lived token generated from your AWS credentials:
 
 ```python
 from openai import OpenAI
@@ -70,8 +70,10 @@ print(response.choices[0].message.content)
 
 ## Clean up
 
+Endpoints incur charges while running, even without traffic. When you're done, delete a CLI deployment with:
+
 ```bash
 hf aws deployments delete gemma-3-12b-it-g5-12xlarge --yes --wait --region us-east-1
 ```
 
-If you deployed from the AWS console, delete the `gemma-3-12b-it-g5-12xlarge` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) instead.
+For a console deployment, delete the `gemma-3-12b-it-g5-12xlarge` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
