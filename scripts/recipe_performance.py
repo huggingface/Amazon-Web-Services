@@ -27,6 +27,7 @@ _WORKLOADS = {
     "concurrency": "Concurrent requests", "single-request": "Single request",
     "long-decode": "Long answers", "long-prefill": "Long prompts",
     "prefix": "Shared prompt prefix", "sharegpt": "Conversations",
+    "use-case": "Use case operating point",
 }
 
 
@@ -242,7 +243,7 @@ def _point(recipe: dict, metric: dict) -> dict | None:
         f"measured in {measured['region']} on {measured['date']}"
     )
     return {
-        "recipe": recipe["recipe_name"], "instance": instance["type"], "label": label, "scenario": scenario,
+        "recipe": recipe.get("choice", recipe["recipe_name"]), "instance": instance["type"], "label": label, "scenario": scenario,
         "details": details, "x": throughput, "y": latency / 1000, "price": price,
         "throughput": _fmt(throughput), "latency": _fmt(latency / 1000),
         "provenance": f"{measured['date']}, {measured['region']}",
@@ -340,29 +341,23 @@ def performance_plot(recipes: list[dict]) -> list[str]:
             if not isinstance(suite, str) or not suite:
                 continue
             concurrency = _nominal(metric.get("concurrency"))
-            scope = f"{suite} (concurrency: {concurrency})"
-            labels[scope] = f"{_WORKLOADS.get(suite, suite)} / {concurrency} concurrent"
+            # A use case runs at its own operating point, so its configurations share one chart whatever the concurrency.
+            scope = suite if suite == "use-case" else f"{suite} (concurrency: {concurrency})"
+            labels[scope] = _WORKLOADS[suite] if suite == "use-case" else f"{_WORKLOADS.get(suite, suite)} / {concurrency} concurrent"
             point = _point(recipe, metric)
             suites.setdefault(scope, [])
             if point is not None:
-                suites[scope].append(point)
-        for use_case in recipe.get("use_cases") or []:
-            scope = f"use-case:{use_case['id']}"
-            labels[scope] = f"{use_case['label']} use case"
-            # A use case reports its operating point: the highest load that met its latency targets, or the last one measured.
-            point = _point({**recipe, "measured": use_case["measured"]}, {**use_case, "suite": use_case["id"]})
-            suites.setdefault(scope, [])
-            if point is not None:
-                target = "met" if use_case["slo_met"] else "not met"
-                point["details"] += f"; latency targets {target}"
-                point["workload"] = f"{_nominal(use_case.get('concurrency'))} concurrent requests at the operating point, latency targets {target}"
+                if "slo_met" in metric:
+                    target = "met" if metric["slo_met"] else "not met"
+                    point["details"] += f"; latency targets {target}"
+                    point["workload"] = f"{concurrency} concurrent requests at the operating point, latency targets {target}"
                 suites[scope].append(point)
     if not any(suites.values()):
         return [
             '<p style="font-size:13px">Performance comparison is unavailable: paired latency and throughput measurements or instance pricing are missing.</p>',
             "",
         ]
-    ordered = sorted(suites, key=lambda scope: (not suites[scope], not scope.startswith("use-case:"), not scope.startswith("concurrency ("), scope))
+    ordered = sorted(suites, key=lambda scope: (not suites[scope], scope != "use-case", not scope.startswith("concurrency ("), scope))
     scenarios = sorted({point["scenario"] for points in suites.values() for point in points})
     colors = {scenario: f"var(--c{index % 6 + 1})" for index, scenario in enumerate(scenarios)}
     max_price = max(point["price"] for points in suites.values() for point in points)

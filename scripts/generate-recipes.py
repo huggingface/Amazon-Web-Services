@@ -410,13 +410,40 @@ def exclusion_reason(recipe: dict) -> str | None:
     return None
 
 
+def choice_key(recipe: dict) -> str:
+    """The page's selection key: the recipe name, suffixed by the use case for use-case scenarios of the same recipe."""
+    return recipe.get("choice", recipe["recipe_name"])
+
+
+def use_case_recipes(recipe: dict) -> list[dict]:
+    """One scenario per Kitchen use case measured on this configuration, charted at its operating point."""
+    variants = []
+    for use_case in recipe["use_cases"]:
+        variants.append({
+            **recipe,
+            "id": f"{recipe['id']}--{use_case['id']}",
+            "choice": f"{recipe['recipe_name']}--{use_case['id']}",
+            "scenario": {"id": use_case["id"], "label": use_case["label"]},
+            "measured": {**recipe["measured"], **use_case["measured"]},
+            "metrics": [{
+                "suite": "use-case", "concurrency": use_case["concurrency"], "input_tokens": None, "output_tokens": None,
+                "output_throughput": use_case["output_throughput"], "request_throughput": use_case["request_throughput"],
+                "median_ttft_ms": use_case["median_ttft_ms"], "slo_met": use_case["slo_met"],
+            }],
+            "use_cases": [use_case],
+        })
+    return variants
+
+
 def load_recipes() -> list[dict]:
     recipes, skipped = {}, 0
     for row in read_jsonl(RECIPES_SNAPSHOT, RECIPE_FIELDS):
         recipe = recipe_from_row(row)
         reason = exclusion_reason(recipe)
         if reason is None:
-            recipes.setdefault(recipe["id"], recipe)
+            recipes.setdefault(recipe["id"], {**recipe, "use_cases": []})
+            for variant in use_case_recipes(recipe):
+                recipes.setdefault(variant["id"], variant)
         elif recipe["measured"] is None:
             skipped += 1
         else:
@@ -630,7 +657,7 @@ def configuration_selectors(recipes: list[dict]) -> list[str]:
         details.append(f"{recipe['context_length']:,} tokens" if recipe["context_length"] else "context not recorded")
         label = f"{recipe['scenario']['label']} ({', '.join(details)})"
         scenario_options.append(
-            f'<option value="{esc(recipe["recipe_name"])}" data-instance="{esc(recipe["instance"]["type"])}" '
+            f'<option value="{esc(choice_key(recipe))}" data-instance="{esc(recipe["instance"]["type"])}" '
             f'data-scenario="{esc(recipe["scenario"]["id"])}" data-scenario-label="{esc(recipe["scenario"]["label"])}">{esc(label)}</option>'
         )
     select_class = "mt-1 w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm dark:border-gray-700 dark:bg-gray-900"
@@ -650,7 +677,7 @@ def configuration_panels(recipes: list[dict], body) -> list[str]:
     lines = []
     for recipe in recipes:
         lines += [
-            f'<div data-configuration-panel="{esc(recipe["recipe_name"])}">',
+            f'<div data-configuration-panel="{esc(choice_key(recipe))}">',
             "",
             f'<p data-configuration-label class="font-semibold">{esc(recipe["instance"]["type"])}: '
             f'{esc(recipe["scenario"]["label"])}</p>',
