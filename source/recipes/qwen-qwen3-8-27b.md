@@ -188,9 +188,15 @@ This configuration serves the BF16 weights. Qwen also publishes an FP8 version, 
 <circle cx="231.51547736284382" cy="185.96606254577637" r="24" fill="transparent" />
 <text data-point-label x="231.51547736284382" y="166.61372013270025" text-anchor="middle" font-size="13" fill="var(--fg)" stroke="var(--surface)" stroke-width="4" paint-order="stroke" opacity="0" pointer-events="none">ml.g5.12xlarge - Balanced</text>
 </g>
+<g tabindex="0" role="button" aria-label="ml.g6e.12xlarge - Balanced; output throughput: 539 tokens/s; median TTFT: 0.836 s; instance price: $13.1158/h (us-east-1); workload: max_throughput; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 32; measured in eu-central-1 on 2026-12-02; latency targets met. Select configuration." aria-pressed="false" data-recipe="g6e-12xlarge-vllm-tp4-3c1075d1ab" data-instance="ml.g6e.12xlarge" data-x="539.0909610026547" data-y="0.835784912109375" data-radius="10.0" data-color="var(--c1)" data-label="ml.g6e.12xlarge - Balanced" data-throughput="539" data-latency="0.836" data-price="$13.12" data-provenance="2026-12-02, eu-central-1" data-workload="32 concurrent requests at the operating point, latency targets met" style="cursor:pointer;outline:none">
+<title>ml.g6e.12xlarge - Balanced; output throughput: 539 tokens/s; median TTFT: 0.836 s; instance price: $13.1158/h (us-east-1); workload: max_throughput; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 32; measured in eu-central-1 on 2026-12-02; latency targets met</title>
+<circle data-bubble cx="401.9400331196937" cy="221.54425048828125" r="10.000000" fill="var(--c1)" fill-opacity="0.65" stroke="var(--c1)" stroke-width="2" />
+<circle data-ring cx="401.9400331196937" cy="221.54425048828125" r="13.000000" fill="none" stroke="var(--fg)" stroke-width="1.5" opacity="0" pointer-events="none" />
+<circle cx="401.9400331196937" cy="221.54425048828125" r="24" fill="transparent" />
+<text data-point-label x="401.9400331196937" y="199.54425048828125" text-anchor="middle" font-size="13" fill="var(--fg)" stroke="var(--surface)" stroke-width="4" paint-order="stroke" opacity="0" pointer-events="none">ml.g6e.12xlarge - Balanced</text>
+</g>
 </svg>
 </div>
-<p style="padding:0 20px;font-size:12px;color:var(--muted)">1 configuration(s) unavailable for this workload.</p>
 
 </div>
 

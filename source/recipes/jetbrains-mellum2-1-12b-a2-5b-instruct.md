@@ -94,6 +94,13 @@ Mellum2.1 Instruct is the next version of Mellum2 Instruct and the direct-answer
 <circle cx="503.6215798608636" cy="150.0088294029236" r="24" fill="transparent" />
 <text data-point-label x="503.6215798608636" y="131.94685515893033" text-anchor="middle" font-size="13" fill="var(--fg)" stroke="var(--surface)" stroke-width="4" paint-order="stroke" opacity="0" pointer-events="none">ml.g6e.xlarge - Balanced</text>
 </g>
+<g tabindex="0" role="button" aria-label="ml.g6.12xlarge - Balanced; output throughput: 62.6 tokens/s; median TTFT: 4.35 s; instance price: $5.7520/h (us-east-1); workload: long_context; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 4; measured in eu-west-1 on 2026-12-02; latency targets met. Select configuration." aria-pressed="false" data-recipe="g6-12xlarge-vllm-tp4-16909af050" data-instance="ml.g6.12xlarge" data-x="62.562431123584645" data-y="4.34958291053772" data-radius="9.007127721334612" data-color="var(--c1)" data-label="ml.g6.12xlarge - Balanced" data-throughput="62.6" data-latency="4.35" data-price="$5.75" data-provenance="2026-12-02, eu-west-1" data-workload="4 concurrent requests at the operating point, latency targets met" style="cursor:pointer;outline:none">
+<title>ml.g6.12xlarge - Balanced; output throughput: 62.6 tokens/s; median TTFT: 4.35 s; instance price: $5.7520/h (us-east-1); workload: long_context; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 4; measured in eu-west-1 on 2026-12-02; latency targets met</title>
+<circle data-bubble cx="257.574155284235" cy="229.12148122787477" r="9.007128" fill="var(--c1)" fill-opacity="0.65" stroke="var(--c1)" stroke-width="2" />
+<circle data-ring cx="257.574155284235" cy="229.12148122787477" r="12.007128" fill="none" stroke="var(--fg)" stroke-width="1.5" opacity="0" pointer-events="none" />
+<circle cx="257.574155284235" cy="229.12148122787477" r="24" fill="transparent" />
+<text data-point-label x="257.574155284235" y="208.11435350654017" text-anchor="middle" font-size="13" fill="var(--fg)" stroke="var(--surface)" stroke-width="4" paint-order="stroke" opacity="0" pointer-events="none">ml.g6.12xlarge - Balanced</text>
+</g>
 <g tabindex="0" role="button" aria-label="ml.g5.12xlarge - Balanced; output throughput: 60.2 tokens/s; median TTFT: 3.99 s; instance price: $7.0900/h (us-east-1); workload: long_context; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 4; measured in us-east-1 on 2026-12-02; latency targets met. Select configuration." aria-pressed="false" data-recipe="g5-12xlarge-vllm-tp4-29f7419fce" data-instance="ml.g5.12xlarge" data-x="60.15808575233929" data-y="3.989644765853882" data-radius="10.0" data-color="var(--c1)" data-label="ml.g5.12xlarge - Balanced" data-throughput="60.2" data-latency="3.99" data-price="$7.09" data-provenance="2026-12-02, us-east-1" data-workload="4 concurrent requests at the operating point, latency targets met" style="cursor:pointer;outline:none">
 <title>ml.g5.12xlarge - Balanced; output throughput: 60.2 tokens/s; median TTFT: 3.99 s; instance price: $7.0900/h (us-east-1); workload: long_context; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 4; measured in us-east-1 on 2026-12-02; latency targets met</title>
 <circle data-bubble cx="249.90429354996235" cy="213.14022760391236" r="10.000000" fill="var(--c1)" fill-opacity="0.65" stroke="var(--c1)" stroke-width="2" />
@@ -103,7 +110,6 @@ Mellum2.1 Instruct is the next version of Mellum2 Instruct and the direct-answer
 </g>
 </svg>
 </div>
-<p style="padding:0 20px;font-size:12px;color:var(--muted)">1 configuration(s) unavailable for this workload.</p>
 
 </div>
 
