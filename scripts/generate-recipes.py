@@ -430,7 +430,7 @@ def use_case_recipes(recipe: dict) -> list[dict]:
                 "suite": "use-case", "concurrency": point["concurrency"], "input_tokens": None, "output_tokens": None,
                 "output_throughput": point["output_throughput"], "request_throughput": point["request_throughput"],
                 "median_ttft_ms": point["median_ttft_ms"],
-                **({"slo_met": use_case["slo_met"]} if point["concurrency"] == use_case["concurrency"] else {}),
+                **({"slo_met": use_case["slo_met"]} if point.get("operating_point") else {}),
             } for point in use_case.get("load_points") or []],
             "use_cases": [use_case],
         })
