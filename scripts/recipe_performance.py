@@ -346,12 +346,23 @@ def performance_plot(recipes: list[dict]) -> list[str]:
             suites.setdefault(scope, [])
             if point is not None:
                 suites[scope].append(point)
+        for use_case in recipe.get("use_cases") or []:
+            scope = f"use-case:{use_case['id']}"
+            labels[scope] = f"{use_case['label']} use case"
+            # A use case reports its operating point: the highest load that met its latency targets, or the last one measured.
+            point = _point({**recipe, "measured": use_case["measured"]}, {**use_case, "suite": use_case["id"]})
+            suites.setdefault(scope, [])
+            if point is not None:
+                target = "met" if use_case["slo_met"] else "not met"
+                point["details"] += f"; latency targets {target}"
+                point["workload"] = f"{_nominal(use_case.get('concurrency'))} concurrent requests at the operating point, latency targets {target}"
+                suites[scope].append(point)
     if not any(suites.values()):
         return [
             '<p style="font-size:13px">Performance comparison is unavailable: paired latency and throughput measurements or instance pricing are missing.</p>',
             "",
         ]
-    ordered = sorted(suites, key=lambda scope: (not suites[scope], not scope.startswith("concurrency ("), scope))
+    ordered = sorted(suites, key=lambda scope: (not suites[scope], not scope.startswith("use-case:"), not scope.startswith("concurrency ("), scope))
     scenarios = sorted({point["scenario"] for points in suites.values() for point in points})
     colors = {scenario: f"var(--c{index % 6 + 1})" for index, scenario in enumerate(scenarios)}
     max_price = max(point["price"] for points in suites.values() for point in points)
@@ -396,7 +407,7 @@ def performance_plot(recipes: list[dict]) -> list[str]:
         '<summary style="cursor:pointer">Measurement details</summary>'
         f'<p data-detail="workload">{esc(first["workload"])}</p>'
         f'<p data-detail="provenance">{esc(first["provenance"])}</p>'
-        '<p>Points share a benchmark suite and concurrency, not an exact workload definition. Prompt and output lengths can vary. '
+        '<p>Points share a benchmark suite and concurrency, or a use case at its operating point, not an exact workload definition. Prompt and output lengths can vary. '
         'Prices are for us-east-1. Latency is median time to first token, not full answer time. '
         '<a href="./methodology#compare-configurations" style="color:var(--c1)">Methodology</a></p></details>',
         "", "</div>", "",

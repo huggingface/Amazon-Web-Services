@@ -377,6 +377,7 @@ def recipe_from_row(row: dict) -> dict:
         "instance": {**row["instance"], "accelerator": plain(row["instance"].get("accelerator"))},
         "deployment": {**row["deployment"], "environment": json.loads(row["environment"])},
         "metrics": row["metrics"],
+        "use_cases": row.get("use_cases", []),
         "model_revision": row["model_revision"],
         "measured": measured,
         "checks": {check: checks.get(check) for check in CHECKS},
@@ -433,7 +434,7 @@ def load_hub() -> dict[str, dict]:
 
 
 def default_order(recipe: dict) -> tuple:
-    return (not recipe["metrics"], recipe["instance"]["price_per_hour_usd"], recipe["instance"]["type"], recipe["id"])
+    return (not (recipe["metrics"] or recipe["use_cases"]), recipe["instance"]["price_per_hour_usd"], recipe["instance"]["type"], recipe["id"])
 
 
 def logo(info: dict, size: str) -> str:
@@ -894,7 +895,7 @@ def slim_cleanup(recipe: dict) -> list[str]:
 
 def slim_results(recipe: dict) -> list[str]:
     lines = []
-    if not recipe["metrics"]:
+    if not (recipe["metrics"] or recipe["use_cases"]):
         lines += ["Benchmark results are not available for this configuration.", ""]
     measured = recipe["measured"]
     if measured:

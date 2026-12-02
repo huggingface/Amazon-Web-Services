@@ -29,10 +29,10 @@
           title: "DeepSeek-V4.1-Flash-1017"
         - local: recipes/meta-llama-meta-llama-3-8b-instruct
           title: "Meta-Llama-3-8B-Instruct"
-        - local: recipes/google-gemma-4-31b-it
-          title: "gemma-4-31B-it"
         - local: recipes/qwen-qwen3-6-35b-a3b
           title: "Qwen3.6-35B-A3B"
+        - local: recipes/openai-gpt-oss-20b
+          title: "gpt-oss-20b"
         - local: recipes/google-gemma-4-e4b-it
           title: "gemma-4-E4B-it"
 # END GENERATED RECIPES
