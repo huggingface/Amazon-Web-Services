@@ -12,7 +12,7 @@
 
 ## Choose a configuration
 
-<div data-configuration-controls hidden><div class="not-prose my-4 grid grid-cols-1 gap-3 sm:grid-cols-2"><label class="text-sm font-semibold">Instance<select name="instance" class="mt-1 w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm dark:border-gray-700 dark:bg-gray-900"><option value="ml.g6e.2xlarge">ml.g6e.2xlarge ($2.80/h)</option></select></label><label class="text-sm font-semibold">Use case / scenario<select name="scenario" class="mt-1 w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm dark:border-gray-700 dark:bg-gray-900"><option value="g6e-2xlarge-vllm-tp1-abd9c6d156" data-instance="ml.g6e.2xlarge" data-scenario="default" data-scenario-label="Balanced">Balanced (vLLM 0.34.0 DLC, 32,768 tokens)</option><option value="g6e-2xlarge-vllm-tp1-abd9c6d156--general" data-instance="ml.g6e.2xlarge" data-scenario="general" data-scenario-label="General purpose">General purpose (vLLM 0.34.0 DLC, 32,768 tokens)</option><option value="g6e-2xlarge-vllm-tp1-abd9c6d156--long_context" data-instance="ml.g6e.2xlarge" data-scenario="long_context" data-scenario-label="Long context">Long context (vLLM 0.34.0 DLC, 32,768 tokens)</option><option value="g6e-2xlarge-vllm-tp1-abd9c6d156--low_latency" data-instance="ml.g6e.2xlarge" data-scenario="low_latency" data-scenario-label="Low latency">Low latency (vLLM 0.34.0 DLC, 32,768 tokens)</option><option value="g6e-2xlarge-vllm-tp1-abd9c6d156--max_throughput" data-instance="ml.g6e.2xlarge" data-scenario="max_throughput" data-scenario-label="Maximum throughput">Maximum throughput (vLLM 0.34.0 DLC, 32,768 tokens)</option></select></label></div></div>
+<div data-configuration-controls hidden><div class="not-prose my-4 grid grid-cols-1 gap-3 sm:grid-cols-2"><label class="text-sm font-semibold">Instance<select name="instance" class="mt-1 w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm dark:border-gray-700 dark:bg-gray-900"><option value="ml.g6e.2xlarge">ml.g6e.2xlarge ($2.80/h)</option><option value="ml.g7e.2xlarge">ml.g7e.2xlarge ($4.20/h)</option></select></label><label class="text-sm font-semibold">Use case / scenario<select name="scenario" class="mt-1 w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm dark:border-gray-700 dark:bg-gray-900"><option value="g6e-2xlarge-vllm-tp1-abd9c6d156" data-instance="ml.g6e.2xlarge" data-scenario="default" data-scenario-label="Balanced">Balanced (vLLM 0.34.0 DLC, 32,768 tokens)</option><option value="g6e-2xlarge-vllm-tp1-abd9c6d156--general" data-instance="ml.g6e.2xlarge" data-scenario="general" data-scenario-label="General purpose">General purpose (vLLM 0.34.0 DLC, 32,768 tokens)</option><option value="g6e-2xlarge-vllm-tp1-abd9c6d156--long_context" data-instance="ml.g6e.2xlarge" data-scenario="long_context" data-scenario-label="Long context">Long context (vLLM 0.34.0 DLC, 32,768 tokens)</option><option value="g6e-2xlarge-vllm-tp1-abd9c6d156--low_latency" data-instance="ml.g6e.2xlarge" data-scenario="low_latency" data-scenario-label="Low latency">Low latency (vLLM 0.34.0 DLC, 32,768 tokens)</option><option value="g6e-2xlarge-vllm-tp1-abd9c6d156--max_throughput" data-instance="ml.g6e.2xlarge" data-scenario="max_throughput" data-scenario-label="Maximum throughput">Maximum throughput (vLLM 0.34.0 DLC, 32,768 tokens)</option><option value="g7e-2xlarge-vllm-tp1-d13f4c2c09" data-instance="ml.g7e.2xlarge" data-scenario="default" data-scenario-label="Balanced">Balanced (vLLM 0.34.0 DLC, 32,768 tokens)</option></select></label></div></div>
 
 <div data-performance-plot style="--fg:light-dark(var(--color-gray-900),var(--color-gray-100));--muted:light-dark(var(--color-gray-600),var(--color-gray-400));--border:light-dark(var(--color-gray-200),var(--color-gray-700));--surface:light-dark(var(--color-white,white),var(--color-gray-900));--plot:light-dark(var(--color-gray-50),color-mix(in srgb,var(--color-gray-900) 30%,transparent));--raised:light-dark(var(--color-white,white),var(--color-gray-900));--c1:light-dark(var(--color-blue-600),var(--color-blue-400));--c2:light-dark(var(--color-violet-600),var(--color-violet-400));--c3:light-dark(var(--color-orange-600),var(--color-orange-400));--c4:light-dark(var(--color-emerald-600),var(--color-emerald-400));--c5:light-dark(var(--color-pink-600),var(--color-pink-400));--c6:light-dark(var(--color-cyan-600),var(--color-cyan-400));--action:var(--color-blue-600);--action-ink:var(--color-white,white);font-family:inherit;font-size:14px;line-height:1.5;color:var(--fg);background:transparent;border:1px solid var(--border);border-radius:8px;margin:20px 0;" {@attach (root) => { const workload = root.querySelector('select[name=performance-suite]'); const panels = Array.from(root.querySelectorAll('[data-performance-suite]')); const points = Array.from(root.querySelectorAll('g[data-recipe]')); const configuration = root.closest('[data-configuration-root]'); const inspector = root.querySelector('[data-inspector]'); const applyButton = root.querySelector('[data-use-configuration]'); const count = root.querySelector('[data-point-count]'); let preview = null; let localSelection = null; const selectedRecipe = () => configuration ? configuration.dataset.recipe : localSelection; const visiblePoints = () => points.filter(point => !point.closest('[data-performance-suite]').hidden); const layout = () => { for (const svg of root.querySelectorAll('[data-performance-chart]')) { const width = Math.max(280, svg.parentElement.clientWidth || 680); const left = 58, right = width - 24, top = 36, bottom = 258; svg.setAttribute('viewBox', '0 0 ' + width + ' 320'); for (const tick of svg.querySelectorAll('[data-x-tick]')) { const x = left + Number(tick.dataset.xTick) * (right - left); tick.querySelector('line').setAttribute('x1', x); tick.querySelector('line').setAttribute('x2', x); tick.querySelector('text').setAttribute('x', x); } for (const tick of svg.querySelectorAll('[data-y-tick]')) { tick.querySelector('line').setAttribute('x2', right); } svg.querySelector('[data-axis]').setAttribute('d', 'M ' + left + ' ' + top + ' V ' + bottom + ' H ' + right); svg.querySelector('[data-x-label]').setAttribute('x', (left + right) / 2); svg.querySelector('[data-x-label]').textContent = width < 440 ? 'Output tokens/s →' : 'Output tokens / second, higher is better →'; for (const point of svg.querySelectorAll('g[data-recipe]')) { const x = left + Number(point.dataset.x) / Number(svg.dataset.xmax) * (right - left); const y = top + Number(point.dataset.y) / Number(svg.dataset.ymax) * (bottom - top); point.dataset.cx = x; point.dataset.cy = y; for (const circle of point.querySelectorAll('circle')) { circle.setAttribute('cx', x); circle.setAttribute('cy', y); } const label = point.querySelector('[data-point-label]'); label.setAttribute('x', x > width / 2 ? Math.min(right, x + 12) : Math.max(left, x - 12)); label.setAttribute('text-anchor', x > width / 2 ? 'end' : 'start'); label.setAttribute('y', y < top + 44 ? y + Number(point.dataset.radius) + 22 : y - Number(point.dataset.radius) - 12); label.setAttribute('font-size', width < 440 ? '12' : '13'); } } }; const render = () => { const available = visiblePoints(); const selected = available.find(point => point.dataset.recipe === selectedRecipe()); const active = preview && available.includes(preview) ? preview : selected || available[0]; count.textContent = available.length + ' measured configuration' + (available.length === 1 ? '' : 's'); for (const point of points) { const focused = point === active; point.setAttribute('opacity', !active || focused ? '1' : '0.5'); point.querySelector('[data-bubble]').setAttribute('fill-opacity', focused ? '0.85' : '0.55'); point.querySelector('[data-ring]').setAttribute('opacity', focused ? '1' : '0'); point.querySelector('[data-point-label]').setAttribute('opacity', focused ? '1' : '0'); point.setAttribute('aria-pressed', point.dataset.recipe === selectedRecipe() ? 'true' : 'false'); } for (const panel of panels) { const crosshair = panel.querySelector('[data-crosshair]'); if (!crosshair) { continue; } const visible = active && !panel.hidden && panel.contains(active); crosshair.setAttribute('opacity', visible ? '0.55' : '0'); if (visible) { const x = active.dataset.cx, y = active.dataset.cy; const horizontal = crosshair.querySelector('[data-crosshair-horizontal]'); horizontal.setAttribute('x2', x); horizontal.setAttribute('y1', y); horizontal.setAttribute('y2', y); const vertical = crosshair.querySelector('[data-crosshair-vertical]'); vertical.setAttribute('x1', x); vertical.setAttribute('x2', x); vertical.setAttribute('y1', y); } } inspector.hidden = !active; if (!active) { return; } for (const field of ['label', 'throughput', 'latency', 'price', 'provenance', 'workload']) { root.querySelector('[data-detail=' + field + ']').textContent = active.dataset[field]; } root.querySelector('[data-detail-swatch]').style.background = active.dataset.color; const isSelected = active.dataset.recipe === selectedRecipe(); root.querySelector('[data-selection-status]').textContent = isSelected ? 'Selected configuration' : 'Preview configuration'; applyButton.textContent = isSelected ? 'Selected' : 'Use this configuration'; applyButton.disabled = isSelected; applyButton.style.opacity = isSelected ? '0.65' : '1'; }; const activate = (point) => { preview = null; localSelection = point.dataset.recipe; if (configuration) { const instance = configuration.querySelector('select[name=instance]'); const scenario = configuration.querySelector('select[name=scenario]'); if (instance && scenario) { instance.value = point.dataset.instance; instance.dispatchEvent(new Event('change', { bubbles: true })); scenario.value = point.dataset.recipe; scenario.dispatchEvent(new Event('change', { bubbles: true })); } } render(); }; for (const point of points) { point.addEventListener('pointerenter', () => { preview = point; render(); }); point.addEventListener('focus', () => { preview = point; render(); }); point.addEventListener('click', () => activate(point)); point.addEventListener('keydown', (event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); activate(point); } if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.key)) { event.preventDefault(); const available = visiblePoints(); const step = event.key === 'ArrowLeft' || event.key === 'ArrowUp' ? -1 : 1; available[(available.indexOf(point) + step + available.length) % available.length].focus(); } if (event.key === 'Escape') { preview = null; render(); } }); } applyButton.addEventListener('click', () => { const available = visiblePoints(); const active = preview || available.find(point => point.dataset.recipe === selectedRecipe()) || available[0]; if (active) { activate(active); } }); root.addEventListener('pointerleave', () => { if (!root.contains(document.activeElement)) { preview = null; render(); } }); root.addEventListener('focusout', () => { queueMicrotask(() => { if (!root.contains(document.activeElement)) { preview = null; render(); } }); }); const sync = () => { preview = null; render(); }; if (configuration) { configuration.addEventListener('configurationchange', sync); } workload.addEventListener('change', () => { for (const panel of panels) { panel.hidden = panel.dataset.performanceSuite !== workload.value; } preview = null; layout(); render(); }); layout(); render(); const observer = new ResizeObserver(() => { layout(); render(); }); observer.observe(root); return () => { observer.disconnect(); if (configuration) { configuration.removeEventListener('configurationchange', sync); } }; }}>
 
@@ -75,7 +75,7 @@
 </g>
 </svg>
 </div>
-<p style="padding:0 20px;font-size:12px;color:var(--muted)">2 configuration(s) unavailable for this workload.</p>
+<p style="padding:0 20px;font-size:12px;color:var(--muted)">3 configuration(s) unavailable for this workload.</p>
 
 </div>
 
@@ -120,7 +120,7 @@
 </g>
 </svg>
 </div>
-<p style="padding:0 20px;font-size:12px;color:var(--muted)">2 configuration(s) unavailable for this workload.</p>
+<p style="padding:0 20px;font-size:12px;color:var(--muted)">3 configuration(s) unavailable for this workload.</p>
 
 </div>
 
@@ -165,7 +165,7 @@
 </g>
 </svg>
 </div>
-<p style="padding:0 20px;font-size:12px;color:var(--muted)">2 configuration(s) unavailable for this workload.</p>
+<p style="padding:0 20px;font-size:12px;color:var(--muted)">3 configuration(s) unavailable for this workload.</p>
 
 </div>
 
@@ -210,7 +210,7 @@
 </g>
 </svg>
 </div>
-<p style="padding:0 20px;font-size:12px;color:var(--muted)">2 configuration(s) unavailable for this workload.</p>
+<p style="padding:0 20px;font-size:12px;color:var(--muted)">3 configuration(s) unavailable for this workload.</p>
 
 </div>
 
@@ -255,7 +255,7 @@
 </g>
 </svg>
 </div>
-<p style="padding:0 20px;font-size:12px;color:var(--muted)">2 configuration(s) unavailable for this workload.</p>
+<p style="padding:0 20px;font-size:12px;color:var(--muted)">3 configuration(s) unavailable for this workload.</p>
 
 </div>
 
@@ -300,7 +300,7 @@
 </g>
 </svg>
 </div>
-<p style="padding:0 20px;font-size:12px;color:var(--muted)">2 configuration(s) unavailable for this workload.</p>
+<p style="padding:0 20px;font-size:12px;color:var(--muted)">3 configuration(s) unavailable for this workload.</p>
 
 </div>
 
@@ -345,7 +345,7 @@
 </g>
 </svg>
 </div>
-<p style="padding:0 20px;font-size:12px;color:var(--muted)">2 configuration(s) unavailable for this workload.</p>
+<p style="padding:0 20px;font-size:12px;color:var(--muted)">3 configuration(s) unavailable for this workload.</p>
 
 </div>
 
@@ -376,7 +376,7 @@
 </g>
 </svg>
 </div>
-<p style="padding:0 20px;font-size:12px;color:var(--muted)">4 configuration(s) unavailable for this workload.</p>
+<p style="padding:0 20px;font-size:12px;color:var(--muted)">5 configuration(s) unavailable for this workload.</p>
 
 </div>
 
@@ -407,7 +407,7 @@
 </g>
 </svg>
 </div>
-<p style="padding:0 20px;font-size:12px;color:var(--muted)">4 configuration(s) unavailable for this workload.</p>
+<p style="padding:0 20px;font-size:12px;color:var(--muted)">5 configuration(s) unavailable for this workload.</p>
 
 </div>
 
@@ -438,7 +438,7 @@
 </g>
 </svg>
 </div>
-<p style="padding:0 20px;font-size:12px;color:var(--muted)">4 configuration(s) unavailable for this workload.</p>
+<p style="padding:0 20px;font-size:12px;color:var(--muted)">5 configuration(s) unavailable for this workload.</p>
 
 </div>
 
@@ -469,7 +469,7 @@
 </g>
 </svg>
 </div>
-<p style="padding:0 20px;font-size:12px;color:var(--muted)">4 configuration(s) unavailable for this workload.</p>
+<p style="padding:0 20px;font-size:12px;color:var(--muted)">5 configuration(s) unavailable for this workload.</p>
 
 </div>
 
@@ -500,7 +500,7 @@
 </g>
 </svg>
 </div>
-<p style="padding:0 20px;font-size:12px;color:var(--muted)">4 configuration(s) unavailable for this workload.</p>
+<p style="padding:0 20px;font-size:12px;color:var(--muted)">5 configuration(s) unavailable for this workload.</p>
 
 </div>
 
@@ -531,7 +531,7 @@
 </g>
 </svg>
 </div>
-<p style="padding:0 20px;font-size:12px;color:var(--muted)">4 configuration(s) unavailable for this workload.</p>
+<p style="padding:0 20px;font-size:12px;color:var(--muted)">5 configuration(s) unavailable for this workload.</p>
 
 </div>
 
@@ -602,6 +602,20 @@ Measurements use the benchmark text workload, not the full configured context le
 <div class="not-prose my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800"><div class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Selected configuration: Maximum throughput</div><div class="mt-1 text-xl font-semibold text-gray-900 dark:text-white">NVIDIA L40S<span class="ml-2 text-sm font-normal text-gray-500 dark:text-gray-400">ml.g6e.2xlarge, 48 GB</span></div><span class="mt-2 flex flex-wrap gap-1.5 text-xs"><span class="rounded-md px-1.5 py-0.5 bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-300">Tools</span><span class="rounded-md px-1.5 py-0.5 bg-purple-50 text-purple-600 dark:bg-purple-500/10 dark:text-purple-300">Reasoning</span></span><dl class="mt-3 grid grid-cols-1 gap-x-6 gap-y-2 sm:grid-cols-3"><div><dt class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Price</dt><dd class="mt-1 font-semibold text-gray-900 dark:text-white">$2.80 per hour</dd></div><div><dt class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Context</dt><dd class="mt-1 font-semibold text-gray-900 dark:text-white">32,768 tokens</dd></div><div><dt class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Engine</dt><dd class="mt-1 font-semibold text-gray-900 dark:text-white">vLLM 0.34.0, Hugging Face DLC</dd></div></dl></div>
 
 Measured on 1 Dec 2026 in `ca-central-1`. Instance pricing is for `us-east-1`.
+
+Measurements use the benchmark text workload, not the full configured context length. Token cost assumes sustained load at the measured throughput. See [How to read the metrics](./methodology#how-to-read-the-metrics) to interpret the results.
+
+</div>
+
+<div data-configuration-panel="g7e-2xlarge-vllm-tp1-d13f4c2c09">
+
+<p data-configuration-label class="font-semibold">ml.g7e.2xlarge: Balanced</p>
+
+<div class="not-prose my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800"><div class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Selected configuration: Balanced</div><div class="mt-1 text-xl font-semibold text-gray-900 dark:text-white">NVIDIA RTX PRO 6000<span class="ml-2 text-sm font-normal text-gray-500 dark:text-gray-400">ml.g7e.2xlarge, 96 GB</span></div><span class="mt-2 flex flex-wrap gap-1.5 text-xs"><span class="rounded-md px-1.5 py-0.5 bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-300">Tools</span><span class="rounded-md px-1.5 py-0.5 bg-purple-50 text-purple-600 dark:bg-purple-500/10 dark:text-purple-300">Reasoning</span></span><dl class="mt-3 grid grid-cols-1 gap-x-6 gap-y-2 sm:grid-cols-3"><div><dt class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Price</dt><dd class="mt-1 font-semibold text-gray-900 dark:text-white">$4.20 per hour</dd></div><div><dt class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Context</dt><dd class="mt-1 font-semibold text-gray-900 dark:text-white">32,768 tokens</dd></div><div><dt class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Engine</dt><dd class="mt-1 font-semibold text-gray-900 dark:text-white">vLLM 0.34.0, Hugging Face DLC</dd></div></dl></div>
+
+Benchmark results are not available for this configuration.
+
+Measured on 2 Dec 2026 in `us-east-1`. Instance pricing is for `us-east-1`.
 
 Measurements use the benchmark text workload, not the full configured context length. Token cost assumes sustained load at the measured throughput. See [How to read the metrics](./methodology#how-to-read-the-metrics) to interpret the results.
 
@@ -885,6 +899,61 @@ Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e956374
 
 </div>
 
+<div data-configuration-panel="g7e-2xlarge-vllm-tp1-d13f4c2c09">
+
+<p data-configuration-label class="font-semibold">ml.g7e.2xlarge: Balanced</p>
+
+<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+
+<hfoptions id="deploy">
+<hfoption id="AWS console">
+
+<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fnvidia-nvidia-nemotron-3-5-lightning-30b-a3b-nvfp4%2Fg7e-2xlarge-vllm-tp1-d13f4c2c09.json&amp;stackName=nvidia-nemotron-3-5-lightning-30b-a3b-nvfp4-g7e-2xla-25bfa528c8&amp;param_EndpointName=nvidia-nemotron-3-5-lightning-30b-a3b-nvfp4-g7e-2xla-25bfa528c8">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/nvidia-nvidia-nemotron-3-5-lightning-30b-a3b-nvfp4/g7e-2xlarge-vllm-tp1-d13f4c2c09.json">copy the template URL</a>.</span></div>
+
+</hfoption>
+<hfoption id="Hugging Face CLI">
+
+Prefer the terminal? Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI. Preview the configuration with `--inspect`, then deploy it using your SageMaker execution role.
+
+```bash
+hf extensions install huggingface/hf-aws
+hf aws deploy nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-NVFP4 --recipe g7e-2xlarge-vllm-tp1-d13f4c2c09 --inspect
+hf aws deploy nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-NVFP4 \
+    --recipe g7e-2xlarge-vllm-tp1-d13f4c2c09 \
+    --name nvidia-nemotron-3-5-lightning-30b-a3b-nvfp4-g7e-2xla-25bfa528c8 --region us-east-1 \
+    --role-name YOUR_SAGEMAKER_EXECUTION_ROLE
+```
+
+</hfoption>
+</hfoptions>
+
+</div>
+
+Before deploying, make sure your [SageMaker quota](https://us-east-1.console.aws.amazon.com/servicequotas/home/services/sagemaker/quotas) allows at least one `ml.g7e.2xlarge` endpoint instance in `us-east-1`.
+
+<details class="my-3 rounded-xl border border-gray-200 px-5 py-4 dark:border-gray-800">
+<summary class="cursor-pointer font-semibold text-gray-900 dark:text-white">Configuration details</summary>
+
+Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e9563743fd763d2934c110191568cfe39`. The endpoint uses inference AMI `al2023-ami-sagemaker-inference-gpu-4-1` and allows 3,600 seconds for the container to start.
+
+| Environment variable | vLLM flag | Value |
+|---|---|---|
+| `SM_VLLM_ENABLE_AUTO_TOOL_CHOICE` | `--enable-auto-tool-choice` | `true` |
+| `SM_VLLM_MAX_MODEL_LEN` | `--max-model-len` | `32768` |
+| `SM_VLLM_MAX_NUM_BATCHED_TOKENS` | `--max-num-batched-tokens` | `8192` |
+| `SM_VLLM_MAX_NUM_SEQS` | `--max-num-seqs` | `32` |
+| `SM_VLLM_MODEL` | `--model` | `nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-NVFP4` |
+| `SM_VLLM_MOE_BACKEND` | `--moe-backend` | `marlin` |
+| `SM_VLLM_REASONING_PARSER` | `--reasoning-parser` | `nemotron_v3` |
+| `SM_VLLM_REVISION` | `--revision` | `bee7596271d1495f6992ae224aefde4410e816b8` |
+| `SM_VLLM_SERVED_MODEL_NAME` | `--served-model-name` | `nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-NVFP4` |
+| `SM_VLLM_TENSOR_PARALLEL_SIZE` | `--tensor-parallel-size` | `1` |
+| `SM_VLLM_TOOL_CALL_PARSER` | `--tool-call-parser` | `qwen3_coder` |
+
+</details>
+
+</div>
+
 
 ## Use the endpoint
 
@@ -1020,6 +1089,32 @@ print(message.content)  # the answer
 
 </div>
 
+<div data-configuration-panel="g7e-2xlarge-vllm-tp1-d13f4c2c09">
+
+<p data-configuration-label class="font-semibold">ml.g7e.2xlarge: Balanced</p>
+
+```python
+from openai import OpenAI
+from sagemaker.core.token_generator import generate_token
+
+region = "us-east-1"
+endpoint_name = "nvidia-nemotron-3-5-lightning-30b-a3b-nvfp4-g7e-2xla-25bfa528c8"
+client = OpenAI(
+    base_url=f"https://runtime.sagemaker.{region}.amazonaws.com/endpoints/{endpoint_name}/openai/v1",
+    api_key=generate_token(region=region),  # valid for up to 12 hours
+)
+
+response = client.chat.completions.create(
+    model="nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-NVFP4",
+    messages=[{"role": "user", "content": "Explain what a hash table is in two sentences."}],
+)
+message = response.choices[0].message
+print(message.reasoning)  # the reasoning
+print(message.content)  # the answer
+```
+
+</div>
+
 
 ### Connect an agent harness
 
@@ -1076,6 +1171,17 @@ hf aws opencode nvidia-nemotron-3-5-lightning-30b-a3b-nvfp4-g6e-2xla-e962e758bf 
 ```bash
 hf aws pi nvidia-nemotron-3-5-lightning-30b-a3b-nvfp4-g6e-2xla-54a2e7efb8 --region us-east-1
 hf aws opencode nvidia-nemotron-3-5-lightning-30b-a3b-nvfp4-g6e-2xla-54a2e7efb8 --region us-east-1
+```
+
+</div>
+
+<div data-configuration-panel="g7e-2xlarge-vllm-tp1-d13f4c2c09">
+
+<p data-configuration-label class="font-semibold">ml.g7e.2xlarge: Balanced</p>
+
+```bash
+hf aws pi nvidia-nemotron-3-5-lightning-30b-a3b-nvfp4-g7e-2xla-25bfa528c8 --region us-east-1
+hf aws opencode nvidia-nemotron-3-5-lightning-30b-a3b-nvfp4-g7e-2xla-25bfa528c8 --region us-east-1
 ```
 
 </div>
@@ -1221,6 +1327,35 @@ Delete the CLI deployment with:
 
 ```bash
 hf aws deployments delete nvidia-nemotron-3-5-lightning-30b-a3b-nvfp4-g6e-2xla-54a2e7efb8 --yes --wait --region us-east-1
+```
+
+</hfoption>
+</hfoptions>
+
+</div>
+
+</div>
+
+<div data-configuration-panel="g7e-2xlarge-vllm-tp1-d13f4c2c09">
+
+<p data-configuration-label class="font-semibold">ml.g7e.2xlarge: Balanced</p>
+
+Endpoints incur charges while running, even without traffic. Delete the endpoint when you're done.
+
+<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+
+<hfoptions id="deploy">
+<hfoption id="AWS console">
+
+Delete the `nvidia-nemotron-3-5-lightning-30b-a3b-nvfp4-g7e-2xla-25bfa528c8` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
+
+</hfoption>
+<hfoption id="Hugging Face CLI">
+
+Delete the CLI deployment with:
+
+```bash
+hf aws deployments delete nvidia-nemotron-3-5-lightning-30b-a3b-nvfp4-g7e-2xla-25bfa528c8 --yes --wait --region us-east-1
 ```
 
 </hfoption>
