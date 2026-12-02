@@ -27,8 +27,8 @@ _WORKLOADS = {
     "concurrency": "Concurrent requests", "single-request": "Single request",
     "long-decode": "Long answers", "long-prefill": "Long prompts",
     "prefix": "Shared prompt prefix", "sharegpt": "Conversations",
-    "use-case": "Use case operating point",
 }
+_CONCURRENCY_SUITES = {"use-case", "concurrency", "single-request"}
 
 
 def esc(value: object) -> str:
@@ -341,23 +341,29 @@ def performance_plot(recipes: list[dict]) -> list[str]:
             if not isinstance(suite, str) or not suite:
                 continue
             concurrency = _nominal(metric.get("concurrency"))
-            # A use case runs at its own operating point, so its configurations share one chart whatever the concurrency.
-            scope = suite if suite == "use-case" else f"{suite} (concurrency: {concurrency})"
-            labels[scope] = _WORKLOADS[suite] if suite == "use-case" else f"{_WORKLOADS.get(suite, suite)} / {concurrency} concurrent"
+            # Use cases and the plain concurrency suites share one chart per concurrency; shaped workloads keep their own.
+            if suite in _CONCURRENCY_SUITES and _number(metric.get("concurrency"), positive=True):
+                scope = f"concurrency:{int(metric['concurrency'])}"
+                labels[scope] = f"{concurrency} concurrent requests"
+            else:
+                scope = f"{suite} (concurrency: {concurrency})"
+                labels[scope] = f"{_WORKLOADS.get(suite, suite)} / {concurrency} concurrent"
             point = _point(recipe, metric)
             suites.setdefault(scope, [])
             if point is not None:
                 if "slo_met" in metric:
                     target = "met" if metric["slo_met"] else "not met"
                     point["details"] += f"; latency targets {target}"
-                    point["workload"] = f"{concurrency} concurrent requests at the operating point, latency targets {target}"
+                    point["workload"] = f"{concurrency} concurrent requests, {point['scenario']} use case, latency targets {target}"
                 suites[scope].append(point)
     if not any(suites.values()):
         return [
             '<p style="font-size:13px">Performance comparison is unavailable: paired latency and throughput measurements or instance pricing are missing.</p>',
             "",
         ]
-    ordered = sorted(suites, key=lambda scope: (not suites[scope], scope != "use-case", not scope.startswith("concurrency ("), scope))
+    ordered = sorted(suites, key=lambda scope: (
+        not suites[scope], not scope.startswith("concurrency:"), int(scope.split(":")[1]) if scope.startswith("concurrency:") else 0, scope,
+    ))
     scenarios = sorted({point["scenario"] for points in suites.values() for point in points})
     colors = {scenario: f"var(--c{index % 6 + 1})" for index, scenario in enumerate(scenarios)}
     max_price = max(point["price"] for points in suites.values() for point in points)
@@ -368,7 +374,7 @@ def performance_plot(recipes: list[dict]) -> list[str]:
         '<div style="padding:18px 20px 14px;display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap">',
         '<div><div style="font-size:16px;font-weight:600;letter-spacing:-0.02em">Performance</div>'
         '<div data-point-count style="font-size:12px;color:var(--muted);margin-top:4px">Measured configurations</div></div>',
-        '<label style="display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--muted)">Benchmark workload'
+        '<label style="display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--muted)">Concurrency / workload'
         '<select name="performance-suite" style="font:inherit;font-size:13px;color:var(--fg);background:var(--raised);'
         'border:1px solid var(--border);border-radius:6px;padding:7px 10px;max-width:100%">',
         *[f'<option value="{esc(suite)}">{esc(labels[suite])}</option>' for suite in ordered],

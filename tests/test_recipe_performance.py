@@ -52,7 +52,7 @@ class PerformancePlotTests(unittest.TestCase):
         other = recipe("long")
         other["metrics"][0]["suite"] = "long-decode"
         output = self.render([recipe(), other])
-        self.assertIn('value="concurrency (concurrency: 64)"', output)
+        self.assertIn('value="concurrency:64"', output)
         self.assertIn('<div data-performance-suite="long-decode (concurrency: 64)" hidden>', output)
         self.assertEqual(output.count("1 configuration(s) unavailable"), 2)
         self.assertEqual(output.count('data-recipe="'), 2)
@@ -61,8 +61,8 @@ class PerformancePlotTests(unittest.TestCase):
         other = recipe("other-concurrency")
         other["metrics"][0]["concurrency"] = 16
         output = self.render([recipe(), other])
-        self.assertIn('data-performance-suite="concurrency (concurrency: 16)"', output)
-        self.assertIn('data-performance-suite="concurrency (concurrency: 64)"', output)
+        self.assertIn('data-performance-suite="concurrency:16"', output)
+        self.assertIn('data-performance-suite="concurrency:64"', output)
         self.assertIn("not an exact workload definition", output)
         self.assertEqual(output.count("1 configuration(s) unavailable"), 2)
 

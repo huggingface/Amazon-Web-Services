@@ -425,11 +425,13 @@ def use_case_recipes(recipe: dict) -> list[dict]:
             "choice": f"{recipe['recipe_name']}--{use_case['id']}",
             "scenario": {"id": use_case["id"], "label": use_case["label"]},
             "measured": {**recipe["measured"], **use_case["measured"]},
+            # Every measured concurrency; the operating point, the highest load that met the latency targets, carries the verdict.
             "metrics": [{
-                "suite": "use-case", "concurrency": use_case["concurrency"], "input_tokens": None, "output_tokens": None,
-                "output_throughput": use_case["output_throughput"], "request_throughput": use_case["request_throughput"],
-                "median_ttft_ms": use_case["median_ttft_ms"], "slo_met": use_case["slo_met"],
-            }],
+                "suite": "use-case", "concurrency": point["concurrency"], "input_tokens": None, "output_tokens": None,
+                "output_throughput": point["output_throughput"], "request_throughput": point["request_throughput"],
+                "median_ttft_ms": point["median_ttft_ms"],
+                **({"slo_met": use_case["slo_met"]} if point["concurrency"] == use_case["concurrency"] else {}),
+            } for point in use_case.get("load_points") or []],
             "use_cases": [use_case],
         })
     return variants
