@@ -182,7 +182,8 @@ root.querySelector('[data-detail=' + field + ']').textContent = active.dataset[f
 root.querySelector('[data-detail-swatch]').style.background = active.dataset.color;
 const isSelected = active.dataset.recipe === selectedRecipe();
 root.querySelector('[data-selection-status]').textContent = isSelected ? 'Selected configuration' : 'Preview configuration';
-applyButton.textContent = isSelected ? 'Selected' : 'Use this configuration';
+const actionLabel = isSelected ? 'Selected' : 'Use this configuration';
+if (applyButton.textContent !== actionLabel) { applyButton.textContent = actionLabel; }
 applyButton.disabled = isSelected;
 applyButton.style.opacity = isSelected ? '0.65' : '1';
 };
