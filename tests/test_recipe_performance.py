@@ -108,6 +108,24 @@ class PerformancePlotTests(unittest.TestCase):
         self.assertIn('data-performance-suite="concurrency:4"', output)
         self.assertNotIn('data-performance-suite="concurrency:64"', output)
 
+    def test_configuration_table_keeps_each_loads_paired_measurements(self):
+        row = recipe()
+        row["metrics"] = [
+            {"suite": "use-case", "concurrency": 16, "output_throughput": 20, "median_ttft_ms": 200},
+            {"suite": "use-case", "concurrency": 64, "output_throughput": 60, "median_ttft_ms": 400},
+        ]
+        output = self.render([row])
+        rows = [
+            (scope, re.findall(r"<td[^>]*>(.*?)</td>", cells))
+            for scope, cells in re.findall(
+                r'<tr data-configuration-row data-suite="([^"]+)"[^>]*>(.*?)</tr>', output
+            )
+        ]
+        self.assertEqual(rows, [
+            ("concurrency:16", ["ml.g6e.xlarge", "Chat", "20", "0.2", "4.00"]),
+            ("concurrency:64", ["ml.g6e.xlarge", "Chat", "60", "0.4", "4.00"]),
+        ])
+
     def test_escaping_and_legacy_default_do_not_mutate_input(self):
         row = recipe('config{<"')
         row.pop("scenario")
