@@ -91,8 +91,6 @@ class ConfigurationTests(unittest.TestCase):
         comparison, deployment = page.split("## Deploy\n", 1)
         self.assertNotIn("<div data-configuration-controls hidden>", comparison)
         self.assertIn("<div data-configuration-controls hidden>", deployment.split("## Use the endpoint\n", 1)[0])
-        self.assertIn("Choose the configuration to deploy below", deployment)
-        self.assertIn("**Use this configuration**", deployment)
 
     def test_chart_selection_applies_exact_choice_and_cleans_up_listener(self):
         script = GENERATOR["CONFIGURATION_SCRIPT"]

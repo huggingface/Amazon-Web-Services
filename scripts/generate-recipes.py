@@ -1004,7 +1004,7 @@ def model_page(model_id: str, recipes: list[dict], info: dict, model: dict, guid
         "",
         "## Deploy",
         "",
-        "Choose the configuration to deploy below, or select **Use this configuration** in the chart.",
+        "Choose the configuration to deploy below, or click a point in the chart to select it.",
         "",
         *configuration_selectors(recipes),
     ]

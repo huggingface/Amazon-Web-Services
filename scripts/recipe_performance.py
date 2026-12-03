@@ -85,16 +85,16 @@ row.hidden = row.dataset.suite !== workload.value || !matches(row);
 let pinned = null;
 const matches = point => (!instanceFilter.value || point.dataset.instance === instanceFilter.value)
 && (!scenarioFilter.value || point.dataset.scenario === scenarioFilter.value);
-const refill = (select, values, placeholder) => {
-const previous = select.value;
+const refill = (select, values, placeholder, previous = select.value) => {
 select.replaceChildren(new Option(placeholder, ''), ...values.map(value => new Option(value, value)));
 select.value = values.includes(previous) ? previous : '';
 };
-const updateFilters = () => {
-refill(instanceFilter, [...new Set(points.filter(point => !scenarioFilter.value || point.dataset.scenario === scenarioFilter.value)
-.map(point => point.dataset.instance))], 'All instances');
+const updateFilters = (target = null) => {
+const requestedScenario = target ? target.dataset.scenario : scenarioFilter.value;
+refill(instanceFilter, [...new Set(points.filter(point => !requestedScenario || point.dataset.scenario === requestedScenario)
+.map(point => point.dataset.instance))], 'All instances', target ? target.dataset.instance : instanceFilter.value);
 refill(scenarioFilter, [...new Set(points.filter(point => !instanceFilter.value || point.dataset.instance === instanceFilter.value)
-.map(point => point.dataset.scenario))], 'All use cases');
+.map(point => point.dataset.scenario))], 'All use cases', requestedScenario);
 const previous = workload.value;
 const options = panels.map(panel => {
 const matching = Array.from(panel.querySelectorAll('g[data-recipe]')).filter(matches);
@@ -243,8 +243,10 @@ applyButton.disabled = isSelected;
 applyButton.style.opacity = isSelected ? '0.65' : '1';
 };
 const activate = (point) => {
-preview = null;
+updateFilters(point);
+pinned = point;
 localSelection = point.dataset.recipe;
+layout();
 if (configuration) {
 configuration.dispatchEvent(new CustomEvent('selectconfiguration', {detail: point.dataset.recipe}));
 }
@@ -255,10 +257,9 @@ point.addEventListener('pointerenter', () => { preview = point; render(); });
 point.addEventListener('focus', () => { preview = point; render(); });
 point.addEventListener('blur', () => { if (preview === point) { preview = null; render(); } });
 point.addEventListener('pointerleave', () => { preview = null; render(); });
-const pin = () => { pinned = pinned === point ? null : point; preview = null; render(); };
-point.addEventListener('click', pin);
+point.addEventListener('click', () => activate(point));
 point.addEventListener('keydown', (event) => {
-if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); pin(); }
+if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); activate(point); }
 if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.key)) {
 event.preventDefault();
 const available = visiblePoints();
@@ -524,7 +525,7 @@ def performance_plot(recipes: list[dict]) -> list[str]:
         '<div style="font-size:14px;font-weight:600">How to read the chart</div>'
         '<p style="font-size:13px;line-height:1.55;color:var(--muted);margin:6px 0 0">Higher points return the first token sooner. Points farther right produce more output tokens per second.</p></div>',
         '</aside></div>',
-        '<p data-inspection-hint style="padding:12px clamp(14px,3vw,26px);border-top:1px solid var(--border);font-size:13px;color:var(--muted);margin:0">Hover to inspect a configuration. Click or tap to pin it, or press Enter when a bubble has focus.</p>',
+        '<p data-inspection-hint style="padding:12px clamp(14px,3vw,26px);border-top:1px solid var(--border);font-size:13px;color:var(--muted);margin:0">Hover to inspect. Click or tap a point to set the filters and select its deployment configuration, or press Enter when it has focus.</p>',
         *_inspector(first),
         '</section>',
         '<details style="margin-top:16px;border:1px solid var(--border);border-radius:16px;background:var(--surface);overflow:hidden">',
