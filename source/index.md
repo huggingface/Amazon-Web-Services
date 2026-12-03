@@ -13,9 +13,9 @@ Whether you are building a first prototype or operating production workloads, yo
 Choose from the following options to quickly get started:
 
 <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 my-6 not-prose">
-  <a class="group flex flex-col rounded-xl border border-orange-100 bg-linear-to-br from-orange-50 px-6 py-5 no-underline! dark:border-gray-850 dark:from-orange-500/10" href="./tutorials/jumpstart/jumpstart-quickstart">
+  <a class="group flex flex-col rounded-xl border border-orange-100 bg-linear-to-br from-orange-50 px-6 py-5 no-underline! dark:border-gray-850 dark:from-orange-500/10" href="./get-started/quickstart">
     <div class="mb-2 text-lg font-semibold text-orange-600 dark:text-orange-300">Quickstart</div>
-    <p class="mb-4 grow text-sm text-gray-600 dark:text-gray-400">Deploy and test a Hugging Face model with SageMaker JumpStart.</p>
+    <p class="mb-4 grow text-sm text-gray-600 dark:text-gray-400">Deploy and test a small public model on SageMaker with the Hugging Face CLI.</p>
     <span class="text-sm font-semibold text-gray-800 group-hover:text-orange-500 dark:text-gray-200 dark:group-hover:text-orange-300">Deploy a model →</span>
   </a>
   <a class="group flex flex-col rounded-xl border border-blue-100 bg-linear-to-br from-blue-50 px-6 py-5 no-underline! dark:border-gray-850 dark:from-blue-500/10" href="./get-started/choose-a-service">
@@ -29,9 +29,9 @@ Choose from the following options to quickly get started:
     <span class="text-sm font-semibold text-gray-800 group-hover:text-purple-500 dark:text-gray-200 dark:group-hover:text-purple-300">Start from Python →</span>
   </a>
   <a class="group flex flex-col rounded-xl border border-green-100 bg-linear-to-br from-green-50 px-6 py-5 no-underline! dark:border-gray-850 dark:from-green-500/10" href="./recipes/index">
-    <div class="mb-2 text-lg font-semibold text-green-600 dark:text-green-300">Deploy a tested recipe</div>
-    <p class="mb-4 grow text-sm text-gray-600 dark:text-gray-400">Serve a Hub model with settings and results measured on SageMaker AI.</p>
-    <span class="text-sm font-semibold text-gray-800 group-hover:text-green-600 dark:text-gray-200 dark:group-hover:text-green-300">Browse recipes →</span>
+    <div class="mb-2 text-lg font-semibold text-green-600 dark:text-green-300">Optimized deployments</div>
+    <p class="mb-4 grow text-sm text-gray-600 dark:text-gray-400">Deploy open models with preconfigured hardware and engine settings.</p>
+    <span class="text-sm font-semibold text-gray-800 group-hover:text-green-500 dark:text-gray-200 dark:group-hover:text-green-300">Browse deployments →</span>
   </a>
 </div>
 

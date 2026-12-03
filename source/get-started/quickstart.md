@@ -1,41 +1,58 @@
 # Quickstart
 
+Deploy [Qwen3-4B-Instruct-2507](https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507), a small public text-generation model, as an Amazon SageMaker AI real-time endpoint with [hf-aws](https://github.com/huggingface/hf-aws).
+
+## Before you begin
+
+- Install the [Hugging Face CLI](https://huggingface.co/docs/huggingface_hub/guides/cli) with Python 3.10 or later and configure your AWS credentials.
+- Use an existing [SageMaker execution role](../tutorials/sagemaker-sdk/setup-sagemaker-sdk#execution-role). Your AWS identity needs permission to create endpoints and pass that role to SageMaker.
+- Check that your account has SageMaker endpoint quota for `ml.g6e.xlarge` in `us-east-1`. Available capacity is separate from quota.
+
+## Deploy from the terminal
+
+Replace `YOUR_SAGEMAKER_EXECUTION_ROLE` with your existing execution role name, then run:
+
+```bash
+hf extensions install huggingface/hf-aws
+hf aws deploy Qwen/Qwen3-4B-Instruct-2507 \
+    --instance-type ml.g6e.xlarge \
+    --name qwen3-4b-demo \
+    --region us-east-1 \
+    --role-name YOUR_SAGEMAKER_EXECUTION_ROLE
+```
+
+The command waits for the endpoint to reach `InService`. Provisioning can take 10 to 30 minutes. The endpoint incurs charges while it runs, even without requests.
+
+## Send a request
+
+```bash
+hf aws deployments invoke qwen3-4b-demo \
+    --region us-east-1 --input "Explain what a language model is in two sentences."
+```
+
+For Python requests and streaming with an OpenAI client, see [Invoke the endpoint](../recipes/deploy-a-recipe#invoke-the-endpoint).
+
+## Clean up
+
+Delete the endpoint when you finish to stop serving compute charges:
+
+```bash
+hf aws deployments delete qwen3-4b-demo --region us-east-1 --wait
+```
+
+## Choose an optimized deployment
+
+Browse [optimized deployments](../recipes/index) to choose hardware and engine settings for other models. Compare instance prices, validation checks, and available benchmarks for your workload. The [deployment guide](../recipes/deploy-a-recipe) also offers a guided AWS console path.
+
+## Deploy from a Hub model page
+
+The **Deploy** button on a Hugging Face model page opens the **Deploy on AWS** modal:
+
 <div class="flex justify-center my-6">
   <img class="rounded-xl border border-gray-200 dark:border-gray-800" src="https://huggingface.co/datasets/huggingface/documentation-images/resolve/main/sagemaker/hub-deploy-aws-modal.png"
      alt="The Deploy on AWS modal on a Hugging Face model page"
      width="640">
 </div>
 
-The easiest way to deploy a model from the Hugging Face Hub to AWS starts on the model page itself. Every model page has a **Deploy** button that opens the **Deploy on AWS** modal, which offers two paths depending on the model:
-
-- **One-click deployment with JumpStart** for eligible models.
-- **Copy-paste-ready SageMaker Python SDK snippets** for every other model.
-
-## Deploy JumpStart models with one click
-
-<div class="flex justify-center my-6">
-  <img class="rounded-xl border border-gray-200 dark:border-gray-800" src="https://huggingface.co/datasets/huggingface/documentation-images/resolve/main/sagemaker/hub-one-click-aws-deploy.gif"
-     alt="One-click deployment of a Hugging Face model to SageMaker AI Studio with the JumpStart integration"
-     width="640">
-</div>
-
-Models available on [JumpStart](https://aws.amazon.com/sagemaker-ai/jumpstart/) show a one-click integration in the modal. Clicking **Deploy** takes you straight to SageMaker AI Studio with a preconfigured deployment: the model artifacts, the serving container, and a sensible default instance type are resolved for you. Before confirming, you can customize the deployment in Studio, for example the instance type, instance count, or endpoint name.
-
-The recording below shows the whole flow, from the model page on the Hub to a running endpoint in SageMaker AI Studio:
-
-## Deploy any model with the SageMaker Python SDK
-
-<div class="flex justify-center my-6">
-  <img class="rounded-xl border border-gray-200 dark:border-gray-800" src="https://huggingface.co/datasets/huggingface/documentation-images/resolve/main/sagemaker/hub-deploy-aws-sdk-tab.png"
-     alt="The SageMaker SDK tab in the Deploy on AWS modal"
-     width="640">
-</div>
-
-If you still prefer to deploy your models manually, the modal includes a SageMaker SDK tab with curated snippets for deployment and customization. The snippets are copy-paste ready: they use the [SageMaker Python SDK](https://github.com/aws/sagemaker-python-sdk) with the Hugging Face [Deep Learning Containers](./dlcs) and work as-is from a local environment or a SageMaker notebook. Adjust the model ID, instance type, or container configuration to fit your workload.
-
-## Next steps
-
-This page covers the fastest paths from the Hub to a running endpoint. For more in-depth workflows, head to the dedicated sections:
-    
-- [SageMaker SDK](../tutorials/sagemaker-sdk/sagemaker-sdk-quickstart): programmatic deployment and training with the Python SDK, from quickstart to production setups.
-- [JumpStart](../tutorials/jumpstart/jumpstart-quickstart): the JumpStart model catalog, deployment options, and customization in detail.
+- **JumpStart**: eligible models link to a preconfigured deployment in SageMaker AI Studio. Review the instance type, instance count, and endpoint name before deploying. See the [JumpStart quickstart](../tutorials/jumpstart/jumpstart-quickstart).
+- **SageMaker Python SDK**: copy a deployment snippet and adjust the model, instance, or container settings for your workload. See the [SDK quickstart](../tutorials/sagemaker-sdk/sagemaker-sdk-quickstart).
