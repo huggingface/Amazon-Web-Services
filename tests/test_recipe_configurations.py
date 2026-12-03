@@ -45,6 +45,9 @@ class ConfigurationTests(unittest.TestCase):
         rows.append(other)
         selectors = "".join(GENERATOR["configuration_selectors"](rows))
         self.assertIn("Balanced (vLLM 0.34 DLC, 32,768 tokens)", selectors)
+        self.assertIn('font-semibold">Instance type<select', selectors)
+        self.assertIn('font-semibold">Use case<select', selectors)
+        self.assertNotIn("Use case / scenario", selectors)
         self.assertNotIn("PYTORCH_CUDA_ALLOC_CONF", selectors)
         self.assertNotIn("expandable_segments", selectors)
         self.assertIn("PYTORCH_CUDA_ALLOC_CONF", "".join(GENERATOR["settings_table"](other, "Configuration details")))
@@ -85,6 +88,22 @@ class ConfigurationTests(unittest.TestCase):
                 self.assertIn(f'data-configuration-panel="{row["recipe_name"]}"', section)
         for row in rows:
             self.assertIn(f'<option value="{row["recipe_name"]}"', page)
+        comparison, deployment = page.split("## Deploy\n", 1)
+        self.assertNotIn("<div data-configuration-controls hidden>", comparison)
+        self.assertIn("<div data-configuration-controls hidden>", deployment.split("## Use the endpoint\n", 1)[0])
+        self.assertIn("Choose the configuration to deploy below", deployment)
+        self.assertIn("**Use this configuration**", deployment)
+
+    def test_chart_selection_applies_exact_choice_and_cleans_up_listener(self):
+        script = GENERATOR["CONFIGURATION_SCRIPT"]
+        self.assertIn("const choice = choices.find(item => item.value === event.detail);", script)
+        self.assertIn("if (choice) { apply(choice); }", script)
+        self.assertIn('root.addEventListener("selectconfiguration", selectConfiguration);', script)
+        self.assertIn('root.removeEventListener("selectconfiguration", selectConfiguration);', script)
+        self.assertIn(
+            "scenario.replaceChildren(...choices.filter(item => item.instance === choice.instance).map(item => item.option));",
+            script,
+        )
 
     def test_legacy_rows_display_balanced_without_changing_identity(self):
         recipe = configurations()[0]

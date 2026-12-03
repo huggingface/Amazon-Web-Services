@@ -53,8 +53,7 @@ class PerformancePlotTests(unittest.TestCase):
         other["metrics"][0]["suite"] = "long-decode"
         output = self.render([recipe(), other])
         self.assertIn('value="concurrency:64"', output)
-        self.assertIn('<div data-performance-suite="long-decode (concurrency: 64)" hidden>', output)
-        self.assertEqual(output.count("1 configuration(s) unavailable"), 2)
+        self.assertIn('data-performance-suite="long-decode (concurrency: 64)"', output)
         self.assertEqual(output.count('data-recipe="'), 2)
 
     def test_concurrency_values_are_separate_scopes(self):
@@ -63,8 +62,6 @@ class PerformancePlotTests(unittest.TestCase):
         output = self.render([recipe(), other])
         self.assertIn('data-performance-suite="concurrency:16"', output)
         self.assertIn('data-performance-suite="concurrency:64"', output)
-        self.assertIn("not an exact workload definition", output)
-        self.assertEqual(output.count("1 configuration(s) unavailable"), 2)
 
     def test_invalid_numbers_prices_and_unmeasured_rows_are_not_points(self):
         invalid = []
@@ -99,6 +96,17 @@ class PerformancePlotTests(unittest.TestCase):
         output = self.render([recipe("cheap", price=1), recipe("expensive", price=4)])
         radii = [float(radius) for radius in re.findall(r'<circle data-bubble[^>]+ r="([^\"]+)"', output)]
         self.assertAlmostEqual(radii[1] ** 2 / radii[0] ** 2, 4)
+
+    def test_use_case_charts_exclude_legacy_workloads(self):
+        baseline = recipe("legacy")
+        measured = recipe("use-case")
+        measured["metrics"][0]["suite"] = "use-case"
+        measured["metrics"][0]["concurrency"] = 4
+        output = self.render([baseline, measured])
+        self.assertIn('data-recipe="use-case"', output)
+        self.assertNotIn('data-recipe="legacy"', output)
+        self.assertIn('data-performance-suite="concurrency:4"', output)
+        self.assertNotIn('data-performance-suite="concurrency:64"', output)
 
     def test_escaping_and_legacy_default_do_not_mutate_input(self):
         row = recipe('config{<"')

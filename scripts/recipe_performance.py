@@ -73,6 +73,35 @@ const configuration = root.closest('[data-configuration-root]');
 const inspector = root.querySelector('[data-inspector]');
 const applyButton = root.querySelector('[data-use-configuration]');
 const count = root.querySelector('[data-point-count]');
+const instanceFilter = root.querySelector('select[name=compare-instance]');
+const scenarioFilter = root.querySelector('select[name=compare-scenario]');
+const reset = root.querySelector('[data-reset-comparison]');
+let pinned = null;
+const matches = point => (!instanceFilter.value || point.dataset.instance === instanceFilter.value)
+&& (!scenarioFilter.value || point.dataset.scenario === scenarioFilter.value);
+const refill = (select, values, placeholder) => {
+const previous = select.value;
+select.replaceChildren(new Option(placeholder, ''), ...values.map(value => new Option(value, value)));
+select.value = values.includes(previous) ? previous : '';
+};
+const updateFilters = () => {
+refill(instanceFilter, [...new Set(points.filter(point => !scenarioFilter.value || point.dataset.scenario === scenarioFilter.value)
+.map(point => point.dataset.instance))], 'All instances');
+refill(scenarioFilter, [...new Set(points.filter(point => !instanceFilter.value || point.dataset.instance === instanceFilter.value)
+.map(point => point.dataset.scenario))], 'All use cases');
+const previous = workload.value;
+const options = panels.map(panel => {
+const matching = Array.from(panel.querySelectorAll('g[data-recipe]')).filter(matches);
+return {panel, count: new Set(matching.map(point => point.dataset.recipe)).size};
+}).filter(item => item.count);
+workload.replaceChildren(...options.map(item => new Option(item.panel.dataset.workloadLabel + ' (' + item.count + ' configuration' + (item.count === 1 ? '' : 's') + ')', item.panel.dataset.performanceSuite)));
+workload.value = options.some(item => item.panel.dataset.performanceSuite === previous) ? previous
+: options.reduce((best, item) => !best || item.count > best.count ? item : best, null)?.panel.dataset.performanceSuite || '';
+for (const panel of panels) { panel.hidden = panel.dataset.performanceSuite !== workload.value; }
+reset.disabled = !instanceFilter.value && !scenarioFilter.value;
+pinned = null;
+preview = null;
+};
 let preview = null;
 let localSelection = null;
 const selectedRecipe = () => configuration ? configuration.dataset.recipe : localSelection;
@@ -113,16 +142,19 @@ label.setAttribute('font-size', width < 440 ? '12' : '13');
 };
 const render = () => {
 const available = visiblePoints();
-const selected = available.find(point => point.dataset.recipe === selectedRecipe());
-const active = preview && available.includes(preview) ? preview : selected || available[0];
-count.textContent = available.length + ' measured configuration' + (available.length === 1 ? '' : 's');
+const highlighted = available.filter(matches);
+const active = [preview, pinned].find(point => point && available.includes(point)) || (highlighted.length === 1 ? highlighted[0] : null);
+const total = new Set(points.filter(matches).map(point => point.dataset.recipe)).size;
+count.textContent = highlighted.length + ' of ' + available.length + ' configurations highlighted.'
++ (total > highlighted.length ? ' ' + (total - highlighted.length) + ' matching configurations have no measurement at this load.' : '');
 for (const point of points) {
 const focused = point === active;
-point.setAttribute('opacity', !active || focused ? '1' : '0.5');
-point.querySelector('[data-bubble]').setAttribute('fill-opacity', focused ? '0.85' : '0.55');
+const matching = matches(point);
+point.setAttribute('opacity', matching || focused ? '1' : '0.2');
+point.querySelector('[data-bubble]').setAttribute('fill-opacity', focused ? '0.85' : matching ? '0.55' : '0.25');
 point.querySelector('[data-ring]').setAttribute('opacity', focused ? '1' : '0');
 point.querySelector('[data-point-label]').setAttribute('opacity', focused ? '1' : '0');
-point.setAttribute('aria-pressed', point.dataset.recipe === selectedRecipe() ? 'true' : 'false');
+point.setAttribute('aria-pressed', point === pinned ? 'true' : 'false');
 }
 for (const panel of panels) {
 const crosshair = panel.querySelector('[data-crosshair]');
@@ -142,6 +174,7 @@ vertical.setAttribute('y1', y);
 }
 }
 inspector.hidden = !active;
+root.querySelector('[data-inspection-hint]').hidden = !!active;
 if (!active) { return; }
 for (const field of ['label', 'throughput', 'latency', 'price', 'provenance', 'workload']) {
 root.querySelector('[data-detail=' + field + ']').textContent = active.dataset[field];
@@ -157,35 +190,31 @@ const activate = (point) => {
 preview = null;
 localSelection = point.dataset.recipe;
 if (configuration) {
-const instance = configuration.querySelector('select[name=instance]');
-const scenario = configuration.querySelector('select[name=scenario]');
-if (instance && scenario) {
-instance.value = point.dataset.instance;
-instance.dispatchEvent(new Event('change', { bubbles: true }));
-scenario.value = point.dataset.recipe;
-scenario.dispatchEvent(new Event('change', { bubbles: true }));
-}
+configuration.dispatchEvent(new CustomEvent('selectconfiguration', {detail: point.dataset.recipe}));
 }
 render();
 };
 for (const point of points) {
 point.addEventListener('pointerenter', () => { preview = point; render(); });
 point.addEventListener('focus', () => { preview = point; render(); });
-point.addEventListener('click', () => activate(point));
+point.addEventListener('blur', () => { if (preview === point) { preview = null; render(); } });
+point.addEventListener('pointerleave', () => { preview = null; render(); });
+const pin = () => { pinned = pinned === point ? null : point; preview = null; render(); };
+point.addEventListener('click', pin);
 point.addEventListener('keydown', (event) => {
-if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); activate(point); }
+if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); pin(); }
 if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.key)) {
 event.preventDefault();
 const available = visiblePoints();
 const step = event.key === 'ArrowLeft' || event.key === 'ArrowUp' ? -1 : 1;
 available[(available.indexOf(point) + step + available.length) % available.length].focus();
 }
-if (event.key === 'Escape') { preview = null; render(); }
+if (event.key === 'Escape') { preview = null; pinned = null; point.blur(); render(); }
 });
 }
 applyButton.addEventListener('click', () => {
 const available = visiblePoints();
-const active = preview || available.find(point => point.dataset.recipe === selectedRecipe()) || available[0];
+const active = preview || pinned || available.filter(matches)[0];
 if (active) { activate(active); }
 });
 root.addEventListener('pointerleave', () => {
@@ -196,12 +225,22 @@ queueMicrotask(() => { if (!root.contains(document.activeElement)) { preview = n
 });
 const sync = () => { preview = null; render(); };
 if (configuration) { configuration.addEventListener('configurationchange', sync); }
+for (const select of [instanceFilter, scenarioFilter]) {
+select.addEventListener('change', () => { updateFilters(); layout(); render(); });
+}
+reset.addEventListener('click', () => {
+instanceFilter.value = ''; scenarioFilter.value = ''; workload.value = '';
+updateFilters(); layout(); render(); instanceFilter.focus();
+});
 workload.addEventListener('change', () => {
 for (const panel of panels) { panel.hidden = panel.dataset.performanceSuite !== workload.value; }
+pinned = null;
 preview = null;
 layout();
 render();
 });
+workload.value = '';
+updateFilters();
 layout();
 render();
 const observer = new ResizeObserver(() => { layout(); render(); });
@@ -284,7 +323,7 @@ def _svg(points: list[dict], suite: str, max_price: float, colors: dict[str, str
         radius = 10 * math.sqrt(point["price"] / max_price)
         color = colors[point["scenario"]]
         attributes = {
-            "x": point["x"], "y": point["y"], "radius": radius, "color": color,
+            "x": point["x"], "y": point["y"], "radius": radius, "color": color, "scenario": point["scenario"],
             "label": point["label"], "throughput": point["throughput"], "latency": point["latency"],
             "price": f"${point['price']:,.2f}", "provenance": point["provenance"], "workload": point["workload"],
         }
@@ -335,8 +374,11 @@ def performance_plot(recipes: list[dict]) -> list[str]:
     """Compare publication-eligible rows using paired metrics, never estimates."""
     suites: dict[str, list[dict]] = {}
     labels = {}
+    has_use_cases = any(metric.get("suite") == "use-case" for recipe in recipes for metric in recipe.get("metrics") or [])
     for recipe in recipes:
         for metric in recipe.get("metrics") or []:
+            if has_use_cases and metric.get("suite") != "use-case":
+                continue
             suite = metric.get("suite")
             if not isinstance(suite, str) or not suite:
                 continue
@@ -371,10 +413,16 @@ def performance_plot(recipes: list[dict]) -> list[str]:
     lines = [
         f'<div data-performance-plot style="{_THEME}" {{@attach {_SCRIPT}}}>',
         "",
+        '<div style="padding:16px 20px;border-bottom:1px solid var(--border);display:flex;flex-wrap:wrap;gap:12px;align-items:end">',
+        '<label style="flex:1;min-width:140px;font-size:13px">Instance type'
+        '<select name="compare-instance" style="display:block;width:100%;margin-top:5px;padding:8px;font:inherit;color:var(--fg);background:var(--surface);border:1px solid var(--border);border-radius:6px"><option value="">All instances</option></select></label>',
+        '<label style="flex:1;min-width:140px;font-size:13px">Use case'
+        '<select name="compare-scenario" style="display:block;width:100%;margin-top:5px;padding:8px;font:inherit;color:var(--fg);background:var(--surface);border:1px solid var(--border);border-radius:6px"><option value="">All use cases</option></select></label>',
+        '<button type="button" data-reset-comparison style="font:inherit;font-size:13px;color:var(--c1);background:none;border:0;padding:8px;cursor:pointer">Reset filters</button></div>',
         '<div style="padding:18px 20px 14px;display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap">',
         '<div><div style="font-size:16px;font-weight:600;letter-spacing:-0.02em">Performance</div>'
         '<div data-point-count style="font-size:12px;color:var(--muted);margin-top:4px">Measured configurations</div></div>',
-        '<label style="display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--muted)">Concurrency / workload'
+        '<label style="display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--muted)">Concurrent requests'
         '<select name="performance-suite" style="font:inherit;font-size:13px;color:var(--fg);background:var(--raised);'
         'border:1px solid var(--border);border-radius:6px;padding:7px 10px;max-width:100%">',
         *[f'<option value="{esc(suite)}">{esc(labels[suite])}</option>' for suite in ordered],
@@ -383,8 +431,7 @@ def performance_plot(recipes: list[dict]) -> list[str]:
     ]
     for index, suite in enumerate(ordered):
         points = suites[suite]
-        missing = len(recipes) - len({(point["instance"], point["recipe"]) for point in points})
-        lines += [f'<div data-performance-suite="{esc(suite)}"{" hidden" if index else ""}>', ""]
+        lines += [f'<div data-performance-suite="{esc(suite)}" data-workload-label="{esc(labels[suite])}"{" hidden" if index else ""}>', ""]
         if points:
             lines += [
                 '<div style="margin:0 12px;background:var(--plot);border-radius:4px;padding:8px 0">',
@@ -392,8 +439,6 @@ def performance_plot(recipes: list[dict]) -> list[str]:
             ]
         else:
             lines += ['<p style="padding:12px 20px;color:var(--muted)">Performance comparison is unavailable for this workload.</p>']
-        if missing:
-            lines += [f'<p style="padding:0 20px;font-size:12px;color:var(--muted)">{missing} configuration(s) unavailable for this workload.</p>']
         lines += ["", "</div>", ""]
     legend = "".join(
         f'<span style="display:inline-flex;align-items:center;gap:6px"><span style="width:8px;height:8px;border-radius:2px;'
@@ -403,14 +448,15 @@ def performance_plot(recipes: list[dict]) -> list[str]:
         '<div style="padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted)">'
         f'<div style="display:flex;gap:14px;flex-wrap:wrap">{legend}</div>'
         '<span>Bubble area = hourly price (USD)</span></div>',
+        '<p data-inspection-hint style="padding:0 20px;font-size:13px;color:var(--muted)">Hover to inspect. Click or press Enter to pin a point, then choose Use this configuration to deploy it.</p>',
         *_inspector(first),
         '<details style="border-top:1px solid var(--border);padding:12px 20px;font-size:12px;color:var(--muted)">'
         '<summary style="cursor:pointer">Measurement details</summary>'
         f'<p data-detail="workload">{esc(first["workload"])}</p>'
         f'<p data-detail="provenance">{esc(first["provenance"])}</p>'
-        '<p>Points share a benchmark suite and concurrency, or a use case at its operating point, not an exact workload definition. Prompt and output lengths can vary. '
+        '<p>Each use case can have different prompt lengths and measured load levels. A missing point means there is no measurement at this load, not that the deployment is unavailable. '
         'Prices are for us-east-1. Latency is median time to first token, not full answer time. '
-        '<a href="./methodology#compare-configurations" style="color:var(--c1)">Methodology</a></p></details>',
+        '<a href="./methodology#how-to-read-the-metrics" style="color:var(--c1)">How to read the metrics</a></p></details>',
         "", "</div>", "",
     ]
     return lines

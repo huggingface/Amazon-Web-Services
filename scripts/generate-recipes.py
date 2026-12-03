@@ -198,14 +198,20 @@ const changeScenario = () => {
 const choice = choices.find(item => item.value === scenario.value && item.instance === instance.value);
 if (choice) { apply(choice); }
 };
+const selectConfiguration = (event) => {
+const choice = choices.find(item => item.value === event.detail);
+if (choice) { apply(choice); }
+};
 instance.addEventListener("change", changeInstance);
 scenario.addEventListener("change", changeScenario);
+root.addEventListener("selectconfiguration", selectConfiguration);
 window.addEventListener("popstate", restore);
 restore();
 controls.hidden = false;
 return () => {
 instance.removeEventListener("change", changeInstance);
 scenario.removeEventListener("change", changeScenario);
+root.removeEventListener("selectconfiguration", selectConfiguration);
 window.removeEventListener("popstate", restore);
 };
 }
@@ -666,9 +672,9 @@ def configuration_selectors(recipes: list[dict]) -> list[str]:
     return [
         '<div data-configuration-controls hidden>'
         '<div class="not-prose my-4 grid grid-cols-1 gap-3 sm:grid-cols-2">'
-        '<label class="text-sm font-semibold">Instance'
+        '<label class="text-sm font-semibold">Instance type'
         f'<select name="instance" class="{select_class}">{instance_options}</select></label>'
-        '<label class="text-sm font-semibold">Use case / scenario'
+        '<label class="text-sm font-semibold">Use case'
         f'<select name="scenario" class="{select_class}">{"".join(scenario_options)}</select></label>'
         "</div></div>",
         "",
@@ -991,7 +997,6 @@ def model_page(model_id: str, recipes: list[dict], info: dict, model: dict, guid
         "",
         "## Choose a configuration",
         "",
-        *configuration_selectors(recipes),
         *performance_plot(recipes),
         *configuration_panels(recipes, lambda recipe: [
             deploy_panel(recipe), "", *slim_results(recipe),
@@ -999,6 +1004,9 @@ def model_page(model_id: str, recipes: list[dict], info: dict, model: dict, guid
         "",
         "## Deploy",
         "",
+        "Choose the configuration to deploy below, or select **Use this configuration** in the chart.",
+        "",
+        *configuration_selectors(recipes),
     ]
     if info["gated"]:
         lines += [
