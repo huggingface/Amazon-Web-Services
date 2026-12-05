@@ -17,15 +17,69 @@ Pick an instance, then deploy in one click from the AWS console or run the AWS C
 
 <div class="not-prose my-4" {@attach (root) => { const copy = root.querySelector("button[data-copy]"); copy.addEventListener("click", () => { navigator.clipboard.writeText(copy.dataset.copy).then(() => { copy.textContent = "Copied"; setTimeout(() => { copy.textContent = "Copy template URL"; }, 2000); }); }); }}>
 
-<div class="flex flex-wrap items-center gap-2"><a class="btn h-9 no-underline!" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fqwen-qwen3-5-9b%2Fg6e-2xlarge-vllm-tp1-218385bf48.json&amp;stackName=qwen3-5-9b-g6e-xlarge&amp;param_EndpointName=qwen3-5-9b-g6e-xlarge">Deploy on SageMaker ↗</a><button type="button" data-copy="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/qwen-qwen3-5-9b/g6e-2xlarge-vllm-tp1-218385bf48.json" class="btn h-9">Copy template URL</button></div>
+<div class="flex flex-wrap items-center gap-2"><a class="btn h-9 no-underline!" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fqwen-qwen3-5-9b%2Fg6e-xlarge-vllm-tp1-d4a55847f6.json&amp;stackName=qwen3-5-9b-g6e-xlarge&amp;param_EndpointName=qwen3-5-9b-g6e-xlarge">Deploy on SageMaker ↗</a><button type="button" data-copy="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/qwen-qwen3-5-9b/g6e-xlarge-vllm-tp1-d4a55847f6.json" class="btn h-9">Copy template URL</button></div>
 
 </div>
 
 ```bash
 aws cloudformation create-stack --region us-east-1 --stack-name qwen3-5-9b-g6e-xlarge \
-    --template-url https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/qwen-qwen3-5-9b/g6e-2xlarge-vllm-tp1-218385bf48.json \
+    --template-url https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/qwen-qwen3-5-9b/g6e-xlarge-vllm-tp1-d4a55847f6.json \
     --capabilities CAPABILITY_IAM \
     --parameters ParameterKey=EndpointName,ParameterValue=qwen3-5-9b-g6e-xlarge
+```
+
+</hfoption>
+<hfoption id="NVIDIA RTX PRO 6000 (ml.g7e.2xlarge)">
+
+**$4.20 per hour**, 32,768-token context, vLLM 0.34.0
+
+<div class="not-prose my-4" {@attach (root) => { const copy = root.querySelector("button[data-copy]"); copy.addEventListener("click", () => { navigator.clipboard.writeText(copy.dataset.copy).then(() => { copy.textContent = "Copied"; setTimeout(() => { copy.textContent = "Copy template URL"; }, 2000); }); }); }}>
+
+<div class="flex flex-wrap items-center gap-2"><a class="btn h-9 no-underline!" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fqwen-qwen3-5-9b%2Fg7e-2xlarge-vllm-tp1-9dd38955ba.json&amp;stackName=qwen3-5-9b-g7e-2xlarge&amp;param_EndpointName=qwen3-5-9b-g7e-2xlarge">Deploy on SageMaker ↗</a><button type="button" data-copy="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/qwen-qwen3-5-9b/g7e-2xlarge-vllm-tp1-9dd38955ba.json" class="btn h-9">Copy template URL</button></div>
+
+</div>
+
+```bash
+aws cloudformation create-stack --region us-east-1 --stack-name qwen3-5-9b-g7e-2xlarge \
+    --template-url https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/qwen-qwen3-5-9b/g7e-2xlarge-vllm-tp1-9dd38955ba.json \
+    --capabilities CAPABILITY_IAM \
+    --parameters ParameterKey=EndpointName,ParameterValue=qwen3-5-9b-g7e-2xlarge
+```
+
+</hfoption>
+<hfoption id="4x NVIDIA L4 (ml.g6.12xlarge)">
+
+**$5.75 per hour**, 32,768-token context, vLLM 0.34.0
+
+<div class="not-prose my-4" {@attach (root) => { const copy = root.querySelector("button[data-copy]"); copy.addEventListener("click", () => { navigator.clipboard.writeText(copy.dataset.copy).then(() => { copy.textContent = "Copied"; setTimeout(() => { copy.textContent = "Copy template URL"; }, 2000); }); }); }}>
+
+<div class="flex flex-wrap items-center gap-2"><a class="btn h-9 no-underline!" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fqwen-qwen3-5-9b%2Fg6-12xlarge-vllm-tp4-4e08713b65.json&amp;stackName=qwen3-5-9b-g6-12xlarge&amp;param_EndpointName=qwen3-5-9b-g6-12xlarge">Deploy on SageMaker ↗</a><button type="button" data-copy="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/qwen-qwen3-5-9b/g6-12xlarge-vllm-tp4-4e08713b65.json" class="btn h-9">Copy template URL</button></div>
+
+</div>
+
+```bash
+aws cloudformation create-stack --region us-east-1 --stack-name qwen3-5-9b-g6-12xlarge \
+    --template-url https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/qwen-qwen3-5-9b/g6-12xlarge-vllm-tp4-4e08713b65.json \
+    --capabilities CAPABILITY_IAM \
+    --parameters ParameterKey=EndpointName,ParameterValue=qwen3-5-9b-g6-12xlarge
+```
+
+</hfoption>
+<hfoption id="4x NVIDIA A10G (ml.g5.12xlarge)">
+
+**$7.09 per hour**, 32,768-token context, vLLM 0.34.0
+
+<div class="not-prose my-4" {@attach (root) => { const copy = root.querySelector("button[data-copy]"); copy.addEventListener("click", () => { navigator.clipboard.writeText(copy.dataset.copy).then(() => { copy.textContent = "Copied"; setTimeout(() => { copy.textContent = "Copy template URL"; }, 2000); }); }); }}>
+
+<div class="flex flex-wrap items-center gap-2"><a class="btn h-9 no-underline!" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fqwen-qwen3-5-9b%2Fg5-12xlarge-vllm-tp4-69d6fa12ba.json&amp;stackName=qwen3-5-9b-g5-12xlarge&amp;param_EndpointName=qwen3-5-9b-g5-12xlarge">Deploy on SageMaker ↗</a><button type="button" data-copy="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/qwen-qwen3-5-9b/g5-12xlarge-vllm-tp4-69d6fa12ba.json" class="btn h-9">Copy template URL</button></div>
+
+</div>
+
+```bash
+aws cloudformation create-stack --region us-east-1 --stack-name qwen3-5-9b-g5-12xlarge \
+    --template-url https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/qwen-qwen3-5-9b/g5-12xlarge-vllm-tp4-69d6fa12ba.json \
+    --capabilities CAPABILITY_IAM \
+    --parameters ParameterKey=EndpointName,ParameterValue=qwen3-5-9b-g5-12xlarge
 ```
 
 </hfoption>
@@ -44,6 +98,21 @@ aws cloudformation create-stack --region us-east-1 --stack-name qwen3-5-9b-g6e-x
 | 64 users | 64 | 19 | 0.32 s | 1,122 | $0.65 |
 | Shared prompt prefix | 32 | 23 | 0.49 s | 626 | $1.16 |
 | Real conversations | 256 | 10 | 0.37 s | 2,164 | $0.33 |
+
+</hfoption>
+<hfoption id="NVIDIA RTX PRO 6000 (ml.g7e.2xlarge)">
+
+No benchmark results for this instance yet.
+
+</hfoption>
+<hfoption id="4x NVIDIA L4 (ml.g6.12xlarge)">
+
+No benchmark results for this instance yet.
+
+</hfoption>
+<hfoption id="4x NVIDIA A10G (ml.g5.12xlarge)">
+
+No benchmark results for this instance yet.
 
 </hfoption>
 </hfoptions>
@@ -68,6 +137,69 @@ Container `huggingface-vllm`, pinned to `sha256:ab85af8f64c47ddb9ba40ddb94727f4e
 | `SM_VLLM_SERVED_MODEL_NAME` | `Qwen/Qwen3.5-9B` |
 | `SM_VLLM_TENSOR_PARALLEL_SIZE` | `1` |
 | `SM_VLLM_TOOL_CALL_PARSER` | `qwen3_coder` |
+
+</hfoption>
+<hfoption id="NVIDIA RTX PRO 6000 (ml.g7e.2xlarge)">
+
+Container `huggingface-vllm`, pinned to `sha256:ab85af8f64c47ddb9ba40ddb94727f4e9563743fd763d2934c110191568cfe39`.
+
+| Environment variable | Value |
+|---|---|
+| `SM_VLLM_ENABLE_AUTO_TOOL_CHOICE` | `true` |
+| `SM_VLLM_ENABLE_PROMPT_TOKENS_DETAILS` | `true` |
+| `SM_VLLM_GPU_MEMORY_UTILIZATION` | `0.95` |
+| `SM_VLLM_MAX_MODEL_LEN` | `32768` |
+| `SM_VLLM_MAX_NUM_SEQS` | `32` |
+| `SM_VLLM_MM_ENCODER_TP_MODE` | `data` |
+| `SM_VLLM_MODEL` | `Qwen/Qwen3.5-9B` |
+| `SM_VLLM_REASONING_PARSER` | `qwen3` |
+| `SM_VLLM_REVISION` | `c202236235762e1c871ad0ccb60c8ee5ba337b9a` |
+| `SM_VLLM_SERVED_MODEL_NAME` | `Qwen/Qwen3.5-9B` |
+| `SM_VLLM_TENSOR_PARALLEL_SIZE` | `1` |
+| `SM_VLLM_TOOL_CALL_PARSER` | `qwen3_coder` |
+| `VLLM_ENGINE_READY_TIMEOUT_S` | `3600` |
+
+</hfoption>
+<hfoption id="4x NVIDIA L4 (ml.g6.12xlarge)">
+
+Container `huggingface-vllm`, pinned to `sha256:ab85af8f64c47ddb9ba40ddb94727f4e9563743fd763d2934c110191568cfe39`.
+
+| Environment variable | Value |
+|---|---|
+| `SM_VLLM_ENABLE_AUTO_TOOL_CHOICE` | `true` |
+| `SM_VLLM_ENABLE_PROMPT_TOKENS_DETAILS` | `true` |
+| `SM_VLLM_GPU_MEMORY_UTILIZATION` | `0.95` |
+| `SM_VLLM_MAX_MODEL_LEN` | `32768` |
+| `SM_VLLM_MAX_NUM_SEQS` | `32` |
+| `SM_VLLM_MM_ENCODER_TP_MODE` | `data` |
+| `SM_VLLM_MODEL` | `Qwen/Qwen3.5-9B` |
+| `SM_VLLM_REASONING_PARSER` | `qwen3` |
+| `SM_VLLM_REVISION` | `c202236235762e1c871ad0ccb60c8ee5ba337b9a` |
+| `SM_VLLM_SERVED_MODEL_NAME` | `Qwen/Qwen3.5-9B` |
+| `SM_VLLM_TENSOR_PARALLEL_SIZE` | `4` |
+| `SM_VLLM_TOOL_CALL_PARSER` | `qwen3_coder` |
+| `VLLM_ENGINE_READY_TIMEOUT_S` | `3600` |
+
+</hfoption>
+<hfoption id="4x NVIDIA A10G (ml.g5.12xlarge)">
+
+Container `huggingface-vllm`, pinned to `sha256:ab85af8f64c47ddb9ba40ddb94727f4e9563743fd763d2934c110191568cfe39`.
+
+| Environment variable | Value |
+|---|---|
+| `SM_VLLM_ENABLE_AUTO_TOOL_CHOICE` | `true` |
+| `SM_VLLM_ENABLE_PROMPT_TOKENS_DETAILS` | `true` |
+| `SM_VLLM_GPU_MEMORY_UTILIZATION` | `0.95` |
+| `SM_VLLM_MAX_MODEL_LEN` | `32768` |
+| `SM_VLLM_MAX_NUM_SEQS` | `32` |
+| `SM_VLLM_MM_ENCODER_TP_MODE` | `data` |
+| `SM_VLLM_MODEL` | `Qwen/Qwen3.5-9B` |
+| `SM_VLLM_REASONING_PARSER` | `qwen3` |
+| `SM_VLLM_REVISION` | `c202236235762e1c871ad0ccb60c8ee5ba337b9a` |
+| `SM_VLLM_SERVED_MODEL_NAME` | `Qwen/Qwen3.5-9B` |
+| `SM_VLLM_TENSOR_PARALLEL_SIZE` | `4` |
+| `SM_VLLM_TOOL_CALL_PARSER` | `qwen3_coder` |
+| `VLLM_ENGINE_READY_TIMEOUT_S` | `3600` |
 
 </hfoption>
 </hfoptions>
