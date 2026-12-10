@@ -19,14 +19,14 @@ jobs:
       id-token: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
-      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d  # v10.4.0
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
 
       - name: Download CloudFormation templates from the recipes dataset
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN_SAGEMAKER_RECIPES }}
         run: uvx --from huggingface_hub hf download hf-rev/sagemaker-recipes --repo-type dataset --include "templates/**" --local-dir "$RUNNER_TEMP/recipes"
 
-      - uses: aws-actions/configure-aws-credentials@45666896f5d8e0f10ae255413f3a4cdd03bdc8f5  # v6.3.1
+      - uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e  # v6.3.2
         with:
           role-to-assume: ${{ vars.RECIPES_AWS_ROLE_ARN }}
           aws-region: us-east-1
