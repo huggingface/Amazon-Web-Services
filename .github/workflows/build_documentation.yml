@@ -8,7 +8,7 @@ on:
 
 jobs:
   build:
-    uses: huggingface/doc-builder/.github/workflows/build_main_documentation.yml@911ed7872ad44fe0e1e6f03c232fbf4ab42c5957  # main
+    uses: huggingface/doc-builder/.github/workflows/build_main_documentation.yml@5fa42e9fd204dd1407faa555dfcb44681f44d836  # main
     with:
       commit_sha: ${{ github.sha }}
       package: Amazon-Web-Services
@@ -26,7 +26,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions: {}
     steps:
-      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d  # v10.4.0
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
       - name: Remove previously published recipe pages
         env:
           HF_TOKEN: ${{ secrets.HF_DOC_BUILD_PUSH }}
