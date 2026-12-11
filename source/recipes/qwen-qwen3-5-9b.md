@@ -135,7 +135,7 @@ Choose a use case, then an instance that fits your budget.
 
 <div data-configuration-panel="g7e-2xlarge-vllm-tp1-9dd38955ba--general">
 
-<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<div class="my-6 rounded-lg border border-blue-300 bg-blue-50 p-5 dark:border-blue-700 dark:bg-gray-900">
 
 <hfoptions id="deploy">
 <hfoption id="Hugging Face CLI">
@@ -154,7 +154,7 @@ hf aws deploy Qwen/Qwen3.5-9B \
 </hfoption>
 <hfoption id="AWS console">
 
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fqwen-qwen3-5-9b%2Fg7e-2xlarge-vllm-tp1-9dd38955ba.json&amp;stackName=qwen3-5-9b-g7e-2xlarge-general-083e16f54f&amp;param_EndpointName=qwen3-5-9b-g7e-2xlarge-general-083e16f54f">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/qwen-qwen3-5-9b/g7e-2xlarge-vllm-tp1-9dd38955ba.json">copy the template URL</a>.</span></div>
+<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fqwen-qwen3-5-9b%2Fg7e-2xlarge-vllm-tp1-9dd38955ba.json&amp;stackName=qwen3-5-9b-g7e-2xlarge-general-083e16f54f&amp;param_EndpointName=qwen3-5-9b-g7e-2xlarge-general-083e16f54f">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/qwen-qwen3-5-9b/g7e-2xlarge-vllm-tp1-9dd38955ba.json">copy the template URL</a>.</span></div>
 
 </hfoption>
 </hfoptions>
@@ -192,7 +192,7 @@ Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e956374
 
 <div data-configuration-panel="g5-12xlarge-vllm-tp4-69d6fa12ba--general" hidden>
 
-<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<div class="my-6 rounded-lg border border-blue-300 bg-blue-50 p-5 dark:border-blue-700 dark:bg-gray-900">
 
 <hfoptions id="deploy">
 <hfoption id="Hugging Face CLI">
@@ -211,7 +211,7 @@ hf aws deploy Qwen/Qwen3.5-9B \
 </hfoption>
 <hfoption id="AWS console">
 
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fqwen-qwen3-5-9b%2Fg5-12xlarge-vllm-tp4-69d6fa12ba.json&amp;stackName=qwen3-5-9b-g5-12xlarge-general-01142270b1&amp;param_EndpointName=qwen3-5-9b-g5-12xlarge-general-01142270b1">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/qwen-qwen3-5-9b/g5-12xlarge-vllm-tp4-69d6fa12ba.json">copy the template URL</a>.</span></div>
+<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fqwen-qwen3-5-9b%2Fg5-12xlarge-vllm-tp4-69d6fa12ba.json&amp;stackName=qwen3-5-9b-g5-12xlarge-general-01142270b1&amp;param_EndpointName=qwen3-5-9b-g5-12xlarge-general-01142270b1">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/qwen-qwen3-5-9b/g5-12xlarge-vllm-tp4-69d6fa12ba.json">copy the template URL</a>.</span></div>
 
 </hfoption>
 </hfoptions>
@@ -249,7 +249,7 @@ Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e956374
 
 <div data-configuration-panel="g7e-2xlarge-vllm-tp1-9dd38955ba--long_context" hidden>
 
-<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<div class="my-6 rounded-lg border border-blue-300 bg-blue-50 p-5 dark:border-blue-700 dark:bg-gray-900">
 
 <hfoptions id="deploy">
 <hfoption id="Hugging Face CLI">
@@ -268,7 +268,7 @@ hf aws deploy Qwen/Qwen3.5-9B \
 </hfoption>
 <hfoption id="AWS console">
 
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fqwen-qwen3-5-9b%2Fg7e-2xlarge-vllm-tp1-9dd38955ba.json&amp;stackName=qwen3-5-9b-g7e-2xlarge-long-context-565d1dbd5f&amp;param_EndpointName=qwen3-5-9b-g7e-2xlarge-long-context-565d1dbd5f">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/qwen-qwen3-5-9b/g7e-2xlarge-vllm-tp1-9dd38955ba.json">copy the template URL</a>.</span></div>
+<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fqwen-qwen3-5-9b%2Fg7e-2xlarge-vllm-tp1-9dd38955ba.json&amp;stackName=qwen3-5-9b-g7e-2xlarge-long-context-565d1dbd5f&amp;param_EndpointName=qwen3-5-9b-g7e-2xlarge-long-context-565d1dbd5f">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/qwen-qwen3-5-9b/g7e-2xlarge-vllm-tp1-9dd38955ba.json">copy the template URL</a>.</span></div>
 
 </hfoption>
 </hfoptions>
@@ -306,7 +306,7 @@ Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e956374
 
 <div data-configuration-panel="g7e-2xlarge-vllm-tp1-9dd38955ba--low_latency" hidden>
 
-<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<div class="my-6 rounded-lg border border-blue-300 bg-blue-50 p-5 dark:border-blue-700 dark:bg-gray-900">
 
 <hfoptions id="deploy">
 <hfoption id="Hugging Face CLI">
@@ -325,7 +325,7 @@ hf aws deploy Qwen/Qwen3.5-9B \
 </hfoption>
 <hfoption id="AWS console">
 
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fqwen-qwen3-5-9b%2Fg7e-2xlarge-vllm-tp1-9dd38955ba.json&amp;stackName=qwen3-5-9b-g7e-2xlarge-low-latency-ef0222e4bc&amp;param_EndpointName=qwen3-5-9b-g7e-2xlarge-low-latency-ef0222e4bc">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/qwen-qwen3-5-9b/g7e-2xlarge-vllm-tp1-9dd38955ba.json">copy the template URL</a>.</span></div>
+<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fqwen-qwen3-5-9b%2Fg7e-2xlarge-vllm-tp1-9dd38955ba.json&amp;stackName=qwen3-5-9b-g7e-2xlarge-low-latency-ef0222e4bc&amp;param_EndpointName=qwen3-5-9b-g7e-2xlarge-low-latency-ef0222e4bc">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/qwen-qwen3-5-9b/g7e-2xlarge-vllm-tp1-9dd38955ba.json">copy the template URL</a>.</span></div>
 
 </hfoption>
 </hfoptions>
@@ -363,7 +363,7 @@ Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e956374
 
 <div data-configuration-panel="g7e-2xlarge-vllm-tp1-9dd38955ba--max_throughput" hidden>
 
-<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<div class="my-6 rounded-lg border border-blue-300 bg-blue-50 p-5 dark:border-blue-700 dark:bg-gray-900">
 
 <hfoptions id="deploy">
 <hfoption id="Hugging Face CLI">
@@ -382,7 +382,7 @@ hf aws deploy Qwen/Qwen3.5-9B \
 </hfoption>
 <hfoption id="AWS console">
 
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fqwen-qwen3-5-9b%2Fg7e-2xlarge-vllm-tp1-9dd38955ba.json&amp;stackName=qwen3-5-9b-g7e-2xlarge-max-throughput-ac893d2d94&amp;param_EndpointName=qwen3-5-9b-g7e-2xlarge-max-throughput-ac893d2d94">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/qwen-qwen3-5-9b/g7e-2xlarge-vllm-tp1-9dd38955ba.json">copy the template URL</a>.</span></div>
+<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fqwen-qwen3-5-9b%2Fg7e-2xlarge-vllm-tp1-9dd38955ba.json&amp;stackName=qwen3-5-9b-g7e-2xlarge-max-throughput-ac893d2d94&amp;param_EndpointName=qwen3-5-9b-g7e-2xlarge-max-throughput-ac893d2d94">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/qwen-qwen3-5-9b/g7e-2xlarge-vllm-tp1-9dd38955ba.json">copy the template URL</a>.</span></div>
 
 </hfoption>
 </hfoptions>
@@ -420,7 +420,7 @@ Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e956374
 
 <div data-configuration-panel="g5-12xlarge-vllm-tp4-69d6fa12ba--long_context" hidden>
 
-<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<div class="my-6 rounded-lg border border-blue-300 bg-blue-50 p-5 dark:border-blue-700 dark:bg-gray-900">
 
 <hfoptions id="deploy">
 <hfoption id="Hugging Face CLI">
@@ -439,7 +439,7 @@ hf aws deploy Qwen/Qwen3.5-9B \
 </hfoption>
 <hfoption id="AWS console">
 
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fqwen-qwen3-5-9b%2Fg5-12xlarge-vllm-tp4-69d6fa12ba.json&amp;stackName=qwen3-5-9b-g5-12xlarge-long-context-6b23337df8&amp;param_EndpointName=qwen3-5-9b-g5-12xlarge-long-context-6b23337df8">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/qwen-qwen3-5-9b/g5-12xlarge-vllm-tp4-69d6fa12ba.json">copy the template URL</a>.</span></div>
+<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fqwen-qwen3-5-9b%2Fg5-12xlarge-vllm-tp4-69d6fa12ba.json&amp;stackName=qwen3-5-9b-g5-12xlarge-long-context-6b23337df8&amp;param_EndpointName=qwen3-5-9b-g5-12xlarge-long-context-6b23337df8">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/qwen-qwen3-5-9b/g5-12xlarge-vllm-tp4-69d6fa12ba.json">copy the template URL</a>.</span></div>
 
 </hfoption>
 </hfoptions>
@@ -477,7 +477,7 @@ Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e956374
 
 <div data-configuration-panel="g5-12xlarge-vllm-tp4-69d6fa12ba--low_latency" hidden>
 
-<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<div class="my-6 rounded-lg border border-blue-300 bg-blue-50 p-5 dark:border-blue-700 dark:bg-gray-900">
 
 <hfoptions id="deploy">
 <hfoption id="Hugging Face CLI">
@@ -496,7 +496,7 @@ hf aws deploy Qwen/Qwen3.5-9B \
 </hfoption>
 <hfoption id="AWS console">
 
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fqwen-qwen3-5-9b%2Fg5-12xlarge-vllm-tp4-69d6fa12ba.json&amp;stackName=qwen3-5-9b-g5-12xlarge-low-latency-ce594cd8da&amp;param_EndpointName=qwen3-5-9b-g5-12xlarge-low-latency-ce594cd8da">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/qwen-qwen3-5-9b/g5-12xlarge-vllm-tp4-69d6fa12ba.json">copy the template URL</a>.</span></div>
+<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fqwen-qwen3-5-9b%2Fg5-12xlarge-vllm-tp4-69d6fa12ba.json&amp;stackName=qwen3-5-9b-g5-12xlarge-low-latency-ce594cd8da&amp;param_EndpointName=qwen3-5-9b-g5-12xlarge-low-latency-ce594cd8da">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/qwen-qwen3-5-9b/g5-12xlarge-vllm-tp4-69d6fa12ba.json">copy the template URL</a>.</span></div>
 
 </hfoption>
 </hfoptions>
@@ -534,7 +534,7 @@ Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e956374
 
 <div data-configuration-panel="g5-12xlarge-vllm-tp4-69d6fa12ba--max_throughput" hidden>
 
-<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<div class="my-6 rounded-lg border border-blue-300 bg-blue-50 p-5 dark:border-blue-700 dark:bg-gray-900">
 
 <hfoptions id="deploy">
 <hfoption id="Hugging Face CLI">
@@ -553,7 +553,7 @@ hf aws deploy Qwen/Qwen3.5-9B \
 </hfoption>
 <hfoption id="AWS console">
 
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fqwen-qwen3-5-9b%2Fg5-12xlarge-vllm-tp4-69d6fa12ba.json&amp;stackName=qwen3-5-9b-g5-12xlarge-max-throughput-01d4b59103&amp;param_EndpointName=qwen3-5-9b-g5-12xlarge-max-throughput-01d4b59103">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/qwen-qwen3-5-9b/g5-12xlarge-vllm-tp4-69d6fa12ba.json">copy the template URL</a>.</span></div>
+<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fqwen-qwen3-5-9b%2Fg5-12xlarge-vllm-tp4-69d6fa12ba.json&amp;stackName=qwen3-5-9b-g5-12xlarge-max-throughput-01d4b59103&amp;param_EndpointName=qwen3-5-9b-g5-12xlarge-max-throughput-01d4b59103">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/qwen-qwen3-5-9b/g5-12xlarge-vllm-tp4-69d6fa12ba.json">copy the template URL</a>.</span></div>
 
 </hfoption>
 </hfoptions>
@@ -591,7 +591,7 @@ Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e956374
 
 <div data-configuration-panel="g6e-xlarge-vllm-tp1-d4a55847f6" hidden>
 
-<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<div class="my-6 rounded-lg border border-blue-300 bg-blue-50 p-5 dark:border-blue-700 dark:bg-gray-900">
 
 <hfoptions id="deploy">
 <hfoption id="Hugging Face CLI">
@@ -610,7 +610,7 @@ hf aws deploy Qwen/Qwen3.5-9B \
 </hfoption>
 <hfoption id="AWS console">
 
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fqwen-qwen3-5-9b%2Fg6e-xlarge-vllm-tp1-d4a55847f6.json&amp;stackName=qwen3-5-9b-g6e-xlarge-default-8abf2c31f9&amp;param_EndpointName=qwen3-5-9b-g6e-xlarge-default-8abf2c31f9">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/qwen-qwen3-5-9b/g6e-xlarge-vllm-tp1-d4a55847f6.json">copy the template URL</a>.</span></div>
+<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fqwen-qwen3-5-9b%2Fg6e-xlarge-vllm-tp1-d4a55847f6.json&amp;stackName=qwen3-5-9b-g6e-xlarge-default-8abf2c31f9&amp;param_EndpointName=qwen3-5-9b-g6e-xlarge-default-8abf2c31f9">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/qwen-qwen3-5-9b/g6e-xlarge-vllm-tp1-d4a55847f6.json">copy the template URL</a>.</span></div>
 
 </hfoption>
 </hfoptions>

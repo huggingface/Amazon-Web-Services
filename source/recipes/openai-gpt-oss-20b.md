@@ -228,7 +228,7 @@ Choose a use case, then an instance that fits your budget.
 
 <div data-configuration-panel="g6-xlarge-vllm-tp1-d0ec9adaa4--general">
 
-<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<div class="my-6 rounded-lg border border-blue-300 bg-blue-50 p-5 dark:border-blue-700 dark:bg-gray-900">
 
 <hfoptions id="deploy">
 <hfoption id="Hugging Face CLI">
@@ -247,7 +247,7 @@ hf aws deploy openai/gpt-oss-20b \
 </hfoption>
 <hfoption id="AWS console">
 
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fopenai-gpt-oss-20b%2Fg6-xlarge-vllm-tp1-d0ec9adaa4.json&amp;stackName=gpt-oss-20b-g6-xlarge-general-3772e7e9e8&amp;param_EndpointName=gpt-oss-20b-g6-xlarge-general-3772e7e9e8">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/openai-gpt-oss-20b/g6-xlarge-vllm-tp1-d0ec9adaa4.json">copy the template URL</a>.</span></div>
+<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fopenai-gpt-oss-20b%2Fg6-xlarge-vllm-tp1-d0ec9adaa4.json&amp;stackName=gpt-oss-20b-g6-xlarge-general-3772e7e9e8&amp;param_EndpointName=gpt-oss-20b-g6-xlarge-general-3772e7e9e8">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/openai-gpt-oss-20b/g6-xlarge-vllm-tp1-d0ec9adaa4.json">copy the template URL</a>.</span></div>
 
 </hfoption>
 </hfoptions>
@@ -284,7 +284,7 @@ Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e956374
 
 <div data-configuration-panel="g5-xlarge-vllm-tp1-7dac06439b--general" hidden>
 
-<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<div class="my-6 rounded-lg border border-blue-300 bg-blue-50 p-5 dark:border-blue-700 dark:bg-gray-900">
 
 <hfoptions id="deploy">
 <hfoption id="Hugging Face CLI">
@@ -303,7 +303,7 @@ hf aws deploy openai/gpt-oss-20b \
 </hfoption>
 <hfoption id="AWS console">
 
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fopenai-gpt-oss-20b%2Fg5-xlarge-vllm-tp1-7dac06439b.json&amp;stackName=gpt-oss-20b-g5-xlarge-general-af668dc3ea&amp;param_EndpointName=gpt-oss-20b-g5-xlarge-general-af668dc3ea">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/openai-gpt-oss-20b/g5-xlarge-vllm-tp1-7dac06439b.json">copy the template URL</a>.</span></div>
+<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fopenai-gpt-oss-20b%2Fg5-xlarge-vllm-tp1-7dac06439b.json&amp;stackName=gpt-oss-20b-g5-xlarge-general-af668dc3ea&amp;param_EndpointName=gpt-oss-20b-g5-xlarge-general-af668dc3ea">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/openai-gpt-oss-20b/g5-xlarge-vllm-tp1-7dac06439b.json">copy the template URL</a>.</span></div>
 
 </hfoption>
 </hfoptions>
@@ -340,7 +340,7 @@ Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e956374
 
 <div data-configuration-panel="g6e-2xlarge-vllm-tp1-cc6f52f72a--general" hidden>
 
-<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<div class="my-6 rounded-lg border border-blue-300 bg-blue-50 p-5 dark:border-blue-700 dark:bg-gray-900">
 
 <hfoptions id="deploy">
 <hfoption id="Hugging Face CLI">
@@ -359,7 +359,7 @@ hf aws deploy openai/gpt-oss-20b \
 </hfoption>
 <hfoption id="AWS console">
 
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fopenai-gpt-oss-20b%2Fg6e-2xlarge-vllm-tp1-cc6f52f72a.json&amp;stackName=gpt-oss-20b-g6e-2xlarge-general-121e1e86aa&amp;param_EndpointName=gpt-oss-20b-g6e-2xlarge-general-121e1e86aa">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/openai-gpt-oss-20b/g6e-2xlarge-vllm-tp1-cc6f52f72a.json">copy the template URL</a>.</span></div>
+<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fopenai-gpt-oss-20b%2Fg6e-2xlarge-vllm-tp1-cc6f52f72a.json&amp;stackName=gpt-oss-20b-g6e-2xlarge-general-121e1e86aa&amp;param_EndpointName=gpt-oss-20b-g6e-2xlarge-general-121e1e86aa">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/openai-gpt-oss-20b/g6e-2xlarge-vllm-tp1-cc6f52f72a.json">copy the template URL</a>.</span></div>
 
 </hfoption>
 </hfoptions>
@@ -395,7 +395,7 @@ Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e956374
 
 <div data-configuration-panel="g7e-2xlarge-vllm-tp1-e9b3899668--general" hidden>
 
-<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<div class="my-6 rounded-lg border border-blue-300 bg-blue-50 p-5 dark:border-blue-700 dark:bg-gray-900">
 
 <hfoptions id="deploy">
 <hfoption id="Hugging Face CLI">
@@ -414,7 +414,7 @@ hf aws deploy openai/gpt-oss-20b \
 </hfoption>
 <hfoption id="AWS console">
 
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fopenai-gpt-oss-20b%2Fg7e-2xlarge-vllm-tp1-e9b3899668.json&amp;stackName=gpt-oss-20b-g7e-2xlarge-general-5017a458bc&amp;param_EndpointName=gpt-oss-20b-g7e-2xlarge-general-5017a458bc">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/openai-gpt-oss-20b/g7e-2xlarge-vllm-tp1-e9b3899668.json">copy the template URL</a>.</span></div>
+<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fopenai-gpt-oss-20b%2Fg7e-2xlarge-vllm-tp1-e9b3899668.json&amp;stackName=gpt-oss-20b-g7e-2xlarge-general-5017a458bc&amp;param_EndpointName=gpt-oss-20b-g7e-2xlarge-general-5017a458bc">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/openai-gpt-oss-20b/g7e-2xlarge-vllm-tp1-e9b3899668.json">copy the template URL</a>.</span></div>
 
 </hfoption>
 </hfoptions>
@@ -451,7 +451,7 @@ Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e956374
 
 <div data-configuration-panel="g6-xlarge-vllm-tp1-d0ec9adaa4--long_context" hidden>
 
-<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<div class="my-6 rounded-lg border border-blue-300 bg-blue-50 p-5 dark:border-blue-700 dark:bg-gray-900">
 
 <hfoptions id="deploy">
 <hfoption id="Hugging Face CLI">
@@ -470,7 +470,7 @@ hf aws deploy openai/gpt-oss-20b \
 </hfoption>
 <hfoption id="AWS console">
 
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fopenai-gpt-oss-20b%2Fg6-xlarge-vllm-tp1-d0ec9adaa4.json&amp;stackName=gpt-oss-20b-g6-xlarge-long-context-7d6fb56559&amp;param_EndpointName=gpt-oss-20b-g6-xlarge-long-context-7d6fb56559">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/openai-gpt-oss-20b/g6-xlarge-vllm-tp1-d0ec9adaa4.json">copy the template URL</a>.</span></div>
+<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fopenai-gpt-oss-20b%2Fg6-xlarge-vllm-tp1-d0ec9adaa4.json&amp;stackName=gpt-oss-20b-g6-xlarge-long-context-7d6fb56559&amp;param_EndpointName=gpt-oss-20b-g6-xlarge-long-context-7d6fb56559">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/openai-gpt-oss-20b/g6-xlarge-vllm-tp1-d0ec9adaa4.json">copy the template URL</a>.</span></div>
 
 </hfoption>
 </hfoptions>
@@ -507,7 +507,7 @@ Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e956374
 
 <div data-configuration-panel="g6-xlarge-vllm-tp1-d0ec9adaa4--low_latency" hidden>
 
-<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<div class="my-6 rounded-lg border border-blue-300 bg-blue-50 p-5 dark:border-blue-700 dark:bg-gray-900">
 
 <hfoptions id="deploy">
 <hfoption id="Hugging Face CLI">
@@ -526,7 +526,7 @@ hf aws deploy openai/gpt-oss-20b \
 </hfoption>
 <hfoption id="AWS console">
 
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fopenai-gpt-oss-20b%2Fg6-xlarge-vllm-tp1-d0ec9adaa4.json&amp;stackName=gpt-oss-20b-g6-xlarge-low-latency-a147c71a82&amp;param_EndpointName=gpt-oss-20b-g6-xlarge-low-latency-a147c71a82">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/openai-gpt-oss-20b/g6-xlarge-vllm-tp1-d0ec9adaa4.json">copy the template URL</a>.</span></div>
+<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fopenai-gpt-oss-20b%2Fg6-xlarge-vllm-tp1-d0ec9adaa4.json&amp;stackName=gpt-oss-20b-g6-xlarge-low-latency-a147c71a82&amp;param_EndpointName=gpt-oss-20b-g6-xlarge-low-latency-a147c71a82">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/openai-gpt-oss-20b/g6-xlarge-vllm-tp1-d0ec9adaa4.json">copy the template URL</a>.</span></div>
 
 </hfoption>
 </hfoptions>
@@ -563,7 +563,7 @@ Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e956374
 
 <div data-configuration-panel="g6-xlarge-vllm-tp1-d0ec9adaa4--max_throughput" hidden>
 
-<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<div class="my-6 rounded-lg border border-blue-300 bg-blue-50 p-5 dark:border-blue-700 dark:bg-gray-900">
 
 <hfoptions id="deploy">
 <hfoption id="Hugging Face CLI">
@@ -582,7 +582,7 @@ hf aws deploy openai/gpt-oss-20b \
 </hfoption>
 <hfoption id="AWS console">
 
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fopenai-gpt-oss-20b%2Fg6-xlarge-vllm-tp1-d0ec9adaa4.json&amp;stackName=gpt-oss-20b-g6-xlarge-max-throughput-06ebe4d8c0&amp;param_EndpointName=gpt-oss-20b-g6-xlarge-max-throughput-06ebe4d8c0">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/openai-gpt-oss-20b/g6-xlarge-vllm-tp1-d0ec9adaa4.json">copy the template URL</a>.</span></div>
+<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fopenai-gpt-oss-20b%2Fg6-xlarge-vllm-tp1-d0ec9adaa4.json&amp;stackName=gpt-oss-20b-g6-xlarge-max-throughput-06ebe4d8c0&amp;param_EndpointName=gpt-oss-20b-g6-xlarge-max-throughput-06ebe4d8c0">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/openai-gpt-oss-20b/g6-xlarge-vllm-tp1-d0ec9adaa4.json">copy the template URL</a>.</span></div>
 
 </hfoption>
 </hfoptions>
@@ -619,7 +619,7 @@ Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e956374
 
 <div data-configuration-panel="g5-xlarge-vllm-tp1-7dac06439b--long_context" hidden>
 
-<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<div class="my-6 rounded-lg border border-blue-300 bg-blue-50 p-5 dark:border-blue-700 dark:bg-gray-900">
 
 <hfoptions id="deploy">
 <hfoption id="Hugging Face CLI">
@@ -638,7 +638,7 @@ hf aws deploy openai/gpt-oss-20b \
 </hfoption>
 <hfoption id="AWS console">
 
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fopenai-gpt-oss-20b%2Fg5-xlarge-vllm-tp1-7dac06439b.json&amp;stackName=gpt-oss-20b-g5-xlarge-long-context-8b2644c532&amp;param_EndpointName=gpt-oss-20b-g5-xlarge-long-context-8b2644c532">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/openai-gpt-oss-20b/g5-xlarge-vllm-tp1-7dac06439b.json">copy the template URL</a>.</span></div>
+<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fopenai-gpt-oss-20b%2Fg5-xlarge-vllm-tp1-7dac06439b.json&amp;stackName=gpt-oss-20b-g5-xlarge-long-context-8b2644c532&amp;param_EndpointName=gpt-oss-20b-g5-xlarge-long-context-8b2644c532">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/openai-gpt-oss-20b/g5-xlarge-vllm-tp1-7dac06439b.json">copy the template URL</a>.</span></div>
 
 </hfoption>
 </hfoptions>
@@ -675,7 +675,7 @@ Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e956374
 
 <div data-configuration-panel="g5-xlarge-vllm-tp1-7dac06439b--low_latency" hidden>
 
-<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<div class="my-6 rounded-lg border border-blue-300 bg-blue-50 p-5 dark:border-blue-700 dark:bg-gray-900">
 
 <hfoptions id="deploy">
 <hfoption id="Hugging Face CLI">
@@ -694,7 +694,7 @@ hf aws deploy openai/gpt-oss-20b \
 </hfoption>
 <hfoption id="AWS console">
 
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fopenai-gpt-oss-20b%2Fg5-xlarge-vllm-tp1-7dac06439b.json&amp;stackName=gpt-oss-20b-g5-xlarge-low-latency-02540fcec2&amp;param_EndpointName=gpt-oss-20b-g5-xlarge-low-latency-02540fcec2">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/openai-gpt-oss-20b/g5-xlarge-vllm-tp1-7dac06439b.json">copy the template URL</a>.</span></div>
+<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fopenai-gpt-oss-20b%2Fg5-xlarge-vllm-tp1-7dac06439b.json&amp;stackName=gpt-oss-20b-g5-xlarge-low-latency-02540fcec2&amp;param_EndpointName=gpt-oss-20b-g5-xlarge-low-latency-02540fcec2">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/openai-gpt-oss-20b/g5-xlarge-vllm-tp1-7dac06439b.json">copy the template URL</a>.</span></div>
 
 </hfoption>
 </hfoptions>
@@ -731,7 +731,7 @@ Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e956374
 
 <div data-configuration-panel="g5-xlarge-vllm-tp1-7dac06439b--max_throughput" hidden>
 
-<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<div class="my-6 rounded-lg border border-blue-300 bg-blue-50 p-5 dark:border-blue-700 dark:bg-gray-900">
 
 <hfoptions id="deploy">
 <hfoption id="Hugging Face CLI">
@@ -750,7 +750,7 @@ hf aws deploy openai/gpt-oss-20b \
 </hfoption>
 <hfoption id="AWS console">
 
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fopenai-gpt-oss-20b%2Fg5-xlarge-vllm-tp1-7dac06439b.json&amp;stackName=gpt-oss-20b-g5-xlarge-max-throughput-efb06e4b19&amp;param_EndpointName=gpt-oss-20b-g5-xlarge-max-throughput-efb06e4b19">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/openai-gpt-oss-20b/g5-xlarge-vllm-tp1-7dac06439b.json">copy the template URL</a>.</span></div>
+<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fopenai-gpt-oss-20b%2Fg5-xlarge-vllm-tp1-7dac06439b.json&amp;stackName=gpt-oss-20b-g5-xlarge-max-throughput-efb06e4b19&amp;param_EndpointName=gpt-oss-20b-g5-xlarge-max-throughput-efb06e4b19">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/openai-gpt-oss-20b/g5-xlarge-vllm-tp1-7dac06439b.json">copy the template URL</a>.</span></div>
 
 </hfoption>
 </hfoptions>
@@ -787,7 +787,7 @@ Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e956374
 
 <div data-configuration-panel="g6e-2xlarge-vllm-tp1-cc6f52f72a--long_context" hidden>
 
-<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<div class="my-6 rounded-lg border border-blue-300 bg-blue-50 p-5 dark:border-blue-700 dark:bg-gray-900">
 
 <hfoptions id="deploy">
 <hfoption id="Hugging Face CLI">
@@ -806,7 +806,7 @@ hf aws deploy openai/gpt-oss-20b \
 </hfoption>
 <hfoption id="AWS console">
 
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fopenai-gpt-oss-20b%2Fg6e-2xlarge-vllm-tp1-cc6f52f72a.json&amp;stackName=gpt-oss-20b-g6e-2xlarge-long-context-0c0d7070b0&amp;param_EndpointName=gpt-oss-20b-g6e-2xlarge-long-context-0c0d7070b0">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/openai-gpt-oss-20b/g6e-2xlarge-vllm-tp1-cc6f52f72a.json">copy the template URL</a>.</span></div>
+<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fopenai-gpt-oss-20b%2Fg6e-2xlarge-vllm-tp1-cc6f52f72a.json&amp;stackName=gpt-oss-20b-g6e-2xlarge-long-context-0c0d7070b0&amp;param_EndpointName=gpt-oss-20b-g6e-2xlarge-long-context-0c0d7070b0">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/openai-gpt-oss-20b/g6e-2xlarge-vllm-tp1-cc6f52f72a.json">copy the template URL</a>.</span></div>
 
 </hfoption>
 </hfoptions>
@@ -842,7 +842,7 @@ Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e956374
 
 <div data-configuration-panel="g6e-2xlarge-vllm-tp1-cc6f52f72a--low_latency" hidden>
 
-<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<div class="my-6 rounded-lg border border-blue-300 bg-blue-50 p-5 dark:border-blue-700 dark:bg-gray-900">
 
 <hfoptions id="deploy">
 <hfoption id="Hugging Face CLI">
@@ -861,7 +861,7 @@ hf aws deploy openai/gpt-oss-20b \
 </hfoption>
 <hfoption id="AWS console">
 
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fopenai-gpt-oss-20b%2Fg6e-2xlarge-vllm-tp1-cc6f52f72a.json&amp;stackName=gpt-oss-20b-g6e-2xlarge-low-latency-4cb62c6fce&amp;param_EndpointName=gpt-oss-20b-g6e-2xlarge-low-latency-4cb62c6fce">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/openai-gpt-oss-20b/g6e-2xlarge-vllm-tp1-cc6f52f72a.json">copy the template URL</a>.</span></div>
+<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fopenai-gpt-oss-20b%2Fg6e-2xlarge-vllm-tp1-cc6f52f72a.json&amp;stackName=gpt-oss-20b-g6e-2xlarge-low-latency-4cb62c6fce&amp;param_EndpointName=gpt-oss-20b-g6e-2xlarge-low-latency-4cb62c6fce">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/openai-gpt-oss-20b/g6e-2xlarge-vllm-tp1-cc6f52f72a.json">copy the template URL</a>.</span></div>
 
 </hfoption>
 </hfoptions>
@@ -897,7 +897,7 @@ Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e956374
 
 <div data-configuration-panel="g6e-2xlarge-vllm-tp1-cc6f52f72a--max_throughput" hidden>
 
-<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<div class="my-6 rounded-lg border border-blue-300 bg-blue-50 p-5 dark:border-blue-700 dark:bg-gray-900">
 
 <hfoptions id="deploy">
 <hfoption id="Hugging Face CLI">
@@ -916,7 +916,7 @@ hf aws deploy openai/gpt-oss-20b \
 </hfoption>
 <hfoption id="AWS console">
 
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fopenai-gpt-oss-20b%2Fg6e-2xlarge-vllm-tp1-cc6f52f72a.json&amp;stackName=gpt-oss-20b-g6e-2xlarge-max-throughput-de6facf3a5&amp;param_EndpointName=gpt-oss-20b-g6e-2xlarge-max-throughput-de6facf3a5">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/openai-gpt-oss-20b/g6e-2xlarge-vllm-tp1-cc6f52f72a.json">copy the template URL</a>.</span></div>
+<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fopenai-gpt-oss-20b%2Fg6e-2xlarge-vllm-tp1-cc6f52f72a.json&amp;stackName=gpt-oss-20b-g6e-2xlarge-max-throughput-de6facf3a5&amp;param_EndpointName=gpt-oss-20b-g6e-2xlarge-max-throughput-de6facf3a5">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/openai-gpt-oss-20b/g6e-2xlarge-vllm-tp1-cc6f52f72a.json">copy the template URL</a>.</span></div>
 
 </hfoption>
 </hfoptions>
@@ -952,7 +952,7 @@ Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e956374
 
 <div data-configuration-panel="g7e-2xlarge-vllm-tp1-e9b3899668--long_context" hidden>
 
-<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<div class="my-6 rounded-lg border border-blue-300 bg-blue-50 p-5 dark:border-blue-700 dark:bg-gray-900">
 
 <hfoptions id="deploy">
 <hfoption id="Hugging Face CLI">
@@ -971,7 +971,7 @@ hf aws deploy openai/gpt-oss-20b \
 </hfoption>
 <hfoption id="AWS console">
 
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fopenai-gpt-oss-20b%2Fg7e-2xlarge-vllm-tp1-e9b3899668.json&amp;stackName=gpt-oss-20b-g7e-2xlarge-long-context-78bf19d59f&amp;param_EndpointName=gpt-oss-20b-g7e-2xlarge-long-context-78bf19d59f">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/openai-gpt-oss-20b/g7e-2xlarge-vllm-tp1-e9b3899668.json">copy the template URL</a>.</span></div>
+<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fopenai-gpt-oss-20b%2Fg7e-2xlarge-vllm-tp1-e9b3899668.json&amp;stackName=gpt-oss-20b-g7e-2xlarge-long-context-78bf19d59f&amp;param_EndpointName=gpt-oss-20b-g7e-2xlarge-long-context-78bf19d59f">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/openai-gpt-oss-20b/g7e-2xlarge-vllm-tp1-e9b3899668.json">copy the template URL</a>.</span></div>
 
 </hfoption>
 </hfoptions>
@@ -1008,7 +1008,7 @@ Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e956374
 
 <div data-configuration-panel="g7e-2xlarge-vllm-tp1-e9b3899668--low_latency" hidden>
 
-<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<div class="my-6 rounded-lg border border-blue-300 bg-blue-50 p-5 dark:border-blue-700 dark:bg-gray-900">
 
 <hfoptions id="deploy">
 <hfoption id="Hugging Face CLI">
@@ -1027,7 +1027,7 @@ hf aws deploy openai/gpt-oss-20b \
 </hfoption>
 <hfoption id="AWS console">
 
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fopenai-gpt-oss-20b%2Fg7e-2xlarge-vllm-tp1-e9b3899668.json&amp;stackName=gpt-oss-20b-g7e-2xlarge-low-latency-853401d582&amp;param_EndpointName=gpt-oss-20b-g7e-2xlarge-low-latency-853401d582">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/openai-gpt-oss-20b/g7e-2xlarge-vllm-tp1-e9b3899668.json">copy the template URL</a>.</span></div>
+<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fopenai-gpt-oss-20b%2Fg7e-2xlarge-vllm-tp1-e9b3899668.json&amp;stackName=gpt-oss-20b-g7e-2xlarge-low-latency-853401d582&amp;param_EndpointName=gpt-oss-20b-g7e-2xlarge-low-latency-853401d582">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/openai-gpt-oss-20b/g7e-2xlarge-vllm-tp1-e9b3899668.json">copy the template URL</a>.</span></div>
 
 </hfoption>
 </hfoptions>
@@ -1064,7 +1064,7 @@ Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e956374
 
 <div data-configuration-panel="g7e-2xlarge-vllm-tp1-e9b3899668--max_throughput" hidden>
 
-<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<div class="my-6 rounded-lg border border-blue-300 bg-blue-50 p-5 dark:border-blue-700 dark:bg-gray-900">
 
 <hfoptions id="deploy">
 <hfoption id="Hugging Face CLI">
@@ -1083,7 +1083,7 @@ hf aws deploy openai/gpt-oss-20b \
 </hfoption>
 <hfoption id="AWS console">
 
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fopenai-gpt-oss-20b%2Fg7e-2xlarge-vllm-tp1-e9b3899668.json&amp;stackName=gpt-oss-20b-g7e-2xlarge-max-throughput-f77851637f&amp;param_EndpointName=gpt-oss-20b-g7e-2xlarge-max-throughput-f77851637f">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/openai-gpt-oss-20b/g7e-2xlarge-vllm-tp1-e9b3899668.json">copy the template URL</a>.</span></div>
+<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fopenai-gpt-oss-20b%2Fg7e-2xlarge-vllm-tp1-e9b3899668.json&amp;stackName=gpt-oss-20b-g7e-2xlarge-max-throughput-f77851637f&amp;param_EndpointName=gpt-oss-20b-g7e-2xlarge-max-throughput-f77851637f">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/openai-gpt-oss-20b/g7e-2xlarge-vllm-tp1-e9b3899668.json">copy the template URL</a>.</span></div>
 
 </hfoption>
 </hfoptions>

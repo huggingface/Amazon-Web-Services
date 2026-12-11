@@ -174,7 +174,7 @@ Choose a use case, then an instance that fits your budget.
 
 <div data-configuration-panel="g6e-xlarge-vllm-tp1-b311785d5f--general">
 
-<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<div class="my-6 rounded-lg border border-blue-300 bg-blue-50 p-5 dark:border-blue-700 dark:bg-gray-900">
 
 <hfoptions id="deploy">
 <hfoption id="Hugging Face CLI">
@@ -193,7 +193,7 @@ hf aws deploy JetBrains/Mellum2.1-12B-A2.5B-Thinking \
 </hfoption>
 <hfoption id="AWS console">
 
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fjetbrains-mellum2-1-12b-a2-5b-thinking%2Fg6e-xlarge-vllm-tp1-b311785d5f.json&amp;stackName=mellum2-1-12b-a2-5b-thinking-g6e-xlarge-general-5efb2083bb&amp;param_EndpointName=mellum2-1-12b-a2-5b-thinking-g6e-xlarge-general-5efb2083bb">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/jetbrains-mellum2-1-12b-a2-5b-thinking/g6e-xlarge-vllm-tp1-b311785d5f.json">copy the template URL</a>.</span></div>
+<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fjetbrains-mellum2-1-12b-a2-5b-thinking%2Fg6e-xlarge-vllm-tp1-b311785d5f.json&amp;stackName=mellum2-1-12b-a2-5b-thinking-g6e-xlarge-general-5efb2083bb&amp;param_EndpointName=mellum2-1-12b-a2-5b-thinking-g6e-xlarge-general-5efb2083bb">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/jetbrains-mellum2-1-12b-a2-5b-thinking/g6e-xlarge-vllm-tp1-b311785d5f.json">copy the template URL</a>.</span></div>
 
 </hfoption>
 </hfoptions>
@@ -229,7 +229,7 @@ Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e956374
 
 <div data-configuration-panel="g7e-2xlarge-vllm-tp1-f54ea1d7c6--general" hidden>
 
-<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<div class="my-6 rounded-lg border border-blue-300 bg-blue-50 p-5 dark:border-blue-700 dark:bg-gray-900">
 
 <hfoptions id="deploy">
 <hfoption id="Hugging Face CLI">
@@ -248,7 +248,7 @@ hf aws deploy JetBrains/Mellum2.1-12B-A2.5B-Thinking \
 </hfoption>
 <hfoption id="AWS console">
 
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fjetbrains-mellum2-1-12b-a2-5b-thinking%2Fg7e-2xlarge-vllm-tp1-f54ea1d7c6.json&amp;stackName=mellum2-1-12b-a2-5b-thinking-g7e-2xlarge-general-802997b68e&amp;param_EndpointName=mellum2-1-12b-a2-5b-thinking-g7e-2xlarge-general-802997b68e">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/jetbrains-mellum2-1-12b-a2-5b-thinking/g7e-2xlarge-vllm-tp1-f54ea1d7c6.json">copy the template URL</a>.</span></div>
+<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fjetbrains-mellum2-1-12b-a2-5b-thinking%2Fg7e-2xlarge-vllm-tp1-f54ea1d7c6.json&amp;stackName=mellum2-1-12b-a2-5b-thinking-g7e-2xlarge-general-802997b68e&amp;param_EndpointName=mellum2-1-12b-a2-5b-thinking-g7e-2xlarge-general-802997b68e">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/jetbrains-mellum2-1-12b-a2-5b-thinking/g7e-2xlarge-vllm-tp1-f54ea1d7c6.json">copy the template URL</a>.</span></div>
 
 </hfoption>
 </hfoptions>
@@ -284,7 +284,7 @@ Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e956374
 
 <div data-configuration-panel="g5-12xlarge-vllm-tp4-b5723d3fdd--general" hidden>
 
-<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<div class="my-6 rounded-lg border border-blue-300 bg-blue-50 p-5 dark:border-blue-700 dark:bg-gray-900">
 
 <hfoptions id="deploy">
 <hfoption id="Hugging Face CLI">
@@ -303,7 +303,7 @@ hf aws deploy JetBrains/Mellum2.1-12B-A2.5B-Thinking \
 </hfoption>
 <hfoption id="AWS console">
 
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fjetbrains-mellum2-1-12b-a2-5b-thinking%2Fg5-12xlarge-vllm-tp4-b5723d3fdd.json&amp;stackName=mellum2-1-12b-a2-5b-thinking-g5-12xlarge-general-d70f4f69a4&amp;param_EndpointName=mellum2-1-12b-a2-5b-thinking-g5-12xlarge-general-d70f4f69a4">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/jetbrains-mellum2-1-12b-a2-5b-thinking/g5-12xlarge-vllm-tp4-b5723d3fdd.json">copy the template URL</a>.</span></div>
+<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fjetbrains-mellum2-1-12b-a2-5b-thinking%2Fg5-12xlarge-vllm-tp4-b5723d3fdd.json&amp;stackName=mellum2-1-12b-a2-5b-thinking-g5-12xlarge-general-d70f4f69a4&amp;param_EndpointName=mellum2-1-12b-a2-5b-thinking-g5-12xlarge-general-d70f4f69a4">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/jetbrains-mellum2-1-12b-a2-5b-thinking/g5-12xlarge-vllm-tp4-b5723d3fdd.json">copy the template URL</a>.</span></div>
 
 </hfoption>
 </hfoptions>
@@ -339,7 +339,7 @@ Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e956374
 
 <div data-configuration-panel="g6e-xlarge-vllm-tp1-b311785d5f--long_context" hidden>
 
-<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<div class="my-6 rounded-lg border border-blue-300 bg-blue-50 p-5 dark:border-blue-700 dark:bg-gray-900">
 
 <hfoptions id="deploy">
 <hfoption id="Hugging Face CLI">
@@ -358,7 +358,7 @@ hf aws deploy JetBrains/Mellum2.1-12B-A2.5B-Thinking \
 </hfoption>
 <hfoption id="AWS console">
 
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fjetbrains-mellum2-1-12b-a2-5b-thinking%2Fg6e-xlarge-vllm-tp1-b311785d5f.json&amp;stackName=mellum2-1-12b-a2-5b-thinking-g6e-xlarge-long-context-373561f0f5&amp;param_EndpointName=mellum2-1-12b-a2-5b-thinking-g6e-xlarge-long-context-373561f0f5">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/jetbrains-mellum2-1-12b-a2-5b-thinking/g6e-xlarge-vllm-tp1-b311785d5f.json">copy the template URL</a>.</span></div>
+<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fjetbrains-mellum2-1-12b-a2-5b-thinking%2Fg6e-xlarge-vllm-tp1-b311785d5f.json&amp;stackName=mellum2-1-12b-a2-5b-thinking-g6e-xlarge-long-context-373561f0f5&amp;param_EndpointName=mellum2-1-12b-a2-5b-thinking-g6e-xlarge-long-context-373561f0f5">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/jetbrains-mellum2-1-12b-a2-5b-thinking/g6e-xlarge-vllm-tp1-b311785d5f.json">copy the template URL</a>.</span></div>
 
 </hfoption>
 </hfoptions>
@@ -394,7 +394,7 @@ Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e956374
 
 <div data-configuration-panel="g6e-xlarge-vllm-tp1-b311785d5f--low_latency" hidden>
 
-<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<div class="my-6 rounded-lg border border-blue-300 bg-blue-50 p-5 dark:border-blue-700 dark:bg-gray-900">
 
 <hfoptions id="deploy">
 <hfoption id="Hugging Face CLI">
@@ -413,7 +413,7 @@ hf aws deploy JetBrains/Mellum2.1-12B-A2.5B-Thinking \
 </hfoption>
 <hfoption id="AWS console">
 
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fjetbrains-mellum2-1-12b-a2-5b-thinking%2Fg6e-xlarge-vllm-tp1-b311785d5f.json&amp;stackName=mellum2-1-12b-a2-5b-thinking-g6e-xlarge-low-latency-2546cf6340&amp;param_EndpointName=mellum2-1-12b-a2-5b-thinking-g6e-xlarge-low-latency-2546cf6340">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/jetbrains-mellum2-1-12b-a2-5b-thinking/g6e-xlarge-vllm-tp1-b311785d5f.json">copy the template URL</a>.</span></div>
+<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fjetbrains-mellum2-1-12b-a2-5b-thinking%2Fg6e-xlarge-vllm-tp1-b311785d5f.json&amp;stackName=mellum2-1-12b-a2-5b-thinking-g6e-xlarge-low-latency-2546cf6340&amp;param_EndpointName=mellum2-1-12b-a2-5b-thinking-g6e-xlarge-low-latency-2546cf6340">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/jetbrains-mellum2-1-12b-a2-5b-thinking/g6e-xlarge-vllm-tp1-b311785d5f.json">copy the template URL</a>.</span></div>
 
 </hfoption>
 </hfoptions>
@@ -449,7 +449,7 @@ Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e956374
 
 <div data-configuration-panel="g6e-xlarge-vllm-tp1-b311785d5f--max_throughput" hidden>
 
-<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<div class="my-6 rounded-lg border border-blue-300 bg-blue-50 p-5 dark:border-blue-700 dark:bg-gray-900">
 
 <hfoptions id="deploy">
 <hfoption id="Hugging Face CLI">
@@ -468,7 +468,7 @@ hf aws deploy JetBrains/Mellum2.1-12B-A2.5B-Thinking \
 </hfoption>
 <hfoption id="AWS console">
 
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fjetbrains-mellum2-1-12b-a2-5b-thinking%2Fg6e-xlarge-vllm-tp1-b311785d5f.json&amp;stackName=mellum2-1-12b-a2-5b-thinking-g6e-xlarge-max-throughp-3faa68aa58&amp;param_EndpointName=mellum2-1-12b-a2-5b-thinking-g6e-xlarge-max-throughp-3faa68aa58">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/jetbrains-mellum2-1-12b-a2-5b-thinking/g6e-xlarge-vllm-tp1-b311785d5f.json">copy the template URL</a>.</span></div>
+<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fjetbrains-mellum2-1-12b-a2-5b-thinking%2Fg6e-xlarge-vllm-tp1-b311785d5f.json&amp;stackName=mellum2-1-12b-a2-5b-thinking-g6e-xlarge-max-throughp-3faa68aa58&amp;param_EndpointName=mellum2-1-12b-a2-5b-thinking-g6e-xlarge-max-throughp-3faa68aa58">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/jetbrains-mellum2-1-12b-a2-5b-thinking/g6e-xlarge-vllm-tp1-b311785d5f.json">copy the template URL</a>.</span></div>
 
 </hfoption>
 </hfoptions>
@@ -504,7 +504,7 @@ Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e956374
 
 <div data-configuration-panel="g7e-2xlarge-vllm-tp1-f54ea1d7c6--long_context" hidden>
 
-<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<div class="my-6 rounded-lg border border-blue-300 bg-blue-50 p-5 dark:border-blue-700 dark:bg-gray-900">
 
 <hfoptions id="deploy">
 <hfoption id="Hugging Face CLI">
@@ -523,7 +523,7 @@ hf aws deploy JetBrains/Mellum2.1-12B-A2.5B-Thinking \
 </hfoption>
 <hfoption id="AWS console">
 
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fjetbrains-mellum2-1-12b-a2-5b-thinking%2Fg7e-2xlarge-vllm-tp1-f54ea1d7c6.json&amp;stackName=mellum2-1-12b-a2-5b-thinking-g7e-2xlarge-long-contex-bf447276c9&amp;param_EndpointName=mellum2-1-12b-a2-5b-thinking-g7e-2xlarge-long-contex-bf447276c9">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/jetbrains-mellum2-1-12b-a2-5b-thinking/g7e-2xlarge-vllm-tp1-f54ea1d7c6.json">copy the template URL</a>.</span></div>
+<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fjetbrains-mellum2-1-12b-a2-5b-thinking%2Fg7e-2xlarge-vllm-tp1-f54ea1d7c6.json&amp;stackName=mellum2-1-12b-a2-5b-thinking-g7e-2xlarge-long-contex-bf447276c9&amp;param_EndpointName=mellum2-1-12b-a2-5b-thinking-g7e-2xlarge-long-contex-bf447276c9">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/jetbrains-mellum2-1-12b-a2-5b-thinking/g7e-2xlarge-vllm-tp1-f54ea1d7c6.json">copy the template URL</a>.</span></div>
 
 </hfoption>
 </hfoptions>
@@ -559,7 +559,7 @@ Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e956374
 
 <div data-configuration-panel="g7e-2xlarge-vllm-tp1-f54ea1d7c6--low_latency" hidden>
 
-<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<div class="my-6 rounded-lg border border-blue-300 bg-blue-50 p-5 dark:border-blue-700 dark:bg-gray-900">
 
 <hfoptions id="deploy">
 <hfoption id="Hugging Face CLI">
@@ -578,7 +578,7 @@ hf aws deploy JetBrains/Mellum2.1-12B-A2.5B-Thinking \
 </hfoption>
 <hfoption id="AWS console">
 
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fjetbrains-mellum2-1-12b-a2-5b-thinking%2Fg7e-2xlarge-vllm-tp1-f54ea1d7c6.json&amp;stackName=mellum2-1-12b-a2-5b-thinking-g7e-2xlarge-low-latency-19376e2cd1&amp;param_EndpointName=mellum2-1-12b-a2-5b-thinking-g7e-2xlarge-low-latency-19376e2cd1">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/jetbrains-mellum2-1-12b-a2-5b-thinking/g7e-2xlarge-vllm-tp1-f54ea1d7c6.json">copy the template URL</a>.</span></div>
+<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fjetbrains-mellum2-1-12b-a2-5b-thinking%2Fg7e-2xlarge-vllm-tp1-f54ea1d7c6.json&amp;stackName=mellum2-1-12b-a2-5b-thinking-g7e-2xlarge-low-latency-19376e2cd1&amp;param_EndpointName=mellum2-1-12b-a2-5b-thinking-g7e-2xlarge-low-latency-19376e2cd1">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/jetbrains-mellum2-1-12b-a2-5b-thinking/g7e-2xlarge-vllm-tp1-f54ea1d7c6.json">copy the template URL</a>.</span></div>
 
 </hfoption>
 </hfoptions>
@@ -614,7 +614,7 @@ Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e956374
 
 <div data-configuration-panel="g7e-2xlarge-vllm-tp1-f54ea1d7c6--max_throughput" hidden>
 
-<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<div class="my-6 rounded-lg border border-blue-300 bg-blue-50 p-5 dark:border-blue-700 dark:bg-gray-900">
 
 <hfoptions id="deploy">
 <hfoption id="Hugging Face CLI">
@@ -633,7 +633,7 @@ hf aws deploy JetBrains/Mellum2.1-12B-A2.5B-Thinking \
 </hfoption>
 <hfoption id="AWS console">
 
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fjetbrains-mellum2-1-12b-a2-5b-thinking%2Fg7e-2xlarge-vllm-tp1-f54ea1d7c6.json&amp;stackName=mellum2-1-12b-a2-5b-thinking-g7e-2xlarge-max-through-554c2c0216&amp;param_EndpointName=mellum2-1-12b-a2-5b-thinking-g7e-2xlarge-max-through-554c2c0216">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/jetbrains-mellum2-1-12b-a2-5b-thinking/g7e-2xlarge-vllm-tp1-f54ea1d7c6.json">copy the template URL</a>.</span></div>
+<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fjetbrains-mellum2-1-12b-a2-5b-thinking%2Fg7e-2xlarge-vllm-tp1-f54ea1d7c6.json&amp;stackName=mellum2-1-12b-a2-5b-thinking-g7e-2xlarge-max-through-554c2c0216&amp;param_EndpointName=mellum2-1-12b-a2-5b-thinking-g7e-2xlarge-max-through-554c2c0216">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/jetbrains-mellum2-1-12b-a2-5b-thinking/g7e-2xlarge-vllm-tp1-f54ea1d7c6.json">copy the template URL</a>.</span></div>
 
 </hfoption>
 </hfoptions>
@@ -669,7 +669,7 @@ Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e956374
 
 <div data-configuration-panel="g5-12xlarge-vllm-tp4-b5723d3fdd--long_context" hidden>
 
-<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<div class="my-6 rounded-lg border border-blue-300 bg-blue-50 p-5 dark:border-blue-700 dark:bg-gray-900">
 
 <hfoptions id="deploy">
 <hfoption id="Hugging Face CLI">
@@ -688,7 +688,7 @@ hf aws deploy JetBrains/Mellum2.1-12B-A2.5B-Thinking \
 </hfoption>
 <hfoption id="AWS console">
 
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fjetbrains-mellum2-1-12b-a2-5b-thinking%2Fg5-12xlarge-vllm-tp4-b5723d3fdd.json&amp;stackName=mellum2-1-12b-a2-5b-thinking-g5-12xlarge-long-contex-b1a0103622&amp;param_EndpointName=mellum2-1-12b-a2-5b-thinking-g5-12xlarge-long-contex-b1a0103622">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/jetbrains-mellum2-1-12b-a2-5b-thinking/g5-12xlarge-vllm-tp4-b5723d3fdd.json">copy the template URL</a>.</span></div>
+<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fjetbrains-mellum2-1-12b-a2-5b-thinking%2Fg5-12xlarge-vllm-tp4-b5723d3fdd.json&amp;stackName=mellum2-1-12b-a2-5b-thinking-g5-12xlarge-long-contex-b1a0103622&amp;param_EndpointName=mellum2-1-12b-a2-5b-thinking-g5-12xlarge-long-contex-b1a0103622">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/jetbrains-mellum2-1-12b-a2-5b-thinking/g5-12xlarge-vllm-tp4-b5723d3fdd.json">copy the template URL</a>.</span></div>
 
 </hfoption>
 </hfoptions>
@@ -724,7 +724,7 @@ Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e956374
 
 <div data-configuration-panel="g5-12xlarge-vllm-tp4-b5723d3fdd--low_latency" hidden>
 
-<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<div class="my-6 rounded-lg border border-blue-300 bg-blue-50 p-5 dark:border-blue-700 dark:bg-gray-900">
 
 <hfoptions id="deploy">
 <hfoption id="Hugging Face CLI">
@@ -743,7 +743,7 @@ hf aws deploy JetBrains/Mellum2.1-12B-A2.5B-Thinking \
 </hfoption>
 <hfoption id="AWS console">
 
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fjetbrains-mellum2-1-12b-a2-5b-thinking%2Fg5-12xlarge-vllm-tp4-b5723d3fdd.json&amp;stackName=mellum2-1-12b-a2-5b-thinking-g5-12xlarge-low-latency-26b68cde26&amp;param_EndpointName=mellum2-1-12b-a2-5b-thinking-g5-12xlarge-low-latency-26b68cde26">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/jetbrains-mellum2-1-12b-a2-5b-thinking/g5-12xlarge-vllm-tp4-b5723d3fdd.json">copy the template URL</a>.</span></div>
+<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fjetbrains-mellum2-1-12b-a2-5b-thinking%2Fg5-12xlarge-vllm-tp4-b5723d3fdd.json&amp;stackName=mellum2-1-12b-a2-5b-thinking-g5-12xlarge-low-latency-26b68cde26&amp;param_EndpointName=mellum2-1-12b-a2-5b-thinking-g5-12xlarge-low-latency-26b68cde26">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/jetbrains-mellum2-1-12b-a2-5b-thinking/g5-12xlarge-vllm-tp4-b5723d3fdd.json">copy the template URL</a>.</span></div>
 
 </hfoption>
 </hfoptions>
@@ -779,7 +779,7 @@ Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e956374
 
 <div data-configuration-panel="g5-12xlarge-vllm-tp4-b5723d3fdd--max_throughput" hidden>
 
-<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<div class="my-6 rounded-lg border border-blue-300 bg-blue-50 p-5 dark:border-blue-700 dark:bg-gray-900">
 
 <hfoptions id="deploy">
 <hfoption id="Hugging Face CLI">
@@ -798,7 +798,7 @@ hf aws deploy JetBrains/Mellum2.1-12B-A2.5B-Thinking \
 </hfoption>
 <hfoption id="AWS console">
 
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fjetbrains-mellum2-1-12b-a2-5b-thinking%2Fg5-12xlarge-vllm-tp4-b5723d3fdd.json&amp;stackName=mellum2-1-12b-a2-5b-thinking-g5-12xlarge-max-through-13d1a8666f&amp;param_EndpointName=mellum2-1-12b-a2-5b-thinking-g5-12xlarge-max-through-13d1a8666f">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/jetbrains-mellum2-1-12b-a2-5b-thinking/g5-12xlarge-vllm-tp4-b5723d3fdd.json">copy the template URL</a>.</span></div>
+<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fjetbrains-mellum2-1-12b-a2-5b-thinking%2Fg5-12xlarge-vllm-tp4-b5723d3fdd.json&amp;stackName=mellum2-1-12b-a2-5b-thinking-g5-12xlarge-max-through-13d1a8666f&amp;param_EndpointName=mellum2-1-12b-a2-5b-thinking-g5-12xlarge-max-through-13d1a8666f">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/jetbrains-mellum2-1-12b-a2-5b-thinking/g5-12xlarge-vllm-tp4-b5723d3fdd.json">copy the template URL</a>.</span></div>
 
 </hfoption>
 </hfoptions>

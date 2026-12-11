@@ -778,8 +778,8 @@ def slim_deploy(recipe: dict, gated: bool) -> list[str]:
         '<hfoption id="AWS console">',
         "",
         '<div class="mt-4 flex flex-col items-start gap-2">'
-        f'<a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" '
-        f'style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" '
+        f'<a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" '
+        f'style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" '
         f'href="{esc(console_url(recipe, DEFAULT_REGION))}">Deploy on SageMaker ↗</a>'
         '<span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, '
         'with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> '
@@ -789,7 +789,7 @@ def slim_deploy(recipe: dict, gated: bool) -> list[str]:
         "</hfoption>",
     ] if recipe["template_url"] else []
     return [
-        '<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">',
+        '<div class="my-6 rounded-lg border border-blue-300 bg-blue-50 p-5 dark:border-blue-700 dark:bg-gray-900">',
         "",
         '<hfoptions id="deploy">',
         '<hfoption id="Hugging Face CLI">',

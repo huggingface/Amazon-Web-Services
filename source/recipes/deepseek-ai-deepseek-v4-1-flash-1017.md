@@ -100,7 +100,7 @@ Choose a use case, then an instance that fits your budget.
 
 <div data-configuration-panel="g7e-24xlarge-vllm-tp4-f1d8aea157--general">
 
-<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<div class="my-6 rounded-lg border border-blue-300 bg-blue-50 p-5 dark:border-blue-700 dark:bg-gray-900">
 
 <hfoptions id="deploy">
 <hfoption id="Hugging Face CLI">
@@ -119,7 +119,7 @@ hf aws deploy deepseek-ai/DeepSeek-V4.1-Flash-1017 \
 </hfoption>
 <hfoption id="AWS console">
 
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fdeepseek-ai-deepseek-v4-1-flash-1017%2Fg7e-24xlarge-vllm-tp4-f1d8aea157.json&amp;stackName=deepseek-v4-1-flash-1017-g7e-24xlarge-general-f857eb2863&amp;param_EndpointName=deepseek-v4-1-flash-1017-g7e-24xlarge-general-f857eb2863">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/deepseek-ai-deepseek-v4-1-flash-1017/g7e-24xlarge-vllm-tp4-f1d8aea157.json">copy the template URL</a>.</span></div>
+<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fdeepseek-ai-deepseek-v4-1-flash-1017%2Fg7e-24xlarge-vllm-tp4-f1d8aea157.json&amp;stackName=deepseek-v4-1-flash-1017-g7e-24xlarge-general-f857eb2863&amp;param_EndpointName=deepseek-v4-1-flash-1017-g7e-24xlarge-general-f857eb2863">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/deepseek-ai-deepseek-v4-1-flash-1017/g7e-24xlarge-vllm-tp4-f1d8aea157.json">copy the template URL</a>.</span></div>
 
 </hfoption>
 </hfoptions>
@@ -164,7 +164,7 @@ Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e956374
 
 <div data-configuration-panel="g7e-24xlarge-vllm-tp4-f1d8aea157--long_context" hidden>
 
-<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<div class="my-6 rounded-lg border border-blue-300 bg-blue-50 p-5 dark:border-blue-700 dark:bg-gray-900">
 
 <hfoptions id="deploy">
 <hfoption id="Hugging Face CLI">
@@ -183,7 +183,7 @@ hf aws deploy deepseek-ai/DeepSeek-V4.1-Flash-1017 \
 </hfoption>
 <hfoption id="AWS console">
 
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fdeepseek-ai-deepseek-v4-1-flash-1017%2Fg7e-24xlarge-vllm-tp4-f1d8aea157.json&amp;stackName=deepseek-v4-1-flash-1017-g7e-24xlarge-long-context-191aa45d4f&amp;param_EndpointName=deepseek-v4-1-flash-1017-g7e-24xlarge-long-context-191aa45d4f">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/deepseek-ai-deepseek-v4-1-flash-1017/g7e-24xlarge-vllm-tp4-f1d8aea157.json">copy the template URL</a>.</span></div>
+<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fdeepseek-ai-deepseek-v4-1-flash-1017%2Fg7e-24xlarge-vllm-tp4-f1d8aea157.json&amp;stackName=deepseek-v4-1-flash-1017-g7e-24xlarge-long-context-191aa45d4f&amp;param_EndpointName=deepseek-v4-1-flash-1017-g7e-24xlarge-long-context-191aa45d4f">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/deepseek-ai-deepseek-v4-1-flash-1017/g7e-24xlarge-vllm-tp4-f1d8aea157.json">copy the template URL</a>.</span></div>
 
 </hfoption>
 </hfoptions>
@@ -228,7 +228,7 @@ Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e956374
 
 <div data-configuration-panel="g7e-24xlarge-vllm-tp4-f1d8aea157--low_latency" hidden>
 
-<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<div class="my-6 rounded-lg border border-blue-300 bg-blue-50 p-5 dark:border-blue-700 dark:bg-gray-900">
 
 <hfoptions id="deploy">
 <hfoption id="Hugging Face CLI">
@@ -247,7 +247,7 @@ hf aws deploy deepseek-ai/DeepSeek-V4.1-Flash-1017 \
 </hfoption>
 <hfoption id="AWS console">
 
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fdeepseek-ai-deepseek-v4-1-flash-1017%2Fg7e-24xlarge-vllm-tp4-f1d8aea157.json&amp;stackName=deepseek-v4-1-flash-1017-g7e-24xlarge-low-latency-7f9f3fc0cb&amp;param_EndpointName=deepseek-v4-1-flash-1017-g7e-24xlarge-low-latency-7f9f3fc0cb">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/deepseek-ai-deepseek-v4-1-flash-1017/g7e-24xlarge-vllm-tp4-f1d8aea157.json">copy the template URL</a>.</span></div>
+<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fdeepseek-ai-deepseek-v4-1-flash-1017%2Fg7e-24xlarge-vllm-tp4-f1d8aea157.json&amp;stackName=deepseek-v4-1-flash-1017-g7e-24xlarge-low-latency-7f9f3fc0cb&amp;param_EndpointName=deepseek-v4-1-flash-1017-g7e-24xlarge-low-latency-7f9f3fc0cb">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/deepseek-ai-deepseek-v4-1-flash-1017/g7e-24xlarge-vllm-tp4-f1d8aea157.json">copy the template URL</a>.</span></div>
 
 </hfoption>
 </hfoptions>
@@ -292,7 +292,7 @@ Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e956374
 
 <div data-configuration-panel="g7e-24xlarge-vllm-tp4-f1d8aea157--max_throughput" hidden>
 
-<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<div class="my-6 rounded-lg border border-blue-300 bg-blue-50 p-5 dark:border-blue-700 dark:bg-gray-900">
 
 <hfoptions id="deploy">
 <hfoption id="Hugging Face CLI">
@@ -311,7 +311,7 @@ hf aws deploy deepseek-ai/DeepSeek-V4.1-Flash-1017 \
 </hfoption>
 <hfoption id="AWS console">
 
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fdeepseek-ai-deepseek-v4-1-flash-1017%2Fg7e-24xlarge-vllm-tp4-f1d8aea157.json&amp;stackName=deepseek-v4-1-flash-1017-g7e-24xlarge-max-throughput-51275ee16d&amp;param_EndpointName=deepseek-v4-1-flash-1017-g7e-24xlarge-max-throughput-51275ee16d">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/deepseek-ai-deepseek-v4-1-flash-1017/g7e-24xlarge-vllm-tp4-f1d8aea157.json">copy the template URL</a>.</span></div>
+<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fdeepseek-ai-deepseek-v4-1-flash-1017%2Fg7e-24xlarge-vllm-tp4-f1d8aea157.json&amp;stackName=deepseek-v4-1-flash-1017-g7e-24xlarge-max-throughput-51275ee16d&amp;param_EndpointName=deepseek-v4-1-flash-1017-g7e-24xlarge-max-throughput-51275ee16d">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/deepseek-ai-deepseek-v4-1-flash-1017/g7e-24xlarge-vllm-tp4-f1d8aea157.json">copy the template URL</a>.</span></div>
 
 </hfoption>
 </hfoptions>
@@ -356,7 +356,7 @@ Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e956374
 
 <div data-configuration-panel="g7e-24xlarge-vllm-tp4-9e7c994fa3" hidden>
 
-<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<div class="my-6 rounded-lg border border-blue-300 bg-blue-50 p-5 dark:border-blue-700 dark:bg-gray-900">
 
 <hfoptions id="deploy">
 <hfoption id="Hugging Face CLI">
@@ -375,7 +375,7 @@ hf aws deploy deepseek-ai/DeepSeek-V4.1-Flash-1017 \
 </hfoption>
 <hfoption id="AWS console">
 
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fdeepseek-ai-deepseek-v4-1-flash-1017%2Fg7e-24xlarge-vllm-tp4-9e7c994fa3.json&amp;stackName=deepseek-v4-1-flash-1017-g7e-24xlarge-default-b0baf8044b&amp;param_EndpointName=deepseek-v4-1-flash-1017-g7e-24xlarge-default-b0baf8044b">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/deepseek-ai-deepseek-v4-1-flash-1017/g7e-24xlarge-vllm-tp4-9e7c994fa3.json">copy the template URL</a>.</span></div>
+<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fdeepseek-ai-deepseek-v4-1-flash-1017%2Fg7e-24xlarge-vllm-tp4-9e7c994fa3.json&amp;stackName=deepseek-v4-1-flash-1017-g7e-24xlarge-default-b0baf8044b&amp;param_EndpointName=deepseek-v4-1-flash-1017-g7e-24xlarge-default-b0baf8044b">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/deepseek-ai-deepseek-v4-1-flash-1017/g7e-24xlarge-vllm-tp4-9e7c994fa3.json">copy the template URL</a>.</span></div>
 
 </hfoption>
 </hfoptions>
@@ -416,7 +416,7 @@ Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e956374
 
 <div data-configuration-panel="g7e-48xlarge-vllm-tp8-2b86f4628b" hidden>
 
-<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<div class="my-6 rounded-lg border border-blue-300 bg-blue-50 p-5 dark:border-blue-700 dark:bg-gray-900">
 
 <hfoptions id="deploy">
 <hfoption id="Hugging Face CLI">
@@ -435,7 +435,7 @@ hf aws deploy deepseek-ai/DeepSeek-V4.1-Flash-1017 \
 </hfoption>
 <hfoption id="AWS console">
 
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fdeepseek-ai-deepseek-v4-1-flash-1017%2Fg7e-48xlarge-vllm-tp8-2b86f4628b.json&amp;stackName=deepseek-v4-1-flash-1017-g7e-48xlarge-default-f98c170003&amp;param_EndpointName=deepseek-v4-1-flash-1017-g7e-48xlarge-default-f98c170003">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/deepseek-ai-deepseek-v4-1-flash-1017/g7e-48xlarge-vllm-tp8-2b86f4628b.json">copy the template URL</a>.</span></div>
+<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fdeepseek-ai-deepseek-v4-1-flash-1017%2Fg7e-48xlarge-vllm-tp8-2b86f4628b.json&amp;stackName=deepseek-v4-1-flash-1017-g7e-48xlarge-default-f98c170003&amp;param_EndpointName=deepseek-v4-1-flash-1017-g7e-48xlarge-default-f98c170003">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/deepseek-ai-deepseek-v4-1-flash-1017/g7e-48xlarge-vllm-tp8-2b86f4628b.json">copy the template URL</a>.</span></div>
 
 </hfoption>
 </hfoptions>

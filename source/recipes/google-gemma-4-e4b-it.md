@@ -228,7 +228,7 @@ Choose a use case, then an instance that fits your budget.
 
 <div data-configuration-panel="g6-xlarge-vllm-tp1-fd8d8e689c--general">
 
-<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<div class="my-6 rounded-lg border border-blue-300 bg-blue-50 p-5 dark:border-blue-700 dark:bg-gray-900">
 
 <hfoptions id="deploy">
 <hfoption id="Hugging Face CLI">
@@ -247,7 +247,7 @@ hf aws deploy google/gemma-4-E4B-it \
 </hfoption>
 <hfoption id="AWS console">
 
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fgoogle-gemma-4-e4b-it%2Fg6-xlarge-vllm-tp1-fd8d8e689c.json&amp;stackName=gemma-4-e4b-it-g6-xlarge-general-df8c64ab96&amp;param_EndpointName=gemma-4-e4b-it-g6-xlarge-general-df8c64ab96">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/google-gemma-4-e4b-it/g6-xlarge-vllm-tp1-fd8d8e689c.json">copy the template URL</a>.</span></div>
+<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fgoogle-gemma-4-e4b-it%2Fg6-xlarge-vllm-tp1-fd8d8e689c.json&amp;stackName=gemma-4-e4b-it-g6-xlarge-general-df8c64ab96&amp;param_EndpointName=gemma-4-e4b-it-g6-xlarge-general-df8c64ab96">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/google-gemma-4-e4b-it/g6-xlarge-vllm-tp1-fd8d8e689c.json">copy the template URL</a>.</span></div>
 
 </hfoption>
 </hfoptions>
@@ -283,7 +283,7 @@ Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e956374
 
 <div data-configuration-panel="g5-xlarge-vllm-tp1-5c0395ee14--general" hidden>
 
-<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<div class="my-6 rounded-lg border border-blue-300 bg-blue-50 p-5 dark:border-blue-700 dark:bg-gray-900">
 
 <hfoptions id="deploy">
 <hfoption id="Hugging Face CLI">
@@ -302,7 +302,7 @@ hf aws deploy google/gemma-4-E4B-it \
 </hfoption>
 <hfoption id="AWS console">
 
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fgoogle-gemma-4-e4b-it%2Fg5-xlarge-vllm-tp1-5c0395ee14.json&amp;stackName=gemma-4-e4b-it-g5-xlarge-general-41cb3e162c&amp;param_EndpointName=gemma-4-e4b-it-g5-xlarge-general-41cb3e162c">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/google-gemma-4-e4b-it/g5-xlarge-vllm-tp1-5c0395ee14.json">copy the template URL</a>.</span></div>
+<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fgoogle-gemma-4-e4b-it%2Fg5-xlarge-vllm-tp1-5c0395ee14.json&amp;stackName=gemma-4-e4b-it-g5-xlarge-general-41cb3e162c&amp;param_EndpointName=gemma-4-e4b-it-g5-xlarge-general-41cb3e162c">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/google-gemma-4-e4b-it/g5-xlarge-vllm-tp1-5c0395ee14.json">copy the template URL</a>.</span></div>
 
 </hfoption>
 </hfoptions>
@@ -338,7 +338,7 @@ Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e956374
 
 <div data-configuration-panel="g6e-2xlarge-vllm-tp1-5590a065b2--general" hidden>
 
-<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<div class="my-6 rounded-lg border border-blue-300 bg-blue-50 p-5 dark:border-blue-700 dark:bg-gray-900">
 
 <hfoptions id="deploy">
 <hfoption id="Hugging Face CLI">
@@ -357,7 +357,7 @@ hf aws deploy google/gemma-4-E4B-it \
 </hfoption>
 <hfoption id="AWS console">
 
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fgoogle-gemma-4-e4b-it%2Fg6e-2xlarge-vllm-tp1-5590a065b2.json&amp;stackName=gemma-4-e4b-it-g6e-2xlarge-general-322360a0e2&amp;param_EndpointName=gemma-4-e4b-it-g6e-2xlarge-general-322360a0e2">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/google-gemma-4-e4b-it/g6e-2xlarge-vllm-tp1-5590a065b2.json">copy the template URL</a>.</span></div>
+<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fgoogle-gemma-4-e4b-it%2Fg6e-2xlarge-vllm-tp1-5590a065b2.json&amp;stackName=gemma-4-e4b-it-g6e-2xlarge-general-322360a0e2&amp;param_EndpointName=gemma-4-e4b-it-g6e-2xlarge-general-322360a0e2">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/google-gemma-4-e4b-it/g6e-2xlarge-vllm-tp1-5590a065b2.json">copy the template URL</a>.</span></div>
 
 </hfoption>
 </hfoptions>
@@ -392,7 +392,7 @@ Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e956374
 
 <div data-configuration-panel="g7e-2xlarge-vllm-tp1-028f69fed8--general" hidden>
 
-<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<div class="my-6 rounded-lg border border-blue-300 bg-blue-50 p-5 dark:border-blue-700 dark:bg-gray-900">
 
 <hfoptions id="deploy">
 <hfoption id="Hugging Face CLI">
@@ -411,7 +411,7 @@ hf aws deploy google/gemma-4-E4B-it \
 </hfoption>
 <hfoption id="AWS console">
 
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fgoogle-gemma-4-e4b-it%2Fg7e-2xlarge-vllm-tp1-028f69fed8.json&amp;stackName=gemma-4-e4b-it-g7e-2xlarge-general-5531fe3de0&amp;param_EndpointName=gemma-4-e4b-it-g7e-2xlarge-general-5531fe3de0">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/google-gemma-4-e4b-it/g7e-2xlarge-vllm-tp1-028f69fed8.json">copy the template URL</a>.</span></div>
+<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fgoogle-gemma-4-e4b-it%2Fg7e-2xlarge-vllm-tp1-028f69fed8.json&amp;stackName=gemma-4-e4b-it-g7e-2xlarge-general-5531fe3de0&amp;param_EndpointName=gemma-4-e4b-it-g7e-2xlarge-general-5531fe3de0">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/google-gemma-4-e4b-it/g7e-2xlarge-vllm-tp1-028f69fed8.json">copy the template URL</a>.</span></div>
 
 </hfoption>
 </hfoptions>
@@ -447,7 +447,7 @@ Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e956374
 
 <div data-configuration-panel="g6-xlarge-vllm-tp1-fd8d8e689c--long_context" hidden>
 
-<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<div class="my-6 rounded-lg border border-blue-300 bg-blue-50 p-5 dark:border-blue-700 dark:bg-gray-900">
 
 <hfoptions id="deploy">
 <hfoption id="Hugging Face CLI">
@@ -466,7 +466,7 @@ hf aws deploy google/gemma-4-E4B-it \
 </hfoption>
 <hfoption id="AWS console">
 
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fgoogle-gemma-4-e4b-it%2Fg6-xlarge-vllm-tp1-fd8d8e689c.json&amp;stackName=gemma-4-e4b-it-g6-xlarge-long-context-20430dc24f&amp;param_EndpointName=gemma-4-e4b-it-g6-xlarge-long-context-20430dc24f">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/google-gemma-4-e4b-it/g6-xlarge-vllm-tp1-fd8d8e689c.json">copy the template URL</a>.</span></div>
+<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fgoogle-gemma-4-e4b-it%2Fg6-xlarge-vllm-tp1-fd8d8e689c.json&amp;stackName=gemma-4-e4b-it-g6-xlarge-long-context-20430dc24f&amp;param_EndpointName=gemma-4-e4b-it-g6-xlarge-long-context-20430dc24f">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/google-gemma-4-e4b-it/g6-xlarge-vllm-tp1-fd8d8e689c.json">copy the template URL</a>.</span></div>
 
 </hfoption>
 </hfoptions>
@@ -502,7 +502,7 @@ Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e956374
 
 <div data-configuration-panel="g6-xlarge-vllm-tp1-fd8d8e689c--low_latency" hidden>
 
-<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<div class="my-6 rounded-lg border border-blue-300 bg-blue-50 p-5 dark:border-blue-700 dark:bg-gray-900">
 
 <hfoptions id="deploy">
 <hfoption id="Hugging Face CLI">
@@ -521,7 +521,7 @@ hf aws deploy google/gemma-4-E4B-it \
 </hfoption>
 <hfoption id="AWS console">
 
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fgoogle-gemma-4-e4b-it%2Fg6-xlarge-vllm-tp1-fd8d8e689c.json&amp;stackName=gemma-4-e4b-it-g6-xlarge-low-latency-a54a7e0740&amp;param_EndpointName=gemma-4-e4b-it-g6-xlarge-low-latency-a54a7e0740">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/google-gemma-4-e4b-it/g6-xlarge-vllm-tp1-fd8d8e689c.json">copy the template URL</a>.</span></div>
+<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fgoogle-gemma-4-e4b-it%2Fg6-xlarge-vllm-tp1-fd8d8e689c.json&amp;stackName=gemma-4-e4b-it-g6-xlarge-low-latency-a54a7e0740&amp;param_EndpointName=gemma-4-e4b-it-g6-xlarge-low-latency-a54a7e0740">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/google-gemma-4-e4b-it/g6-xlarge-vllm-tp1-fd8d8e689c.json">copy the template URL</a>.</span></div>
 
 </hfoption>
 </hfoptions>
@@ -557,7 +557,7 @@ Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e956374
 
 <div data-configuration-panel="g6-xlarge-vllm-tp1-fd8d8e689c--max_throughput" hidden>
 
-<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<div class="my-6 rounded-lg border border-blue-300 bg-blue-50 p-5 dark:border-blue-700 dark:bg-gray-900">
 
 <hfoptions id="deploy">
 <hfoption id="Hugging Face CLI">
@@ -576,7 +576,7 @@ hf aws deploy google/gemma-4-E4B-it \
 </hfoption>
 <hfoption id="AWS console">
 
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fgoogle-gemma-4-e4b-it%2Fg6-xlarge-vllm-tp1-fd8d8e689c.json&amp;stackName=gemma-4-e4b-it-g6-xlarge-max-throughput-18bf4fa5a0&amp;param_EndpointName=gemma-4-e4b-it-g6-xlarge-max-throughput-18bf4fa5a0">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/google-gemma-4-e4b-it/g6-xlarge-vllm-tp1-fd8d8e689c.json">copy the template URL</a>.</span></div>
+<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fgoogle-gemma-4-e4b-it%2Fg6-xlarge-vllm-tp1-fd8d8e689c.json&amp;stackName=gemma-4-e4b-it-g6-xlarge-max-throughput-18bf4fa5a0&amp;param_EndpointName=gemma-4-e4b-it-g6-xlarge-max-throughput-18bf4fa5a0">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/google-gemma-4-e4b-it/g6-xlarge-vllm-tp1-fd8d8e689c.json">copy the template URL</a>.</span></div>
 
 </hfoption>
 </hfoptions>
@@ -612,7 +612,7 @@ Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e956374
 
 <div data-configuration-panel="g5-xlarge-vllm-tp1-5c0395ee14--long_context" hidden>
 
-<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<div class="my-6 rounded-lg border border-blue-300 bg-blue-50 p-5 dark:border-blue-700 dark:bg-gray-900">
 
 <hfoptions id="deploy">
 <hfoption id="Hugging Face CLI">
@@ -631,7 +631,7 @@ hf aws deploy google/gemma-4-E4B-it \
 </hfoption>
 <hfoption id="AWS console">
 
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fgoogle-gemma-4-e4b-it%2Fg5-xlarge-vllm-tp1-5c0395ee14.json&amp;stackName=gemma-4-e4b-it-g5-xlarge-long-context-1d96300f7c&amp;param_EndpointName=gemma-4-e4b-it-g5-xlarge-long-context-1d96300f7c">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/google-gemma-4-e4b-it/g5-xlarge-vllm-tp1-5c0395ee14.json">copy the template URL</a>.</span></div>
+<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fgoogle-gemma-4-e4b-it%2Fg5-xlarge-vllm-tp1-5c0395ee14.json&amp;stackName=gemma-4-e4b-it-g5-xlarge-long-context-1d96300f7c&amp;param_EndpointName=gemma-4-e4b-it-g5-xlarge-long-context-1d96300f7c">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/google-gemma-4-e4b-it/g5-xlarge-vllm-tp1-5c0395ee14.json">copy the template URL</a>.</span></div>
 
 </hfoption>
 </hfoptions>
@@ -667,7 +667,7 @@ Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e956374
 
 <div data-configuration-panel="g5-xlarge-vllm-tp1-5c0395ee14--low_latency" hidden>
 
-<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<div class="my-6 rounded-lg border border-blue-300 bg-blue-50 p-5 dark:border-blue-700 dark:bg-gray-900">
 
 <hfoptions id="deploy">
 <hfoption id="Hugging Face CLI">
@@ -686,7 +686,7 @@ hf aws deploy google/gemma-4-E4B-it \
 </hfoption>
 <hfoption id="AWS console">
 
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fgoogle-gemma-4-e4b-it%2Fg5-xlarge-vllm-tp1-5c0395ee14.json&amp;stackName=gemma-4-e4b-it-g5-xlarge-low-latency-8447487dec&amp;param_EndpointName=gemma-4-e4b-it-g5-xlarge-low-latency-8447487dec">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/google-gemma-4-e4b-it/g5-xlarge-vllm-tp1-5c0395ee14.json">copy the template URL</a>.</span></div>
+<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fgoogle-gemma-4-e4b-it%2Fg5-xlarge-vllm-tp1-5c0395ee14.json&amp;stackName=gemma-4-e4b-it-g5-xlarge-low-latency-8447487dec&amp;param_EndpointName=gemma-4-e4b-it-g5-xlarge-low-latency-8447487dec">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/google-gemma-4-e4b-it/g5-xlarge-vllm-tp1-5c0395ee14.json">copy the template URL</a>.</span></div>
 
 </hfoption>
 </hfoptions>
@@ -722,7 +722,7 @@ Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e956374
 
 <div data-configuration-panel="g5-xlarge-vllm-tp1-5c0395ee14--max_throughput" hidden>
 
-<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<div class="my-6 rounded-lg border border-blue-300 bg-blue-50 p-5 dark:border-blue-700 dark:bg-gray-900">
 
 <hfoptions id="deploy">
 <hfoption id="Hugging Face CLI">
@@ -741,7 +741,7 @@ hf aws deploy google/gemma-4-E4B-it \
 </hfoption>
 <hfoption id="AWS console">
 
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fgoogle-gemma-4-e4b-it%2Fg5-xlarge-vllm-tp1-5c0395ee14.json&amp;stackName=gemma-4-e4b-it-g5-xlarge-max-throughput-6d0aba82ff&amp;param_EndpointName=gemma-4-e4b-it-g5-xlarge-max-throughput-6d0aba82ff">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/google-gemma-4-e4b-it/g5-xlarge-vllm-tp1-5c0395ee14.json">copy the template URL</a>.</span></div>
+<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fgoogle-gemma-4-e4b-it%2Fg5-xlarge-vllm-tp1-5c0395ee14.json&amp;stackName=gemma-4-e4b-it-g5-xlarge-max-throughput-6d0aba82ff&amp;param_EndpointName=gemma-4-e4b-it-g5-xlarge-max-throughput-6d0aba82ff">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/google-gemma-4-e4b-it/g5-xlarge-vllm-tp1-5c0395ee14.json">copy the template URL</a>.</span></div>
 
 </hfoption>
 </hfoptions>
@@ -777,7 +777,7 @@ Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e956374
 
 <div data-configuration-panel="g6e-2xlarge-vllm-tp1-5590a065b2--long_context" hidden>
 
-<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<div class="my-6 rounded-lg border border-blue-300 bg-blue-50 p-5 dark:border-blue-700 dark:bg-gray-900">
 
 <hfoptions id="deploy">
 <hfoption id="Hugging Face CLI">
@@ -796,7 +796,7 @@ hf aws deploy google/gemma-4-E4B-it \
 </hfoption>
 <hfoption id="AWS console">
 
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fgoogle-gemma-4-e4b-it%2Fg6e-2xlarge-vllm-tp1-5590a065b2.json&amp;stackName=gemma-4-e4b-it-g6e-2xlarge-long-context-8891581f6a&amp;param_EndpointName=gemma-4-e4b-it-g6e-2xlarge-long-context-8891581f6a">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/google-gemma-4-e4b-it/g6e-2xlarge-vllm-tp1-5590a065b2.json">copy the template URL</a>.</span></div>
+<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fgoogle-gemma-4-e4b-it%2Fg6e-2xlarge-vllm-tp1-5590a065b2.json&amp;stackName=gemma-4-e4b-it-g6e-2xlarge-long-context-8891581f6a&amp;param_EndpointName=gemma-4-e4b-it-g6e-2xlarge-long-context-8891581f6a">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/google-gemma-4-e4b-it/g6e-2xlarge-vllm-tp1-5590a065b2.json">copy the template URL</a>.</span></div>
 
 </hfoption>
 </hfoptions>
@@ -831,7 +831,7 @@ Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e956374
 
 <div data-configuration-panel="g6e-2xlarge-vllm-tp1-5590a065b2--low_latency" hidden>
 
-<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<div class="my-6 rounded-lg border border-blue-300 bg-blue-50 p-5 dark:border-blue-700 dark:bg-gray-900">
 
 <hfoptions id="deploy">
 <hfoption id="Hugging Face CLI">
@@ -850,7 +850,7 @@ hf aws deploy google/gemma-4-E4B-it \
 </hfoption>
 <hfoption id="AWS console">
 
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fgoogle-gemma-4-e4b-it%2Fg6e-2xlarge-vllm-tp1-5590a065b2.json&amp;stackName=gemma-4-e4b-it-g6e-2xlarge-low-latency-75361056c1&amp;param_EndpointName=gemma-4-e4b-it-g6e-2xlarge-low-latency-75361056c1">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/google-gemma-4-e4b-it/g6e-2xlarge-vllm-tp1-5590a065b2.json">copy the template URL</a>.</span></div>
+<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fgoogle-gemma-4-e4b-it%2Fg6e-2xlarge-vllm-tp1-5590a065b2.json&amp;stackName=gemma-4-e4b-it-g6e-2xlarge-low-latency-75361056c1&amp;param_EndpointName=gemma-4-e4b-it-g6e-2xlarge-low-latency-75361056c1">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/google-gemma-4-e4b-it/g6e-2xlarge-vllm-tp1-5590a065b2.json">copy the template URL</a>.</span></div>
 
 </hfoption>
 </hfoptions>
@@ -885,7 +885,7 @@ Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e956374
 
 <div data-configuration-panel="g6e-2xlarge-vllm-tp1-5590a065b2--max_throughput" hidden>
 
-<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<div class="my-6 rounded-lg border border-blue-300 bg-blue-50 p-5 dark:border-blue-700 dark:bg-gray-900">
 
 <hfoptions id="deploy">
 <hfoption id="Hugging Face CLI">
@@ -904,7 +904,7 @@ hf aws deploy google/gemma-4-E4B-it \
 </hfoption>
 <hfoption id="AWS console">
 
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fgoogle-gemma-4-e4b-it%2Fg6e-2xlarge-vllm-tp1-5590a065b2.json&amp;stackName=gemma-4-e4b-it-g6e-2xlarge-max-throughput-1929414b70&amp;param_EndpointName=gemma-4-e4b-it-g6e-2xlarge-max-throughput-1929414b70">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/google-gemma-4-e4b-it/g6e-2xlarge-vllm-tp1-5590a065b2.json">copy the template URL</a>.</span></div>
+<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fgoogle-gemma-4-e4b-it%2Fg6e-2xlarge-vllm-tp1-5590a065b2.json&amp;stackName=gemma-4-e4b-it-g6e-2xlarge-max-throughput-1929414b70&amp;param_EndpointName=gemma-4-e4b-it-g6e-2xlarge-max-throughput-1929414b70">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/google-gemma-4-e4b-it/g6e-2xlarge-vllm-tp1-5590a065b2.json">copy the template URL</a>.</span></div>
 
 </hfoption>
 </hfoptions>
@@ -939,7 +939,7 @@ Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e956374
 
 <div data-configuration-panel="g7e-2xlarge-vllm-tp1-028f69fed8--long_context" hidden>
 
-<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<div class="my-6 rounded-lg border border-blue-300 bg-blue-50 p-5 dark:border-blue-700 dark:bg-gray-900">
 
 <hfoptions id="deploy">
 <hfoption id="Hugging Face CLI">
@@ -958,7 +958,7 @@ hf aws deploy google/gemma-4-E4B-it \
 </hfoption>
 <hfoption id="AWS console">
 
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fgoogle-gemma-4-e4b-it%2Fg7e-2xlarge-vllm-tp1-028f69fed8.json&amp;stackName=gemma-4-e4b-it-g7e-2xlarge-long-context-89affd9578&amp;param_EndpointName=gemma-4-e4b-it-g7e-2xlarge-long-context-89affd9578">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/google-gemma-4-e4b-it/g7e-2xlarge-vllm-tp1-028f69fed8.json">copy the template URL</a>.</span></div>
+<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fgoogle-gemma-4-e4b-it%2Fg7e-2xlarge-vllm-tp1-028f69fed8.json&amp;stackName=gemma-4-e4b-it-g7e-2xlarge-long-context-89affd9578&amp;param_EndpointName=gemma-4-e4b-it-g7e-2xlarge-long-context-89affd9578">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/google-gemma-4-e4b-it/g7e-2xlarge-vllm-tp1-028f69fed8.json">copy the template URL</a>.</span></div>
 
 </hfoption>
 </hfoptions>
@@ -994,7 +994,7 @@ Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e956374
 
 <div data-configuration-panel="g7e-2xlarge-vllm-tp1-028f69fed8--low_latency" hidden>
 
-<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<div class="my-6 rounded-lg border border-blue-300 bg-blue-50 p-5 dark:border-blue-700 dark:bg-gray-900">
 
 <hfoptions id="deploy">
 <hfoption id="Hugging Face CLI">
@@ -1013,7 +1013,7 @@ hf aws deploy google/gemma-4-E4B-it \
 </hfoption>
 <hfoption id="AWS console">
 
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fgoogle-gemma-4-e4b-it%2Fg7e-2xlarge-vllm-tp1-028f69fed8.json&amp;stackName=gemma-4-e4b-it-g7e-2xlarge-low-latency-571665d50f&amp;param_EndpointName=gemma-4-e4b-it-g7e-2xlarge-low-latency-571665d50f">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/google-gemma-4-e4b-it/g7e-2xlarge-vllm-tp1-028f69fed8.json">copy the template URL</a>.</span></div>
+<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fgoogle-gemma-4-e4b-it%2Fg7e-2xlarge-vllm-tp1-028f69fed8.json&amp;stackName=gemma-4-e4b-it-g7e-2xlarge-low-latency-571665d50f&amp;param_EndpointName=gemma-4-e4b-it-g7e-2xlarge-low-latency-571665d50f">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/google-gemma-4-e4b-it/g7e-2xlarge-vllm-tp1-028f69fed8.json">copy the template URL</a>.</span></div>
 
 </hfoption>
 </hfoptions>
@@ -1049,7 +1049,7 @@ Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e956374
 
 <div data-configuration-panel="g7e-2xlarge-vllm-tp1-028f69fed8--max_throughput" hidden>
 
-<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<div class="my-6 rounded-lg border border-blue-300 bg-blue-50 p-5 dark:border-blue-700 dark:bg-gray-900">
 
 <hfoptions id="deploy">
 <hfoption id="Hugging Face CLI">
@@ -1068,7 +1068,7 @@ hf aws deploy google/gemma-4-E4B-it \
 </hfoption>
 <hfoption id="AWS console">
 
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fgoogle-gemma-4-e4b-it%2Fg7e-2xlarge-vllm-tp1-028f69fed8.json&amp;stackName=gemma-4-e4b-it-g7e-2xlarge-max-throughput-d3312abbc5&amp;param_EndpointName=gemma-4-e4b-it-g7e-2xlarge-max-throughput-d3312abbc5">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/google-gemma-4-e4b-it/g7e-2xlarge-vllm-tp1-028f69fed8.json">copy the template URL</a>.</span></div>
+<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fgoogle-gemma-4-e4b-it%2Fg7e-2xlarge-vllm-tp1-028f69fed8.json&amp;stackName=gemma-4-e4b-it-g7e-2xlarge-max-throughput-d3312abbc5&amp;param_EndpointName=gemma-4-e4b-it-g7e-2xlarge-max-throughput-d3312abbc5">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/google-gemma-4-e4b-it/g7e-2xlarge-vllm-tp1-028f69fed8.json">copy the template URL</a>.</span></div>
 
 </hfoption>
 </hfoptions>

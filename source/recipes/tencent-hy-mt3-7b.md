@@ -35,7 +35,7 @@ Choose a use case, then an instance that fits your budget.
 
 <div data-configuration-panel="g6e-16xlarge-vllm-tp1-0d5e24c08d">
 
-<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<div class="my-6 rounded-lg border border-blue-300 bg-blue-50 p-5 dark:border-blue-700 dark:bg-gray-900">
 
 <hfoptions id="deploy">
 <hfoption id="Hugging Face CLI">
@@ -54,7 +54,7 @@ hf aws deploy tencent/Hy-MT3-7B \
 </hfoption>
 <hfoption id="AWS console">
 
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Ftencent-hy-mt3-7b%2Fg6e-16xlarge-vllm-tp1-0d5e24c08d.json&amp;stackName=hy-mt3-7b-g6e-16xlarge-default-969ca11448&amp;param_EndpointName=hy-mt3-7b-g6e-16xlarge-default-969ca11448">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/tencent-hy-mt3-7b/g6e-16xlarge-vllm-tp1-0d5e24c08d.json">copy the template URL</a>.</span></div>
+<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Ftencent-hy-mt3-7b%2Fg6e-16xlarge-vllm-tp1-0d5e24c08d.json&amp;stackName=hy-mt3-7b-g6e-16xlarge-default-969ca11448&amp;param_EndpointName=hy-mt3-7b-g6e-16xlarge-default-969ca11448">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/tencent-hy-mt3-7b/g6e-16xlarge-vllm-tp1-0d5e24c08d.json">copy the template URL</a>.</span></div>
 
 </hfoption>
 </hfoptions>

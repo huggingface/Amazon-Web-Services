@@ -176,7 +176,7 @@ Choose a use case, then an instance that fits your budget.
 
 <div data-configuration-panel="g7e-4xlarge-vllm-tp1-f57f8ecc4c--general">
 
-<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<div class="my-6 rounded-lg border border-blue-300 bg-blue-50 p-5 dark:border-blue-700 dark:bg-gray-900">
 
 <hfoptions id="deploy">
 <hfoption id="Hugging Face CLI">
@@ -195,7 +195,7 @@ hf aws deploy nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16 \
 </hfoption>
 <hfoption id="AWS console">
 
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fnvidia-nvidia-nemotron-3-5-lightning-30b-a3b-bf16%2Fg7e-4xlarge-vllm-tp1-f57f8ecc4c.json&amp;stackName=nvidia-nemotron-3-5-lightning-30b-a3b-bf16-g7e-4xlar-6ce0d4e449&amp;param_EndpointName=nvidia-nemotron-3-5-lightning-30b-a3b-bf16-g7e-4xlar-6ce0d4e449">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/nvidia-nvidia-nemotron-3-5-lightning-30b-a3b-bf16/g7e-4xlarge-vllm-tp1-f57f8ecc4c.json">copy the template URL</a>.</span></div>
+<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fnvidia-nvidia-nemotron-3-5-lightning-30b-a3b-bf16%2Fg7e-4xlarge-vllm-tp1-f57f8ecc4c.json&amp;stackName=nvidia-nemotron-3-5-lightning-30b-a3b-bf16-g7e-4xlar-6ce0d4e449&amp;param_EndpointName=nvidia-nemotron-3-5-lightning-30b-a3b-bf16-g7e-4xlar-6ce0d4e449">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/nvidia-nvidia-nemotron-3-5-lightning-30b-a3b-bf16/g7e-4xlarge-vllm-tp1-f57f8ecc4c.json">copy the template URL</a>.</span></div>
 
 </hfoption>
 </hfoptions>
@@ -235,7 +235,7 @@ Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e956374
 
 <div data-configuration-panel="g6-12xlarge-vllm-tp4-dca1f87d9c--general" hidden>
 
-<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<div class="my-6 rounded-lg border border-blue-300 bg-blue-50 p-5 dark:border-blue-700 dark:bg-gray-900">
 
 <hfoptions id="deploy">
 <hfoption id="Hugging Face CLI">
@@ -254,7 +254,7 @@ hf aws deploy nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16 \
 </hfoption>
 <hfoption id="AWS console">
 
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fnvidia-nvidia-nemotron-3-5-lightning-30b-a3b-bf16%2Fg6-12xlarge-vllm-tp4-dca1f87d9c.json&amp;stackName=nvidia-nemotron-3-5-lightning-30b-a3b-bf16-g6-12xlar-4ea8f2c452&amp;param_EndpointName=nvidia-nemotron-3-5-lightning-30b-a3b-bf16-g6-12xlar-4ea8f2c452">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/nvidia-nvidia-nemotron-3-5-lightning-30b-a3b-bf16/g6-12xlarge-vllm-tp4-dca1f87d9c.json">copy the template URL</a>.</span></div>
+<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fnvidia-nvidia-nemotron-3-5-lightning-30b-a3b-bf16%2Fg6-12xlarge-vllm-tp4-dca1f87d9c.json&amp;stackName=nvidia-nemotron-3-5-lightning-30b-a3b-bf16-g6-12xlar-4ea8f2c452&amp;param_EndpointName=nvidia-nemotron-3-5-lightning-30b-a3b-bf16-g6-12xlar-4ea8f2c452">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/nvidia-nvidia-nemotron-3-5-lightning-30b-a3b-bf16/g6-12xlarge-vllm-tp4-dca1f87d9c.json">copy the template URL</a>.</span></div>
 
 </hfoption>
 </hfoptions>
@@ -293,7 +293,7 @@ Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e956374
 
 <div data-configuration-panel="g5-12xlarge-vllm-tp4-593e2d3e56--general" hidden>
 
-<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<div class="my-6 rounded-lg border border-blue-300 bg-blue-50 p-5 dark:border-blue-700 dark:bg-gray-900">
 
 <hfoptions id="deploy">
 <hfoption id="Hugging Face CLI">
@@ -312,7 +312,7 @@ hf aws deploy nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16 \
 </hfoption>
 <hfoption id="AWS console">
 
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fnvidia-nvidia-nemotron-3-5-lightning-30b-a3b-bf16%2Fg5-12xlarge-vllm-tp4-593e2d3e56.json&amp;stackName=nvidia-nemotron-3-5-lightning-30b-a3b-bf16-g5-12xlar-81f0a6914f&amp;param_EndpointName=nvidia-nemotron-3-5-lightning-30b-a3b-bf16-g5-12xlar-81f0a6914f">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/nvidia-nvidia-nemotron-3-5-lightning-30b-a3b-bf16/g5-12xlarge-vllm-tp4-593e2d3e56.json">copy the template URL</a>.</span></div>
+<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fnvidia-nvidia-nemotron-3-5-lightning-30b-a3b-bf16%2Fg5-12xlarge-vllm-tp4-593e2d3e56.json&amp;stackName=nvidia-nemotron-3-5-lightning-30b-a3b-bf16-g5-12xlar-81f0a6914f&amp;param_EndpointName=nvidia-nemotron-3-5-lightning-30b-a3b-bf16-g5-12xlar-81f0a6914f">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/nvidia-nvidia-nemotron-3-5-lightning-30b-a3b-bf16/g5-12xlarge-vllm-tp4-593e2d3e56.json">copy the template URL</a>.</span></div>
 
 </hfoption>
 </hfoptions>
@@ -351,7 +351,7 @@ Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e956374
 
 <div data-configuration-panel="g7e-4xlarge-vllm-tp1-f57f8ecc4c--long_context" hidden>
 
-<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<div class="my-6 rounded-lg border border-blue-300 bg-blue-50 p-5 dark:border-blue-700 dark:bg-gray-900">
 
 <hfoptions id="deploy">
 <hfoption id="Hugging Face CLI">
@@ -370,7 +370,7 @@ hf aws deploy nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16 \
 </hfoption>
 <hfoption id="AWS console">
 
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fnvidia-nvidia-nemotron-3-5-lightning-30b-a3b-bf16%2Fg7e-4xlarge-vllm-tp1-f57f8ecc4c.json&amp;stackName=nvidia-nemotron-3-5-lightning-30b-a3b-bf16-g7e-4xlar-9aa1acfdb7&amp;param_EndpointName=nvidia-nemotron-3-5-lightning-30b-a3b-bf16-g7e-4xlar-9aa1acfdb7">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/nvidia-nvidia-nemotron-3-5-lightning-30b-a3b-bf16/g7e-4xlarge-vllm-tp1-f57f8ecc4c.json">copy the template URL</a>.</span></div>
+<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fnvidia-nvidia-nemotron-3-5-lightning-30b-a3b-bf16%2Fg7e-4xlarge-vllm-tp1-f57f8ecc4c.json&amp;stackName=nvidia-nemotron-3-5-lightning-30b-a3b-bf16-g7e-4xlar-9aa1acfdb7&amp;param_EndpointName=nvidia-nemotron-3-5-lightning-30b-a3b-bf16-g7e-4xlar-9aa1acfdb7">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/nvidia-nvidia-nemotron-3-5-lightning-30b-a3b-bf16/g7e-4xlarge-vllm-tp1-f57f8ecc4c.json">copy the template URL</a>.</span></div>
 
 </hfoption>
 </hfoptions>
@@ -410,7 +410,7 @@ Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e956374
 
 <div data-configuration-panel="g7e-4xlarge-vllm-tp1-f57f8ecc4c--low_latency" hidden>
 
-<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<div class="my-6 rounded-lg border border-blue-300 bg-blue-50 p-5 dark:border-blue-700 dark:bg-gray-900">
 
 <hfoptions id="deploy">
 <hfoption id="Hugging Face CLI">
@@ -429,7 +429,7 @@ hf aws deploy nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16 \
 </hfoption>
 <hfoption id="AWS console">
 
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fnvidia-nvidia-nemotron-3-5-lightning-30b-a3b-bf16%2Fg7e-4xlarge-vllm-tp1-f57f8ecc4c.json&amp;stackName=nvidia-nemotron-3-5-lightning-30b-a3b-bf16-g7e-4xlar-6a201689ba&amp;param_EndpointName=nvidia-nemotron-3-5-lightning-30b-a3b-bf16-g7e-4xlar-6a201689ba">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/nvidia-nvidia-nemotron-3-5-lightning-30b-a3b-bf16/g7e-4xlarge-vllm-tp1-f57f8ecc4c.json">copy the template URL</a>.</span></div>
+<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fnvidia-nvidia-nemotron-3-5-lightning-30b-a3b-bf16%2Fg7e-4xlarge-vllm-tp1-f57f8ecc4c.json&amp;stackName=nvidia-nemotron-3-5-lightning-30b-a3b-bf16-g7e-4xlar-6a201689ba&amp;param_EndpointName=nvidia-nemotron-3-5-lightning-30b-a3b-bf16-g7e-4xlar-6a201689ba">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/nvidia-nvidia-nemotron-3-5-lightning-30b-a3b-bf16/g7e-4xlarge-vllm-tp1-f57f8ecc4c.json">copy the template URL</a>.</span></div>
 
 </hfoption>
 </hfoptions>
@@ -469,7 +469,7 @@ Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e956374
 
 <div data-configuration-panel="g7e-4xlarge-vllm-tp1-f57f8ecc4c--max_throughput" hidden>
 
-<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<div class="my-6 rounded-lg border border-blue-300 bg-blue-50 p-5 dark:border-blue-700 dark:bg-gray-900">
 
 <hfoptions id="deploy">
 <hfoption id="Hugging Face CLI">
@@ -488,7 +488,7 @@ hf aws deploy nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16 \
 </hfoption>
 <hfoption id="AWS console">
 
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fnvidia-nvidia-nemotron-3-5-lightning-30b-a3b-bf16%2Fg7e-4xlarge-vllm-tp1-f57f8ecc4c.json&amp;stackName=nvidia-nemotron-3-5-lightning-30b-a3b-bf16-g7e-4xlar-97f75276d0&amp;param_EndpointName=nvidia-nemotron-3-5-lightning-30b-a3b-bf16-g7e-4xlar-97f75276d0">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/nvidia-nvidia-nemotron-3-5-lightning-30b-a3b-bf16/g7e-4xlarge-vllm-tp1-f57f8ecc4c.json">copy the template URL</a>.</span></div>
+<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fnvidia-nvidia-nemotron-3-5-lightning-30b-a3b-bf16%2Fg7e-4xlarge-vllm-tp1-f57f8ecc4c.json&amp;stackName=nvidia-nemotron-3-5-lightning-30b-a3b-bf16-g7e-4xlar-97f75276d0&amp;param_EndpointName=nvidia-nemotron-3-5-lightning-30b-a3b-bf16-g7e-4xlar-97f75276d0">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/nvidia-nvidia-nemotron-3-5-lightning-30b-a3b-bf16/g7e-4xlarge-vllm-tp1-f57f8ecc4c.json">copy the template URL</a>.</span></div>
 
 </hfoption>
 </hfoptions>
@@ -528,7 +528,7 @@ Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e956374
 
 <div data-configuration-panel="g6-12xlarge-vllm-tp4-dca1f87d9c--long_context" hidden>
 
-<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<div class="my-6 rounded-lg border border-blue-300 bg-blue-50 p-5 dark:border-blue-700 dark:bg-gray-900">
 
 <hfoptions id="deploy">
 <hfoption id="Hugging Face CLI">
@@ -547,7 +547,7 @@ hf aws deploy nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16 \
 </hfoption>
 <hfoption id="AWS console">
 
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fnvidia-nvidia-nemotron-3-5-lightning-30b-a3b-bf16%2Fg6-12xlarge-vllm-tp4-dca1f87d9c.json&amp;stackName=nvidia-nemotron-3-5-lightning-30b-a3b-bf16-g6-12xlar-ea9e066a8d&amp;param_EndpointName=nvidia-nemotron-3-5-lightning-30b-a3b-bf16-g6-12xlar-ea9e066a8d">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/nvidia-nvidia-nemotron-3-5-lightning-30b-a3b-bf16/g6-12xlarge-vllm-tp4-dca1f87d9c.json">copy the template URL</a>.</span></div>
+<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fnvidia-nvidia-nemotron-3-5-lightning-30b-a3b-bf16%2Fg6-12xlarge-vllm-tp4-dca1f87d9c.json&amp;stackName=nvidia-nemotron-3-5-lightning-30b-a3b-bf16-g6-12xlar-ea9e066a8d&amp;param_EndpointName=nvidia-nemotron-3-5-lightning-30b-a3b-bf16-g6-12xlar-ea9e066a8d">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/nvidia-nvidia-nemotron-3-5-lightning-30b-a3b-bf16/g6-12xlarge-vllm-tp4-dca1f87d9c.json">copy the template URL</a>.</span></div>
 
 </hfoption>
 </hfoptions>
@@ -586,7 +586,7 @@ Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e956374
 
 <div data-configuration-panel="g6-12xlarge-vllm-tp4-dca1f87d9c--low_latency" hidden>
 
-<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<div class="my-6 rounded-lg border border-blue-300 bg-blue-50 p-5 dark:border-blue-700 dark:bg-gray-900">
 
 <hfoptions id="deploy">
 <hfoption id="Hugging Face CLI">
@@ -605,7 +605,7 @@ hf aws deploy nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16 \
 </hfoption>
 <hfoption id="AWS console">
 
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fnvidia-nvidia-nemotron-3-5-lightning-30b-a3b-bf16%2Fg6-12xlarge-vllm-tp4-dca1f87d9c.json&amp;stackName=nvidia-nemotron-3-5-lightning-30b-a3b-bf16-g6-12xlar-a326aa5b88&amp;param_EndpointName=nvidia-nemotron-3-5-lightning-30b-a3b-bf16-g6-12xlar-a326aa5b88">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/nvidia-nvidia-nemotron-3-5-lightning-30b-a3b-bf16/g6-12xlarge-vllm-tp4-dca1f87d9c.json">copy the template URL</a>.</span></div>
+<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fnvidia-nvidia-nemotron-3-5-lightning-30b-a3b-bf16%2Fg6-12xlarge-vllm-tp4-dca1f87d9c.json&amp;stackName=nvidia-nemotron-3-5-lightning-30b-a3b-bf16-g6-12xlar-a326aa5b88&amp;param_EndpointName=nvidia-nemotron-3-5-lightning-30b-a3b-bf16-g6-12xlar-a326aa5b88">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/nvidia-nvidia-nemotron-3-5-lightning-30b-a3b-bf16/g6-12xlarge-vllm-tp4-dca1f87d9c.json">copy the template URL</a>.</span></div>
 
 </hfoption>
 </hfoptions>
@@ -644,7 +644,7 @@ Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e956374
 
 <div data-configuration-panel="g6-12xlarge-vllm-tp4-dca1f87d9c--max_throughput" hidden>
 
-<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<div class="my-6 rounded-lg border border-blue-300 bg-blue-50 p-5 dark:border-blue-700 dark:bg-gray-900">
 
 <hfoptions id="deploy">
 <hfoption id="Hugging Face CLI">
@@ -663,7 +663,7 @@ hf aws deploy nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16 \
 </hfoption>
 <hfoption id="AWS console">
 
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fnvidia-nvidia-nemotron-3-5-lightning-30b-a3b-bf16%2Fg6-12xlarge-vllm-tp4-dca1f87d9c.json&amp;stackName=nvidia-nemotron-3-5-lightning-30b-a3b-bf16-g6-12xlar-d5a332b440&amp;param_EndpointName=nvidia-nemotron-3-5-lightning-30b-a3b-bf16-g6-12xlar-d5a332b440">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/nvidia-nvidia-nemotron-3-5-lightning-30b-a3b-bf16/g6-12xlarge-vllm-tp4-dca1f87d9c.json">copy the template URL</a>.</span></div>
+<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fnvidia-nvidia-nemotron-3-5-lightning-30b-a3b-bf16%2Fg6-12xlarge-vllm-tp4-dca1f87d9c.json&amp;stackName=nvidia-nemotron-3-5-lightning-30b-a3b-bf16-g6-12xlar-d5a332b440&amp;param_EndpointName=nvidia-nemotron-3-5-lightning-30b-a3b-bf16-g6-12xlar-d5a332b440">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/nvidia-nvidia-nemotron-3-5-lightning-30b-a3b-bf16/g6-12xlarge-vllm-tp4-dca1f87d9c.json">copy the template URL</a>.</span></div>
 
 </hfoption>
 </hfoptions>
@@ -702,7 +702,7 @@ Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e956374
 
 <div data-configuration-panel="g5-12xlarge-vllm-tp4-593e2d3e56--long_context" hidden>
 
-<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<div class="my-6 rounded-lg border border-blue-300 bg-blue-50 p-5 dark:border-blue-700 dark:bg-gray-900">
 
 <hfoptions id="deploy">
 <hfoption id="Hugging Face CLI">
@@ -721,7 +721,7 @@ hf aws deploy nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16 \
 </hfoption>
 <hfoption id="AWS console">
 
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fnvidia-nvidia-nemotron-3-5-lightning-30b-a3b-bf16%2Fg5-12xlarge-vllm-tp4-593e2d3e56.json&amp;stackName=nvidia-nemotron-3-5-lightning-30b-a3b-bf16-g5-12xlar-092b3790bb&amp;param_EndpointName=nvidia-nemotron-3-5-lightning-30b-a3b-bf16-g5-12xlar-092b3790bb">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/nvidia-nvidia-nemotron-3-5-lightning-30b-a3b-bf16/g5-12xlarge-vllm-tp4-593e2d3e56.json">copy the template URL</a>.</span></div>
+<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fnvidia-nvidia-nemotron-3-5-lightning-30b-a3b-bf16%2Fg5-12xlarge-vllm-tp4-593e2d3e56.json&amp;stackName=nvidia-nemotron-3-5-lightning-30b-a3b-bf16-g5-12xlar-092b3790bb&amp;param_EndpointName=nvidia-nemotron-3-5-lightning-30b-a3b-bf16-g5-12xlar-092b3790bb">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/nvidia-nvidia-nemotron-3-5-lightning-30b-a3b-bf16/g5-12xlarge-vllm-tp4-593e2d3e56.json">copy the template URL</a>.</span></div>
 
 </hfoption>
 </hfoptions>
@@ -760,7 +760,7 @@ Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e956374
 
 <div data-configuration-panel="g5-12xlarge-vllm-tp4-593e2d3e56--low_latency" hidden>
 
-<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<div class="my-6 rounded-lg border border-blue-300 bg-blue-50 p-5 dark:border-blue-700 dark:bg-gray-900">
 
 <hfoptions id="deploy">
 <hfoption id="Hugging Face CLI">
@@ -779,7 +779,7 @@ hf aws deploy nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16 \
 </hfoption>
 <hfoption id="AWS console">
 
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fnvidia-nvidia-nemotron-3-5-lightning-30b-a3b-bf16%2Fg5-12xlarge-vllm-tp4-593e2d3e56.json&amp;stackName=nvidia-nemotron-3-5-lightning-30b-a3b-bf16-g5-12xlar-2dcf4bbfe9&amp;param_EndpointName=nvidia-nemotron-3-5-lightning-30b-a3b-bf16-g5-12xlar-2dcf4bbfe9">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/nvidia-nvidia-nemotron-3-5-lightning-30b-a3b-bf16/g5-12xlarge-vllm-tp4-593e2d3e56.json">copy the template URL</a>.</span></div>
+<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fnvidia-nvidia-nemotron-3-5-lightning-30b-a3b-bf16%2Fg5-12xlarge-vllm-tp4-593e2d3e56.json&amp;stackName=nvidia-nemotron-3-5-lightning-30b-a3b-bf16-g5-12xlar-2dcf4bbfe9&amp;param_EndpointName=nvidia-nemotron-3-5-lightning-30b-a3b-bf16-g5-12xlar-2dcf4bbfe9">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/nvidia-nvidia-nemotron-3-5-lightning-30b-a3b-bf16/g5-12xlarge-vllm-tp4-593e2d3e56.json">copy the template URL</a>.</span></div>
 
 </hfoption>
 </hfoptions>
@@ -818,7 +818,7 @@ Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e956374
 
 <div data-configuration-panel="g5-12xlarge-vllm-tp4-593e2d3e56--max_throughput" hidden>
 
-<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<div class="my-6 rounded-lg border border-blue-300 bg-blue-50 p-5 dark:border-blue-700 dark:bg-gray-900">
 
 <hfoptions id="deploy">
 <hfoption id="Hugging Face CLI">
@@ -837,7 +837,7 @@ hf aws deploy nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16 \
 </hfoption>
 <hfoption id="AWS console">
 
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fnvidia-nvidia-nemotron-3-5-lightning-30b-a3b-bf16%2Fg5-12xlarge-vllm-tp4-593e2d3e56.json&amp;stackName=nvidia-nemotron-3-5-lightning-30b-a3b-bf16-g5-12xlar-21a3a14bb2&amp;param_EndpointName=nvidia-nemotron-3-5-lightning-30b-a3b-bf16-g5-12xlar-21a3a14bb2">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/nvidia-nvidia-nemotron-3-5-lightning-30b-a3b-bf16/g5-12xlarge-vllm-tp4-593e2d3e56.json">copy the template URL</a>.</span></div>
+<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fnvidia-nvidia-nemotron-3-5-lightning-30b-a3b-bf16%2Fg5-12xlarge-vllm-tp4-593e2d3e56.json&amp;stackName=nvidia-nemotron-3-5-lightning-30b-a3b-bf16-g5-12xlar-21a3a14bb2&amp;param_EndpointName=nvidia-nemotron-3-5-lightning-30b-a3b-bf16-g5-12xlar-21a3a14bb2">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/nvidia-nvidia-nemotron-3-5-lightning-30b-a3b-bf16/g5-12xlarge-vllm-tp4-593e2d3e56.json">copy the template URL</a>.</span></div>
 
 </hfoption>
 </hfoptions>

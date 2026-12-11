@@ -139,7 +139,7 @@ Choose a use case, then an instance that fits your budget.
 
 <div data-configuration-panel="g7e-2xlarge-vllm-tp1-e3449c648f--general">
 
-<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<div class="my-6 rounded-lg border border-blue-300 bg-blue-50 p-5 dark:border-blue-700 dark:bg-gray-900">
 
 <hfoptions id="deploy">
 <hfoption id="Hugging Face CLI">
@@ -158,7 +158,7 @@ hf aws deploy ornith-ai/Ornith-1.5-35B-A3B \
 </hfoption>
 <hfoption id="AWS console">
 
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fornith-ai-ornith-1-5-35b-a3b%2Fg7e-2xlarge-vllm-tp1-e3449c648f.json&amp;stackName=ornith-1-5-35b-a3b-g7e-2xlarge-general-37c1cc66d8&amp;param_EndpointName=ornith-1-5-35b-a3b-g7e-2xlarge-general-37c1cc66d8">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/ornith-ai-ornith-1-5-35b-a3b/g7e-2xlarge-vllm-tp1-e3449c648f.json">copy the template URL</a>.</span></div>
+<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fornith-ai-ornith-1-5-35b-a3b%2Fg7e-2xlarge-vllm-tp1-e3449c648f.json&amp;stackName=ornith-1-5-35b-a3b-g7e-2xlarge-general-37c1cc66d8&amp;param_EndpointName=ornith-1-5-35b-a3b-g7e-2xlarge-general-37c1cc66d8">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/ornith-ai-ornith-1-5-35b-a3b/g7e-2xlarge-vllm-tp1-e3449c648f.json">copy the template URL</a>.</span></div>
 
 </hfoption>
 </hfoptions>
@@ -194,7 +194,7 @@ Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e956374
 
 <div data-configuration-panel="g6-48xlarge-vllm-tp8-67d5f10743--general" hidden>
 
-<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<div class="my-6 rounded-lg border border-blue-300 bg-blue-50 p-5 dark:border-blue-700 dark:bg-gray-900">
 
 <hfoptions id="deploy">
 <hfoption id="Hugging Face CLI">
@@ -213,7 +213,7 @@ hf aws deploy ornith-ai/Ornith-1.5-35B-A3B \
 </hfoption>
 <hfoption id="AWS console">
 
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fornith-ai-ornith-1-5-35b-a3b%2Fg6-48xlarge-vllm-tp8-67d5f10743.json&amp;stackName=ornith-1-5-35b-a3b-g6-48xlarge-general-6550b69f5d&amp;param_EndpointName=ornith-1-5-35b-a3b-g6-48xlarge-general-6550b69f5d">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/ornith-ai-ornith-1-5-35b-a3b/g6-48xlarge-vllm-tp8-67d5f10743.json">copy the template URL</a>.</span></div>
+<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fornith-ai-ornith-1-5-35b-a3b%2Fg6-48xlarge-vllm-tp8-67d5f10743.json&amp;stackName=ornith-1-5-35b-a3b-g6-48xlarge-general-6550b69f5d&amp;param_EndpointName=ornith-1-5-35b-a3b-g6-48xlarge-general-6550b69f5d">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/ornith-ai-ornith-1-5-35b-a3b/g6-48xlarge-vllm-tp8-67d5f10743.json">copy the template URL</a>.</span></div>
 
 </hfoption>
 </hfoptions>
@@ -249,7 +249,7 @@ Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e956374
 
 <div data-configuration-panel="g5-48xlarge-vllm-tp8-6d2b4ba599--general" hidden>
 
-<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<div class="my-6 rounded-lg border border-blue-300 bg-blue-50 p-5 dark:border-blue-700 dark:bg-gray-900">
 
 <hfoptions id="deploy">
 <hfoption id="Hugging Face CLI">
@@ -268,7 +268,7 @@ hf aws deploy ornith-ai/Ornith-1.5-35B-A3B \
 </hfoption>
 <hfoption id="AWS console">
 
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fornith-ai-ornith-1-5-35b-a3b%2Fg5-48xlarge-vllm-tp8-6d2b4ba599.json&amp;stackName=ornith-1-5-35b-a3b-g5-48xlarge-general-cd18bf84c1&amp;param_EndpointName=ornith-1-5-35b-a3b-g5-48xlarge-general-cd18bf84c1">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/ornith-ai-ornith-1-5-35b-a3b/g5-48xlarge-vllm-tp8-6d2b4ba599.json">copy the template URL</a>.</span></div>
+<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fornith-ai-ornith-1-5-35b-a3b%2Fg5-48xlarge-vllm-tp8-6d2b4ba599.json&amp;stackName=ornith-1-5-35b-a3b-g5-48xlarge-general-cd18bf84c1&amp;param_EndpointName=ornith-1-5-35b-a3b-g5-48xlarge-general-cd18bf84c1">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/ornith-ai-ornith-1-5-35b-a3b/g5-48xlarge-vllm-tp8-6d2b4ba599.json">copy the template URL</a>.</span></div>
 
 </hfoption>
 </hfoptions>
@@ -304,7 +304,7 @@ Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e956374
 
 <div data-configuration-panel="g7e-2xlarge-vllm-tp1-e3449c648f--long_context" hidden>
 
-<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<div class="my-6 rounded-lg border border-blue-300 bg-blue-50 p-5 dark:border-blue-700 dark:bg-gray-900">
 
 <hfoptions id="deploy">
 <hfoption id="Hugging Face CLI">
@@ -323,7 +323,7 @@ hf aws deploy ornith-ai/Ornith-1.5-35B-A3B \
 </hfoption>
 <hfoption id="AWS console">
 
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fornith-ai-ornith-1-5-35b-a3b%2Fg7e-2xlarge-vllm-tp1-e3449c648f.json&amp;stackName=ornith-1-5-35b-a3b-g7e-2xlarge-long-context-21176ed0d1&amp;param_EndpointName=ornith-1-5-35b-a3b-g7e-2xlarge-long-context-21176ed0d1">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/ornith-ai-ornith-1-5-35b-a3b/g7e-2xlarge-vllm-tp1-e3449c648f.json">copy the template URL</a>.</span></div>
+<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fornith-ai-ornith-1-5-35b-a3b%2Fg7e-2xlarge-vllm-tp1-e3449c648f.json&amp;stackName=ornith-1-5-35b-a3b-g7e-2xlarge-long-context-21176ed0d1&amp;param_EndpointName=ornith-1-5-35b-a3b-g7e-2xlarge-long-context-21176ed0d1">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/ornith-ai-ornith-1-5-35b-a3b/g7e-2xlarge-vllm-tp1-e3449c648f.json">copy the template URL</a>.</span></div>
 
 </hfoption>
 </hfoptions>
@@ -359,7 +359,7 @@ Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e956374
 
 <div data-configuration-panel="g7e-2xlarge-vllm-tp1-e3449c648f--low_latency" hidden>
 
-<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<div class="my-6 rounded-lg border border-blue-300 bg-blue-50 p-5 dark:border-blue-700 dark:bg-gray-900">
 
 <hfoptions id="deploy">
 <hfoption id="Hugging Face CLI">
@@ -378,7 +378,7 @@ hf aws deploy ornith-ai/Ornith-1.5-35B-A3B \
 </hfoption>
 <hfoption id="AWS console">
 
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fornith-ai-ornith-1-5-35b-a3b%2Fg7e-2xlarge-vllm-tp1-e3449c648f.json&amp;stackName=ornith-1-5-35b-a3b-g7e-2xlarge-low-latency-c1283bb775&amp;param_EndpointName=ornith-1-5-35b-a3b-g7e-2xlarge-low-latency-c1283bb775">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/ornith-ai-ornith-1-5-35b-a3b/g7e-2xlarge-vllm-tp1-e3449c648f.json">copy the template URL</a>.</span></div>
+<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fornith-ai-ornith-1-5-35b-a3b%2Fg7e-2xlarge-vllm-tp1-e3449c648f.json&amp;stackName=ornith-1-5-35b-a3b-g7e-2xlarge-low-latency-c1283bb775&amp;param_EndpointName=ornith-1-5-35b-a3b-g7e-2xlarge-low-latency-c1283bb775">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/ornith-ai-ornith-1-5-35b-a3b/g7e-2xlarge-vllm-tp1-e3449c648f.json">copy the template URL</a>.</span></div>
 
 </hfoption>
 </hfoptions>
@@ -414,7 +414,7 @@ Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e956374
 
 <div data-configuration-panel="g7e-2xlarge-vllm-tp1-e3449c648f--max_throughput" hidden>
 
-<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<div class="my-6 rounded-lg border border-blue-300 bg-blue-50 p-5 dark:border-blue-700 dark:bg-gray-900">
 
 <hfoptions id="deploy">
 <hfoption id="Hugging Face CLI">
@@ -433,7 +433,7 @@ hf aws deploy ornith-ai/Ornith-1.5-35B-A3B \
 </hfoption>
 <hfoption id="AWS console">
 
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fornith-ai-ornith-1-5-35b-a3b%2Fg7e-2xlarge-vllm-tp1-e3449c648f.json&amp;stackName=ornith-1-5-35b-a3b-g7e-2xlarge-max-throughput-cd2db644d0&amp;param_EndpointName=ornith-1-5-35b-a3b-g7e-2xlarge-max-throughput-cd2db644d0">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/ornith-ai-ornith-1-5-35b-a3b/g7e-2xlarge-vllm-tp1-e3449c648f.json">copy the template URL</a>.</span></div>
+<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fornith-ai-ornith-1-5-35b-a3b%2Fg7e-2xlarge-vllm-tp1-e3449c648f.json&amp;stackName=ornith-1-5-35b-a3b-g7e-2xlarge-max-throughput-cd2db644d0&amp;param_EndpointName=ornith-1-5-35b-a3b-g7e-2xlarge-max-throughput-cd2db644d0">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/ornith-ai-ornith-1-5-35b-a3b/g7e-2xlarge-vllm-tp1-e3449c648f.json">copy the template URL</a>.</span></div>
 
 </hfoption>
 </hfoptions>
@@ -469,7 +469,7 @@ Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e956374
 
 <div data-configuration-panel="g6-48xlarge-vllm-tp8-67d5f10743--low_latency" hidden>
 
-<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<div class="my-6 rounded-lg border border-blue-300 bg-blue-50 p-5 dark:border-blue-700 dark:bg-gray-900">
 
 <hfoptions id="deploy">
 <hfoption id="Hugging Face CLI">
@@ -488,7 +488,7 @@ hf aws deploy ornith-ai/Ornith-1.5-35B-A3B \
 </hfoption>
 <hfoption id="AWS console">
 
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fornith-ai-ornith-1-5-35b-a3b%2Fg6-48xlarge-vllm-tp8-67d5f10743.json&amp;stackName=ornith-1-5-35b-a3b-g6-48xlarge-low-latency-0f7115312a&amp;param_EndpointName=ornith-1-5-35b-a3b-g6-48xlarge-low-latency-0f7115312a">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/ornith-ai-ornith-1-5-35b-a3b/g6-48xlarge-vllm-tp8-67d5f10743.json">copy the template URL</a>.</span></div>
+<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fornith-ai-ornith-1-5-35b-a3b%2Fg6-48xlarge-vllm-tp8-67d5f10743.json&amp;stackName=ornith-1-5-35b-a3b-g6-48xlarge-low-latency-0f7115312a&amp;param_EndpointName=ornith-1-5-35b-a3b-g6-48xlarge-low-latency-0f7115312a">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/ornith-ai-ornith-1-5-35b-a3b/g6-48xlarge-vllm-tp8-67d5f10743.json">copy the template URL</a>.</span></div>
 
 </hfoption>
 </hfoptions>
@@ -524,7 +524,7 @@ Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e956374
 
 <div data-configuration-panel="g5-48xlarge-vllm-tp8-6d2b4ba599--low_latency" hidden>
 
-<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<div class="my-6 rounded-lg border border-blue-300 bg-blue-50 p-5 dark:border-blue-700 dark:bg-gray-900">
 
 <hfoptions id="deploy">
 <hfoption id="Hugging Face CLI">
@@ -543,7 +543,7 @@ hf aws deploy ornith-ai/Ornith-1.5-35B-A3B \
 </hfoption>
 <hfoption id="AWS console">
 
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fornith-ai-ornith-1-5-35b-a3b%2Fg5-48xlarge-vllm-tp8-6d2b4ba599.json&amp;stackName=ornith-1-5-35b-a3b-g5-48xlarge-low-latency-30c18dbce6&amp;param_EndpointName=ornith-1-5-35b-a3b-g5-48xlarge-low-latency-30c18dbce6">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/ornith-ai-ornith-1-5-35b-a3b/g5-48xlarge-vllm-tp8-6d2b4ba599.json">copy the template URL</a>.</span></div>
+<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fornith-ai-ornith-1-5-35b-a3b%2Fg5-48xlarge-vllm-tp8-6d2b4ba599.json&amp;stackName=ornith-1-5-35b-a3b-g5-48xlarge-low-latency-30c18dbce6&amp;param_EndpointName=ornith-1-5-35b-a3b-g5-48xlarge-low-latency-30c18dbce6">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/ornith-ai-ornith-1-5-35b-a3b/g5-48xlarge-vllm-tp8-6d2b4ba599.json">copy the template URL</a>.</span></div>
 
 </hfoption>
 </hfoptions>
@@ -579,7 +579,7 @@ Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e956374
 
 <div data-configuration-panel="g5-48xlarge-vllm-tp8-6d2b4ba599--max_throughput" hidden>
 
-<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<div class="my-6 rounded-lg border border-blue-300 bg-blue-50 p-5 dark:border-blue-700 dark:bg-gray-900">
 
 <hfoptions id="deploy">
 <hfoption id="Hugging Face CLI">
@@ -598,7 +598,7 @@ hf aws deploy ornith-ai/Ornith-1.5-35B-A3B \
 </hfoption>
 <hfoption id="AWS console">
 
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fornith-ai-ornith-1-5-35b-a3b%2Fg5-48xlarge-vllm-tp8-6d2b4ba599.json&amp;stackName=ornith-1-5-35b-a3b-g5-48xlarge-max-throughput-c5418ff2d4&amp;param_EndpointName=ornith-1-5-35b-a3b-g5-48xlarge-max-throughput-c5418ff2d4">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/ornith-ai-ornith-1-5-35b-a3b/g5-48xlarge-vllm-tp8-6d2b4ba599.json">copy the template URL</a>.</span></div>
+<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fornith-ai-ornith-1-5-35b-a3b%2Fg5-48xlarge-vllm-tp8-6d2b4ba599.json&amp;stackName=ornith-1-5-35b-a3b-g5-48xlarge-max-throughput-c5418ff2d4&amp;param_EndpointName=ornith-1-5-35b-a3b-g5-48xlarge-max-throughput-c5418ff2d4">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/ornith-ai-ornith-1-5-35b-a3b/g5-48xlarge-vllm-tp8-6d2b4ba599.json">copy the template URL</a>.</span></div>
 
 </hfoption>
 </hfoptions>
