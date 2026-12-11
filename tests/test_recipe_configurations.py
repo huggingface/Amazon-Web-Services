@@ -45,9 +45,10 @@ class ConfigurationTests(unittest.TestCase):
         other["deployment"]["environment"]["PYTORCH_CUDA_ALLOC_CONF"] = "expandable_segments:True"
         rows.append(other)
         selectors = "".join(GENERATOR["configuration_selectors"](rows))
-        self.assertIn(">General purpose</option>", selectors)
-        self.assertIn(">Maximum throughput</option>", selectors)
-        self.assertIn("NVIDIA L40S (ml.g6e.xlarge) ($2.60/h)", selectors)
+        self.assertIn(">General purpose</button>", selectors)
+        self.assertIn(">Maximum throughput</button>", selectors)
+        self.assertIn(">ml.g6e.xlarge</button>", selectors)
+        self.assertIn('title="NVIDIA L40S (ml.g6e.xlarge): $2.60/h on demand in us-east-1."', selectors)
         self.assertNotIn("vLLM", selectors)
         self.assertNotIn("PYTORCH_CUDA_ALLOC_CONF", selectors)
         self.assertNotIn("expandable_segments", selectors)

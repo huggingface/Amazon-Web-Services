@@ -156,10 +156,13 @@ CONFIGURATION_SCRIPT = " ".join(
     """
 (root) => {
 const controls = root.querySelector("[data-configuration-controls]");
-const instance = controls.querySelector("select[name=instance]");
-const scenario = controls.querySelector("select[name=scenario]");
-const description = controls.querySelector("#use-case-description");
-const choices = Array.from(instance.options);
+const scenarios = Array.from(controls.querySelectorAll("[data-scenario-choice]"));
+const choices = Array.from(controls.querySelectorAll("[data-instance-choice]"));
+let selected;
+const press = (button, active) => {
+button.setAttribute("aria-pressed", String(active));
+for (const name of ["bg-gray-900", "text-white", "dark:bg-white", "dark:text-gray-900"]) button.classList.toggle(name, active);
+};
 const panels = Array.from(root.querySelectorAll("[data-configuration-panel]"));
 const methodButtons = Array.from(root.querySelectorAll("[data-deploy-method]"));
 const methodPanels = Array.from(root.querySelectorAll("[data-deploy-method-panel]"));
@@ -177,39 +180,40 @@ panel.hidden = panel.dataset.deployMethodPanel !== method;
 }
 };
 const apply = (choice) => {
-instance.replaceChildren(...choices.filter(option => option.dataset.scenario === choice.dataset.scenario));
-scenario.value = choice.dataset.scenario;
-instance.value = choice.value;
-description.textContent = scenario.selectedOptions[0].dataset.description;
-for (const panel of panels) {
-panel.hidden = panel.dataset.configurationPanel !== choice.value;
+selected = choice;
+for (const button of scenarios) press(button, button.dataset.scenarioChoice === choice.dataset.scenario);
+for (const button of choices) {
+button.parentElement.hidden = button.dataset.scenario !== choice.dataset.scenario;
+press(button, button === choice);
 }
+for (const info of controls.querySelectorAll("details[open]")) info.open = false;
+for (const panel of panels) panel.hidden = panel.dataset.configurationPanel !== choice.dataset.instanceChoice;
 const url = new URL(window.location.href);
 url.searchParams.set("instance", choice.dataset.instance);
-url.searchParams.set("scenario", choice.value);
+url.searchParams.set("scenario", choice.dataset.instanceChoice);
 history.replaceState(history.state, "", url.toString());
 };
 const restore = () => {
 const params = new URLSearchParams(window.location.search);
 const type = params.get("instance");
-const requested = choices.find(choice => choice.value === params.get("scenario") && (!type || choice.dataset.instance === type));
+const requested = choices.find(choice => choice.dataset.instanceChoice === params.get("scenario") && (!type || choice.dataset.instance === type));
 apply(requested || choices.find(choice => choice.dataset.instance === type) || choices[0]);
 };
-const changeInstance = () => apply(instance.selectedOptions[0]);
-const changeScenario = () => {
-const type = instance.selectedOptions[0].dataset.instance;
-const available = choices.filter(choice => choice.dataset.scenario === scenario.value);
-apply(available.find(choice => choice.dataset.instance === type) || available[0]);
+const changeChoice = (event) => {
+const instance = event.target.closest("[data-instance-choice]");
+if (instance) { apply(instance); return; }
+const scenario = event.target.closest("[data-scenario-choice]");
+if (!scenario) return;
+const available = choices.filter(choice => choice.dataset.scenario === scenario.dataset.scenarioChoice);
+apply(available.find(choice => choice.dataset.instance === selected.dataset.instance) || available[0]);
 };
-instance.addEventListener("change", changeInstance);
-scenario.addEventListener("change", changeScenario);
+controls.addEventListener("click", changeChoice);
 root.addEventListener("click", changeMethod);
 window.addEventListener("popstate", restore);
 restore();
 controls.hidden = false;
 return () => {
-instance.removeEventListener("change", changeInstance);
-scenario.removeEventListener("change", changeScenario);
+controls.removeEventListener("click", changeChoice);
 root.removeEventListener("click", changeMethod);
 window.removeEventListener("popstate", restore);
 };
@@ -633,30 +637,41 @@ def index_page(models: dict[str, list[dict]], infos: dict[str, dict], metadata: 
 
 
 def configuration_selectors(recipes: list[dict]) -> list[str]:
-    scenarios = {}
-    for recipe in recipes:
-        scenarios.setdefault(recipe["scenario"]["id"], recipe["scenario"]["label"])
-    scenario_options = "".join(
-        f'<option value="{esc(case)}" data-description="{esc(USE_CASE_DESCRIPTIONS.get(case, ""))}">{esc(label)}</option>'
+    def choice_button(label: str, attributes: str, information: str) -> str:
+        raised = "border-gray-300 dark:border-gray-700"
+        return (
+            '<div class="relative inline-flex items-center gap-1">'
+            f'<button type="button" {attributes} aria-pressed="false" class="rounded-md border {raised} '
+            f'px-3 py-2 text-sm font-semibold hover:border-gray-500 focus-visible:outline">{esc(label)}</button>'
+            f'<details><summary aria-label="About {esc(label)}" title="{esc(information)}" '
+            f'class="flex h-6 w-6 cursor-pointer items-center justify-center rounded-full border {raised} text-xs font-semibold">i</summary>'
+            '<div class="absolute left-0 z-10 mt-1 rounded-md border border-gray-300 bg-white p-3 text-sm '
+            f'dark:border-gray-700 dark:bg-gray-900" style="width:min(16rem,70vw)">{esc(information)}</div>'
+            '</details></div>'
+        )
+
+    scenarios = {recipe["scenario"]["id"]: recipe["scenario"]["label"] for recipe in recipes}
+    scenario_buttons = "".join(
+        choice_button(label, f'data-scenario-choice="{esc(case)}"', USE_CASE_DESCRIPTIONS.get(case, label))
         for case, label in scenarios.items()
     )
-    instance_options = "".join(
-        f'<option value="{esc(choice_key(recipe))}" data-instance="{esc(recipe["instance"]["type"])}" '
-        f'data-scenario="{esc(recipe["scenario"]["id"])}">'
-        f'{esc(instance_label(recipe))} ({usd(recipe["instance"]["price_per_hour_usd"])}/h)</option>'
+    instance_buttons = "".join(
+        choice_button(
+            recipe["instance"]["type"],
+            f'data-instance-choice="{esc(choice_key(recipe))}" data-instance="{esc(recipe["instance"]["type"])}" '
+            f'data-scenario="{esc(recipe["scenario"]["id"])}"',
+            f'{instance_label(recipe)}: {usd(recipe["instance"]["price_per_hour_usd"])}/h on demand in {DEFAULT_REGION}.',
+        )
         for recipe in recipes
     )
-    select_class = "mt-1 w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm dark:border-gray-700 dark:bg-gray-900"
     return [
-        '<div data-configuration-controls hidden>'
-        '<div class="not-prose my-4 grid grid-cols-1 gap-3 sm:grid-cols-2">'
-        '<div><label class="text-sm font-semibold">Use case'
-        f'<select name="scenario" aria-describedby="use-case-description" class="{select_class}">{scenario_options}</select></label>'
-        '<p id="use-case-description" class="mt-2 text-sm text-gray-600 dark:text-gray-400"></p></div>'
-        '<div><label class="text-sm font-semibold">Instance'
-        f'<select name="instance" aria-describedby="instance-price-region" class="{select_class}">{instance_options}</select></label>'
-        f'<p id="instance-price-region" class="mt-2 text-sm text-gray-600 dark:text-gray-400">On-demand prices in {DEFAULT_REGION}.</p></div>'
-        "</div></div>",
+        '<div data-configuration-controls hidden>',
+        '<div class="not-prose my-4 space-y-3">'
+        '<fieldset><legend class="mb-2 text-sm font-semibold">Use case</legend>'
+        f'<div class="flex flex-wrap gap-2">{scenario_buttons}</div></fieldset>'
+        '<fieldset><legend class="mb-2 text-sm font-semibold">Instance</legend>'
+        f'<div class="flex flex-wrap gap-2">{instance_buttons}</div></fieldset>'
+        '</div></div>',
         "",
     ]
 
