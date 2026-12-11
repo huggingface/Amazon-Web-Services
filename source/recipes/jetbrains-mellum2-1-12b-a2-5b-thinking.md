@@ -15,11 +15,18 @@ Mellum2.1 is the next version of Mellum2 Thinking ([JetBrains/Mellum2.1-12B-A2.5
 Choose a use case to see the instance with the highest measured output tokens per second. You can select another instance to compare cost and performance.
 
 <div data-configuration-controls hidden>
-<div class="not-prose my-4 space-y-3"><fieldset><legend class="mb-2 text-sm font-semibold">Use case</legend><div class="flex flex-wrap gap-2"><div><button type="button" data-scenario-choice="general" aria-pressed="false" aria-description="For everyday traffic where both response time and the number of requests you can serve matter. Typical benchmark request: 2,048 input tokens and 256 output tokens." class="cursor-pointer rounded-md border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm font-semibold hover:border-gray-500 focus-visible:outline">General purpose <span data-choice-info aria-hidden="true" class="inline-flex items-center justify-center" style="width:1.75rem;height:1.75rem;font-size:1rem;vertical-align:middle">ⓘ</span></button></div><div><button type="button" data-scenario-choice="long_context" aria-pressed="false" aria-description="For long prompts such as documents, transcripts, or extended chat histories. Typical benchmark request: 24,576 input tokens and 256 output tokens." class="cursor-pointer rounded-md border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm font-semibold hover:border-gray-500 focus-visible:outline">Long context <span data-choice-info aria-hidden="true" class="inline-flex items-center justify-center" style="width:1.75rem;height:1.75rem;font-size:1rem;vertical-align:middle">ⓘ</span></button></div><div><button type="button" data-scenario-choice="low_latency" aria-pressed="false" aria-description="For live chat and copilots where users need a reply that starts quickly and streams smoothly. Typical benchmark request: 512 input tokens and 128 output tokens." class="cursor-pointer rounded-md border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm font-semibold hover:border-gray-500 focus-visible:outline">Low latency <span data-choice-info aria-hidden="true" class="inline-flex items-center justify-center" style="width:1.75rem;height:1.75rem;font-size:1rem;vertical-align:middle">ⓘ</span></button></div><div><button type="button" data-scenario-choice="max_throughput" aria-pressed="false" aria-description="For bulk jobs or many simultaneous requests. Prioritizes total output tokens per second over how quickly each reply starts. Typical benchmark request: 512 input tokens and 1,024 output tokens." class="cursor-pointer rounded-md border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm font-semibold hover:border-gray-500 focus-visible:outline">Maximum throughput <span data-choice-info aria-hidden="true" class="inline-flex items-center justify-center" style="width:1.75rem;height:1.75rem;font-size:1rem;vertical-align:middle">ⓘ</span></button></div></div></fieldset><fieldset><legend class="mb-2 text-sm font-semibold">Instance</legend><div class="flex flex-wrap gap-2"><div><button type="button" data-instance-choice="g7e-2xlarge-vllm-tp1-f54ea1d7c6--general" data-instance="ml.g7e.2xlarge" data-scenario="general" aria-pressed="false" aria-description="ml.g7e.2xlarge" class="cursor-pointer rounded-md border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm font-semibold hover:border-gray-500 focus-visible:outline">NVIDIA RTX PRO 6000 - $4.20/h <span data-choice-info aria-hidden="true" class="inline-flex items-center justify-center" style="width:1.75rem;height:1.75rem;font-size:1rem;vertical-align:middle">ⓘ</span></button></div><div><button type="button" data-instance-choice="g6e-xlarge-vllm-tp1-b311785d5f--general" data-instance="ml.g6e.xlarge" data-scenario="general" aria-pressed="false" aria-description="ml.g6e.xlarge" class="cursor-pointer rounded-md border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm font-semibold hover:border-gray-500 focus-visible:outline">NVIDIA L40S - $2.61/h <span data-choice-info aria-hidden="true" class="inline-flex items-center justify-center" style="width:1.75rem;height:1.75rem;font-size:1rem;vertical-align:middle">ⓘ</span></button></div><div><button type="button" data-instance-choice="g5-12xlarge-vllm-tp4-b5723d3fdd--general" data-instance="ml.g5.12xlarge" data-scenario="general" aria-pressed="false" aria-description="ml.g5.12xlarge" class="cursor-pointer rounded-md border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm font-semibold hover:border-gray-500 focus-visible:outline">4x NVIDIA A10G - $7.09/h <span data-choice-info aria-hidden="true" class="inline-flex items-center justify-center" style="width:1.75rem;height:1.75rem;font-size:1rem;vertical-align:middle">ⓘ</span></button></div><div><button type="button" data-instance-choice="g7e-2xlarge-vllm-tp1-f54ea1d7c6--long_context" data-instance="ml.g7e.2xlarge" data-scenario="long_context" aria-pressed="false" aria-description="ml.g7e.2xlarge" class="cursor-pointer rounded-md border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm font-semibold hover:border-gray-500 focus-visible:outline">NVIDIA RTX PRO 6000 - $4.20/h <span data-choice-info aria-hidden="true" class="inline-flex items-center justify-center" style="width:1.75rem;height:1.75rem;font-size:1rem;vertical-align:middle">ⓘ</span></button></div><div><button type="button" data-instance-choice="g6e-xlarge-vllm-tp1-b311785d5f--long_context" data-instance="ml.g6e.xlarge" data-scenario="long_context" aria-pressed="false" aria-description="ml.g6e.xlarge" class="cursor-pointer rounded-md border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm font-semibold hover:border-gray-500 focus-visible:outline">NVIDIA L40S - $2.61/h <span data-choice-info aria-hidden="true" class="inline-flex items-center justify-center" style="width:1.75rem;height:1.75rem;font-size:1rem;vertical-align:middle">ⓘ</span></button></div><div><button type="button" data-instance-choice="g5-12xlarge-vllm-tp4-b5723d3fdd--long_context" data-instance="ml.g5.12xlarge" data-scenario="long_context" aria-pressed="false" aria-description="ml.g5.12xlarge" class="cursor-pointer rounded-md border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm font-semibold hover:border-gray-500 focus-visible:outline">4x NVIDIA A10G - $7.09/h <span data-choice-info aria-hidden="true" class="inline-flex items-center justify-center" style="width:1.75rem;height:1.75rem;font-size:1rem;vertical-align:middle">ⓘ</span></button></div><div><button type="button" data-instance-choice="g7e-2xlarge-vllm-tp1-f54ea1d7c6--low_latency" data-instance="ml.g7e.2xlarge" data-scenario="low_latency" aria-pressed="false" aria-description="ml.g7e.2xlarge" class="cursor-pointer rounded-md border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm font-semibold hover:border-gray-500 focus-visible:outline">NVIDIA RTX PRO 6000 - $4.20/h <span data-choice-info aria-hidden="true" class="inline-flex items-center justify-center" style="width:1.75rem;height:1.75rem;font-size:1rem;vertical-align:middle">ⓘ</span></button></div><div><button type="button" data-instance-choice="g5-12xlarge-vllm-tp4-b5723d3fdd--low_latency" data-instance="ml.g5.12xlarge" data-scenario="low_latency" aria-pressed="false" aria-description="ml.g5.12xlarge" class="cursor-pointer rounded-md border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm font-semibold hover:border-gray-500 focus-visible:outline">4x NVIDIA A10G - $7.09/h <span data-choice-info aria-hidden="true" class="inline-flex items-center justify-center" style="width:1.75rem;height:1.75rem;font-size:1rem;vertical-align:middle">ⓘ</span></button></div><div><button type="button" data-instance-choice="g6e-xlarge-vllm-tp1-b311785d5f--low_latency" data-instance="ml.g6e.xlarge" data-scenario="low_latency" aria-pressed="false" aria-description="ml.g6e.xlarge" class="cursor-pointer rounded-md border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm font-semibold hover:border-gray-500 focus-visible:outline">NVIDIA L40S - $2.61/h <span data-choice-info aria-hidden="true" class="inline-flex items-center justify-center" style="width:1.75rem;height:1.75rem;font-size:1rem;vertical-align:middle">ⓘ</span></button></div><div><button type="button" data-instance-choice="g7e-2xlarge-vllm-tp1-f54ea1d7c6--max_throughput" data-instance="ml.g7e.2xlarge" data-scenario="max_throughput" aria-pressed="false" aria-description="ml.g7e.2xlarge" class="cursor-pointer rounded-md border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm font-semibold hover:border-gray-500 focus-visible:outline">NVIDIA RTX PRO 6000 - $4.20/h <span data-choice-info aria-hidden="true" class="inline-flex items-center justify-center" style="width:1.75rem;height:1.75rem;font-size:1rem;vertical-align:middle">ⓘ</span></button></div><div><button type="button" data-instance-choice="g5-12xlarge-vllm-tp4-b5723d3fdd--max_throughput" data-instance="ml.g5.12xlarge" data-scenario="max_throughput" aria-pressed="false" aria-description="ml.g5.12xlarge" class="cursor-pointer rounded-md border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm font-semibold hover:border-gray-500 focus-visible:outline">4x NVIDIA A10G - $7.09/h <span data-choice-info aria-hidden="true" class="inline-flex items-center justify-center" style="width:1.75rem;height:1.75rem;font-size:1rem;vertical-align:middle">ⓘ</span></button></div><div><button type="button" data-instance-choice="g6e-xlarge-vllm-tp1-b311785d5f--max_throughput" data-instance="ml.g6e.xlarge" data-scenario="max_throughput" aria-pressed="false" aria-description="ml.g6e.xlarge" class="cursor-pointer rounded-md border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm font-semibold hover:border-gray-500 focus-visible:outline">NVIDIA L40S - $2.61/h <span data-choice-info aria-hidden="true" class="inline-flex items-center justify-center" style="width:1.75rem;height:1.75rem;font-size:1rem;vertical-align:middle">ⓘ</span></button></div></div></fieldset></div><div data-configuration-tooltip hidden aria-hidden="true" class="rounded-md border border-gray-300 bg-white px-3 py-2 text-sm dark:border-gray-700 dark:bg-gray-900" style="position:fixed;z-index:50;max-width:min(18rem,calc(100vw - 16px))"></div></div>
+<div class="not-prose my-4 space-y-3"><fieldset><legend class="mb-2 text-sm font-semibold">Use case</legend><div class="flex flex-wrap gap-2"><div><button type="button" data-scenario-choice="general" aria-pressed="false" class="cursor-pointer rounded-md border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm font-semibold hover:border-gray-500 focus-visible:outline">General purpose</button></div><div><button type="button" data-scenario-choice="long_context" aria-pressed="false" class="cursor-pointer rounded-md border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm font-semibold hover:border-gray-500 focus-visible:outline">Long context</button></div><div><button type="button" data-scenario-choice="low_latency" aria-pressed="false" class="cursor-pointer rounded-md border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm font-semibold hover:border-gray-500 focus-visible:outline">Low latency</button></div><div><button type="button" data-scenario-choice="max_throughput" aria-pressed="false" class="cursor-pointer rounded-md border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm font-semibold hover:border-gray-500 focus-visible:outline">Maximum throughput</button></div></div></fieldset><fieldset><legend class="mb-2 text-sm font-semibold">Instance</legend><div class="flex flex-wrap gap-2"><div><button type="button" data-instance-choice="g7e-2xlarge-vllm-tp1-f54ea1d7c6--general" data-instance="ml.g7e.2xlarge" data-scenario="general" aria-pressed="false" aria-description="ml.g7e.2xlarge" class="cursor-pointer rounded-md border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm font-semibold hover:border-gray-500 focus-visible:outline">NVIDIA RTX PRO 6000 - $4.20/h <span data-choice-info aria-hidden="true" class="inline-flex items-center justify-center" style="width:1.75rem;height:1.75rem;font-size:1rem;vertical-align:middle">ⓘ</span></button></div><div><button type="button" data-instance-choice="g6e-xlarge-vllm-tp1-b311785d5f--general" data-instance="ml.g6e.xlarge" data-scenario="general" aria-pressed="false" aria-description="ml.g6e.xlarge" class="cursor-pointer rounded-md border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm font-semibold hover:border-gray-500 focus-visible:outline">NVIDIA L40S - $2.61/h <span data-choice-info aria-hidden="true" class="inline-flex items-center justify-center" style="width:1.75rem;height:1.75rem;font-size:1rem;vertical-align:middle">ⓘ</span></button></div><div><button type="button" data-instance-choice="g5-12xlarge-vllm-tp4-b5723d3fdd--general" data-instance="ml.g5.12xlarge" data-scenario="general" aria-pressed="false" aria-description="ml.g5.12xlarge" class="cursor-pointer rounded-md border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm font-semibold hover:border-gray-500 focus-visible:outline">4x NVIDIA A10G - $7.09/h <span data-choice-info aria-hidden="true" class="inline-flex items-center justify-center" style="width:1.75rem;height:1.75rem;font-size:1rem;vertical-align:middle">ⓘ</span></button></div><div><button type="button" data-instance-choice="g7e-2xlarge-vllm-tp1-f54ea1d7c6--long_context" data-instance="ml.g7e.2xlarge" data-scenario="long_context" aria-pressed="false" aria-description="ml.g7e.2xlarge" class="cursor-pointer rounded-md border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm font-semibold hover:border-gray-500 focus-visible:outline">NVIDIA RTX PRO 6000 - $4.20/h <span data-choice-info aria-hidden="true" class="inline-flex items-center justify-center" style="width:1.75rem;height:1.75rem;font-size:1rem;vertical-align:middle">ⓘ</span></button></div><div><button type="button" data-instance-choice="g6e-xlarge-vllm-tp1-b311785d5f--long_context" data-instance="ml.g6e.xlarge" data-scenario="long_context" aria-pressed="false" aria-description="ml.g6e.xlarge" class="cursor-pointer rounded-md border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm font-semibold hover:border-gray-500 focus-visible:outline">NVIDIA L40S - $2.61/h <span data-choice-info aria-hidden="true" class="inline-flex items-center justify-center" style="width:1.75rem;height:1.75rem;font-size:1rem;vertical-align:middle">ⓘ</span></button></div><div><button type="button" data-instance-choice="g5-12xlarge-vllm-tp4-b5723d3fdd--long_context" data-instance="ml.g5.12xlarge" data-scenario="long_context" aria-pressed="false" aria-description="ml.g5.12xlarge" class="cursor-pointer rounded-md border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm font-semibold hover:border-gray-500 focus-visible:outline">4x NVIDIA A10G - $7.09/h <span data-choice-info aria-hidden="true" class="inline-flex items-center justify-center" style="width:1.75rem;height:1.75rem;font-size:1rem;vertical-align:middle">ⓘ</span></button></div><div><button type="button" data-instance-choice="g7e-2xlarge-vllm-tp1-f54ea1d7c6--low_latency" data-instance="ml.g7e.2xlarge" data-scenario="low_latency" aria-pressed="false" aria-description="ml.g7e.2xlarge" class="cursor-pointer rounded-md border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm font-semibold hover:border-gray-500 focus-visible:outline">NVIDIA RTX PRO 6000 - $4.20/h <span data-choice-info aria-hidden="true" class="inline-flex items-center justify-center" style="width:1.75rem;height:1.75rem;font-size:1rem;vertical-align:middle">ⓘ</span></button></div><div><button type="button" data-instance-choice="g5-12xlarge-vllm-tp4-b5723d3fdd--low_latency" data-instance="ml.g5.12xlarge" data-scenario="low_latency" aria-pressed="false" aria-description="ml.g5.12xlarge" class="cursor-pointer rounded-md border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm font-semibold hover:border-gray-500 focus-visible:outline">4x NVIDIA A10G - $7.09/h <span data-choice-info aria-hidden="true" class="inline-flex items-center justify-center" style="width:1.75rem;height:1.75rem;font-size:1rem;vertical-align:middle">ⓘ</span></button></div><div><button type="button" data-instance-choice="g6e-xlarge-vllm-tp1-b311785d5f--low_latency" data-instance="ml.g6e.xlarge" data-scenario="low_latency" aria-pressed="false" aria-description="ml.g6e.xlarge" class="cursor-pointer rounded-md border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm font-semibold hover:border-gray-500 focus-visible:outline">NVIDIA L40S - $2.61/h <span data-choice-info aria-hidden="true" class="inline-flex items-center justify-center" style="width:1.75rem;height:1.75rem;font-size:1rem;vertical-align:middle">ⓘ</span></button></div><div><button type="button" data-instance-choice="g7e-2xlarge-vllm-tp1-f54ea1d7c6--max_throughput" data-instance="ml.g7e.2xlarge" data-scenario="max_throughput" aria-pressed="false" aria-description="ml.g7e.2xlarge" class="cursor-pointer rounded-md border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm font-semibold hover:border-gray-500 focus-visible:outline">NVIDIA RTX PRO 6000 - $4.20/h <span data-choice-info aria-hidden="true" class="inline-flex items-center justify-center" style="width:1.75rem;height:1.75rem;font-size:1rem;vertical-align:middle">ⓘ</span></button></div><div><button type="button" data-instance-choice="g5-12xlarge-vllm-tp4-b5723d3fdd--max_throughput" data-instance="ml.g5.12xlarge" data-scenario="max_throughput" aria-pressed="false" aria-description="ml.g5.12xlarge" class="cursor-pointer rounded-md border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm font-semibold hover:border-gray-500 focus-visible:outline">4x NVIDIA A10G - $7.09/h <span data-choice-info aria-hidden="true" class="inline-flex items-center justify-center" style="width:1.75rem;height:1.75rem;font-size:1rem;vertical-align:middle">ⓘ</span></button></div><div><button type="button" data-instance-choice="g6e-xlarge-vllm-tp1-b311785d5f--max_throughput" data-instance="ml.g6e.xlarge" data-scenario="max_throughput" aria-pressed="false" aria-description="ml.g6e.xlarge" class="cursor-pointer rounded-md border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm font-semibold hover:border-gray-500 focus-visible:outline">NVIDIA L40S - $2.61/h <span data-choice-info aria-hidden="true" class="inline-flex items-center justify-center" style="width:1.75rem;height:1.75rem;font-size:1rem;vertical-align:middle">ⓘ</span></button></div></div></fieldset></div><div data-configuration-tooltip hidden aria-hidden="true" class="rounded-md border border-gray-300 bg-white px-3 py-2 text-sm dark:border-gray-700 dark:bg-gray-900" style="position:fixed;z-index:50;max-width:min(18rem,calc(100vw - 16px))"></div></div>
 
 <div data-configuration-panel="g7e-2xlarge-vllm-tp1-f54ea1d7c6--general">
 
 <div class="not-prose my-4 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<p class="text-sm">For everyday traffic where both response time and the number of requests you can serve matter.</p>
+<dl class="my-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
+<div><dt class="text-sm text-gray-600 dark:text-gray-400">Max model context</dt><dd class="font-semibold">32,768 tokens</dd></div>
+<div><dt class="text-sm text-gray-600 dark:text-gray-400">Benchmark concurrency</dt><dd class="font-semibold">2–64</dd></div>
+<div><dt class="text-sm text-gray-600 dark:text-gray-400">Input tokens</dt><dd class="font-semibold">256–6,144</dd></div>
+<div><dt class="text-sm text-gray-600 dark:text-gray-400">Output tokens</dt><dd class="font-semibold">32–768</dd></div>
+</dl>
 <p class="font-semibold">Measured at 32 concurrent requests</p>
 <dl class="my-3 grid grid-cols-2 gap-3">
 <div><dt class="text-sm text-gray-600 dark:text-gray-400">Median time to first token</dt><dd class="text-lg font-semibold">0.186 s</dd></div>
@@ -33,6 +40,13 @@ Choose a use case to see the instance with the highest measured output tokens pe
 <div data-configuration-panel="g6e-xlarge-vllm-tp1-b311785d5f--general" hidden>
 
 <div class="not-prose my-4 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<p class="text-sm">For everyday traffic where both response time and the number of requests you can serve matter.</p>
+<dl class="my-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
+<div><dt class="text-sm text-gray-600 dark:text-gray-400">Max model context</dt><dd class="font-semibold">32,768 tokens</dd></div>
+<div><dt class="text-sm text-gray-600 dark:text-gray-400">Benchmark concurrency</dt><dd class="font-semibold">2–64</dd></div>
+<div><dt class="text-sm text-gray-600 dark:text-gray-400">Input tokens</dt><dd class="font-semibold">256–6,144</dd></div>
+<div><dt class="text-sm text-gray-600 dark:text-gray-400">Output tokens</dt><dd class="font-semibold">32–768</dd></div>
+</dl>
 <p class="font-semibold">Measured at 32 concurrent requests</p>
 <dl class="my-3 grid grid-cols-2 gap-3">
 <div><dt class="text-sm text-gray-600 dark:text-gray-400">Median time to first token</dt><dd class="text-lg font-semibold">0.698 s</dd></div>
@@ -46,6 +60,13 @@ Choose a use case to see the instance with the highest measured output tokens pe
 <div data-configuration-panel="g5-12xlarge-vllm-tp4-b5723d3fdd--general" hidden>
 
 <div class="not-prose my-4 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<p class="text-sm">For everyday traffic where both response time and the number of requests you can serve matter.</p>
+<dl class="my-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
+<div><dt class="text-sm text-gray-600 dark:text-gray-400">Max model context</dt><dd class="font-semibold">32,768 tokens</dd></div>
+<div><dt class="text-sm text-gray-600 dark:text-gray-400">Benchmark concurrency</dt><dd class="font-semibold">2–64</dd></div>
+<div><dt class="text-sm text-gray-600 dark:text-gray-400">Input tokens</dt><dd class="font-semibold">256–6,144</dd></div>
+<div><dt class="text-sm text-gray-600 dark:text-gray-400">Output tokens</dt><dd class="font-semibold">32–768</dd></div>
+</dl>
 <p class="font-semibold">Measured at 16 concurrent requests</p>
 <dl class="my-3 grid grid-cols-2 gap-3">
 <div><dt class="text-sm text-gray-600 dark:text-gray-400">Median time to first token</dt><dd class="text-lg font-semibold">0.479 s</dd></div>
@@ -59,6 +80,13 @@ Choose a use case to see the instance with the highest measured output tokens pe
 <div data-configuration-panel="g7e-2xlarge-vllm-tp1-f54ea1d7c6--long_context" hidden>
 
 <div class="not-prose my-4 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<p class="text-sm">For long prompts such as documents, transcripts, or extended chat histories.</p>
+<dl class="my-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
+<div><dt class="text-sm text-gray-600 dark:text-gray-400">Max model context</dt><dd class="font-semibold">32,768 tokens</dd></div>
+<div><dt class="text-sm text-gray-600 dark:text-gray-400">Benchmark concurrency</dt><dd class="font-semibold">1–8</dd></div>
+<div><dt class="text-sm text-gray-600 dark:text-gray-400">Input tokens</dt><dd class="font-semibold">16,384–32,000</dd></div>
+<div><dt class="text-sm text-gray-600 dark:text-gray-400">Output tokens</dt><dd class="font-semibold">64–512</dd></div>
+</dl>
 <p class="font-semibold">Measured at 8 concurrent requests</p>
 <dl class="my-3 grid grid-cols-2 gap-3">
 <div><dt class="text-sm text-gray-600 dark:text-gray-400">Median time to first token</dt><dd class="text-lg font-semibold">0.902 s</dd></div>
@@ -72,6 +100,13 @@ Choose a use case to see the instance with the highest measured output tokens pe
 <div data-configuration-panel="g6e-xlarge-vllm-tp1-b311785d5f--long_context" hidden>
 
 <div class="not-prose my-4 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<p class="text-sm">For long prompts such as documents, transcripts, or extended chat histories.</p>
+<dl class="my-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
+<div><dt class="text-sm text-gray-600 dark:text-gray-400">Max model context</dt><dd class="font-semibold">32,768 tokens</dd></div>
+<div><dt class="text-sm text-gray-600 dark:text-gray-400">Benchmark concurrency</dt><dd class="font-semibold">1–8</dd></div>
+<div><dt class="text-sm text-gray-600 dark:text-gray-400">Input tokens</dt><dd class="font-semibold">16,384–32,000</dd></div>
+<div><dt class="text-sm text-gray-600 dark:text-gray-400">Output tokens</dt><dd class="font-semibold">64–512</dd></div>
+</dl>
 <p class="font-semibold">Measured at 8 concurrent requests</p>
 <dl class="my-3 grid grid-cols-2 gap-3">
 <div><dt class="text-sm text-gray-600 dark:text-gray-400">Median time to first token</dt><dd class="text-lg font-semibold">2.66 s</dd></div>
@@ -85,6 +120,13 @@ Choose a use case to see the instance with the highest measured output tokens pe
 <div data-configuration-panel="g5-12xlarge-vllm-tp4-b5723d3fdd--long_context" hidden>
 
 <div class="not-prose my-4 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<p class="text-sm">For long prompts such as documents, transcripts, or extended chat histories.</p>
+<dl class="my-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
+<div><dt class="text-sm text-gray-600 dark:text-gray-400">Max model context</dt><dd class="font-semibold">32,768 tokens</dd></div>
+<div><dt class="text-sm text-gray-600 dark:text-gray-400">Benchmark concurrency</dt><dd class="font-semibold">1–8</dd></div>
+<div><dt class="text-sm text-gray-600 dark:text-gray-400">Input tokens</dt><dd class="font-semibold">16,384–32,000</dd></div>
+<div><dt class="text-sm text-gray-600 dark:text-gray-400">Output tokens</dt><dd class="font-semibold">64–512</dd></div>
+</dl>
 <p class="font-semibold">Measured at 4 concurrent requests</p>
 <dl class="my-3 grid grid-cols-2 gap-3">
 <div><dt class="text-sm text-gray-600 dark:text-gray-400">Median time to first token</dt><dd class="text-lg font-semibold">4.045 s</dd></div>
@@ -98,6 +140,13 @@ Choose a use case to see the instance with the highest measured output tokens pe
 <div data-configuration-panel="g7e-2xlarge-vllm-tp1-f54ea1d7c6--low_latency" hidden>
 
 <div class="not-prose my-4 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<p class="text-sm">For live chat and copilots where users need a reply that starts quickly and streams smoothly.</p>
+<dl class="my-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
+<div><dt class="text-sm text-gray-600 dark:text-gray-400">Max model context</dt><dd class="font-semibold">32,768 tokens</dd></div>
+<div><dt class="text-sm text-gray-600 dark:text-gray-400">Benchmark concurrency</dt><dd class="font-semibold">1–32</dd></div>
+<div><dt class="text-sm text-gray-600 dark:text-gray-400">Input tokens</dt><dd class="font-semibold">64–1,536</dd></div>
+<div><dt class="text-sm text-gray-600 dark:text-gray-400">Output tokens</dt><dd class="font-semibold">16–384</dd></div>
+</dl>
 <p class="font-semibold">Measured at 8 concurrent requests</p>
 <dl class="my-3 grid grid-cols-2 gap-3">
 <div><dt class="text-sm text-gray-600 dark:text-gray-400">Median time to first token</dt><dd class="text-lg font-semibold">0.119 s</dd></div>
@@ -111,6 +160,13 @@ Choose a use case to see the instance with the highest measured output tokens pe
 <div data-configuration-panel="g5-12xlarge-vllm-tp4-b5723d3fdd--low_latency" hidden>
 
 <div class="not-prose my-4 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<p class="text-sm">For live chat and copilots where users need a reply that starts quickly and streams smoothly.</p>
+<dl class="my-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
+<div><dt class="text-sm text-gray-600 dark:text-gray-400">Max model context</dt><dd class="font-semibold">32,768 tokens</dd></div>
+<div><dt class="text-sm text-gray-600 dark:text-gray-400">Benchmark concurrency</dt><dd class="font-semibold">1–32</dd></div>
+<div><dt class="text-sm text-gray-600 dark:text-gray-400">Input tokens</dt><dd class="font-semibold">64–1,536</dd></div>
+<div><dt class="text-sm text-gray-600 dark:text-gray-400">Output tokens</dt><dd class="font-semibold">16–384</dd></div>
+</dl>
 <p class="font-semibold">Measured at 16 concurrent requests</p>
 <dl class="my-3 grid grid-cols-2 gap-3">
 <div><dt class="text-sm text-gray-600 dark:text-gray-400">Median time to first token</dt><dd class="text-lg font-semibold">0.18 s</dd></div>
@@ -124,6 +180,13 @@ Choose a use case to see the instance with the highest measured output tokens pe
 <div data-configuration-panel="g6e-xlarge-vllm-tp1-b311785d5f--low_latency" hidden>
 
 <div class="not-prose my-4 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<p class="text-sm">For live chat and copilots where users need a reply that starts quickly and streams smoothly.</p>
+<dl class="my-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
+<div><dt class="text-sm text-gray-600 dark:text-gray-400">Max model context</dt><dd class="font-semibold">32,768 tokens</dd></div>
+<div><dt class="text-sm text-gray-600 dark:text-gray-400">Benchmark concurrency</dt><dd class="font-semibold">1–32</dd></div>
+<div><dt class="text-sm text-gray-600 dark:text-gray-400">Input tokens</dt><dd class="font-semibold">64–1,536</dd></div>
+<div><dt class="text-sm text-gray-600 dark:text-gray-400">Output tokens</dt><dd class="font-semibold">16–384</dd></div>
+</dl>
 <p class="font-semibold">Measured at 4 concurrent requests</p>
 <dl class="my-3 grid grid-cols-2 gap-3">
 <div><dt class="text-sm text-gray-600 dark:text-gray-400">Median time to first token</dt><dd class="text-lg font-semibold">0.464 s</dd></div>
@@ -137,6 +200,13 @@ Choose a use case to see the instance with the highest measured output tokens pe
 <div data-configuration-panel="g7e-2xlarge-vllm-tp1-f54ea1d7c6--max_throughput" hidden>
 
 <div class="not-prose my-4 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<p class="text-sm">For bulk jobs or many simultaneous requests. Prioritizes total output tokens per second over how quickly each reply starts.</p>
+<dl class="my-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
+<div><dt class="text-sm text-gray-600 dark:text-gray-400">Max model context</dt><dd class="font-semibold">32,768 tokens</dd></div>
+<div><dt class="text-sm text-gray-600 dark:text-gray-400">Benchmark concurrency</dt><dd class="font-semibold">16–256</dd></div>
+<div><dt class="text-sm text-gray-600 dark:text-gray-400">Input tokens</dt><dd class="font-semibold">64–2,048</dd></div>
+<div><dt class="text-sm text-gray-600 dark:text-gray-400">Output tokens</dt><dd class="font-semibold">256–2,048</dd></div>
+</dl>
 <p class="font-semibold">Measured at 32 concurrent requests</p>
 <dl class="my-3 grid grid-cols-2 gap-3">
 <div><dt class="text-sm text-gray-600 dark:text-gray-400">Median time to first token</dt><dd class="text-lg font-semibold">0.14 s</dd></div>
@@ -150,6 +220,13 @@ Choose a use case to see the instance with the highest measured output tokens pe
 <div data-configuration-panel="g5-12xlarge-vllm-tp4-b5723d3fdd--max_throughput" hidden>
 
 <div class="not-prose my-4 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<p class="text-sm">For bulk jobs or many simultaneous requests. Prioritizes total output tokens per second over how quickly each reply starts.</p>
+<dl class="my-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
+<div><dt class="text-sm text-gray-600 dark:text-gray-400">Max model context</dt><dd class="font-semibold">32,768 tokens</dd></div>
+<div><dt class="text-sm text-gray-600 dark:text-gray-400">Benchmark concurrency</dt><dd class="font-semibold">16–256</dd></div>
+<div><dt class="text-sm text-gray-600 dark:text-gray-400">Input tokens</dt><dd class="font-semibold">64–2,048</dd></div>
+<div><dt class="text-sm text-gray-600 dark:text-gray-400">Output tokens</dt><dd class="font-semibold">256–2,048</dd></div>
+</dl>
 <p class="font-semibold">Measured at 32 concurrent requests</p>
 <dl class="my-3 grid grid-cols-2 gap-3">
 <div><dt class="text-sm text-gray-600 dark:text-gray-400">Median time to first token</dt><dd class="text-lg font-semibold">0.21 s</dd></div>
@@ -163,6 +240,13 @@ Choose a use case to see the instance with the highest measured output tokens pe
 <div data-configuration-panel="g6e-xlarge-vllm-tp1-b311785d5f--max_throughput" hidden>
 
 <div class="not-prose my-4 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<p class="text-sm">For bulk jobs or many simultaneous requests. Prioritizes total output tokens per second over how quickly each reply starts.</p>
+<dl class="my-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
+<div><dt class="text-sm text-gray-600 dark:text-gray-400">Max model context</dt><dd class="font-semibold">32,768 tokens</dd></div>
+<div><dt class="text-sm text-gray-600 dark:text-gray-400">Benchmark concurrency</dt><dd class="font-semibold">16–256</dd></div>
+<div><dt class="text-sm text-gray-600 dark:text-gray-400">Input tokens</dt><dd class="font-semibold">64–2,048</dd></div>
+<div><dt class="text-sm text-gray-600 dark:text-gray-400">Output tokens</dt><dd class="font-semibold">256–2,048</dd></div>
+</dl>
 <p class="font-semibold">Measured at 32 concurrent requests</p>
 <dl class="my-3 grid grid-cols-2 gap-3">
 <div><dt class="text-sm text-gray-600 dark:text-gray-400">Median time to first token</dt><dd class="text-lg font-semibold">0.527 s</dd></div>

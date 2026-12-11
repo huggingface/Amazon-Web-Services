@@ -10,6 +10,7 @@ GENERATOR = runpy.run_path(str(Path(__file__).resolve().parents[1] / "scripts/ge
 
 def render(*, use_case=None, metrics=()):
     return "\n".join(GENERATOR["slim_results"]({
+        "scenario": {"id": "general" if use_case is not None else "default"},
         "use_cases": [use_case] if use_case is not None else [],
         "metrics": metrics,
         "measured": {"date": "2026-11-25", "region": "us-east-2"},

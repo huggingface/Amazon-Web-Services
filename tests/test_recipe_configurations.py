@@ -46,11 +46,10 @@ class ConfigurationTests(unittest.TestCase):
         other["deployment"]["environment"]["PYTORCH_CUDA_ALLOC_CONF"] = "expandable_segments:True"
         rows.append(other)
         selectors = "".join(GENERATOR["configuration_selectors"](rows))
-        self.assertIn(">General purpose <span", selectors)
-        self.assertIn(">Maximum throughput <span", selectors)
+        self.assertIn(">General purpose</button>", selectors)
+        self.assertIn(">Maximum throughput</button>", selectors)
         self.assertIn(">NVIDIA L40S - $2.60/h <span", selectors)
         self.assertIn('aria-description="ml.g6e.xlarge"', selectors)
-        self.assertIn("Typical benchmark request: 2,048 input tokens and 256 output tokens.", selectors)
         self.assertNotIn("vLLM", selectors)
         self.assertNotIn("PYTORCH_CUDA_ALLOC_CONF", selectors)
         self.assertNotIn("expandable_segments", selectors)
@@ -90,6 +89,8 @@ class ConfigurationTests(unittest.TestCase):
         usage, cleanup = rest.split("## Clean up\n", 1)
         first_result = deployment.split("data-configuration-panel=", 1)[1]
         self.assertTrue(first_result.startswith(f'"{rows[2]["recipe_name"]}">'))
+        self.assertIn("256–6,144", first_result)
+        self.assertIn("32–768", first_result)
         for row in rows:
             with self.subTest(recipe=row["recipe_name"]):
                 panel = f'data-configuration-panel="{row["recipe_name"]}"'

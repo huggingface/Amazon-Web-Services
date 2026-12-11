@@ -117,11 +117,11 @@ USE_CASE_DESCRIPTIONS = {
     "long_context": "For long prompts such as documents, transcripts, or extended chat histories.",
     "default": "A single-request benchmark for deployments without workload-specific results.",
 }
-USE_CASE_TOKEN_SIZES = {
-    "general": ((6, 7), 2048, 256),
-    "low_latency": ((5, 6), 512, 128),
-    "max_throughput": ((5, 6), 512, 1024),
-    "long_context": ((6, 7), 24576, 256),
+USE_CASE_PROFILES = {
+    "general": ((6, 7), (2, 64), (256, 6144), (32, 768)),
+    "low_latency": ((5, 6), (1, 32), (64, 1536), (16, 384)),
+    "max_throughput": ((5, 6), (16, 256), (64, 2048), (256, 2048)),
+    "long_context": ((6, 7), (1, 8), (16384, 32000), (64, 512)),
 }
 
 CATALOG_SCRIPT = " ".join(
@@ -699,34 +699,24 @@ def index_page(models: dict[str, list[dict]], infos: dict[str, dict], metadata: 
 
 
 def configuration_selectors(recipes: list[dict]) -> list[str]:
-    def choice_button(label: str, attributes: str, information: str) -> str:
+    def choice_button(label: str, attributes: str, information: str = "") -> str:
         raised = "border-gray-300 dark:border-gray-700"
+        info = (
+            ' <span data-choice-info aria-hidden="true" class="inline-flex items-center justify-center" '
+            'style="width:1.75rem;height:1.75rem;font-size:1rem;vertical-align:middle">ⓘ</span>'
+        ) if information else ""
+        description = f' aria-description="{esc(information)}"' if information else ""
         return (
             '<div>'
-            f'<button type="button" {attributes} aria-pressed="false" aria-description="{esc(information)}" '
+            f'<button type="button" {attributes} aria-pressed="false"{description} '
             f'class="cursor-pointer rounded-md border {raised} px-3 py-2 text-sm font-semibold hover:border-gray-500 focus-visible:outline">'
-            f'{esc(label)} <span data-choice-info aria-hidden="true" class="inline-flex items-center justify-center" '
-            'style="width:1.75rem;height:1.75rem;font-size:1rem;vertical-align:middle">ⓘ</span></button></div>'
+            f'{esc(label)}{info}</button></div>'
         )
 
-    scenarios: dict[str, tuple[str, set[int | None]]] = {}
-    for recipe in recipes:
-        scenario = recipe["scenario"]
-        _, versions = scenarios.setdefault(scenario["id"], (scenario["label"], set()))
-        for result in recipe["use_cases"]:
-            versions.add((result.get("definition") or {}).get("version"))
-
-    def use_case_info(case: str, label: str, versions: set[int | None]) -> str:
-        description = USE_CASE_DESCRIPTIONS.get(case, label)
-        if case in USE_CASE_TOKEN_SIZES:
-            supported, prompt, output = USE_CASE_TOKEN_SIZES[case]
-            if versions and versions.issubset(supported):
-                return f"{description} Typical benchmark request: {prompt:,} input tokens and {output:,} output tokens."
-        return description
-
+    scenarios = {recipe["scenario"]["id"]: recipe["scenario"]["label"] for recipe in recipes}
     scenario_buttons = "".join(
-        choice_button(label, f'data-scenario-choice="{esc(case)}"', use_case_info(case, label, versions))
-        for case, (label, versions) in scenarios.items()
+        choice_button(label, f'data-scenario-choice="{esc(case)}"')
+        for case, label in scenarios.items()
     )
     instance_buttons = "".join(
         choice_button(
@@ -997,6 +987,25 @@ def measured_throughput(recipe: dict) -> float:
     return -math.inf
 
 
+def workload_summary(recipe: dict, point: dict | None) -> list[str]:
+    case = recipe["scenario"]["id"]
+    description = USE_CASE_DESCRIPTIONS.get(case, "")
+    context = recipe.get("context_length")
+    numbers = [("Max model context", f"{context:,} tokens")] if context else []
+    profile = USE_CASE_PROFILES.get(case)
+    version = ((point or {}).get("definition") or {}).get("version")
+    if profile and version in profile[0]:
+        for label, (low, high) in zip(("Benchmark concurrency", "Input tokens", "Output tokens"), profile[1:]):
+            numbers.append((label, f"{low:,}–{high:,}"))
+    return [
+        f'<p class="text-sm">{esc(description)}</p>',
+        '<dl class="my-3 grid grid-cols-2 gap-3 sm:grid-cols-4">',
+        *[f'<div><dt class="text-sm text-gray-600 dark:text-gray-400">{label}</dt>'
+          f'<dd class="font-semibold">{value}</dd></div>' for label, value in numbers],
+        '</dl>',
+    ]
+
+
 def slim_results(recipe: dict) -> list[str]:
     point = benchmark_point(recipe)
     if not point or not point.get("concurrency"):
@@ -1010,6 +1019,7 @@ def slim_results(recipe: dict) -> list[str]:
     measured = recipe["measured"]
     return [
         '<div class="not-prose my-4 rounded-lg border border-gray-200 p-4 dark:border-gray-800">',
+        *workload_summary(recipe, point),
         f'<p class="font-semibold">Measured at {concurrency:,} concurrent {requests}</p>',
         '<dl class="my-3 grid grid-cols-2 gap-3">',
         *[f'<div><dt class="text-sm text-gray-600 dark:text-gray-400">{label}</dt>'
