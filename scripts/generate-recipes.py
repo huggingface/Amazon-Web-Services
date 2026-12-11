@@ -186,7 +186,6 @@ for (const button of choices) {
 button.parentElement.hidden = button.dataset.scenario !== choice.dataset.scenario;
 press(button, button === choice);
 }
-for (const info of controls.querySelectorAll("details[open]")) info.open = false;
 for (const panel of panels) panel.hidden = panel.dataset.configurationPanel !== choice.dataset.instanceChoice;
 const url = new URL(window.location.href);
 url.searchParams.set("instance", choice.dataset.instance);
@@ -640,14 +639,11 @@ def configuration_selectors(recipes: list[dict]) -> list[str]:
     def choice_button(label: str, attributes: str, information: str) -> str:
         raised = "border-gray-300 dark:border-gray-700"
         return (
-            '<div class="relative inline-flex items-center gap-1">'
-            f'<button type="button" {attributes} aria-pressed="false" class="rounded-md border {raised} '
-            f'px-3 py-2 text-sm font-semibold hover:border-gray-500 focus-visible:outline">{esc(label)}</button>'
-            f'<details><summary aria-label="About {esc(label)}" title="{esc(information)}" '
-            f'class="flex h-6 w-6 cursor-pointer items-center justify-center rounded-full border {raised} text-xs font-semibold">i</summary>'
-            '<div class="absolute left-0 z-10 mt-1 rounded-md border border-gray-300 bg-white p-3 text-sm '
-            f'dark:border-gray-700 dark:bg-gray-900" style="width:min(16rem,70vw)">{esc(information)}</div>'
-            '</details></div>'
+            '<div>'
+            f'<button type="button" {attributes} aria-pressed="false" aria-description="{esc(information)}" '
+            f'class="rounded-md border {raised} px-3 py-2 text-sm font-semibold hover:border-gray-500 focus-visible:outline">'
+            f'{esc(label)} <span aria-hidden="true" class="ml-1 cursor-help opacity-60" '
+            f'style="font-size:.65rem" title="{esc(information)}">ⓘ</span></button></div>'
         )
 
     scenarios = {recipe["scenario"]["id"]: recipe["scenario"]["label"] for recipe in recipes}
@@ -657,10 +653,10 @@ def configuration_selectors(recipes: list[dict]) -> list[str]:
     )
     instance_buttons = "".join(
         choice_button(
-            recipe["instance"]["type"],
+            f'{instance_label(recipe).split(" (", 1)[0]} - {usd(recipe["instance"]["price_per_hour_usd"])}/h',
             f'data-instance-choice="{esc(choice_key(recipe))}" data-instance="{esc(recipe["instance"]["type"])}" '
             f'data-scenario="{esc(recipe["scenario"]["id"])}"',
-            f'{instance_label(recipe)}: {usd(recipe["instance"]["price_per_hour_usd"])}/h on demand in {DEFAULT_REGION}.',
+            recipe["instance"]["type"],
         )
         for recipe in recipes
     )
