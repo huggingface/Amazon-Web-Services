@@ -792,12 +792,12 @@ def slim_deploy(recipe: dict, gated: bool) -> list[str]:
         '<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">',
         "",
         '<hfoptions id="deploy">',
-        *console,
         '<hfoption id="Hugging Face CLI">',
         "",
         *hf_aws_deploy(recipe, gated),
         "",
         "</hfoption>",
+        *console,
         "</hfoptions>",
         "",
         "</div>",
@@ -811,9 +811,8 @@ def slim_deploy(recipe: dict, gated: bool) -> list[str]:
 def hf_aws_deploy(recipe: dict, gated: bool) -> list[str]:
     name = endpoint_name(recipe)
     token = " For gated model access, sign in with `hf auth login` or pass `--token`." if gated else ""
-    lead = "Prefer the terminal? Deploy" if recipe["template_url"] else "Deploy"
     return [
-        f"{lead} with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI. "
+        "Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI. "
         f"Preview the configuration with `--inspect`, then deploy it using your SageMaker execution role.{token}",
         "",
         "```bash",
@@ -843,7 +842,6 @@ def slim_cleanup(recipe: dict) -> list[str]:
         '<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">',
         "",
         '<hfoptions id="deploy">',
-        *console,
         '<hfoption id="Hugging Face CLI">',
         "",
         "Delete the CLI deployment with:",
@@ -853,6 +851,7 @@ def slim_cleanup(recipe: dict) -> list[str]:
         "```",
         "",
         "</hfoption>",
+        *console,
         "</hfoptions>",
         "",
         "</div>",

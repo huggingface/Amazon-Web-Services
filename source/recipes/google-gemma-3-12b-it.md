@@ -36,14 +36,9 @@ Accept the access terms on the [model page](https://huggingface.co/google/gemma-
 <div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
 
 <hfoptions id="deploy">
-<hfoption id="AWS console">
-
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fgoogle-gemma-3-12b-it%2Fg5-12xlarge-vllm-tp4-cd0a420404.json&amp;stackName=gemma-3-12b-it-g5-12xlarge-default-93d81acedc&amp;param_EndpointName=gemma-3-12b-it-g5-12xlarge-default-93d81acedc">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/google-gemma-3-12b-it/g5-12xlarge-vllm-tp4-cd0a420404.json">copy the template URL</a>.</span></div>
-
-</hfoption>
 <hfoption id="Hugging Face CLI">
 
-Prefer the terminal? Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI. Preview the configuration with `--inspect`, then deploy it using your SageMaker execution role. For gated model access, sign in with `hf auth login` or pass `--token`.
+Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI. Preview the configuration with `--inspect`, then deploy it using your SageMaker execution role. For gated model access, sign in with `hf auth login` or pass `--token`.
 
 ```bash
 hf extensions install huggingface/hf-aws
@@ -53,6 +48,11 @@ hf aws deploy google/gemma-3-12b-it \
     --name gemma-3-12b-it-g5-12xlarge-default-93d81acedc --region us-east-1 \
     --role-name YOUR_SAGEMAKER_EXECUTION_ROLE
 ```
+
+</hfoption>
+<hfoption id="AWS console">
+
+<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fgoogle-gemma-3-12b-it%2Fg5-12xlarge-vllm-tp4-cd0a420404.json&amp;stackName=gemma-3-12b-it-g5-12xlarge-default-93d81acedc&amp;param_EndpointName=gemma-3-12b-it-g5-12xlarge-default-93d81acedc">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/google-gemma-3-12b-it/g5-12xlarge-vllm-tp4-cd0a420404.json">copy the template URL</a>.</span></div>
 
 </hfoption>
 </hfoptions>
@@ -119,11 +119,6 @@ Endpoints incur charges while running, even without traffic. Delete the endpoint
 <div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
 
 <hfoptions id="deploy">
-<hfoption id="AWS console">
-
-Delete the `gemma-3-12b-it-g5-12xlarge-default-93d81acedc` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
-
-</hfoption>
 <hfoption id="Hugging Face CLI">
 
 Delete the CLI deployment with:
@@ -131,6 +126,11 @@ Delete the CLI deployment with:
 ```bash
 hf aws deployments delete gemma-3-12b-it-g5-12xlarge-default-93d81acedc --yes --wait --region us-east-1
 ```
+
+</hfoption>
+<hfoption id="AWS console">
+
+Delete the `gemma-3-12b-it-g5-12xlarge-default-93d81acedc` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
 
 </hfoption>
 </hfoptions>

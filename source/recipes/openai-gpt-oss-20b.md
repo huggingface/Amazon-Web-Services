@@ -231,14 +231,9 @@ Choose a use case, then an instance that fits your budget.
 <div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
 
 <hfoptions id="deploy">
-<hfoption id="AWS console">
-
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fopenai-gpt-oss-20b%2Fg6-xlarge-vllm-tp1-d0ec9adaa4.json&amp;stackName=gpt-oss-20b-g6-xlarge-general-3772e7e9e8&amp;param_EndpointName=gpt-oss-20b-g6-xlarge-general-3772e7e9e8">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/openai-gpt-oss-20b/g6-xlarge-vllm-tp1-d0ec9adaa4.json">copy the template URL</a>.</span></div>
-
-</hfoption>
 <hfoption id="Hugging Face CLI">
 
-Prefer the terminal? Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI. Preview the configuration with `--inspect`, then deploy it using your SageMaker execution role.
+Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI. Preview the configuration with `--inspect`, then deploy it using your SageMaker execution role.
 
 ```bash
 hf extensions install huggingface/hf-aws
@@ -248,6 +243,11 @@ hf aws deploy openai/gpt-oss-20b \
     --name gpt-oss-20b-g6-xlarge-general-3772e7e9e8 --region us-east-1 \
     --role-name YOUR_SAGEMAKER_EXECUTION_ROLE
 ```
+
+</hfoption>
+<hfoption id="AWS console">
+
+<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fopenai-gpt-oss-20b%2Fg6-xlarge-vllm-tp1-d0ec9adaa4.json&amp;stackName=gpt-oss-20b-g6-xlarge-general-3772e7e9e8&amp;param_EndpointName=gpt-oss-20b-g6-xlarge-general-3772e7e9e8">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/openai-gpt-oss-20b/g6-xlarge-vllm-tp1-d0ec9adaa4.json">copy the template URL</a>.</span></div>
 
 </hfoption>
 </hfoptions>
@@ -287,14 +287,9 @@ Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e956374
 <div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
 
 <hfoptions id="deploy">
-<hfoption id="AWS console">
-
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fopenai-gpt-oss-20b%2Fg5-xlarge-vllm-tp1-7dac06439b.json&amp;stackName=gpt-oss-20b-g5-xlarge-general-af668dc3ea&amp;param_EndpointName=gpt-oss-20b-g5-xlarge-general-af668dc3ea">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/openai-gpt-oss-20b/g5-xlarge-vllm-tp1-7dac06439b.json">copy the template URL</a>.</span></div>
-
-</hfoption>
 <hfoption id="Hugging Face CLI">
 
-Prefer the terminal? Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI. Preview the configuration with `--inspect`, then deploy it using your SageMaker execution role.
+Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI. Preview the configuration with `--inspect`, then deploy it using your SageMaker execution role.
 
 ```bash
 hf extensions install huggingface/hf-aws
@@ -304,6 +299,11 @@ hf aws deploy openai/gpt-oss-20b \
     --name gpt-oss-20b-g5-xlarge-general-af668dc3ea --region us-east-1 \
     --role-name YOUR_SAGEMAKER_EXECUTION_ROLE
 ```
+
+</hfoption>
+<hfoption id="AWS console">
+
+<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fopenai-gpt-oss-20b%2Fg5-xlarge-vllm-tp1-7dac06439b.json&amp;stackName=gpt-oss-20b-g5-xlarge-general-af668dc3ea&amp;param_EndpointName=gpt-oss-20b-g5-xlarge-general-af668dc3ea">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/openai-gpt-oss-20b/g5-xlarge-vllm-tp1-7dac06439b.json">copy the template URL</a>.</span></div>
 
 </hfoption>
 </hfoptions>
@@ -343,14 +343,9 @@ Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e956374
 <div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
 
 <hfoptions id="deploy">
-<hfoption id="AWS console">
-
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fopenai-gpt-oss-20b%2Fg6e-2xlarge-vllm-tp1-cc6f52f72a.json&amp;stackName=gpt-oss-20b-g6e-2xlarge-general-121e1e86aa&amp;param_EndpointName=gpt-oss-20b-g6e-2xlarge-general-121e1e86aa">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/openai-gpt-oss-20b/g6e-2xlarge-vllm-tp1-cc6f52f72a.json">copy the template URL</a>.</span></div>
-
-</hfoption>
 <hfoption id="Hugging Face CLI">
 
-Prefer the terminal? Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI. Preview the configuration with `--inspect`, then deploy it using your SageMaker execution role.
+Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI. Preview the configuration with `--inspect`, then deploy it using your SageMaker execution role.
 
 ```bash
 hf extensions install huggingface/hf-aws
@@ -360,6 +355,11 @@ hf aws deploy openai/gpt-oss-20b \
     --name gpt-oss-20b-g6e-2xlarge-general-121e1e86aa --region us-east-1 \
     --role-name YOUR_SAGEMAKER_EXECUTION_ROLE
 ```
+
+</hfoption>
+<hfoption id="AWS console">
+
+<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fopenai-gpt-oss-20b%2Fg6e-2xlarge-vllm-tp1-cc6f52f72a.json&amp;stackName=gpt-oss-20b-g6e-2xlarge-general-121e1e86aa&amp;param_EndpointName=gpt-oss-20b-g6e-2xlarge-general-121e1e86aa">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/openai-gpt-oss-20b/g6e-2xlarge-vllm-tp1-cc6f52f72a.json">copy the template URL</a>.</span></div>
 
 </hfoption>
 </hfoptions>
@@ -398,14 +398,9 @@ Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e956374
 <div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
 
 <hfoptions id="deploy">
-<hfoption id="AWS console">
-
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fopenai-gpt-oss-20b%2Fg7e-2xlarge-vllm-tp1-e9b3899668.json&amp;stackName=gpt-oss-20b-g7e-2xlarge-general-5017a458bc&amp;param_EndpointName=gpt-oss-20b-g7e-2xlarge-general-5017a458bc">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/openai-gpt-oss-20b/g7e-2xlarge-vllm-tp1-e9b3899668.json">copy the template URL</a>.</span></div>
-
-</hfoption>
 <hfoption id="Hugging Face CLI">
 
-Prefer the terminal? Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI. Preview the configuration with `--inspect`, then deploy it using your SageMaker execution role.
+Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI. Preview the configuration with `--inspect`, then deploy it using your SageMaker execution role.
 
 ```bash
 hf extensions install huggingface/hf-aws
@@ -415,6 +410,11 @@ hf aws deploy openai/gpt-oss-20b \
     --name gpt-oss-20b-g7e-2xlarge-general-5017a458bc --region us-east-1 \
     --role-name YOUR_SAGEMAKER_EXECUTION_ROLE
 ```
+
+</hfoption>
+<hfoption id="AWS console">
+
+<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fopenai-gpt-oss-20b%2Fg7e-2xlarge-vllm-tp1-e9b3899668.json&amp;stackName=gpt-oss-20b-g7e-2xlarge-general-5017a458bc&amp;param_EndpointName=gpt-oss-20b-g7e-2xlarge-general-5017a458bc">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/openai-gpt-oss-20b/g7e-2xlarge-vllm-tp1-e9b3899668.json">copy the template URL</a>.</span></div>
 
 </hfoption>
 </hfoptions>
@@ -454,14 +454,9 @@ Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e956374
 <div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
 
 <hfoptions id="deploy">
-<hfoption id="AWS console">
-
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fopenai-gpt-oss-20b%2Fg6-xlarge-vllm-tp1-d0ec9adaa4.json&amp;stackName=gpt-oss-20b-g6-xlarge-long-context-7d6fb56559&amp;param_EndpointName=gpt-oss-20b-g6-xlarge-long-context-7d6fb56559">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/openai-gpt-oss-20b/g6-xlarge-vllm-tp1-d0ec9adaa4.json">copy the template URL</a>.</span></div>
-
-</hfoption>
 <hfoption id="Hugging Face CLI">
 
-Prefer the terminal? Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI. Preview the configuration with `--inspect`, then deploy it using your SageMaker execution role.
+Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI. Preview the configuration with `--inspect`, then deploy it using your SageMaker execution role.
 
 ```bash
 hf extensions install huggingface/hf-aws
@@ -471,6 +466,11 @@ hf aws deploy openai/gpt-oss-20b \
     --name gpt-oss-20b-g6-xlarge-long-context-7d6fb56559 --region us-east-1 \
     --role-name YOUR_SAGEMAKER_EXECUTION_ROLE
 ```
+
+</hfoption>
+<hfoption id="AWS console">
+
+<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fopenai-gpt-oss-20b%2Fg6-xlarge-vllm-tp1-d0ec9adaa4.json&amp;stackName=gpt-oss-20b-g6-xlarge-long-context-7d6fb56559&amp;param_EndpointName=gpt-oss-20b-g6-xlarge-long-context-7d6fb56559">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/openai-gpt-oss-20b/g6-xlarge-vllm-tp1-d0ec9adaa4.json">copy the template URL</a>.</span></div>
 
 </hfoption>
 </hfoptions>
@@ -510,14 +510,9 @@ Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e956374
 <div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
 
 <hfoptions id="deploy">
-<hfoption id="AWS console">
-
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fopenai-gpt-oss-20b%2Fg6-xlarge-vllm-tp1-d0ec9adaa4.json&amp;stackName=gpt-oss-20b-g6-xlarge-low-latency-a147c71a82&amp;param_EndpointName=gpt-oss-20b-g6-xlarge-low-latency-a147c71a82">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/openai-gpt-oss-20b/g6-xlarge-vllm-tp1-d0ec9adaa4.json">copy the template URL</a>.</span></div>
-
-</hfoption>
 <hfoption id="Hugging Face CLI">
 
-Prefer the terminal? Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI. Preview the configuration with `--inspect`, then deploy it using your SageMaker execution role.
+Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI. Preview the configuration with `--inspect`, then deploy it using your SageMaker execution role.
 
 ```bash
 hf extensions install huggingface/hf-aws
@@ -527,6 +522,11 @@ hf aws deploy openai/gpt-oss-20b \
     --name gpt-oss-20b-g6-xlarge-low-latency-a147c71a82 --region us-east-1 \
     --role-name YOUR_SAGEMAKER_EXECUTION_ROLE
 ```
+
+</hfoption>
+<hfoption id="AWS console">
+
+<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fopenai-gpt-oss-20b%2Fg6-xlarge-vllm-tp1-d0ec9adaa4.json&amp;stackName=gpt-oss-20b-g6-xlarge-low-latency-a147c71a82&amp;param_EndpointName=gpt-oss-20b-g6-xlarge-low-latency-a147c71a82">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/openai-gpt-oss-20b/g6-xlarge-vllm-tp1-d0ec9adaa4.json">copy the template URL</a>.</span></div>
 
 </hfoption>
 </hfoptions>
@@ -566,14 +566,9 @@ Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e956374
 <div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
 
 <hfoptions id="deploy">
-<hfoption id="AWS console">
-
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fopenai-gpt-oss-20b%2Fg6-xlarge-vllm-tp1-d0ec9adaa4.json&amp;stackName=gpt-oss-20b-g6-xlarge-max-throughput-06ebe4d8c0&amp;param_EndpointName=gpt-oss-20b-g6-xlarge-max-throughput-06ebe4d8c0">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/openai-gpt-oss-20b/g6-xlarge-vllm-tp1-d0ec9adaa4.json">copy the template URL</a>.</span></div>
-
-</hfoption>
 <hfoption id="Hugging Face CLI">
 
-Prefer the terminal? Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI. Preview the configuration with `--inspect`, then deploy it using your SageMaker execution role.
+Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI. Preview the configuration with `--inspect`, then deploy it using your SageMaker execution role.
 
 ```bash
 hf extensions install huggingface/hf-aws
@@ -583,6 +578,11 @@ hf aws deploy openai/gpt-oss-20b \
     --name gpt-oss-20b-g6-xlarge-max-throughput-06ebe4d8c0 --region us-east-1 \
     --role-name YOUR_SAGEMAKER_EXECUTION_ROLE
 ```
+
+</hfoption>
+<hfoption id="AWS console">
+
+<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fopenai-gpt-oss-20b%2Fg6-xlarge-vllm-tp1-d0ec9adaa4.json&amp;stackName=gpt-oss-20b-g6-xlarge-max-throughput-06ebe4d8c0&amp;param_EndpointName=gpt-oss-20b-g6-xlarge-max-throughput-06ebe4d8c0">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/openai-gpt-oss-20b/g6-xlarge-vllm-tp1-d0ec9adaa4.json">copy the template URL</a>.</span></div>
 
 </hfoption>
 </hfoptions>
@@ -622,14 +622,9 @@ Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e956374
 <div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
 
 <hfoptions id="deploy">
-<hfoption id="AWS console">
-
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fopenai-gpt-oss-20b%2Fg5-xlarge-vllm-tp1-7dac06439b.json&amp;stackName=gpt-oss-20b-g5-xlarge-long-context-8b2644c532&amp;param_EndpointName=gpt-oss-20b-g5-xlarge-long-context-8b2644c532">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/openai-gpt-oss-20b/g5-xlarge-vllm-tp1-7dac06439b.json">copy the template URL</a>.</span></div>
-
-</hfoption>
 <hfoption id="Hugging Face CLI">
 
-Prefer the terminal? Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI. Preview the configuration with `--inspect`, then deploy it using your SageMaker execution role.
+Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI. Preview the configuration with `--inspect`, then deploy it using your SageMaker execution role.
 
 ```bash
 hf extensions install huggingface/hf-aws
@@ -639,6 +634,11 @@ hf aws deploy openai/gpt-oss-20b \
     --name gpt-oss-20b-g5-xlarge-long-context-8b2644c532 --region us-east-1 \
     --role-name YOUR_SAGEMAKER_EXECUTION_ROLE
 ```
+
+</hfoption>
+<hfoption id="AWS console">
+
+<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fopenai-gpt-oss-20b%2Fg5-xlarge-vllm-tp1-7dac06439b.json&amp;stackName=gpt-oss-20b-g5-xlarge-long-context-8b2644c532&amp;param_EndpointName=gpt-oss-20b-g5-xlarge-long-context-8b2644c532">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/openai-gpt-oss-20b/g5-xlarge-vllm-tp1-7dac06439b.json">copy the template URL</a>.</span></div>
 
 </hfoption>
 </hfoptions>
@@ -678,14 +678,9 @@ Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e956374
 <div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
 
 <hfoptions id="deploy">
-<hfoption id="AWS console">
-
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fopenai-gpt-oss-20b%2Fg5-xlarge-vllm-tp1-7dac06439b.json&amp;stackName=gpt-oss-20b-g5-xlarge-low-latency-02540fcec2&amp;param_EndpointName=gpt-oss-20b-g5-xlarge-low-latency-02540fcec2">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/openai-gpt-oss-20b/g5-xlarge-vllm-tp1-7dac06439b.json">copy the template URL</a>.</span></div>
-
-</hfoption>
 <hfoption id="Hugging Face CLI">
 
-Prefer the terminal? Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI. Preview the configuration with `--inspect`, then deploy it using your SageMaker execution role.
+Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI. Preview the configuration with `--inspect`, then deploy it using your SageMaker execution role.
 
 ```bash
 hf extensions install huggingface/hf-aws
@@ -695,6 +690,11 @@ hf aws deploy openai/gpt-oss-20b \
     --name gpt-oss-20b-g5-xlarge-low-latency-02540fcec2 --region us-east-1 \
     --role-name YOUR_SAGEMAKER_EXECUTION_ROLE
 ```
+
+</hfoption>
+<hfoption id="AWS console">
+
+<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fopenai-gpt-oss-20b%2Fg5-xlarge-vllm-tp1-7dac06439b.json&amp;stackName=gpt-oss-20b-g5-xlarge-low-latency-02540fcec2&amp;param_EndpointName=gpt-oss-20b-g5-xlarge-low-latency-02540fcec2">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/openai-gpt-oss-20b/g5-xlarge-vllm-tp1-7dac06439b.json">copy the template URL</a>.</span></div>
 
 </hfoption>
 </hfoptions>
@@ -734,14 +734,9 @@ Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e956374
 <div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
 
 <hfoptions id="deploy">
-<hfoption id="AWS console">
-
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fopenai-gpt-oss-20b%2Fg5-xlarge-vllm-tp1-7dac06439b.json&amp;stackName=gpt-oss-20b-g5-xlarge-max-throughput-efb06e4b19&amp;param_EndpointName=gpt-oss-20b-g5-xlarge-max-throughput-efb06e4b19">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/openai-gpt-oss-20b/g5-xlarge-vllm-tp1-7dac06439b.json">copy the template URL</a>.</span></div>
-
-</hfoption>
 <hfoption id="Hugging Face CLI">
 
-Prefer the terminal? Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI. Preview the configuration with `--inspect`, then deploy it using your SageMaker execution role.
+Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI. Preview the configuration with `--inspect`, then deploy it using your SageMaker execution role.
 
 ```bash
 hf extensions install huggingface/hf-aws
@@ -751,6 +746,11 @@ hf aws deploy openai/gpt-oss-20b \
     --name gpt-oss-20b-g5-xlarge-max-throughput-efb06e4b19 --region us-east-1 \
     --role-name YOUR_SAGEMAKER_EXECUTION_ROLE
 ```
+
+</hfoption>
+<hfoption id="AWS console">
+
+<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fopenai-gpt-oss-20b%2Fg5-xlarge-vllm-tp1-7dac06439b.json&amp;stackName=gpt-oss-20b-g5-xlarge-max-throughput-efb06e4b19&amp;param_EndpointName=gpt-oss-20b-g5-xlarge-max-throughput-efb06e4b19">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/openai-gpt-oss-20b/g5-xlarge-vllm-tp1-7dac06439b.json">copy the template URL</a>.</span></div>
 
 </hfoption>
 </hfoptions>
@@ -790,14 +790,9 @@ Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e956374
 <div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
 
 <hfoptions id="deploy">
-<hfoption id="AWS console">
-
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fopenai-gpt-oss-20b%2Fg6e-2xlarge-vllm-tp1-cc6f52f72a.json&amp;stackName=gpt-oss-20b-g6e-2xlarge-long-context-0c0d7070b0&amp;param_EndpointName=gpt-oss-20b-g6e-2xlarge-long-context-0c0d7070b0">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/openai-gpt-oss-20b/g6e-2xlarge-vllm-tp1-cc6f52f72a.json">copy the template URL</a>.</span></div>
-
-</hfoption>
 <hfoption id="Hugging Face CLI">
 
-Prefer the terminal? Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI. Preview the configuration with `--inspect`, then deploy it using your SageMaker execution role.
+Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI. Preview the configuration with `--inspect`, then deploy it using your SageMaker execution role.
 
 ```bash
 hf extensions install huggingface/hf-aws
@@ -807,6 +802,11 @@ hf aws deploy openai/gpt-oss-20b \
     --name gpt-oss-20b-g6e-2xlarge-long-context-0c0d7070b0 --region us-east-1 \
     --role-name YOUR_SAGEMAKER_EXECUTION_ROLE
 ```
+
+</hfoption>
+<hfoption id="AWS console">
+
+<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fopenai-gpt-oss-20b%2Fg6e-2xlarge-vllm-tp1-cc6f52f72a.json&amp;stackName=gpt-oss-20b-g6e-2xlarge-long-context-0c0d7070b0&amp;param_EndpointName=gpt-oss-20b-g6e-2xlarge-long-context-0c0d7070b0">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/openai-gpt-oss-20b/g6e-2xlarge-vllm-tp1-cc6f52f72a.json">copy the template URL</a>.</span></div>
 
 </hfoption>
 </hfoptions>
@@ -845,14 +845,9 @@ Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e956374
 <div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
 
 <hfoptions id="deploy">
-<hfoption id="AWS console">
-
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fopenai-gpt-oss-20b%2Fg6e-2xlarge-vllm-tp1-cc6f52f72a.json&amp;stackName=gpt-oss-20b-g6e-2xlarge-low-latency-4cb62c6fce&amp;param_EndpointName=gpt-oss-20b-g6e-2xlarge-low-latency-4cb62c6fce">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/openai-gpt-oss-20b/g6e-2xlarge-vllm-tp1-cc6f52f72a.json">copy the template URL</a>.</span></div>
-
-</hfoption>
 <hfoption id="Hugging Face CLI">
 
-Prefer the terminal? Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI. Preview the configuration with `--inspect`, then deploy it using your SageMaker execution role.
+Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI. Preview the configuration with `--inspect`, then deploy it using your SageMaker execution role.
 
 ```bash
 hf extensions install huggingface/hf-aws
@@ -862,6 +857,11 @@ hf aws deploy openai/gpt-oss-20b \
     --name gpt-oss-20b-g6e-2xlarge-low-latency-4cb62c6fce --region us-east-1 \
     --role-name YOUR_SAGEMAKER_EXECUTION_ROLE
 ```
+
+</hfoption>
+<hfoption id="AWS console">
+
+<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fopenai-gpt-oss-20b%2Fg6e-2xlarge-vllm-tp1-cc6f52f72a.json&amp;stackName=gpt-oss-20b-g6e-2xlarge-low-latency-4cb62c6fce&amp;param_EndpointName=gpt-oss-20b-g6e-2xlarge-low-latency-4cb62c6fce">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/openai-gpt-oss-20b/g6e-2xlarge-vllm-tp1-cc6f52f72a.json">copy the template URL</a>.</span></div>
 
 </hfoption>
 </hfoptions>
@@ -900,14 +900,9 @@ Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e956374
 <div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
 
 <hfoptions id="deploy">
-<hfoption id="AWS console">
-
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fopenai-gpt-oss-20b%2Fg6e-2xlarge-vllm-tp1-cc6f52f72a.json&amp;stackName=gpt-oss-20b-g6e-2xlarge-max-throughput-de6facf3a5&amp;param_EndpointName=gpt-oss-20b-g6e-2xlarge-max-throughput-de6facf3a5">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/openai-gpt-oss-20b/g6e-2xlarge-vllm-tp1-cc6f52f72a.json">copy the template URL</a>.</span></div>
-
-</hfoption>
 <hfoption id="Hugging Face CLI">
 
-Prefer the terminal? Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI. Preview the configuration with `--inspect`, then deploy it using your SageMaker execution role.
+Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI. Preview the configuration with `--inspect`, then deploy it using your SageMaker execution role.
 
 ```bash
 hf extensions install huggingface/hf-aws
@@ -917,6 +912,11 @@ hf aws deploy openai/gpt-oss-20b \
     --name gpt-oss-20b-g6e-2xlarge-max-throughput-de6facf3a5 --region us-east-1 \
     --role-name YOUR_SAGEMAKER_EXECUTION_ROLE
 ```
+
+</hfoption>
+<hfoption id="AWS console">
+
+<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fopenai-gpt-oss-20b%2Fg6e-2xlarge-vllm-tp1-cc6f52f72a.json&amp;stackName=gpt-oss-20b-g6e-2xlarge-max-throughput-de6facf3a5&amp;param_EndpointName=gpt-oss-20b-g6e-2xlarge-max-throughput-de6facf3a5">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/openai-gpt-oss-20b/g6e-2xlarge-vllm-tp1-cc6f52f72a.json">copy the template URL</a>.</span></div>
 
 </hfoption>
 </hfoptions>
@@ -955,14 +955,9 @@ Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e956374
 <div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
 
 <hfoptions id="deploy">
-<hfoption id="AWS console">
-
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fopenai-gpt-oss-20b%2Fg7e-2xlarge-vllm-tp1-e9b3899668.json&amp;stackName=gpt-oss-20b-g7e-2xlarge-long-context-78bf19d59f&amp;param_EndpointName=gpt-oss-20b-g7e-2xlarge-long-context-78bf19d59f">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/openai-gpt-oss-20b/g7e-2xlarge-vllm-tp1-e9b3899668.json">copy the template URL</a>.</span></div>
-
-</hfoption>
 <hfoption id="Hugging Face CLI">
 
-Prefer the terminal? Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI. Preview the configuration with `--inspect`, then deploy it using your SageMaker execution role.
+Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI. Preview the configuration with `--inspect`, then deploy it using your SageMaker execution role.
 
 ```bash
 hf extensions install huggingface/hf-aws
@@ -972,6 +967,11 @@ hf aws deploy openai/gpt-oss-20b \
     --name gpt-oss-20b-g7e-2xlarge-long-context-78bf19d59f --region us-east-1 \
     --role-name YOUR_SAGEMAKER_EXECUTION_ROLE
 ```
+
+</hfoption>
+<hfoption id="AWS console">
+
+<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fopenai-gpt-oss-20b%2Fg7e-2xlarge-vllm-tp1-e9b3899668.json&amp;stackName=gpt-oss-20b-g7e-2xlarge-long-context-78bf19d59f&amp;param_EndpointName=gpt-oss-20b-g7e-2xlarge-long-context-78bf19d59f">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/openai-gpt-oss-20b/g7e-2xlarge-vllm-tp1-e9b3899668.json">copy the template URL</a>.</span></div>
 
 </hfoption>
 </hfoptions>
@@ -1011,14 +1011,9 @@ Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e956374
 <div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
 
 <hfoptions id="deploy">
-<hfoption id="AWS console">
-
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fopenai-gpt-oss-20b%2Fg7e-2xlarge-vllm-tp1-e9b3899668.json&amp;stackName=gpt-oss-20b-g7e-2xlarge-low-latency-853401d582&amp;param_EndpointName=gpt-oss-20b-g7e-2xlarge-low-latency-853401d582">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/openai-gpt-oss-20b/g7e-2xlarge-vllm-tp1-e9b3899668.json">copy the template URL</a>.</span></div>
-
-</hfoption>
 <hfoption id="Hugging Face CLI">
 
-Prefer the terminal? Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI. Preview the configuration with `--inspect`, then deploy it using your SageMaker execution role.
+Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI. Preview the configuration with `--inspect`, then deploy it using your SageMaker execution role.
 
 ```bash
 hf extensions install huggingface/hf-aws
@@ -1028,6 +1023,11 @@ hf aws deploy openai/gpt-oss-20b \
     --name gpt-oss-20b-g7e-2xlarge-low-latency-853401d582 --region us-east-1 \
     --role-name YOUR_SAGEMAKER_EXECUTION_ROLE
 ```
+
+</hfoption>
+<hfoption id="AWS console">
+
+<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fopenai-gpt-oss-20b%2Fg7e-2xlarge-vllm-tp1-e9b3899668.json&amp;stackName=gpt-oss-20b-g7e-2xlarge-low-latency-853401d582&amp;param_EndpointName=gpt-oss-20b-g7e-2xlarge-low-latency-853401d582">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/openai-gpt-oss-20b/g7e-2xlarge-vllm-tp1-e9b3899668.json">copy the template URL</a>.</span></div>
 
 </hfoption>
 </hfoptions>
@@ -1067,14 +1067,9 @@ Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e956374
 <div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
 
 <hfoptions id="deploy">
-<hfoption id="AWS console">
-
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fopenai-gpt-oss-20b%2Fg7e-2xlarge-vllm-tp1-e9b3899668.json&amp;stackName=gpt-oss-20b-g7e-2xlarge-max-throughput-f77851637f&amp;param_EndpointName=gpt-oss-20b-g7e-2xlarge-max-throughput-f77851637f">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/openai-gpt-oss-20b/g7e-2xlarge-vllm-tp1-e9b3899668.json">copy the template URL</a>.</span></div>
-
-</hfoption>
 <hfoption id="Hugging Face CLI">
 
-Prefer the terminal? Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI. Preview the configuration with `--inspect`, then deploy it using your SageMaker execution role.
+Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI. Preview the configuration with `--inspect`, then deploy it using your SageMaker execution role.
 
 ```bash
 hf extensions install huggingface/hf-aws
@@ -1084,6 +1079,11 @@ hf aws deploy openai/gpt-oss-20b \
     --name gpt-oss-20b-g7e-2xlarge-max-throughput-f77851637f --region us-east-1 \
     --role-name YOUR_SAGEMAKER_EXECUTION_ROLE
 ```
+
+</hfoption>
+<hfoption id="AWS console">
+
+<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fopenai-gpt-oss-20b%2Fg7e-2xlarge-vllm-tp1-e9b3899668.json&amp;stackName=gpt-oss-20b-g7e-2xlarge-max-throughput-f77851637f&amp;param_EndpointName=gpt-oss-20b-g7e-2xlarge-max-throughput-f77851637f">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/openai-gpt-oss-20b/g7e-2xlarge-vllm-tp1-e9b3899668.json">copy the template URL</a>.</span></div>
 
 </hfoption>
 </hfoptions>
@@ -1668,11 +1668,6 @@ Endpoints incur charges while running, even without traffic. Delete the endpoint
 <div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
 
 <hfoptions id="deploy">
-<hfoption id="AWS console">
-
-Delete the `gpt-oss-20b-g6-xlarge-general-3772e7e9e8` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
-
-</hfoption>
 <hfoption id="Hugging Face CLI">
 
 Delete the CLI deployment with:
@@ -1680,6 +1675,11 @@ Delete the CLI deployment with:
 ```bash
 hf aws deployments delete gpt-oss-20b-g6-xlarge-general-3772e7e9e8 --yes --wait --region us-east-1
 ```
+
+</hfoption>
+<hfoption id="AWS console">
+
+Delete the `gpt-oss-20b-g6-xlarge-general-3772e7e9e8` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
 
 </hfoption>
 </hfoptions>
@@ -1695,11 +1695,6 @@ Endpoints incur charges while running, even without traffic. Delete the endpoint
 <div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
 
 <hfoptions id="deploy">
-<hfoption id="AWS console">
-
-Delete the `gpt-oss-20b-g5-xlarge-general-af668dc3ea` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
-
-</hfoption>
 <hfoption id="Hugging Face CLI">
 
 Delete the CLI deployment with:
@@ -1707,6 +1702,11 @@ Delete the CLI deployment with:
 ```bash
 hf aws deployments delete gpt-oss-20b-g5-xlarge-general-af668dc3ea --yes --wait --region us-east-1
 ```
+
+</hfoption>
+<hfoption id="AWS console">
+
+Delete the `gpt-oss-20b-g5-xlarge-general-af668dc3ea` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
 
 </hfoption>
 </hfoptions>
@@ -1722,11 +1722,6 @@ Endpoints incur charges while running, even without traffic. Delete the endpoint
 <div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
 
 <hfoptions id="deploy">
-<hfoption id="AWS console">
-
-Delete the `gpt-oss-20b-g6e-2xlarge-general-121e1e86aa` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
-
-</hfoption>
 <hfoption id="Hugging Face CLI">
 
 Delete the CLI deployment with:
@@ -1734,6 +1729,11 @@ Delete the CLI deployment with:
 ```bash
 hf aws deployments delete gpt-oss-20b-g6e-2xlarge-general-121e1e86aa --yes --wait --region us-east-1
 ```
+
+</hfoption>
+<hfoption id="AWS console">
+
+Delete the `gpt-oss-20b-g6e-2xlarge-general-121e1e86aa` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
 
 </hfoption>
 </hfoptions>
@@ -1749,11 +1749,6 @@ Endpoints incur charges while running, even without traffic. Delete the endpoint
 <div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
 
 <hfoptions id="deploy">
-<hfoption id="AWS console">
-
-Delete the `gpt-oss-20b-g7e-2xlarge-general-5017a458bc` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
-
-</hfoption>
 <hfoption id="Hugging Face CLI">
 
 Delete the CLI deployment with:
@@ -1761,6 +1756,11 @@ Delete the CLI deployment with:
 ```bash
 hf aws deployments delete gpt-oss-20b-g7e-2xlarge-general-5017a458bc --yes --wait --region us-east-1
 ```
+
+</hfoption>
+<hfoption id="AWS console">
+
+Delete the `gpt-oss-20b-g7e-2xlarge-general-5017a458bc` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
 
 </hfoption>
 </hfoptions>
@@ -1776,11 +1776,6 @@ Endpoints incur charges while running, even without traffic. Delete the endpoint
 <div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
 
 <hfoptions id="deploy">
-<hfoption id="AWS console">
-
-Delete the `gpt-oss-20b-g6-xlarge-long-context-7d6fb56559` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
-
-</hfoption>
 <hfoption id="Hugging Face CLI">
 
 Delete the CLI deployment with:
@@ -1788,6 +1783,11 @@ Delete the CLI deployment with:
 ```bash
 hf aws deployments delete gpt-oss-20b-g6-xlarge-long-context-7d6fb56559 --yes --wait --region us-east-1
 ```
+
+</hfoption>
+<hfoption id="AWS console">
+
+Delete the `gpt-oss-20b-g6-xlarge-long-context-7d6fb56559` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
 
 </hfoption>
 </hfoptions>
@@ -1803,11 +1803,6 @@ Endpoints incur charges while running, even without traffic. Delete the endpoint
 <div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
 
 <hfoptions id="deploy">
-<hfoption id="AWS console">
-
-Delete the `gpt-oss-20b-g6-xlarge-low-latency-a147c71a82` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
-
-</hfoption>
 <hfoption id="Hugging Face CLI">
 
 Delete the CLI deployment with:
@@ -1815,6 +1810,11 @@ Delete the CLI deployment with:
 ```bash
 hf aws deployments delete gpt-oss-20b-g6-xlarge-low-latency-a147c71a82 --yes --wait --region us-east-1
 ```
+
+</hfoption>
+<hfoption id="AWS console">
+
+Delete the `gpt-oss-20b-g6-xlarge-low-latency-a147c71a82` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
 
 </hfoption>
 </hfoptions>
@@ -1830,11 +1830,6 @@ Endpoints incur charges while running, even without traffic. Delete the endpoint
 <div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
 
 <hfoptions id="deploy">
-<hfoption id="AWS console">
-
-Delete the `gpt-oss-20b-g6-xlarge-max-throughput-06ebe4d8c0` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
-
-</hfoption>
 <hfoption id="Hugging Face CLI">
 
 Delete the CLI deployment with:
@@ -1842,6 +1837,11 @@ Delete the CLI deployment with:
 ```bash
 hf aws deployments delete gpt-oss-20b-g6-xlarge-max-throughput-06ebe4d8c0 --yes --wait --region us-east-1
 ```
+
+</hfoption>
+<hfoption id="AWS console">
+
+Delete the `gpt-oss-20b-g6-xlarge-max-throughput-06ebe4d8c0` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
 
 </hfoption>
 </hfoptions>
@@ -1857,11 +1857,6 @@ Endpoints incur charges while running, even without traffic. Delete the endpoint
 <div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
 
 <hfoptions id="deploy">
-<hfoption id="AWS console">
-
-Delete the `gpt-oss-20b-g5-xlarge-long-context-8b2644c532` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
-
-</hfoption>
 <hfoption id="Hugging Face CLI">
 
 Delete the CLI deployment with:
@@ -1869,6 +1864,11 @@ Delete the CLI deployment with:
 ```bash
 hf aws deployments delete gpt-oss-20b-g5-xlarge-long-context-8b2644c532 --yes --wait --region us-east-1
 ```
+
+</hfoption>
+<hfoption id="AWS console">
+
+Delete the `gpt-oss-20b-g5-xlarge-long-context-8b2644c532` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
 
 </hfoption>
 </hfoptions>
@@ -1884,11 +1884,6 @@ Endpoints incur charges while running, even without traffic. Delete the endpoint
 <div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
 
 <hfoptions id="deploy">
-<hfoption id="AWS console">
-
-Delete the `gpt-oss-20b-g5-xlarge-low-latency-02540fcec2` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
-
-</hfoption>
 <hfoption id="Hugging Face CLI">
 
 Delete the CLI deployment with:
@@ -1896,6 +1891,11 @@ Delete the CLI deployment with:
 ```bash
 hf aws deployments delete gpt-oss-20b-g5-xlarge-low-latency-02540fcec2 --yes --wait --region us-east-1
 ```
+
+</hfoption>
+<hfoption id="AWS console">
+
+Delete the `gpt-oss-20b-g5-xlarge-low-latency-02540fcec2` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
 
 </hfoption>
 </hfoptions>
@@ -1911,11 +1911,6 @@ Endpoints incur charges while running, even without traffic. Delete the endpoint
 <div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
 
 <hfoptions id="deploy">
-<hfoption id="AWS console">
-
-Delete the `gpt-oss-20b-g5-xlarge-max-throughput-efb06e4b19` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
-
-</hfoption>
 <hfoption id="Hugging Face CLI">
 
 Delete the CLI deployment with:
@@ -1923,6 +1918,11 @@ Delete the CLI deployment with:
 ```bash
 hf aws deployments delete gpt-oss-20b-g5-xlarge-max-throughput-efb06e4b19 --yes --wait --region us-east-1
 ```
+
+</hfoption>
+<hfoption id="AWS console">
+
+Delete the `gpt-oss-20b-g5-xlarge-max-throughput-efb06e4b19` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
 
 </hfoption>
 </hfoptions>
@@ -1938,11 +1938,6 @@ Endpoints incur charges while running, even without traffic. Delete the endpoint
 <div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
 
 <hfoptions id="deploy">
-<hfoption id="AWS console">
-
-Delete the `gpt-oss-20b-g6e-2xlarge-long-context-0c0d7070b0` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
-
-</hfoption>
 <hfoption id="Hugging Face CLI">
 
 Delete the CLI deployment with:
@@ -1950,6 +1945,11 @@ Delete the CLI deployment with:
 ```bash
 hf aws deployments delete gpt-oss-20b-g6e-2xlarge-long-context-0c0d7070b0 --yes --wait --region us-east-1
 ```
+
+</hfoption>
+<hfoption id="AWS console">
+
+Delete the `gpt-oss-20b-g6e-2xlarge-long-context-0c0d7070b0` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
 
 </hfoption>
 </hfoptions>
@@ -1965,11 +1965,6 @@ Endpoints incur charges while running, even without traffic. Delete the endpoint
 <div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
 
 <hfoptions id="deploy">
-<hfoption id="AWS console">
-
-Delete the `gpt-oss-20b-g6e-2xlarge-low-latency-4cb62c6fce` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
-
-</hfoption>
 <hfoption id="Hugging Face CLI">
 
 Delete the CLI deployment with:
@@ -1977,6 +1972,11 @@ Delete the CLI deployment with:
 ```bash
 hf aws deployments delete gpt-oss-20b-g6e-2xlarge-low-latency-4cb62c6fce --yes --wait --region us-east-1
 ```
+
+</hfoption>
+<hfoption id="AWS console">
+
+Delete the `gpt-oss-20b-g6e-2xlarge-low-latency-4cb62c6fce` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
 
 </hfoption>
 </hfoptions>
@@ -1992,11 +1992,6 @@ Endpoints incur charges while running, even without traffic. Delete the endpoint
 <div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
 
 <hfoptions id="deploy">
-<hfoption id="AWS console">
-
-Delete the `gpt-oss-20b-g6e-2xlarge-max-throughput-de6facf3a5` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
-
-</hfoption>
 <hfoption id="Hugging Face CLI">
 
 Delete the CLI deployment with:
@@ -2004,6 +1999,11 @@ Delete the CLI deployment with:
 ```bash
 hf aws deployments delete gpt-oss-20b-g6e-2xlarge-max-throughput-de6facf3a5 --yes --wait --region us-east-1
 ```
+
+</hfoption>
+<hfoption id="AWS console">
+
+Delete the `gpt-oss-20b-g6e-2xlarge-max-throughput-de6facf3a5` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
 
 </hfoption>
 </hfoptions>
@@ -2019,11 +2019,6 @@ Endpoints incur charges while running, even without traffic. Delete the endpoint
 <div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
 
 <hfoptions id="deploy">
-<hfoption id="AWS console">
-
-Delete the `gpt-oss-20b-g7e-2xlarge-long-context-78bf19d59f` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
-
-</hfoption>
 <hfoption id="Hugging Face CLI">
 
 Delete the CLI deployment with:
@@ -2031,6 +2026,11 @@ Delete the CLI deployment with:
 ```bash
 hf aws deployments delete gpt-oss-20b-g7e-2xlarge-long-context-78bf19d59f --yes --wait --region us-east-1
 ```
+
+</hfoption>
+<hfoption id="AWS console">
+
+Delete the `gpt-oss-20b-g7e-2xlarge-long-context-78bf19d59f` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
 
 </hfoption>
 </hfoptions>
@@ -2046,11 +2046,6 @@ Endpoints incur charges while running, even without traffic. Delete the endpoint
 <div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
 
 <hfoptions id="deploy">
-<hfoption id="AWS console">
-
-Delete the `gpt-oss-20b-g7e-2xlarge-low-latency-853401d582` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
-
-</hfoption>
 <hfoption id="Hugging Face CLI">
 
 Delete the CLI deployment with:
@@ -2058,6 +2053,11 @@ Delete the CLI deployment with:
 ```bash
 hf aws deployments delete gpt-oss-20b-g7e-2xlarge-low-latency-853401d582 --yes --wait --region us-east-1
 ```
+
+</hfoption>
+<hfoption id="AWS console">
+
+Delete the `gpt-oss-20b-g7e-2xlarge-low-latency-853401d582` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
 
 </hfoption>
 </hfoptions>
@@ -2073,11 +2073,6 @@ Endpoints incur charges while running, even without traffic. Delete the endpoint
 <div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
 
 <hfoptions id="deploy">
-<hfoption id="AWS console">
-
-Delete the `gpt-oss-20b-g7e-2xlarge-max-throughput-f77851637f` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
-
-</hfoption>
 <hfoption id="Hugging Face CLI">
 
 Delete the CLI deployment with:
@@ -2085,6 +2080,11 @@ Delete the CLI deployment with:
 ```bash
 hf aws deployments delete gpt-oss-20b-g7e-2xlarge-max-throughput-f77851637f --yes --wait --region us-east-1
 ```
+
+</hfoption>
+<hfoption id="AWS console">
+
+Delete the `gpt-oss-20b-g7e-2xlarge-max-throughput-f77851637f` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
 
 </hfoption>
 </hfoptions>

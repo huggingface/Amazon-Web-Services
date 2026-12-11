@@ -2,8 +2,8 @@
 
 Deploy a model from the [optimized deployments catalog](./index) as an Amazon SageMaker AI real-time endpoint, send it requests, and clean up when you're done. Choose how you want to deploy:
 
-- **AWS console**: a guided deployment through the CloudFormation UI, with the configuration already filled in.
 - **Hugging Face CLI**: deploy and manage your endpoint from the terminal with [hf-aws](https://github.com/huggingface/hf-aws).
+- **AWS console**: a guided deployment through the CloudFormation UI, with the configuration already filled in.
 
 ## Prerequisites
 
@@ -19,18 +19,6 @@ Deploy a model from the [optimized deployments catalog](./index) as an Amazon Sa
 <div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
 
 <hfoptions id="deploy">
-<hfoption id="AWS console">
-
-1. Open a model page in the catalog. Choose a use case, then an instance based on its hourly price. Review the measured results and select **Deploy on SageMaker**. Sign in to the AWS console if prompted.
-2. In CloudFormation, review the deployment settings and parameters:
-   - **EndpointName**: a name for your endpoint.
-   - **ExecutionRoleArn**: leave it empty to let CloudFormation create a role, or provide an existing SageMaker execution role.
-   - **HuggingFaceToken**: your Hugging Face access token for a gated model. Leave it empty for public models that don't require authentication.
-3. Select **I acknowledge that AWS CloudFormation might create IAM resources** and choose **Create stack**.
-
-The stack reaches `CREATE_COMPLETE` when the endpoint is `InService`, usually after 10 to 30 minutes. The **Outputs** tab of the stack shows the endpoint name and its OpenAI-compatible URL.
-
-</hfoption>
 <hfoption id="Hugging Face CLI">
 
 Install [the Hugging Face CLI](https://huggingface.co/docs/huggingface_hub/guides/cli), then add the hf-aws extension:
@@ -53,6 +41,18 @@ hf aws deploy Qwen/Qwen3-4B-Instruct-2507 \
 ```
 
 The command waits until the endpoint is ready to serve requests.
+
+</hfoption>
+<hfoption id="AWS console">
+
+1. Open a model page in the catalog. Choose a use case, then an instance based on its hourly price. Review the measured results and select **Deploy on SageMaker**. Sign in to the AWS console if prompted.
+2. In CloudFormation, review the deployment settings and parameters:
+   - **EndpointName**: a name for your endpoint.
+   - **ExecutionRoleArn**: leave it empty to let CloudFormation create a role, or provide an existing SageMaker execution role.
+   - **HuggingFaceToken**: your Hugging Face access token for a gated model. Leave it empty for public models that don't require authentication.
+3. Select **I acknowledge that AWS CloudFormation might create IAM resources** and choose **Create stack**.
+
+The stack reaches `CREATE_COMPLETE` when the endpoint is `InService`, usually after 10 to 30 minutes. The **Outputs** tab of the stack shows the endpoint name and its OpenAI-compatible URL.
 
 </hfoption>
 </hfoptions>
@@ -125,11 +125,6 @@ An endpoint is billed for every hour it runs, even without traffic. Delete it wh
 <div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
 
 <hfoptions id="deploy">
-<hfoption id="AWS console">
-
-In the [CloudFormation console](https://console.aws.amazon.com/cloudformation/home), select the stack and choose **Delete**. Deleting the stack deletes the endpoint, the endpoint configuration, the model, and the role it created.
-
-</hfoption>
 <hfoption id="Hugging Face CLI">
 
 Use the name and region of your endpoint:
@@ -137,6 +132,11 @@ Use the name and region of your endpoint:
 ```bash
 hf aws deployments delete qwen3-4b-instruct-2507-g6e-xlarge --wait --region us-east-1
 ```
+
+</hfoption>
+<hfoption id="AWS console">
+
+In the [CloudFormation console](https://console.aws.amazon.com/cloudformation/home), select the stack and choose **Delete**. Deleting the stack deletes the endpoint, the endpoint configuration, the model, and the role it created.
 
 </hfoption>
 </hfoptions>

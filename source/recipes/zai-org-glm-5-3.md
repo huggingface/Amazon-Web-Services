@@ -73,14 +73,9 @@ Choose a use case, then an instance that fits your budget.
 <div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
 
 <hfoptions id="deploy">
-<hfoption id="AWS console">
-
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fzai-org-glm-5-3%2Fp5en-48xlarge-vllm-tp8-de7dad11e5.json&amp;stackName=glm-5-3-p5en-48xlarge-general-5ed1b75496&amp;param_EndpointName=glm-5-3-p5en-48xlarge-general-5ed1b75496">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/zai-org-glm-5-3/p5en-48xlarge-vllm-tp8-de7dad11e5.json">copy the template URL</a>.</span></div>
-
-</hfoption>
 <hfoption id="Hugging Face CLI">
 
-Prefer the terminal? Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI. Preview the configuration with `--inspect`, then deploy it using your SageMaker execution role.
+Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI. Preview the configuration with `--inspect`, then deploy it using your SageMaker execution role.
 
 ```bash
 hf extensions install huggingface/hf-aws
@@ -90,6 +85,11 @@ hf aws deploy zai-org/GLM-5.3 \
     --name glm-5-3-p5en-48xlarge-general-5ed1b75496 --region us-east-1 \
     --role-name YOUR_SAGEMAKER_EXECUTION_ROLE
 ```
+
+</hfoption>
+<hfoption id="AWS console">
+
+<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fzai-org-glm-5-3%2Fp5en-48xlarge-vllm-tp8-de7dad11e5.json&amp;stackName=glm-5-3-p5en-48xlarge-general-5ed1b75496&amp;param_EndpointName=glm-5-3-p5en-48xlarge-general-5ed1b75496">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/zai-org-glm-5-3/p5en-48xlarge-vllm-tp8-de7dad11e5.json">copy the template URL</a>.</span></div>
 
 </hfoption>
 </hfoptions>
@@ -131,14 +131,9 @@ Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e956374
 <div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
 
 <hfoptions id="deploy">
-<hfoption id="AWS console">
-
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fzai-org-glm-5-3%2Fp5en-48xlarge-vllm-tp8-de7dad11e5.json&amp;stackName=glm-5-3-p5en-48xlarge-long-context-85fa0995ea&amp;param_EndpointName=glm-5-3-p5en-48xlarge-long-context-85fa0995ea">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/zai-org-glm-5-3/p5en-48xlarge-vllm-tp8-de7dad11e5.json">copy the template URL</a>.</span></div>
-
-</hfoption>
 <hfoption id="Hugging Face CLI">
 
-Prefer the terminal? Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI. Preview the configuration with `--inspect`, then deploy it using your SageMaker execution role.
+Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI. Preview the configuration with `--inspect`, then deploy it using your SageMaker execution role.
 
 ```bash
 hf extensions install huggingface/hf-aws
@@ -148,6 +143,11 @@ hf aws deploy zai-org/GLM-5.3 \
     --name glm-5-3-p5en-48xlarge-long-context-85fa0995ea --region us-east-1 \
     --role-name YOUR_SAGEMAKER_EXECUTION_ROLE
 ```
+
+</hfoption>
+<hfoption id="AWS console">
+
+<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fzai-org-glm-5-3%2Fp5en-48xlarge-vllm-tp8-de7dad11e5.json&amp;stackName=glm-5-3-p5en-48xlarge-long-context-85fa0995ea&amp;param_EndpointName=glm-5-3-p5en-48xlarge-long-context-85fa0995ea">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/zai-org-glm-5-3/p5en-48xlarge-vllm-tp8-de7dad11e5.json">copy the template URL</a>.</span></div>
 
 </hfoption>
 </hfoptions>
@@ -189,14 +189,9 @@ Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e956374
 <div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
 
 <hfoptions id="deploy">
-<hfoption id="AWS console">
-
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fzai-org-glm-5-3%2Fp5en-48xlarge-vllm-tp8-de7dad11e5.json&amp;stackName=glm-5-3-p5en-48xlarge-low-latency-010bb3550b&amp;param_EndpointName=glm-5-3-p5en-48xlarge-low-latency-010bb3550b">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/zai-org-glm-5-3/p5en-48xlarge-vllm-tp8-de7dad11e5.json">copy the template URL</a>.</span></div>
-
-</hfoption>
 <hfoption id="Hugging Face CLI">
 
-Prefer the terminal? Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI. Preview the configuration with `--inspect`, then deploy it using your SageMaker execution role.
+Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI. Preview the configuration with `--inspect`, then deploy it using your SageMaker execution role.
 
 ```bash
 hf extensions install huggingface/hf-aws
@@ -206,6 +201,11 @@ hf aws deploy zai-org/GLM-5.3 \
     --name glm-5-3-p5en-48xlarge-low-latency-010bb3550b --region us-east-1 \
     --role-name YOUR_SAGEMAKER_EXECUTION_ROLE
 ```
+
+</hfoption>
+<hfoption id="AWS console">
+
+<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fzai-org-glm-5-3%2Fp5en-48xlarge-vllm-tp8-de7dad11e5.json&amp;stackName=glm-5-3-p5en-48xlarge-low-latency-010bb3550b&amp;param_EndpointName=glm-5-3-p5en-48xlarge-low-latency-010bb3550b">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/zai-org-glm-5-3/p5en-48xlarge-vllm-tp8-de7dad11e5.json">copy the template URL</a>.</span></div>
 
 </hfoption>
 </hfoptions>
@@ -247,14 +247,9 @@ Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e956374
 <div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
 
 <hfoptions id="deploy">
-<hfoption id="AWS console">
-
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fzai-org-glm-5-3%2Fp5en-48xlarge-vllm-tp8-de7dad11e5.json&amp;stackName=glm-5-3-p5en-48xlarge-max-throughput-10028ef180&amp;param_EndpointName=glm-5-3-p5en-48xlarge-max-throughput-10028ef180">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/zai-org-glm-5-3/p5en-48xlarge-vllm-tp8-de7dad11e5.json">copy the template URL</a>.</span></div>
-
-</hfoption>
 <hfoption id="Hugging Face CLI">
 
-Prefer the terminal? Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI. Preview the configuration with `--inspect`, then deploy it using your SageMaker execution role.
+Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI. Preview the configuration with `--inspect`, then deploy it using your SageMaker execution role.
 
 ```bash
 hf extensions install huggingface/hf-aws
@@ -264,6 +259,11 @@ hf aws deploy zai-org/GLM-5.3 \
     --name glm-5-3-p5en-48xlarge-max-throughput-10028ef180 --region us-east-1 \
     --role-name YOUR_SAGEMAKER_EXECUTION_ROLE
 ```
+
+</hfoption>
+<hfoption id="AWS console">
+
+<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fzai-org-glm-5-3%2Fp5en-48xlarge-vllm-tp8-de7dad11e5.json&amp;stackName=glm-5-3-p5en-48xlarge-max-throughput-10028ef180&amp;param_EndpointName=glm-5-3-p5en-48xlarge-max-throughput-10028ef180">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/zai-org-glm-5-3/p5en-48xlarge-vllm-tp8-de7dad11e5.json">copy the template URL</a>.</span></div>
 
 </hfoption>
 </hfoptions>
@@ -454,11 +454,6 @@ Endpoints incur charges while running, even without traffic. Delete the endpoint
 <div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
 
 <hfoptions id="deploy">
-<hfoption id="AWS console">
-
-Delete the `glm-5-3-p5en-48xlarge-general-5ed1b75496` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
-
-</hfoption>
 <hfoption id="Hugging Face CLI">
 
 Delete the CLI deployment with:
@@ -466,6 +461,11 @@ Delete the CLI deployment with:
 ```bash
 hf aws deployments delete glm-5-3-p5en-48xlarge-general-5ed1b75496 --yes --wait --region us-east-1
 ```
+
+</hfoption>
+<hfoption id="AWS console">
+
+Delete the `glm-5-3-p5en-48xlarge-general-5ed1b75496` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
 
 </hfoption>
 </hfoptions>
@@ -481,11 +481,6 @@ Endpoints incur charges while running, even without traffic. Delete the endpoint
 <div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
 
 <hfoptions id="deploy">
-<hfoption id="AWS console">
-
-Delete the `glm-5-3-p5en-48xlarge-long-context-85fa0995ea` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
-
-</hfoption>
 <hfoption id="Hugging Face CLI">
 
 Delete the CLI deployment with:
@@ -493,6 +488,11 @@ Delete the CLI deployment with:
 ```bash
 hf aws deployments delete glm-5-3-p5en-48xlarge-long-context-85fa0995ea --yes --wait --region us-east-1
 ```
+
+</hfoption>
+<hfoption id="AWS console">
+
+Delete the `glm-5-3-p5en-48xlarge-long-context-85fa0995ea` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
 
 </hfoption>
 </hfoptions>
@@ -508,11 +508,6 @@ Endpoints incur charges while running, even without traffic. Delete the endpoint
 <div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
 
 <hfoptions id="deploy">
-<hfoption id="AWS console">
-
-Delete the `glm-5-3-p5en-48xlarge-low-latency-010bb3550b` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
-
-</hfoption>
 <hfoption id="Hugging Face CLI">
 
 Delete the CLI deployment with:
@@ -520,6 +515,11 @@ Delete the CLI deployment with:
 ```bash
 hf aws deployments delete glm-5-3-p5en-48xlarge-low-latency-010bb3550b --yes --wait --region us-east-1
 ```
+
+</hfoption>
+<hfoption id="AWS console">
+
+Delete the `glm-5-3-p5en-48xlarge-low-latency-010bb3550b` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
 
 </hfoption>
 </hfoptions>
@@ -535,11 +535,6 @@ Endpoints incur charges while running, even without traffic. Delete the endpoint
 <div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
 
 <hfoptions id="deploy">
-<hfoption id="AWS console">
-
-Delete the `glm-5-3-p5en-48xlarge-max-throughput-10028ef180` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
-
-</hfoption>
 <hfoption id="Hugging Face CLI">
 
 Delete the CLI deployment with:
@@ -547,6 +542,11 @@ Delete the CLI deployment with:
 ```bash
 hf aws deployments delete glm-5-3-p5en-48xlarge-max-throughput-10028ef180 --yes --wait --region us-east-1
 ```
+
+</hfoption>
+<hfoption id="AWS console">
+
+Delete the `glm-5-3-p5en-48xlarge-max-throughput-10028ef180` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
 
 </hfoption>
 </hfoptions>
