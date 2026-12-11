@@ -163,6 +163,7 @@ CONFIGURATION_SCRIPT = " ".join(
 (root) => {
 const controls = root.querySelector("[data-configuration-controls]");
 const scenarios = Array.from(controls.querySelectorAll("[data-scenario-choice]"));
+const scenarioDescription = controls.querySelector("[data-scenario-description]");
 const choices = Array.from(controls.querySelectorAll("[data-instance-choice]"));
 const tooltip = controls.querySelector("[data-configuration-tooltip]");
 let tooltipChoice;
@@ -228,7 +229,11 @@ panel.hidden = panel.dataset.deployMethodPanel !== method;
 }
 };
 const apply = (choice) => {
-for (const button of scenarios) press(button, button.dataset.scenarioChoice === choice.dataset.scenario);
+for (const button of scenarios) {
+const active = button.dataset.scenarioChoice === choice.dataset.scenario;
+press(button, active);
+if (active) scenarioDescription.textContent = button.dataset.description;
+}
 for (const button of choices) {
 button.parentElement.hidden = button.dataset.scenario !== choice.dataset.scenario;
 press(button, button === choice);
@@ -715,7 +720,8 @@ def configuration_selectors(recipes: list[dict]) -> list[str]:
 
     scenarios = {recipe["scenario"]["id"]: recipe["scenario"]["label"] for recipe in recipes}
     scenario_buttons = "".join(
-        choice_button(label, f'data-scenario-choice="{esc(case)}"')
+        choice_button(label, f'data-scenario-choice="{esc(case)}" '
+                      f'data-description="{esc(USE_CASE_DESCRIPTIONS.get(case, ""))}"')
         for case, label in scenarios.items()
     )
     instance_buttons = "".join(
@@ -731,7 +737,8 @@ def configuration_selectors(recipes: list[dict]) -> list[str]:
         '<div data-configuration-controls hidden>',
         '<div class="not-prose my-4 space-y-3">'
         '<fieldset><legend class="mb-2 text-sm font-semibold">Use case</legend>'
-        f'<div class="flex flex-wrap gap-2">{scenario_buttons}</div></fieldset>'
+        f'<div class="flex flex-wrap gap-2">{scenario_buttons}</div>'
+        '<p data-scenario-description class="mt-2 text-sm text-gray-600 dark:text-gray-400"></p></fieldset>'
         '<fieldset><legend class="mb-2 text-sm font-semibold">Instance</legend>'
         f'<div class="flex flex-wrap gap-2">{instance_buttons}</div></fieldset>'
         '</div><div data-configuration-tooltip hidden aria-hidden="true" '
@@ -989,16 +996,14 @@ def measured_throughput(recipe: dict) -> float:
 
 def workload_summary(recipe: dict, point: dict | None) -> list[str]:
     case = recipe["scenario"]["id"]
-    description = USE_CASE_DESCRIPTIONS.get(case, "")
     context = recipe.get("context_length")
     numbers = [("Max model context", f"{context:,} tokens")] if context else []
     profile = USE_CASE_PROFILES.get(case)
     version = ((point or {}).get("definition") or {}).get("version")
     if profile and version in profile[0]:
-        for label, (low, high) in zip(("Benchmark concurrency", "Input tokens", "Output tokens"), profile[1:]):
+        for label, (low, high) in zip(("Concurrency range in benchmark", "Input tokens", "Output tokens"), profile[1:]):
             numbers.append((label, f"{low:,}–{high:,}"))
     return [
-        f'<p class="text-sm">{esc(description)}</p>',
         '<dl class="my-3 grid grid-cols-2 gap-3 sm:grid-cols-4">',
         *[f'<div><dt class="text-sm text-gray-600 dark:text-gray-400">{label}</dt>'
           f'<dd class="font-semibold">{value}</dd></div>' for label, value in numbers],
@@ -1020,7 +1025,7 @@ def slim_results(recipe: dict) -> list[str]:
     return [
         '<div class="not-prose my-4 rounded-lg border border-gray-200 p-4 dark:border-gray-800">',
         *workload_summary(recipe, point),
-        f'<p class="font-semibold">Measured at {concurrency:,} concurrent {requests}</p>',
+        f'<p class="font-semibold">Results for this instance at {concurrency:,} concurrent {requests}</p>',
         '<dl class="my-3 grid grid-cols-2 gap-3">',
         *[f'<div><dt class="text-sm text-gray-600 dark:text-gray-400">{label}</dt>'
           f'<dd class="text-lg font-semibold">{value}</dd></div>' for label, value in metrics],
