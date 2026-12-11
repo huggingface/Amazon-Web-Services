@@ -6,12 +6,11 @@ We check that the deployed model can answer requests, then run text-generation w
 
 ## How to read the metrics
 
-- **Tokens/s per user**: how quickly an answer is generated after the first token. Higher is better, especially for long answers.
-- **Time to first token**: the median wait before an answer starts appearing. Lower is better for interactive applications.
-- **Total tokens/s**: the combined output across concurrent requests. Higher throughput means more capacity to serve users at once.
-- **Cost per 1M output tokens**: an estimate based on the instance price and measured throughput. It assumes continuous traffic; idle time increases the effective cost per token.
+- **Median time to first token**: half of the requests started streaming within this time. Lower is better for interactive applications.
+- **Total output**: the combined number of output tokens per second across all concurrent requests.
+- **Concurrent requests**: the number of requests the benchmark ran at the same time. Each recipe shows one measured load for the selected use case and instance.
 
-In the performance plot, points further right have higher throughput, and points higher up have lower time to first token. Larger points represent more expensive instances. Choose a benchmark workload close to your application's traffic before comparing configurations.
+Workload-specific results use the benchmark's reported operating point. The latency targets, where applicable, also account for slow requests and long gaps between streamed tokens, so a low median time to first token does not mean the run met those targets. The **Standard benchmark** shows the single-request result when workload-specific results aren't available.
 
 These benchmarks measure text-generation performance, not answer quality or image and video processing. Prompt length and traffic affect results, so use the measurements as a starting point for testing your own workload. Missing values mean a measurement is unavailable.
 

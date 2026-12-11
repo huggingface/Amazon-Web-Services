@@ -8,1199 +8,225 @@
 
 [google/gemma-4-E4B-it](https://huggingface.co/google/gemma-4-E4B-it) is an 8B (4B effective) Gemma 4 instruction model for text, image, and audio input, reasoning, tools, and 128K context, released under the [Apache 2.0](https://ai.google.dev/gemma/docs/gemma_4_license) license.
 
-<div data-configuration-root {@attach (root) => { const controls = root.querySelector("[data-configuration-controls]"); const instance = controls.querySelector("select[name=instance]"); const scenario = controls.querySelector("select[name=scenario]"); const choices = Array.from(scenario.options).map(option => ({ option, value: option.value, instance: option.dataset.instance, scenario: option.dataset.scenario, label: option.dataset.scenarioLabel })); const panels = Array.from(root.querySelectorAll("[data-configuration-panel]")); const apply = (choice) => { instance.value = choice.instance; scenario.replaceChildren(...choices.filter(item => item.instance === choice.instance).map(item => item.option)); scenario.value = choice.value; for (const panel of panels) { panel.hidden = panel.dataset.configurationPanel !== choice.value; } for (const label of root.querySelectorAll("[data-configuration-label]")) { label.hidden = true; } root.dataset.recipe = choice.value; const url = new URL(window.location.href); url.searchParams.set("instance", choice.instance); url.searchParams.set("scenario", choice.value); history.replaceState(history.state, "", url.toString()); root.dispatchEvent(new Event("configurationchange")); }; const restore = () => { const params = new URLSearchParams(window.location.search); const requested = choices.find(choice => choice.value === params.get("scenario")); const type = choices.some(choice => choice.instance === params.get("instance")) ? params.get("instance") : (requested ? requested.instance : choices[0].instance); const available = choices.filter(choice => choice.instance === type); apply(available.find(choice => choice === requested) || available[0]); }; const changeInstance = () => { const previous = choices.find(choice => choice.value === scenario.value); const available = choices.filter(choice => choice.instance === instance.value); apply(available.find(choice => choice === previous) || available.find(choice => previous && choice.scenario === previous.scenario) || available.find(choice => previous && choice.label === previous.label) || available[0]); }; const changeScenario = () => { const choice = choices.find(item => item.value === scenario.value && item.instance === instance.value); if (choice) { apply(choice); } }; const selectConfiguration = (event) => { const choice = choices.find(item => item.value === event.detail); if (choice) { apply(choice); } }; instance.addEventListener("change", changeInstance); scenario.addEventListener("change", changeScenario); root.addEventListener("selectconfiguration", selectConfiguration); window.addEventListener("popstate", restore); restore(); controls.hidden = false; return () => { instance.removeEventListener("change", changeInstance); scenario.removeEventListener("change", changeScenario); root.removeEventListener("selectconfiguration", selectConfiguration); window.removeEventListener("popstate", restore); }; }}>
-
-## Choose a configuration
-
-<div data-performance-plot style="--fg:light-dark(var(--color-gray-900),var(--color-gray-100));--muted:light-dark(var(--color-gray-600),var(--color-gray-400));--border:light-dark(var(--color-gray-200),var(--color-gray-700));--surface:light-dark(var(--color-white,white),var(--color-gray-900));--plot:light-dark(var(--color-gray-50),color-mix(in srgb,var(--color-gray-800) 35%,var(--color-gray-900)));--raised:light-dark(var(--color-white,white),var(--color-gray-900));--c1:light-dark(var(--color-blue-600),var(--color-blue-400));--c2:light-dark(var(--color-violet-600),var(--color-violet-400));--c3:light-dark(var(--color-orange-600),var(--color-orange-400));--c4:light-dark(var(--color-emerald-600),var(--color-emerald-400));--c5:light-dark(var(--color-pink-600),var(--color-pink-400));--c6:light-dark(var(--color-cyan-600),var(--color-cyan-400));--action:var(--color-blue-600);--action-ink:var(--color-white,white);font-family:inherit;font-size:14px;line-height:1.5;color:var(--fg);background:transparent;margin:24px 0;" {@attach (root) => { const workload = root.querySelector('select[name=performance-suite]'); const panels = Array.from(root.querySelectorAll('[data-performance-suite]')); const points = Array.from(root.querySelectorAll('g[data-recipe]')); const configuration = root.closest('[data-configuration-root]'); const inspector = root.querySelector('[data-inspector]'); const applyButton = root.querySelector('[data-use-configuration]'); const count = root.querySelector('[data-point-count]'); const instanceFilter = root.querySelector('select[name=compare-instance]'); const scenarioFilter = root.querySelector('select[name=compare-scenario]'); const reset = root.querySelector('[data-reset-comparison]'); const tableRows = Array.from(root.querySelectorAll('[data-configuration-row]')); const updateRows = () => { for (const row of tableRows) { row.hidden = row.dataset.suite !== workload.value || !matches(row); } }; let pinned = null; const matches = point => (!instanceFilter.value || point.dataset.instance === instanceFilter.value) && (!scenarioFilter.value || point.dataset.scenario === scenarioFilter.value); const refill = (select, values, placeholder, previous = select.value) => { select.replaceChildren(new Option(placeholder, ''), ...values.map(value => new Option(value, value))); select.value = values.includes(previous) ? previous : ''; }; const updateFilters = (target = null) => { const requestedScenario = target ? target.dataset.scenario : scenarioFilter.value; refill(instanceFilter, [...new Set(points.filter(point => !requestedScenario || point.dataset.scenario === requestedScenario) .map(point => point.dataset.instance))], 'All instances', target ? target.dataset.instance : instanceFilter.value); refill(scenarioFilter, [...new Set(points.filter(point => !instanceFilter.value || point.dataset.instance === instanceFilter.value) .map(point => point.dataset.scenario))], 'All use cases', requestedScenario); const previous = workload.value; const options = panels.map(panel => { const matching = Array.from(panel.querySelectorAll('g[data-recipe]')).filter(matches); return {panel, count: new Set(matching.map(point => point.dataset.recipe)).size}; }).filter(item => item.count); workload.replaceChildren(...options.map(item => new Option(item.panel.dataset.workloadLabel + ' (' + item.count + ' configuration' + (item.count === 1 ? '' : 's') + ')', item.panel.dataset.performanceSuite))); workload.value = options.some(item => item.panel.dataset.performanceSuite === previous) ? previous : options.reduce((best, item) => !best || item.count > best.count ? item : best, null)?.panel.dataset.performanceSuite || ''; for (const panel of panels) { panel.hidden = panel.dataset.performanceSuite !== workload.value; } updateRows(); reset.disabled = !instanceFilter.value && !scenarioFilter.value; pinned = null; preview = null; }; let preview = null; let localSelection = null; const selectedRecipe = () => configuration ? configuration.dataset.recipe : localSelection; const visiblePoints = () => points.filter(point => !point.closest('[data-performance-suite]').hidden); const layout = () => { const wide = root.clientWidth >= 640; root.querySelector('[data-chart-workspace]').style.gridTemplateColumns = wide ? 'minmax(0,1fr) 180px' : 'minmax(0,1fr)'; root.querySelector('[data-chart-legend]').style.display = wide ? 'grid' : 'flex'; for (const svg of root.querySelectorAll('[data-performance-chart]')) { const width = Math.max(280, svg.parentElement.clientWidth || 680); const left = 58, right = width - 24, top = 45, bottom = 300; svg.setAttribute('viewBox', '0 0 ' + width + ' 360'); for (const tick of svg.querySelectorAll('[data-x-tick]')) { const x = left + Number(tick.dataset.xTick) * (right - left); tick.querySelector('line').setAttribute('x1', x); tick.querySelector('line').setAttribute('x2', x); tick.querySelector('text').setAttribute('x', x); tick.querySelector('line').setAttribute('y1', top); tick.querySelector('line').setAttribute('y2', bottom); tick.querySelector('text').setAttribute('y', bottom + 20); } for (const tick of svg.querySelectorAll('[data-y-tick]')) { const y = top + Number(tick.dataset.yTick) * (bottom - top); tick.querySelector('line').setAttribute('y1', y); tick.querySelector('line').setAttribute('y2', y); tick.querySelector('text').setAttribute('y', y + 4); tick.querySelector('line').setAttribute('x2', right); } svg.querySelector('[data-axis]').setAttribute('d', 'M ' + left + ' ' + top + ' V ' + bottom + ' H ' + right); svg.querySelector('[data-x-label]').setAttribute('x', (left + right) / 2); svg.querySelector('[data-x-label]').setAttribute('y', '345'); svg.querySelector('[data-x-label]').textContent = 'Output throughput (tokens/s)'; for (const point of svg.querySelectorAll('g[data-recipe]')) { const x = left + Number(point.dataset.x) / Number(svg.dataset.xmax) * (right - left); const y = top + Number(point.dataset.y) / Number(svg.dataset.ymax) * (bottom - top); point.dataset.cx = x; point.dataset.cy = y; for (const circle of point.querySelectorAll('circle')) { circle.setAttribute('cx', x); circle.setAttribute('cy', y); } const label = point.querySelector('[data-point-label]'); label.setAttribute('x', x > width / 2 ? Math.min(right, x + 12) : Math.max(left, x - 12)); label.setAttribute('text-anchor', x > width / 2 ? 'end' : 'start'); label.setAttribute('y', y - Number(point.dataset.radius) - 10); label.setAttribute('font-size', width < 440 ? '12' : '13'); } } }; const render = () => { const available = visiblePoints(); const highlighted = available.filter(matches); const active = [preview, pinned].find(point => point && available.includes(point)) || (highlighted.length === 1 ? highlighted[0] : null); const total = new Set(points.filter(matches).map(point => point.dataset.recipe)).size; count.textContent = highlighted.length + ' of ' + available.length + ' configurations highlighted.' + (total > highlighted.length ? ' ' + (total - highlighted.length) + ' matching configurations have no measurement at this load.' : ''); for (const point of points) { const focused = point === active; const matching = matches(point); point.setAttribute('opacity', matching || focused ? '1' : '0.35'); const bubble = point.querySelector('[data-bubble]'); bubble.setAttribute('fill', matching || focused ? point.dataset.color : 'var(--muted)'); bubble.setAttribute('stroke', matching || focused ? point.dataset.color : 'var(--muted)'); bubble.setAttribute('fill-opacity', focused ? '0.87' : matching && (instanceFilter.value || scenarioFilter.value) ? '0.62' : '0.29'); point.querySelector('[data-ring]').setAttribute('opacity', focused ? '1' : '0'); point.querySelector('[data-point-label]').setAttribute('opacity', focused ? '1' : '0'); point.setAttribute('aria-pressed', point === pinned ? 'true' : 'false'); } for (const panel of panels) { const crosshair = panel.querySelector('[data-crosshair]'); if (!crosshair) { continue; } const visible = active && !panel.hidden && panel.contains(active); crosshair.setAttribute('opacity', visible ? '1' : '0'); const tooltip = panel.querySelector('[data-point-tooltip]'); if (tooltip) { tooltip.hidden = !visible; } const svg = panel.querySelector('svg'); if (svg) { for (const tick of svg.querySelectorAll('[data-x-tick]')) { tick.querySelector('text').setAttribute('visibility', visible && Math.abs(Number(tick.querySelector('text').getAttribute('x')) - Number(active.dataset.cx)) < 36 ? 'hidden' : 'visible'); } for (const tick of svg.querySelectorAll('[data-y-tick]')) { tick.querySelector('text').setAttribute('visibility', visible && Math.abs(Number(tick.querySelector('text').getAttribute('y')) - 4 - Number(active.dataset.cy)) < 16 ? 'hidden' : 'visible'); } } if (visible) { const x = active.dataset.cx, y = active.dataset.cy; const horizontal = crosshair.querySelector('[data-crosshair-horizontal]'); horizontal.setAttribute('x2', x); horizontal.setAttribute('y1', y); horizontal.setAttribute('y2', y); const vertical = crosshair.querySelector('[data-crosshair-vertical]'); vertical.setAttribute('x1', x); vertical.setAttribute('x2', x); vertical.setAttribute('y1', y); vertical.setAttribute('y2', '300'); horizontal.setAttribute('stroke-opacity', '0.6'); vertical.setAttribute('stroke-opacity', '0.6'); const xBadge = crosshair.querySelector('[data-x-readout]'); const yBadge = crosshair.querySelector('[data-y-readout]'); const badge = (node, x, y, text) => { const width = text.length * 7 + 12; node.querySelector('rect').setAttribute('x', x - width / 2); node.querySelector('rect').setAttribute('y', y - 10); node.querySelector('rect').setAttribute('width', width); node.querySelector('text').setAttribute('x', x); node.querySelector('text').setAttribute('y', y + 4); node.querySelector('text').textContent = text; }; badge(xBadge, Number(x), 318, active.dataset.throughput); badge(yBadge, 29, Number(y), active.dataset.latency); if (tooltip) { tooltip.querySelector('strong').textContent = active.dataset.instance; tooltip.querySelector('span').textContent = active.dataset.scenario; const width = Number(svg.viewBox.baseVal.width); tooltip.style.left = Math.max(6, Math.min(width - tooltip.offsetWidth - 6, Number(x) - tooltip.offsetWidth / 2)) + 'px'; const below = Number(y) + Number(active.dataset.radius) + 10; tooltip.style.top = (below + tooltip.offsetHeight < 300 ? below : Number(y) - Number(active.dataset.radius) - tooltip.offsetHeight - 10) + 'px'; } } } inspector.hidden = !pinned; if (!active) { return; } for (const field of ['label', 'throughput', 'latency', 'price', 'provenance', 'workload']) { root.querySelector('[data-detail=' + field + ']').textContent = active.dataset[field]; } root.querySelector('[data-detail-swatch]').style.background = active.dataset.color; const isSelected = active.dataset.recipe === selectedRecipe(); root.querySelector('[data-selection-status]').textContent = isSelected ? 'Selected configuration' : 'Preview configuration'; const actionLabel = isSelected ? 'Selected' : 'Use this configuration'; if (applyButton.textContent !== actionLabel) { applyButton.textContent = actionLabel; } applyButton.disabled = isSelected; applyButton.style.opacity = isSelected ? '0.65' : '1'; }; const activate = (point) => { updateFilters(point); pinned = point; localSelection = point.dataset.recipe; layout(); if (configuration) { configuration.dispatchEvent(new CustomEvent('selectconfiguration', {detail: point.dataset.recipe})); } render(); }; for (const point of points) { point.addEventListener('pointerenter', () => { preview = point; render(); }); point.addEventListener('focus', () => { preview = point; render(); }); point.addEventListener('blur', () => { if (preview === point) { preview = null; render(); } }); point.addEventListener('pointerleave', () => { preview = null; render(); }); point.addEventListener('click', () => activate(point)); point.addEventListener('keydown', (event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); activate(point); } if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.key)) { event.preventDefault(); const available = visiblePoints(); const step = event.key === 'ArrowLeft' || event.key === 'ArrowUp' ? -1 : 1; available[(available.indexOf(point) + step + available.length) % available.length].focus(); } if (event.key === 'Escape') { preview = null; pinned = null; point.blur(); render(); } }); } applyButton.addEventListener('click', () => { const available = visiblePoints(); const active = preview || pinned || available.filter(matches)[0]; if (active) { activate(active); } }); root.addEventListener('pointerleave', () => { if (!root.contains(document.activeElement)) { preview = null; render(); } }); root.addEventListener('focusout', () => { queueMicrotask(() => { if (!root.contains(document.activeElement)) { preview = null; render(); } }); }); const sync = () => { preview = null; render(); }; if (configuration) { configuration.addEventListener('configurationchange', sync); } for (const select of [instanceFilter, scenarioFilter]) { select.addEventListener('change', () => { updateFilters(); layout(); render(); }); } reset.addEventListener('click', () => { instanceFilter.value = ''; scenarioFilter.value = ''; workload.value = ''; updateFilters(); layout(); render(); instanceFilter.focus(); }); workload.addEventListener('change', () => { for (const panel of panels) { panel.hidden = panel.dataset.performanceSuite !== workload.value; } updateRows(); pinned = null; preview = null; layout(); render(); }); workload.value = ''; updateFilters(); layout(); render(); const observer = new ResizeObserver(() => { layout(); render(); }); observer.observe(root); return () => { observer.disconnect(); if (configuration) { configuration.removeEventListener('configurationchange', sync); } }; }}>
-
-<section data-comparison-card style="border:1px solid var(--border);border-radius:16px;background:var(--surface);overflow:hidden">
-
-<div style="padding:20px clamp(14px,3vw,26px);border-bottom:1px solid var(--border);background:var(--plot);display:flex;flex-wrap:wrap;gap:12px 18px;align-items:end">
-<label style="flex:1;min-width:120px;font-size:13px;font-weight:600">Instance type<select name="compare-instance" style="display:block;min-height:42px;width:100%;margin-top:5px;padding:8px 12px;font:inherit;font-weight:400;color:var(--fg);background:var(--surface);border:1px solid var(--border);border-radius:7px"><option value="">All instances</option></select></label>
-<label style="flex:1;min-width:120px;font-size:13px;font-weight:600">Use case<select name="compare-scenario" style="display:block;min-height:42px;width:100%;margin-top:5px;padding:8px 12px;font:inherit;font-weight:400;color:var(--fg);background:var(--surface);border:1px solid var(--border);border-radius:7px"><option value="">All use cases</option></select></label>
-<button type="button" data-reset-comparison style="font:inherit;font-size:13px;color:var(--c1);background:none;border:0;padding:11px 4px;cursor:pointer">Reset filters</button></div>
-<div style="padding:24px clamp(14px,3vw,26px) 0">
-<div style="font-size:22px;font-weight:650;line-height:1.25;letter-spacing:-0.035em">Throughput vs. latency</div><div data-point-count aria-live="polite" style="font-size:13px;color:var(--muted);margin-top:6px">Measured configurations</div>
-<label style="display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--muted);margin-top:14px;max-width:290px">Concurrent requests<select name="performance-suite" style="font:inherit;font-size:13px;color:var(--fg);background:var(--raised);border:1px solid var(--border);border-radius:7px;padding:8px 12px;min-height:40px;max-width:100%">
-<option value="concurrency:1">1 concurrent requests</option>
-<option value="concurrency:2">2 concurrent requests</option>
-<option value="concurrency:4">4 concurrent requests</option>
-<option value="concurrency:8">8 concurrent requests</option>
-<option value="concurrency:16">16 concurrent requests</option>
-<option value="concurrency:32">32 concurrent requests</option>
-<option value="concurrency:64">64 concurrent requests</option>
-<option value="concurrency:128">128 concurrent requests</option>
-<option value="concurrency:256">256 concurrent requests</option>
-</select></label></div>
-
-<div data-chart-workspace style="display:grid;grid-template-columns:minmax(0,1fr);gap:22px;padding:19px clamp(12px,3vw,26px) 23px">
-<div style="min-width:0">
-<div data-performance-suite="concurrency:1" data-workload-label="1 concurrent requests">
-
-<div style="position:relative;background:var(--plot);border:1px solid var(--border);border-radius:10px;overflow:hidden">
-<svg data-performance-chart data-xmax="200" data-ymax="10" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 360" role="group" aria-label="concurrency:1: output throughput and median time to first token" style="display:block;width:100%;height:360px;overflow:visible" fill="var(--fg)">
-<text x="58" y="24" font-size="12" font-weight="600" fill="var(--fg)">Time to first token (s)</text>
-<g data-x-tick="0.0"><line x1="58.0" x2="58.0" y1="45" y2="300" stroke="var(--border)" stroke-opacity="0.35" stroke-dasharray="2 5" /><text x="58.0" y="320" text-anchor="middle" font-size="13" fill="var(--muted)">0</text></g>
-<g data-y-tick="0.0"><line x1="58" x2="696" y1="45.0" y2="45.0" stroke="var(--border)" stroke-opacity="0.55" /><text x="46" y="49.0" text-anchor="end" font-size="13" fill="var(--muted)">0</text></g>
-<g data-x-tick="0.25"><line x1="217.5" x2="217.5" y1="45" y2="300" stroke="var(--border)" stroke-opacity="0.35" stroke-dasharray="2 5" /><text x="217.5" y="320" text-anchor="middle" font-size="13" fill="var(--muted)">50</text></g>
-<g data-y-tick="0.25"><line x1="58" x2="696" y1="108.75" y2="108.75" stroke="var(--border)" stroke-opacity="0.55" /><text x="46" y="112.75" text-anchor="end" font-size="13" fill="var(--muted)">2.5</text></g>
-<g data-x-tick="0.5"><line x1="377.0" x2="377.0" y1="45" y2="300" stroke="var(--border)" stroke-opacity="0.35" stroke-dasharray="2 5" /><text x="377.0" y="320" text-anchor="middle" font-size="13" fill="var(--muted)">100</text></g>
-<g data-y-tick="0.5"><line x1="58" x2="696" y1="172.5" y2="172.5" stroke="var(--border)" stroke-opacity="0.55" /><text x="46" y="176.5" text-anchor="end" font-size="13" fill="var(--muted)">5</text></g>
-<g data-x-tick="0.75"><line x1="536.5" x2="536.5" y1="45" y2="300" stroke="var(--border)" stroke-opacity="0.35" stroke-dasharray="2 5" /><text x="536.5" y="320" text-anchor="middle" font-size="13" fill="var(--muted)">150</text></g>
-<g data-y-tick="0.75"><line x1="58" x2="696" y1="236.25" y2="236.25" stroke="var(--border)" stroke-opacity="0.55" /><text x="46" y="240.25" text-anchor="end" font-size="13" fill="var(--muted)">7.5</text></g>
-<g data-x-tick="1.0"><line x1="696.0" x2="696.0" y1="45" y2="300" stroke="var(--border)" stroke-opacity="0.35" stroke-dasharray="2 5" /><text x="696.0" y="320" text-anchor="middle" font-size="13" fill="var(--muted)">200</text></g>
-<g data-y-tick="1.0"><line x1="58" x2="696" y1="300.0" y2="300.0" stroke="var(--border)" stroke-opacity="0.55" /><text x="46" y="304.0" text-anchor="end" font-size="13" fill="var(--muted)">10</text></g>
-<path data-axis d="M 58 45 V 300 H 696" fill="none" stroke="var(--border)" />
-<text data-x-label x="377" y="345" text-anchor="middle" font-size="13" fill="var(--muted)">Output throughput (tokens/s)</text>
-<g data-crosshair opacity="0" pointer-events="none" stroke="var(--fg)" stroke-dasharray="3 5"><line data-crosshair-horizontal x1="58" x2="58" y1="36" y2="36" /><line data-crosshair-vertical x1="58" x2="58" y1="36" y2="300" /><g data-x-readout stroke="none"><rect height="20" rx="4" fill="var(--fg)" /><text font-size="12" text-anchor="middle" fill="var(--surface)"></text></g><g data-y-readout stroke="none"><rect height="20" rx="4" fill="var(--fg)" /><text font-size="12" text-anchor="middle" fill="var(--surface)"></text></g></g>
-<g tabindex="0" role="button" aria-label="ml.g6.xlarge - Long context; output throughput: 15.3 tokens/s; median TTFT: 6.17 s; instance price: $1.1267/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 1; measured in eu-west-1 on 2026-12-01. Select configuration." aria-pressed="false" data-recipe="g6-xlarge-vllm-tp1-fd8d8e689c--long_context" data-instance="ml.g6.xlarge" data-x="15.306751346382075" data-y="6.172551155090332" data-radius="5.176997542153571" data-color="var(--c3)" data-scenario="Long context" data-label="ml.g6.xlarge - Long context" data-throughput="15.3" data-latency="6.17" data-price="$1.13" data-provenance="2026-12-01, eu-west-1" data-workload="1 concurrent requests, not recorded input / not recorded output tokens" style="cursor:pointer;outline:none">
-<title>ml.g6.xlarge - Long context; output throughput: 15.3 tokens/s; median TTFT: 6.17 s; instance price: $1.1267/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 1; measured in eu-west-1 on 2026-12-01</title>
-<circle data-bubble cx="106.82853679495881" cy="202.40005445480347" r="5.176998" fill="var(--c3)" fill-opacity="0.65" stroke="var(--c3)" stroke-width="2" />
-<circle data-ring cx="106.82853679495881" cy="202.40005445480347" r="8.176998" fill="none" stroke="var(--fg)" stroke-width="1.5" opacity="0" pointer-events="none" />
-<circle cx="106.82853679495881" cy="202.40005445480347" r="24" fill="transparent" />
-<text data-point-label x="106.82853679495881" y="185.2230569126499" text-anchor="middle" font-size="13" fill="var(--fg)" stroke="var(--plot)" stroke-width="4" paint-order="stroke" font-weight="700" opacity="0" pointer-events="none">$1.13/h</text>
-</g>
-<g tabindex="0" role="button" aria-label="ml.g6.xlarge - Low latency; output throughput: 24.2 tokens/s; median TTFT: 0.396 s; instance price: $1.1267/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 1; measured in eu-west-1 on 2026-12-01. Select configuration." aria-pressed="false" data-recipe="g6-xlarge-vllm-tp1-fd8d8e689c--low_latency" data-instance="ml.g6.xlarge" data-x="24.24922438197887" data-y="0.39615511894226074" data-radius="5.176997542153571" data-color="var(--c4)" data-scenario="Low latency" data-label="ml.g6.xlarge - Low latency" data-throughput="24.2" data-latency="0.396" data-price="$1.13" data-provenance="2026-12-01, eu-west-1" data-workload="1 concurrent requests, not recorded input / not recorded output tokens" style="cursor:pointer;outline:none">
-<title>ml.g6.xlarge - Low latency; output throughput: 24.2 tokens/s; median TTFT: 0.396 s; instance price: $1.1267/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 1; measured in eu-west-1 on 2026-12-01</title>
-<circle data-bubble cx="135.35502577851258" cy="55.10195553302765" r="5.176998" fill="var(--c4)" fill-opacity="0.65" stroke="var(--c4)" stroke-width="2" />
-<circle data-ring cx="135.35502577851258" cy="55.10195553302765" r="8.176998" fill="none" stroke="var(--fg)" stroke-width="1.5" opacity="0" pointer-events="none" />
-<circle cx="135.35502577851258" cy="55.10195553302765" r="24" fill="transparent" />
-<text data-point-label x="135.35502577851258" y="37.92495799087408" text-anchor="middle" font-size="13" fill="var(--fg)" stroke="var(--plot)" stroke-width="4" paint-order="stroke" font-weight="700" opacity="0" pointer-events="none">$1.13/h</text>
-</g>
-<g tabindex="0" role="button" aria-label="ml.g5.xlarge - Long context; output throughput: 23 tokens/s; median TTFT: 4.85 s; instance price: $1.4080/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 1; measured in us-east-2 on 2026-12-01. Select configuration." aria-pressed="false" data-recipe="g5-xlarge-vllm-tp1-5c0395ee14--long_context" data-instance="ml.g5.xlarge" data-x="23.025349001694597" data-y="4.849431276321411" data-radius="5.78728858370018" data-color="var(--c3)" data-scenario="Long context" data-label="ml.g5.xlarge - Long context" data-throughput="23" data-latency="4.85" data-price="$1.41" data-provenance="2026-12-01, us-east-2" data-workload="1 concurrent requests, not recorded input / not recorded output tokens" style="cursor:pointer;outline:none">
-<title>ml.g5.xlarge - Long context; output throughput: 23 tokens/s; median TTFT: 4.85 s; instance price: $1.4080/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 1; measured in us-east-2 on 2026-12-01</title>
-<circle data-bubble cx="131.45086331540577" cy="168.66049754619598" r="5.787289" fill="var(--c3)" fill-opacity="0.65" stroke="var(--c3)" stroke-width="2" />
-<circle data-ring cx="131.45086331540577" cy="168.66049754619598" r="8.787289" fill="none" stroke="var(--fg)" stroke-width="1.5" opacity="0" pointer-events="none" />
-<circle cx="131.45086331540577" cy="168.66049754619598" r="24" fill="transparent" />
-<text data-point-label x="131.45086331540577" y="150.8732089624958" text-anchor="middle" font-size="13" fill="var(--fg)" stroke="var(--plot)" stroke-width="4" paint-order="stroke" font-weight="700" opacity="0" pointer-events="none">$1.41/h</text>
-</g>
-<g tabindex="0" role="button" aria-label="ml.g5.xlarge - Low latency; output throughput: 42 tokens/s; median TTFT: 0.173 s; instance price: $1.4080/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 1; measured in us-east-2 on 2026-12-01. Select configuration." aria-pressed="false" data-recipe="g5-xlarge-vllm-tp1-5c0395ee14--low_latency" data-instance="ml.g5.xlarge" data-x="42.007568552650845" data-y="0.17282748222351074" data-radius="5.78728858370018" data-color="var(--c4)" data-scenario="Low latency" data-label="ml.g5.xlarge - Low latency" data-throughput="42" data-latency="0.173" data-price="$1.41" data-provenance="2026-12-01, us-east-2" data-workload="1 concurrent requests, not recorded input / not recorded output tokens" style="cursor:pointer;outline:none">
-<title>ml.g5.xlarge - Low latency; output throughput: 42 tokens/s; median TTFT: 0.173 s; instance price: $1.4080/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 1; measured in us-east-2 on 2026-12-01</title>
-<circle data-bubble cx="192.0041436829562" cy="49.407100796699524" r="5.787289" fill="var(--c4)" fill-opacity="0.65" stroke="var(--c4)" stroke-width="2" />
-<circle data-ring cx="192.0041436829562" cy="49.407100796699524" r="8.787289" fill="none" stroke="var(--fg)" stroke-width="1.5" opacity="0" pointer-events="none" />
-<circle cx="192.0041436829562" cy="49.407100796699524" r="24" fill="transparent" />
-<text data-point-label x="192.0041436829562" y="31.619812212999342" text-anchor="middle" font-size="13" fill="var(--fg)" stroke="var(--plot)" stroke-width="4" paint-order="stroke" font-weight="700" opacity="0" pointer-events="none">$1.41/h</text>
-</g>
-<g tabindex="0" role="button" aria-label="ml.g6e.2xlarge - Long context; output throughput: 41.2 tokens/s; median TTFT: 2.07 s; instance price: $2.8026/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 1; measured in ca-central-1 on 2026-12-01. Select configuration." aria-pressed="false" data-recipe="g6e-2xlarge-vllm-tp1-5590a065b2--long_context" data-instance="ml.g6e.2xlarge" data-x="41.20372151510445" data-y="2.0749363899230957" data-radius="8.16496580927726" data-color="var(--c3)" data-scenario="Long context" data-label="ml.g6e.2xlarge - Long context" data-throughput="41.2" data-latency="2.07" data-price="$2.80" data-provenance="2026-12-01, ca-central-1" data-workload="1 concurrent requests, not recorded input / not recorded output tokens" style="cursor:pointer;outline:none">
-<title>ml.g6e.2xlarge - Long context; output throughput: 41.2 tokens/s; median TTFT: 2.07 s; instance price: $2.8026/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 1; measured in ca-central-1 on 2026-12-01</title>
-<circle data-bubble cx="189.4398716331832" cy="97.91087794303894" r="8.164966" fill="var(--c3)" fill-opacity="0.65" stroke="var(--c3)" stroke-width="2" />
-<circle data-ring cx="189.4398716331832" cy="97.91087794303894" r="11.164966" fill="none" stroke="var(--fg)" stroke-width="1.5" opacity="0" pointer-events="none" />
-<circle cx="189.4398716331832" cy="97.91087794303894" r="24" fill="transparent" />
-<text data-point-label x="189.4398716331832" y="77.74591213376168" text-anchor="middle" font-size="13" fill="var(--fg)" stroke="var(--plot)" stroke-width="4" paint-order="stroke" font-weight="700" opacity="0" pointer-events="none">$2.80/h</text>
-</g>
-<g tabindex="0" role="button" aria-label="ml.g6e.2xlarge - Low latency; output throughput: 66.1 tokens/s; median TTFT: 0.112 s; instance price: $2.8026/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 1; measured in ca-central-1 on 2026-12-01; latency targets met. Select configuration." aria-pressed="false" data-recipe="g6e-2xlarge-vllm-tp1-5590a065b2--low_latency" data-instance="ml.g6e.2xlarge" data-x="66.08898833986115" data-y="0.11151814460754395" data-radius="8.16496580927726" data-color="var(--c4)" data-scenario="Low latency" data-label="ml.g6e.2xlarge - Low latency" data-throughput="66.1" data-latency="0.112" data-price="$2.80" data-provenance="2026-12-01, ca-central-1" data-workload="1 concurrent requests, Low latency use case, latency targets met" style="cursor:pointer;outline:none">
-<title>ml.g6e.2xlarge - Low latency; output throughput: 66.1 tokens/s; median TTFT: 0.112 s; instance price: $2.8026/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 1; measured in ca-central-1 on 2026-12-01; latency targets met</title>
-<circle data-bubble cx="268.8238728041571" cy="47.84371268749237" r="8.164966" fill="var(--c4)" fill-opacity="0.65" stroke="var(--c4)" stroke-width="2" />
-<circle data-ring cx="268.8238728041571" cy="47.84371268749237" r="11.164966" fill="none" stroke="var(--fg)" stroke-width="1.5" opacity="0" pointer-events="none" />
-<circle cx="268.8238728041571" cy="47.84371268749237" r="24" fill="transparent" />
-<text data-point-label x="268.8238728041571" y="27.678746878215108" text-anchor="middle" font-size="13" fill="var(--fg)" stroke="var(--plot)" stroke-width="4" paint-order="stroke" font-weight="700" opacity="0" pointer-events="none">$2.80/h</text>
-</g>
-<g tabindex="0" role="button" aria-label="ml.g7e.2xlarge - Long context; output throughput: 63.2 tokens/s; median TTFT: 1.61 s; instance price: $4.2039/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 1; measured in eu-west-2 on 2026-12-02. Select configuration." aria-pressed="false" data-recipe="g7e-2xlarge-vllm-tp1-028f69fed8--long_context" data-instance="ml.g7e.2xlarge" data-x="63.20721791672381" data-y="1.6087782382965088" data-radius="10.0" data-color="var(--c3)" data-scenario="Long context" data-label="ml.g7e.2xlarge - Long context" data-throughput="63.2" data-latency="1.61" data-price="$4.20" data-provenance="2026-12-02, eu-west-2" data-workload="1 concurrent requests, not recorded input / not recorded output tokens" style="cursor:pointer;outline:none">
-<title>ml.g7e.2xlarge - Long context; output throughput: 63.2 tokens/s; median TTFT: 1.61 s; instance price: $4.2039/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 1; measured in eu-west-2 on 2026-12-02</title>
-<circle data-bubble cx="259.631025154349" cy="86.02384507656097" r="10.000000" fill="var(--c3)" fill-opacity="0.65" stroke="var(--c3)" stroke-width="2" />
-<circle data-ring cx="259.631025154349" cy="86.02384507656097" r="13.000000" fill="none" stroke="var(--fg)" stroke-width="1.5" opacity="0" pointer-events="none" />
-<circle cx="259.631025154349" cy="86.02384507656097" r="24" fill="transparent" />
-<text data-point-label x="259.631025154349" y="64.02384507656097" text-anchor="middle" font-size="13" fill="var(--fg)" stroke="var(--plot)" stroke-width="4" paint-order="stroke" font-weight="700" opacity="0" pointer-events="none">$4.20/h</text>
-</g>
-<g tabindex="0" role="button" aria-label="ml.g7e.2xlarge - Low latency; output throughput: 107 tokens/s; median TTFT: 0.104 s; instance price: $4.2039/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 1; measured in us-east-2 on 2026-12-02. Select configuration." aria-pressed="false" data-recipe="g7e-2xlarge-vllm-tp1-028f69fed8--low_latency" data-instance="ml.g7e.2xlarge" data-x="107.42242671928722" data-y="0.10425400733947754" data-radius="10.0" data-color="var(--c4)" data-scenario="Low latency" data-label="ml.g7e.2xlarge - Low latency" data-throughput="107" data-latency="0.104" data-price="$4.20" data-provenance="2026-12-02, us-east-2" data-workload="1 concurrent requests, not recorded input / not recorded output tokens" style="cursor:pointer;outline:none">
-<title>ml.g7e.2xlarge - Low latency; output throughput: 107 tokens/s; median TTFT: 0.104 s; instance price: $4.2039/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 1; measured in us-east-2 on 2026-12-02</title>
-<circle data-bubble cx="400.6775412345262" cy="47.65847718715668" r="10.000000" fill="var(--c4)" fill-opacity="0.65" stroke="var(--c4)" stroke-width="2" />
-<circle data-ring cx="400.6775412345262" cy="47.65847718715668" r="13.000000" fill="none" stroke="var(--fg)" stroke-width="1.5" opacity="0" pointer-events="none" />
-<circle cx="400.6775412345262" cy="47.65847718715668" r="24" fill="transparent" />
-<text data-point-label x="400.6775412345262" y="25.658477187156677" text-anchor="middle" font-size="13" fill="var(--fg)" stroke="var(--plot)" stroke-width="4" paint-order="stroke" font-weight="700" opacity="0" pointer-events="none">$4.20/h</text>
-</g>
-</svg>
-<div data-point-tooltip hidden aria-hidden="true" style="position:absolute;pointer-events:none;background:var(--surface);border:1px solid var(--border);border-radius:7px;padding:7px 11px;font-size:12px;line-height:1.45;color:var(--muted);max-width:calc(100% - 12px);box-shadow:0 3px 12px color-mix(in srgb,var(--fg) 8%,transparent)"><strong style="display:block;color:var(--fg);font-size:13px"></strong><span></span></div></div>
-
-</div>
-
-<div data-performance-suite="concurrency:2" data-workload-label="2 concurrent requests" hidden>
-
-<div style="position:relative;background:var(--plot);border:1px solid var(--border);border-radius:10px;overflow:hidden">
-<svg data-performance-chart data-xmax="200" data-ymax="10" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 360" role="group" aria-label="concurrency:2: output throughput and median time to first token" style="display:block;width:100%;height:360px;overflow:visible" fill="var(--fg)">
-<text x="58" y="24" font-size="12" font-weight="600" fill="var(--fg)">Time to first token (s)</text>
-<g data-x-tick="0.0"><line x1="58.0" x2="58.0" y1="45" y2="300" stroke="var(--border)" stroke-opacity="0.35" stroke-dasharray="2 5" /><text x="58.0" y="320" text-anchor="middle" font-size="13" fill="var(--muted)">0</text></g>
-<g data-y-tick="0.0"><line x1="58" x2="696" y1="45.0" y2="45.0" stroke="var(--border)" stroke-opacity="0.55" /><text x="46" y="49.0" text-anchor="end" font-size="13" fill="var(--muted)">0</text></g>
-<g data-x-tick="0.25"><line x1="217.5" x2="217.5" y1="45" y2="300" stroke="var(--border)" stroke-opacity="0.35" stroke-dasharray="2 5" /><text x="217.5" y="320" text-anchor="middle" font-size="13" fill="var(--muted)">50</text></g>
-<g data-y-tick="0.25"><line x1="58" x2="696" y1="108.75" y2="108.75" stroke="var(--border)" stroke-opacity="0.55" /><text x="46" y="112.75" text-anchor="end" font-size="13" fill="var(--muted)">2.5</text></g>
-<g data-x-tick="0.5"><line x1="377.0" x2="377.0" y1="45" y2="300" stroke="var(--border)" stroke-opacity="0.35" stroke-dasharray="2 5" /><text x="377.0" y="320" text-anchor="middle" font-size="13" fill="var(--muted)">100</text></g>
-<g data-y-tick="0.5"><line x1="58" x2="696" y1="172.5" y2="172.5" stroke="var(--border)" stroke-opacity="0.55" /><text x="46" y="176.5" text-anchor="end" font-size="13" fill="var(--muted)">5</text></g>
-<g data-x-tick="0.75"><line x1="536.5" x2="536.5" y1="45" y2="300" stroke="var(--border)" stroke-opacity="0.35" stroke-dasharray="2 5" /><text x="536.5" y="320" text-anchor="middle" font-size="13" fill="var(--muted)">150</text></g>
-<g data-y-tick="0.75"><line x1="58" x2="696" y1="236.25" y2="236.25" stroke="var(--border)" stroke-opacity="0.55" /><text x="46" y="240.25" text-anchor="end" font-size="13" fill="var(--muted)">7.5</text></g>
-<g data-x-tick="1.0"><line x1="696.0" x2="696.0" y1="45" y2="300" stroke="var(--border)" stroke-opacity="0.35" stroke-dasharray="2 5" /><text x="696.0" y="320" text-anchor="middle" font-size="13" fill="var(--muted)">200</text></g>
-<g data-y-tick="1.0"><line x1="58" x2="696" y1="300.0" y2="300.0" stroke="var(--border)" stroke-opacity="0.55" /><text x="46" y="304.0" text-anchor="end" font-size="13" fill="var(--muted)">10</text></g>
-<path data-axis d="M 58 45 V 300 H 696" fill="none" stroke="var(--border)" />
-<text data-x-label x="377" y="345" text-anchor="middle" font-size="13" fill="var(--muted)">Output throughput (tokens/s)</text>
-<g data-crosshair opacity="0" pointer-events="none" stroke="var(--fg)" stroke-dasharray="3 5"><line data-crosshair-horizontal x1="58" x2="58" y1="36" y2="36" /><line data-crosshair-vertical x1="58" x2="58" y1="36" y2="300" /><g data-x-readout stroke="none"><rect height="20" rx="4" fill="var(--fg)" /><text font-size="12" text-anchor="middle" fill="var(--surface)"></text></g><g data-y-readout stroke="none"><rect height="20" rx="4" fill="var(--fg)" /><text font-size="12" text-anchor="middle" fill="var(--surface)"></text></g></g>
-<g tabindex="0" role="button" aria-label="ml.g6.xlarge - General purpose; output throughput: 44.4 tokens/s; median TTFT: 0.808 s; instance price: $1.1267/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 2; measured in eu-west-1 on 2026-12-01. Select configuration." aria-pressed="false" data-recipe="g6-xlarge-vllm-tp1-fd8d8e689c--general" data-instance="ml.g6.xlarge" data-x="44.407028661605466" data-y="0.8080623149871826" data-radius="5.176997542153571" data-color="var(--c1)" data-scenario="General purpose" data-label="ml.g6.xlarge - General purpose" data-throughput="44.4" data-latency="0.808" data-price="$1.13" data-provenance="2026-12-01, eu-west-1" data-workload="2 concurrent requests, not recorded input / not recorded output tokens" style="cursor:pointer;outline:none">
-<title>ml.g6.xlarge - General purpose; output throughput: 44.4 tokens/s; median TTFT: 0.808 s; instance price: $1.1267/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 2; measured in eu-west-1 on 2026-12-01</title>
-<circle data-bubble cx="199.65842143052143" cy="65.60558903217316" r="5.176998" fill="var(--c1)" fill-opacity="0.65" stroke="var(--c1)" stroke-width="2" />
-<circle data-ring cx="199.65842143052143" cy="65.60558903217316" r="8.176998" fill="none" stroke="var(--fg)" stroke-width="1.5" opacity="0" pointer-events="none" />
-<circle cx="199.65842143052143" cy="65.60558903217316" r="24" fill="transparent" />
-<text data-point-label x="199.65842143052143" y="48.428591490019585" text-anchor="middle" font-size="13" fill="var(--fg)" stroke="var(--plot)" stroke-width="4" paint-order="stroke" font-weight="700" opacity="0" pointer-events="none">$1.13/h</text>
-</g>
-<g tabindex="0" role="button" aria-label="ml.g6.xlarge - Long context; output throughput: 19.7 tokens/s; median TTFT: 7.56 s; instance price: $1.1267/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 2; measured in eu-west-1 on 2026-12-01. Select configuration." aria-pressed="false" data-recipe="g6-xlarge-vllm-tp1-fd8d8e689c--long_context" data-instance="ml.g6.xlarge" data-x="19.670606222965965" data-y="7.556086301803589" data-radius="5.176997542153571" data-color="var(--c3)" data-scenario="Long context" data-label="ml.g6.xlarge - Long context" data-throughput="19.7" data-latency="7.56" data-price="$1.13" data-provenance="2026-12-01, eu-west-1" data-workload="2 concurrent requests, not recorded input / not recorded output tokens" style="cursor:pointer;outline:none">
-<title>ml.g6.xlarge - Long context; output throughput: 19.7 tokens/s; median TTFT: 7.56 s; instance price: $1.1267/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 2; measured in eu-west-1 on 2026-12-01</title>
-<circle data-bubble cx="120.74923385126142" cy="237.68020069599152" r="5.176998" fill="var(--c3)" fill-opacity="0.65" stroke="var(--c3)" stroke-width="2" />
-<circle data-ring cx="120.74923385126142" cy="237.68020069599152" r="8.176998" fill="none" stroke="var(--fg)" stroke-width="1.5" opacity="0" pointer-events="none" />
-<circle cx="120.74923385126142" cy="237.68020069599152" r="24" fill="transparent" />
-<text data-point-label x="120.74923385126142" y="220.50320315383794" text-anchor="middle" font-size="13" fill="var(--fg)" stroke="var(--plot)" stroke-width="4" paint-order="stroke" font-weight="700" opacity="0" pointer-events="none">$1.13/h</text>
-</g>
-<g tabindex="0" role="button" aria-label="ml.g6.xlarge - Low latency; output throughput: 44.6 tokens/s; median TTFT: 0.473 s; instance price: $1.1267/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 2; measured in eu-west-1 on 2026-12-01. Select configuration." aria-pressed="false" data-recipe="g6-xlarge-vllm-tp1-fd8d8e689c--low_latency" data-instance="ml.g6.xlarge" data-x="44.56032126225437" data-y="0.47292256355285645" data-radius="5.176997542153571" data-color="var(--c4)" data-scenario="Low latency" data-label="ml.g6.xlarge - Low latency" data-throughput="44.6" data-latency="0.473" data-price="$1.13" data-provenance="2026-12-01, eu-west-1" data-workload="2 concurrent requests, not recorded input / not recorded output tokens" style="cursor:pointer;outline:none">
-<title>ml.g6.xlarge - Low latency; output throughput: 44.6 tokens/s; median TTFT: 0.473 s; instance price: $1.1267/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 2; measured in eu-west-1 on 2026-12-01</title>
-<circle data-bubble cx="200.14742482659142" cy="57.05952537059784" r="5.176998" fill="var(--c4)" fill-opacity="0.65" stroke="var(--c4)" stroke-width="2" />
-<circle data-ring cx="200.14742482659142" cy="57.05952537059784" r="8.176998" fill="none" stroke="var(--fg)" stroke-width="1.5" opacity="0" pointer-events="none" />
-<circle cx="200.14742482659142" cy="57.05952537059784" r="24" fill="transparent" />
-<text data-point-label x="200.14742482659142" y="39.88252782844427" text-anchor="middle" font-size="13" fill="var(--fg)" stroke="var(--plot)" stroke-width="4" paint-order="stroke" font-weight="700" opacity="0" pointer-events="none">$1.13/h</text>
-</g>
-<g tabindex="0" role="button" aria-label="ml.g5.xlarge - General purpose; output throughput: 75.8 tokens/s; median TTFT: 0.45 s; instance price: $1.4080/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 2; measured in us-east-2 on 2026-12-01. Select configuration." aria-pressed="false" data-recipe="g5-xlarge-vllm-tp1-5c0395ee14--general" data-instance="ml.g5.xlarge" data-x="75.82555310060815" data-y="0.44974493980407715" data-radius="5.78728858370018" data-color="var(--c1)" data-scenario="General purpose" data-label="ml.g5.xlarge - General purpose" data-throughput="75.8" data-latency="0.45" data-price="$1.41" data-provenance="2026-12-01, us-east-2" data-workload="2 concurrent requests, not recorded input / not recorded output tokens" style="cursor:pointer;outline:none">
-<title>ml.g5.xlarge - General purpose; output throughput: 75.8 tokens/s; median TTFT: 0.45 s; instance price: $1.4080/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 2; measured in us-east-2 on 2026-12-01</title>
-<circle data-bubble cx="299.88351439094004" cy="56.46849596500397" r="5.787289" fill="var(--c1)" fill-opacity="0.65" stroke="var(--c1)" stroke-width="2" />
-<circle data-ring cx="299.88351439094004" cy="56.46849596500397" r="8.787289" fill="none" stroke="var(--fg)" stroke-width="1.5" opacity="0" pointer-events="none" />
-<circle cx="299.88351439094004" cy="56.46849596500397" r="24" fill="transparent" />
-<text data-point-label x="299.88351439094004" y="38.681207381303786" text-anchor="middle" font-size="13" fill="var(--fg)" stroke="var(--plot)" stroke-width="4" paint-order="stroke" font-weight="700" opacity="0" pointer-events="none">$1.41/h</text>
-</g>
-<g tabindex="0" role="button" aria-label="ml.g5.xlarge - Long context; output throughput: 28.5 tokens/s; median TTFT: 5.78 s; instance price: $1.4080/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 2; measured in us-east-2 on 2026-12-01; latency targets met. Select configuration." aria-pressed="false" data-recipe="g5-xlarge-vllm-tp1-5c0395ee14--long_context" data-instance="ml.g5.xlarge" data-x="28.524421003161578" data-y="5.781893253326416" data-radius="5.78728858370018" data-color="var(--c3)" data-scenario="Long context" data-label="ml.g5.xlarge - Long context" data-throughput="28.5" data-latency="5.78" data-price="$1.41" data-provenance="2026-12-01, us-east-2" data-workload="2 concurrent requests, Long context use case, latency targets met" style="cursor:pointer;outline:none">
-<title>ml.g5.xlarge - Long context; output throughput: 28.5 tokens/s; median TTFT: 5.78 s; instance price: $1.4080/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 2; measured in us-east-2 on 2026-12-01; latency targets met</title>
-<circle data-bubble cx="148.99290300008542" cy="192.4382779598236" r="5.787289" fill="var(--c3)" fill-opacity="0.65" stroke="var(--c3)" stroke-width="2" />
-<circle data-ring cx="148.99290300008542" cy="192.4382779598236" r="8.787289" fill="none" stroke="var(--fg)" stroke-width="1.5" opacity="0" pointer-events="none" />
-<circle cx="148.99290300008542" cy="192.4382779598236" r="24" fill="transparent" />
-<text data-point-label x="148.99290300008542" y="174.65098937612342" text-anchor="middle" font-size="13" fill="var(--fg)" stroke="var(--plot)" stroke-width="4" paint-order="stroke" font-weight="700" opacity="0" pointer-events="none">$1.41/h</text>
-</g>
-<g tabindex="0" role="button" aria-label="ml.g5.xlarge - Low latency; output throughput: 78.8 tokens/s; median TTFT: 0.214 s; instance price: $1.4080/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 2; measured in us-east-2 on 2026-12-01. Select configuration." aria-pressed="false" data-recipe="g5-xlarge-vllm-tp1-5c0395ee14--low_latency" data-instance="ml.g5.xlarge" data-x="78.76199939567778" data-y="0.21416068077087402" data-radius="5.78728858370018" data-color="var(--c4)" data-scenario="Low latency" data-label="ml.g5.xlarge - Low latency" data-throughput="78.8" data-latency="0.214" data-price="$1.41" data-provenance="2026-12-01, us-east-2" data-workload="2 concurrent requests, not recorded input / not recorded output tokens" style="cursor:pointer;outline:none">
-<title>ml.g5.xlarge - Low latency; output throughput: 78.8 tokens/s; median TTFT: 0.214 s; instance price: $1.4080/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 2; measured in us-east-2 on 2026-12-01</title>
-<circle data-bubble cx="309.25077807221214" cy="50.46109735965729" r="5.787289" fill="var(--c4)" fill-opacity="0.65" stroke="var(--c4)" stroke-width="2" />
-<circle data-ring cx="309.25077807221214" cy="50.46109735965729" r="8.787289" fill="none" stroke="var(--fg)" stroke-width="1.5" opacity="0" pointer-events="none" />
-<circle cx="309.25077807221214" cy="50.46109735965729" r="24" fill="transparent" />
-<text data-point-label x="309.25077807221214" y="32.673808775957106" text-anchor="middle" font-size="13" fill="var(--fg)" stroke="var(--plot)" stroke-width="4" paint-order="stroke" font-weight="700" opacity="0" pointer-events="none">$1.41/h</text>
-</g>
-<g tabindex="0" role="button" aria-label="ml.g6e.2xlarge - General purpose; output throughput: 117 tokens/s; median TTFT: 0.24 s; instance price: $2.8026/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 2; measured in ca-central-1 on 2026-12-01. Select configuration." aria-pressed="false" data-recipe="g6e-2xlarge-vllm-tp1-5590a065b2--general" data-instance="ml.g6e.2xlarge" data-x="116.59107506981184" data-y="0.2403428554534912" data-radius="8.16496580927726" data-color="var(--c1)" data-scenario="General purpose" data-label="ml.g6e.2xlarge - General purpose" data-throughput="117" data-latency="0.24" data-price="$2.80" data-provenance="2026-12-01, ca-central-1" data-workload="2 concurrent requests, not recorded input / not recorded output tokens" style="cursor:pointer;outline:none">
-<title>ml.g6e.2xlarge - General purpose; output throughput: 117 tokens/s; median TTFT: 0.24 s; instance price: $2.8026/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 2; measured in ca-central-1 on 2026-12-01</title>
-<circle data-bubble cx="429.9255294726998" cy="51.128742814064026" r="8.164966" fill="var(--c1)" fill-opacity="0.65" stroke="var(--c1)" stroke-width="2" />
-<circle data-ring cx="429.9255294726998" cy="51.128742814064026" r="11.164966" fill="none" stroke="var(--fg)" stroke-width="1.5" opacity="0" pointer-events="none" />
-<circle cx="429.9255294726998" cy="51.128742814064026" r="24" fill="transparent" />
-<text data-point-label x="429.9255294726998" y="30.963777004786763" text-anchor="middle" font-size="13" fill="var(--fg)" stroke="var(--plot)" stroke-width="4" paint-order="stroke" font-weight="700" opacity="0" pointer-events="none">$2.80/h</text>
-</g>
-<g tabindex="0" role="button" aria-label="ml.g6e.2xlarge - Long context; output throughput: 57.2 tokens/s; median TTFT: 2.28 s; instance price: $2.8026/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 2; measured in ca-central-1 on 2026-12-01. Select configuration." aria-pressed="false" data-recipe="g6e-2xlarge-vllm-tp1-5590a065b2--long_context" data-instance="ml.g6e.2xlarge" data-x="57.231688767735406" data-y="2.2772672176361084" data-radius="8.16496580927726" data-color="var(--c3)" data-scenario="Long context" data-label="ml.g6e.2xlarge - Long context" data-throughput="57.2" data-latency="2.28" data-price="$2.80" data-provenance="2026-12-01, ca-central-1" data-workload="2 concurrent requests, not recorded input / not recorded output tokens" style="cursor:pointer;outline:none">
-<title>ml.g6e.2xlarge - Long context; output throughput: 57.2 tokens/s; median TTFT: 2.28 s; instance price: $2.8026/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 2; measured in ca-central-1 on 2026-12-01</title>
-<circle data-bubble cx="240.56908716907594" cy="103.07031404972076" r="8.164966" fill="var(--c3)" fill-opacity="0.65" stroke="var(--c3)" stroke-width="2" />
-<circle data-ring cx="240.56908716907594" cy="103.07031404972076" r="11.164966" fill="none" stroke="var(--fg)" stroke-width="1.5" opacity="0" pointer-events="none" />
-<circle cx="240.56908716907594" cy="103.07031404972076" r="24" fill="transparent" />
-<text data-point-label x="240.56908716907594" y="82.9053482404435" text-anchor="middle" font-size="13" fill="var(--fg)" stroke="var(--plot)" stroke-width="4" paint-order="stroke" font-weight="700" opacity="0" pointer-events="none">$2.80/h</text>
-</g>
-<g tabindex="0" role="button" aria-label="ml.g6e.2xlarge - Low latency; output throughput: 116 tokens/s; median TTFT: 0.197 s; instance price: $2.8026/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 2; measured in ca-central-1 on 2026-12-01. Select configuration." aria-pressed="false" data-recipe="g6e-2xlarge-vllm-tp1-5590a065b2--low_latency" data-instance="ml.g6e.2xlarge" data-x="116.01464929501647" data-y="0.1970503330230713" data-radius="8.16496580927726" data-color="var(--c4)" data-scenario="Low latency" data-label="ml.g6e.2xlarge - Low latency" data-throughput="116" data-latency="0.197" data-price="$2.80" data-provenance="2026-12-01, ca-central-1" data-workload="2 concurrent requests, not recorded input / not recorded output tokens" style="cursor:pointer;outline:none">
-<title>ml.g6e.2xlarge - Low latency; output throughput: 116 tokens/s; median TTFT: 0.197 s; instance price: $2.8026/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 2; measured in ca-central-1 on 2026-12-01</title>
-<circle data-bubble cx="428.08673125110255" cy="50.02478349208832" r="8.164966" fill="var(--c4)" fill-opacity="0.65" stroke="var(--c4)" stroke-width="2" />
-<circle data-ring cx="428.08673125110255" cy="50.02478349208832" r="11.164966" fill="none" stroke="var(--fg)" stroke-width="1.5" opacity="0" pointer-events="none" />
-<circle cx="428.08673125110255" cy="50.02478349208832" r="24" fill="transparent" />
-<text data-point-label x="428.08673125110255" y="29.859817682811055" text-anchor="middle" font-size="13" fill="var(--fg)" stroke="var(--plot)" stroke-width="4" paint-order="stroke" font-weight="700" opacity="0" pointer-events="none">$2.80/h</text>
-</g>
-<g tabindex="0" role="button" aria-label="ml.g7e.2xlarge - General purpose; output throughput: 193 tokens/s; median TTFT: 0.162 s; instance price: $4.2039/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 2; measured in us-east-2 on 2026-12-02. Select configuration." aria-pressed="false" data-recipe="g7e-2xlarge-vllm-tp1-028f69fed8--general" data-instance="ml.g7e.2xlarge" data-x="193.26602123572428" data-y="0.16162443161010742" data-radius="10.0" data-color="var(--c1)" data-scenario="General purpose" data-label="ml.g7e.2xlarge - General purpose" data-throughput="193" data-latency="0.162" data-price="$4.20" data-provenance="2026-12-02, us-east-2" data-workload="2 concurrent requests, not recorded input / not recorded output tokens" style="cursor:pointer;outline:none">
-<title>ml.g7e.2xlarge - General purpose; output throughput: 193 tokens/s; median TTFT: 0.162 s; instance price: $4.2039/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 2; measured in us-east-2 on 2026-12-02</title>
-<circle data-bubble cx="674.5186077419604" cy="49.12142300605774" r="10.000000" fill="var(--c1)" fill-opacity="0.65" stroke="var(--c1)" stroke-width="2" />
-<circle data-ring cx="674.5186077419604" cy="49.12142300605774" r="13.000000" fill="none" stroke="var(--fg)" stroke-width="1.5" opacity="0" pointer-events="none" />
-<circle cx="674.5186077419604" cy="49.12142300605774" r="24" fill="transparent" />
-<text data-point-label x="674.5186077419604" y="27.12142300605774" text-anchor="middle" font-size="13" fill="var(--fg)" stroke="var(--plot)" stroke-width="4" paint-order="stroke" font-weight="700" opacity="0" pointer-events="none">$4.20/h</text>
-</g>
-<g tabindex="0" role="button" aria-label="ml.g7e.2xlarge - Long context; output throughput: 94.3 tokens/s; median TTFT: 1.78 s; instance price: $4.2039/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 2; measured in eu-west-2 on 2026-12-02. Select configuration." aria-pressed="false" data-recipe="g7e-2xlarge-vllm-tp1-028f69fed8--long_context" data-instance="ml.g7e.2xlarge" data-x="94.33398399992109" data-y="1.7819628715515137" data-radius="10.0" data-color="var(--c3)" data-scenario="Long context" data-label="ml.g7e.2xlarge - Long context" data-throughput="94.3" data-latency="1.78" data-price="$4.20" data-provenance="2026-12-02, eu-west-2" data-workload="2 concurrent requests, not recorded input / not recorded output tokens" style="cursor:pointer;outline:none">
-<title>ml.g7e.2xlarge - Long context; output throughput: 94.3 tokens/s; median TTFT: 1.78 s; instance price: $4.2039/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 2; measured in eu-west-2 on 2026-12-02</title>
-<circle data-bubble cx="358.92540895974827" cy="90.4400532245636" r="10.000000" fill="var(--c3)" fill-opacity="0.65" stroke="var(--c3)" stroke-width="2" />
-<circle data-ring cx="358.92540895974827" cy="90.4400532245636" r="13.000000" fill="none" stroke="var(--fg)" stroke-width="1.5" opacity="0" pointer-events="none" />
-<circle cx="358.92540895974827" cy="90.4400532245636" r="24" fill="transparent" />
-<text data-point-label x="358.92540895974827" y="68.4400532245636" text-anchor="middle" font-size="13" fill="var(--fg)" stroke="var(--plot)" stroke-width="4" paint-order="stroke" font-weight="700" opacity="0" pointer-events="none">$4.20/h</text>
-</g>
-<g tabindex="0" role="button" aria-label="ml.g7e.2xlarge - Low latency; output throughput: 193 tokens/s; median TTFT: 0.108 s; instance price: $4.2039/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 2; measured in us-east-2 on 2026-12-02. Select configuration." aria-pressed="false" data-recipe="g7e-2xlarge-vllm-tp1-028f69fed8--low_latency" data-instance="ml.g7e.2xlarge" data-x="192.8301024593176" data-y="0.10822463035583496" data-radius="10.0" data-color="var(--c4)" data-scenario="Low latency" data-label="ml.g7e.2xlarge - Low latency" data-throughput="193" data-latency="0.108" data-price="$4.20" data-provenance="2026-12-02, us-east-2" data-workload="2 concurrent requests, not recorded input / not recorded output tokens" style="cursor:pointer;outline:none">
-<title>ml.g7e.2xlarge - Low latency; output throughput: 193 tokens/s; median TTFT: 0.108 s; instance price: $4.2039/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 2; measured in us-east-2 on 2026-12-02</title>
-<circle data-bubble cx="673.1280268452232" cy="47.75972807407379" r="10.000000" fill="var(--c4)" fill-opacity="0.65" stroke="var(--c4)" stroke-width="2" />
-<circle data-ring cx="673.1280268452232" cy="47.75972807407379" r="13.000000" fill="none" stroke="var(--fg)" stroke-width="1.5" opacity="0" pointer-events="none" />
-<circle cx="673.1280268452232" cy="47.75972807407379" r="24" fill="transparent" />
-<text data-point-label x="673.1280268452232" y="25.75972807407379" text-anchor="middle" font-size="13" fill="var(--fg)" stroke="var(--plot)" stroke-width="4" paint-order="stroke" font-weight="700" opacity="0" pointer-events="none">$4.20/h</text>
-</g>
-</svg>
-<div data-point-tooltip hidden aria-hidden="true" style="position:absolute;pointer-events:none;background:var(--surface);border:1px solid var(--border);border-radius:7px;padding:7px 11px;font-size:12px;line-height:1.45;color:var(--muted);max-width:calc(100% - 12px);box-shadow:0 3px 12px color-mix(in srgb,var(--fg) 8%,transparent)"><strong style="display:block;color:var(--fg);font-size:13px"></strong><span></span></div></div>
-
-</div>
-
-<div data-performance-suite="concurrency:4" data-workload-label="4 concurrent requests" hidden>
-
-<div style="position:relative;background:var(--plot);border:1px solid var(--border);border-radius:10px;overflow:hidden">
-<svg data-performance-chart data-xmax="500" data-ymax="10" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 360" role="group" aria-label="concurrency:4: output throughput and median time to first token" style="display:block;width:100%;height:360px;overflow:visible" fill="var(--fg)">
-<text x="58" y="24" font-size="12" font-weight="600" fill="var(--fg)">Time to first token (s)</text>
-<g data-x-tick="0.0"><line x1="58.0" x2="58.0" y1="45" y2="300" stroke="var(--border)" stroke-opacity="0.35" stroke-dasharray="2 5" /><text x="58.0" y="320" text-anchor="middle" font-size="13" fill="var(--muted)">0</text></g>
-<g data-y-tick="0.0"><line x1="58" x2="696" y1="45.0" y2="45.0" stroke="var(--border)" stroke-opacity="0.55" /><text x="46" y="49.0" text-anchor="end" font-size="13" fill="var(--muted)">0</text></g>
-<g data-x-tick="0.25"><line x1="217.5" x2="217.5" y1="45" y2="300" stroke="var(--border)" stroke-opacity="0.35" stroke-dasharray="2 5" /><text x="217.5" y="320" text-anchor="middle" font-size="13" fill="var(--muted)">125</text></g>
-<g data-y-tick="0.25"><line x1="58" x2="696" y1="108.75" y2="108.75" stroke="var(--border)" stroke-opacity="0.55" /><text x="46" y="112.75" text-anchor="end" font-size="13" fill="var(--muted)">2.5</text></g>
-<g data-x-tick="0.5"><line x1="377.0" x2="377.0" y1="45" y2="300" stroke="var(--border)" stroke-opacity="0.35" stroke-dasharray="2 5" /><text x="377.0" y="320" text-anchor="middle" font-size="13" fill="var(--muted)">250</text></g>
-<g data-y-tick="0.5"><line x1="58" x2="696" y1="172.5" y2="172.5" stroke="var(--border)" stroke-opacity="0.55" /><text x="46" y="176.5" text-anchor="end" font-size="13" fill="var(--muted)">5</text></g>
-<g data-x-tick="0.75"><line x1="536.5" x2="536.5" y1="45" y2="300" stroke="var(--border)" stroke-opacity="0.35" stroke-dasharray="2 5" /><text x="536.5" y="320" text-anchor="middle" font-size="13" fill="var(--muted)">375</text></g>
-<g data-y-tick="0.75"><line x1="58" x2="696" y1="236.25" y2="236.25" stroke="var(--border)" stroke-opacity="0.55" /><text x="46" y="240.25" text-anchor="end" font-size="13" fill="var(--muted)">7.5</text></g>
-<g data-x-tick="1.0"><line x1="696.0" x2="696.0" y1="45" y2="300" stroke="var(--border)" stroke-opacity="0.35" stroke-dasharray="2 5" /><text x="696.0" y="320" text-anchor="middle" font-size="13" fill="var(--muted)">500</text></g>
-<g data-y-tick="1.0"><line x1="58" x2="696" y1="300.0" y2="300.0" stroke="var(--border)" stroke-opacity="0.55" /><text x="46" y="304.0" text-anchor="end" font-size="13" fill="var(--muted)">10</text></g>
-<path data-axis d="M 58 45 V 300 H 696" fill="none" stroke="var(--border)" />
-<text data-x-label x="377" y="345" text-anchor="middle" font-size="13" fill="var(--muted)">Output throughput (tokens/s)</text>
-<g data-crosshair opacity="0" pointer-events="none" stroke="var(--fg)" stroke-dasharray="3 5"><line data-crosshair-horizontal x1="58" x2="58" y1="36" y2="36" /><line data-crosshair-vertical x1="58" x2="58" y1="36" y2="300" /><g data-x-readout stroke="none"><rect height="20" rx="4" fill="var(--fg)" /><text font-size="12" text-anchor="middle" fill="var(--surface)"></text></g><g data-y-readout stroke="none"><rect height="20" rx="4" fill="var(--fg)" /><text font-size="12" text-anchor="middle" fill="var(--surface)"></text></g></g>
-<g tabindex="0" role="button" aria-label="ml.g6.xlarge - General purpose; output throughput: 79.8 tokens/s; median TTFT: 0.9 s; instance price: $1.1267/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 4; measured in eu-west-1 on 2026-12-01. Select configuration." aria-pressed="false" data-recipe="g6-xlarge-vllm-tp1-fd8d8e689c--general" data-instance="ml.g6.xlarge" data-x="79.7660024726397" data-y="0.8995258808135986" data-radius="5.176997542153571" data-color="var(--c1)" data-scenario="General purpose" data-label="ml.g6.xlarge - General purpose" data-throughput="79.8" data-latency="0.9" data-price="$1.13" data-provenance="2026-12-01, eu-west-1" data-workload="4 concurrent requests, not recorded input / not recorded output tokens" style="cursor:pointer;outline:none">
-<title>ml.g6.xlarge - General purpose; output throughput: 79.8 tokens/s; median TTFT: 0.9 s; instance price: $1.1267/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 4; measured in eu-west-1 on 2026-12-01</title>
-<circle data-bubble cx="159.78141915508826" cy="67.93790996074677" r="5.176998" fill="var(--c1)" fill-opacity="0.65" stroke="var(--c1)" stroke-width="2" />
-<circle data-ring cx="159.78141915508826" cy="67.93790996074677" r="8.176998" fill="none" stroke="var(--fg)" stroke-width="1.5" opacity="0" pointer-events="none" />
-<circle cx="159.78141915508826" cy="67.93790996074677" r="24" fill="transparent" />
-<text data-point-label x="159.78141915508826" y="50.76091241859319" text-anchor="middle" font-size="13" fill="var(--fg)" stroke="var(--plot)" stroke-width="4" paint-order="stroke" font-weight="700" opacity="0" pointer-events="none">$1.13/h</text>
-</g>
-<g tabindex="0" role="button" aria-label="ml.g6.xlarge - Long context; output throughput: 25.2 tokens/s; median TTFT: 7.38 s; instance price: $1.1267/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 4; measured in eu-west-1 on 2026-12-01; latency targets not met. Select configuration." aria-pressed="false" data-recipe="g6-xlarge-vllm-tp1-fd8d8e689c--long_context" data-instance="ml.g6.xlarge" data-x="25.23542459441877" data-y="7.377090215682983" data-radius="5.176997542153571" data-color="var(--c3)" data-scenario="Long context" data-label="ml.g6.xlarge - Long context" data-throughput="25.2" data-latency="7.38" data-price="$1.13" data-provenance="2026-12-01, eu-west-1" data-workload="4 concurrent requests, Long context use case, latency targets not met" style="cursor:pointer;outline:none">
-<title>ml.g6.xlarge - Long context; output throughput: 25.2 tokens/s; median TTFT: 7.38 s; instance price: $1.1267/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 4; measured in eu-west-1 on 2026-12-01; latency targets not met</title>
-<circle data-bubble cx="90.20040178247835" cy="233.11580049991608" r="5.176998" fill="var(--c3)" fill-opacity="0.65" stroke="var(--c3)" stroke-width="2" />
-<circle data-ring cx="90.20040178247835" cy="233.11580049991608" r="8.176998" fill="none" stroke="var(--fg)" stroke-width="1.5" opacity="0" pointer-events="none" />
-<circle cx="90.20040178247835" cy="233.11580049991608" r="24" fill="transparent" />
-<text data-point-label x="90.20040178247835" y="215.9388029577625" text-anchor="middle" font-size="13" fill="var(--fg)" stroke="var(--plot)" stroke-width="4" paint-order="stroke" font-weight="700" opacity="0" pointer-events="none">$1.13/h</text>
-</g>
-<g tabindex="0" role="button" aria-label="ml.g6.xlarge - Low latency; output throughput: 87.9 tokens/s; median TTFT: 0.473 s; instance price: $1.1267/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 4; measured in eu-west-1 on 2026-12-01; latency targets not met. Select configuration." aria-pressed="false" data-recipe="g6-xlarge-vllm-tp1-fd8d8e689c--low_latency" data-instance="ml.g6.xlarge" data-x="87.88831745175376" data-y="0.4729039669036865" data-radius="5.176997542153571" data-color="var(--c4)" data-scenario="Low latency" data-label="ml.g6.xlarge - Low latency" data-throughput="87.9" data-latency="0.473" data-price="$1.13" data-provenance="2026-12-01, eu-west-1" data-workload="4 concurrent requests, Low latency use case, latency targets not met" style="cursor:pointer;outline:none">
-<title>ml.g6.xlarge - Low latency; output throughput: 87.9 tokens/s; median TTFT: 0.473 s; instance price: $1.1267/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 4; measured in eu-west-1 on 2026-12-01; latency targets not met</title>
-<circle data-bubble cx="170.14549306843782" cy="57.059051156044006" r="5.176998" fill="var(--c4)" fill-opacity="0.65" stroke="var(--c4)" stroke-width="2" />
-<circle data-ring cx="170.14549306843782" cy="57.059051156044006" r="8.176998" fill="none" stroke="var(--fg)" stroke-width="1.5" opacity="0" pointer-events="none" />
-<circle cx="170.14549306843782" cy="57.059051156044006" r="24" fill="transparent" />
-<text data-point-label x="170.14549306843782" y="39.882053613890434" text-anchor="middle" font-size="13" fill="var(--fg)" stroke="var(--plot)" stroke-width="4" paint-order="stroke" font-weight="700" opacity="0" pointer-events="none">$1.13/h</text>
-</g>
-<g tabindex="0" role="button" aria-label="ml.g5.xlarge - General purpose; output throughput: 132 tokens/s; median TTFT: 0.525 s; instance price: $1.4080/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 4; measured in us-east-2 on 2026-12-01. Select configuration." aria-pressed="false" data-recipe="g5-xlarge-vllm-tp1-5c0395ee14--general" data-instance="ml.g5.xlarge" data-x="131.98225100512894" data-y="0.5245640277862549" data-radius="5.78728858370018" data-color="var(--c1)" data-scenario="General purpose" data-label="ml.g5.xlarge - General purpose" data-throughput="132" data-latency="0.525" data-price="$1.41" data-provenance="2026-12-01, us-east-2" data-workload="4 concurrent requests, not recorded input / not recorded output tokens" style="cursor:pointer;outline:none">
-<title>ml.g5.xlarge - General purpose; output throughput: 132 tokens/s; median TTFT: 0.525 s; instance price: $1.4080/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 4; measured in us-east-2 on 2026-12-01</title>
-<circle data-bubble cx="226.40935228254455" cy="58.3763827085495" r="5.787289" fill="var(--c1)" fill-opacity="0.65" stroke="var(--c1)" stroke-width="2" />
-<circle data-ring cx="226.40935228254455" cy="58.3763827085495" r="8.787289" fill="none" stroke="var(--fg)" stroke-width="1.5" opacity="0" pointer-events="none" />
-<circle cx="226.40935228254455" cy="58.3763827085495" r="24" fill="transparent" />
-<text data-point-label x="226.40935228254455" y="40.58909412484932" text-anchor="middle" font-size="13" fill="var(--fg)" stroke="var(--plot)" stroke-width="4" paint-order="stroke" font-weight="700" opacity="0" pointer-events="none">$1.41/h</text>
-</g>
-<g tabindex="0" role="button" aria-label="ml.g5.xlarge - Long context; output throughput: 35.8 tokens/s; median TTFT: 5.69 s; instance price: $1.4080/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 4; measured in us-east-2 on 2026-12-01. Select configuration." aria-pressed="false" data-recipe="g5-xlarge-vllm-tp1-5c0395ee14--long_context" data-instance="ml.g5.xlarge" data-x="35.83577066445024" data-y="5.6940367221832275" data-radius="5.78728858370018" data-color="var(--c3)" data-scenario="Long context" data-label="ml.g5.xlarge - Long context" data-throughput="35.8" data-latency="5.69" data-price="$1.41" data-provenance="2026-12-01, us-east-2" data-workload="4 concurrent requests, not recorded input / not recorded output tokens" style="cursor:pointer;outline:none">
-<title>ml.g5.xlarge - Long context; output throughput: 35.8 tokens/s; median TTFT: 5.69 s; instance price: $1.4080/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 4; measured in us-east-2 on 2026-12-01</title>
-<circle data-bubble cx="103.7264433678385" cy="190.1979364156723" r="5.787289" fill="var(--c3)" fill-opacity="0.65" stroke="var(--c3)" stroke-width="2" />
-<circle data-ring cx="103.7264433678385" cy="190.1979364156723" r="8.787289" fill="none" stroke="var(--fg)" stroke-width="1.5" opacity="0" pointer-events="none" />
-<circle cx="103.7264433678385" cy="190.1979364156723" r="24" fill="transparent" />
-<text data-point-label x="103.7264433678385" y="172.4106478319721" text-anchor="middle" font-size="13" fill="var(--fg)" stroke="var(--plot)" stroke-width="4" paint-order="stroke" font-weight="700" opacity="0" pointer-events="none">$1.41/h</text>
-</g>
-<g tabindex="0" role="button" aria-label="ml.g5.xlarge - Low latency; output throughput: 149 tokens/s; median TTFT: 0.211 s; instance price: $1.4080/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 4; measured in us-east-2 on 2026-12-01. Select configuration." aria-pressed="false" data-recipe="g5-xlarge-vllm-tp1-5c0395ee14--low_latency" data-instance="ml.g5.xlarge" data-x="148.65409822934856" data-y="0.21130824089050293" data-radius="5.78728858370018" data-color="var(--c4)" data-scenario="Low latency" data-label="ml.g5.xlarge - Low latency" data-throughput="149" data-latency="0.211" data-price="$1.41" data-provenance="2026-12-01, us-east-2" data-workload="4 concurrent requests, not recorded input / not recorded output tokens" style="cursor:pointer;outline:none">
-<title>ml.g5.xlarge - Low latency; output throughput: 149 tokens/s; median TTFT: 0.211 s; instance price: $1.4080/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 4; measured in us-east-2 on 2026-12-01</title>
-<circle data-bubble cx="247.68262934064876" cy="50.388360142707825" r="5.787289" fill="var(--c4)" fill-opacity="0.65" stroke="var(--c4)" stroke-width="2" />
-<circle data-ring cx="247.68262934064876" cy="50.388360142707825" r="8.787289" fill="none" stroke="var(--fg)" stroke-width="1.5" opacity="0" pointer-events="none" />
-<circle cx="247.68262934064876" cy="50.388360142707825" r="24" fill="transparent" />
-<text data-point-label x="247.68262934064876" y="32.60107155900764" text-anchor="middle" font-size="13" fill="var(--fg)" stroke="var(--plot)" stroke-width="4" paint-order="stroke" font-weight="700" opacity="0" pointer-events="none">$1.41/h</text>
-</g>
-<g tabindex="0" role="button" aria-label="ml.g6e.2xlarge - General purpose; output throughput: 221 tokens/s; median TTFT: 0.248 s; instance price: $2.8026/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 4; measured in ca-central-1 on 2026-12-01. Select configuration." aria-pressed="false" data-recipe="g6e-2xlarge-vllm-tp1-5590a065b2--general" data-instance="ml.g6e.2xlarge" data-x="221.0127390279996" data-y="0.24758124351501465" data-radius="8.16496580927726" data-color="var(--c1)" data-scenario="General purpose" data-label="ml.g6e.2xlarge - General purpose" data-throughput="221" data-latency="0.248" data-price="$2.80" data-provenance="2026-12-01, ca-central-1" data-workload="4 concurrent requests, not recorded input / not recorded output tokens" style="cursor:pointer;outline:none">
-<title>ml.g6e.2xlarge - General purpose; output throughput: 221 tokens/s; median TTFT: 0.248 s; instance price: $2.8026/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 4; measured in ca-central-1 on 2026-12-01</title>
-<circle data-bubble cx="340.0122549997275" cy="51.31332170963287" r="8.164966" fill="var(--c1)" fill-opacity="0.65" stroke="var(--c1)" stroke-width="2" />
-<circle data-ring cx="340.0122549997275" cy="51.31332170963287" r="11.164966" fill="none" stroke="var(--fg)" stroke-width="1.5" opacity="0" pointer-events="none" />
-<circle cx="340.0122549997275" cy="51.31332170963287" r="24" fill="transparent" />
-<text data-point-label x="340.0122549997275" y="31.14835590035561" text-anchor="middle" font-size="13" fill="var(--fg)" stroke="var(--plot)" stroke-width="4" paint-order="stroke" font-weight="700" opacity="0" pointer-events="none">$2.80/h</text>
-</g>
-<g tabindex="0" role="button" aria-label="ml.g6e.2xlarge - Long context; output throughput: 77 tokens/s; median TTFT: 2.26 s; instance price: $2.8026/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 4; measured in ca-central-1 on 2026-12-01. Select configuration." aria-pressed="false" data-recipe="g6e-2xlarge-vllm-tp1-5590a065b2--long_context" data-instance="ml.g6e.2xlarge" data-x="76.97093325312142" data-y="2.260073661804199" data-radius="8.16496580927726" data-color="var(--c3)" data-scenario="Long context" data-label="ml.g6e.2xlarge - Long context" data-throughput="77" data-latency="2.26" data-price="$2.80" data-provenance="2026-12-01, ca-central-1" data-workload="4 concurrent requests, not recorded input / not recorded output tokens" style="cursor:pointer;outline:none">
-<title>ml.g6e.2xlarge - Long context; output throughput: 77 tokens/s; median TTFT: 2.26 s; instance price: $2.8026/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 4; measured in ca-central-1 on 2026-12-01</title>
-<circle data-bubble cx="156.21491083098294" cy="102.63187837600708" r="8.164966" fill="var(--c3)" fill-opacity="0.65" stroke="var(--c3)" stroke-width="2" />
-<circle data-ring cx="156.21491083098294" cy="102.63187837600708" r="11.164966" fill="none" stroke="var(--fg)" stroke-width="1.5" opacity="0" pointer-events="none" />
-<circle cx="156.21491083098294" cy="102.63187837600708" r="24" fill="transparent" />
-<text data-point-label x="156.21491083098294" y="82.46691256672982" text-anchor="middle" font-size="13" fill="var(--fg)" stroke="var(--plot)" stroke-width="4" paint-order="stroke" font-weight="700" opacity="0" pointer-events="none">$2.80/h</text>
-</g>
-<g tabindex="0" role="button" aria-label="ml.g6e.2xlarge - Low latency; output throughput: 220 tokens/s; median TTFT: 0.262 s; instance price: $2.8026/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 4; measured in ca-central-1 on 2026-12-01. Select configuration." aria-pressed="false" data-recipe="g6e-2xlarge-vllm-tp1-5590a065b2--low_latency" data-instance="ml.g6e.2xlarge" data-x="219.91573178026863" data-y="0.26245903968811035" data-radius="8.16496580927726" data-color="var(--c4)" data-scenario="Low latency" data-label="ml.g6e.2xlarge - Low latency" data-throughput="220" data-latency="0.262" data-price="$2.80" data-provenance="2026-12-01, ca-central-1" data-workload="4 concurrent requests, not recorded input / not recorded output tokens" style="cursor:pointer;outline:none">
-<title>ml.g6e.2xlarge - Low latency; output throughput: 220 tokens/s; median TTFT: 0.262 s; instance price: $2.8026/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 4; measured in ca-central-1 on 2026-12-01</title>
-<circle data-bubble cx="338.61247375162276" cy="51.692705512046814" r="8.164966" fill="var(--c4)" fill-opacity="0.65" stroke="var(--c4)" stroke-width="2" />
-<circle data-ring cx="338.61247375162276" cy="51.692705512046814" r="11.164966" fill="none" stroke="var(--fg)" stroke-width="1.5" opacity="0" pointer-events="none" />
-<circle cx="338.61247375162276" cy="51.692705512046814" r="24" fill="transparent" />
-<text data-point-label x="338.61247375162276" y="31.52773970276955" text-anchor="middle" font-size="13" fill="var(--fg)" stroke="var(--plot)" stroke-width="4" paint-order="stroke" font-weight="700" opacity="0" pointer-events="none">$2.80/h</text>
-</g>
-<g tabindex="0" role="button" aria-label="ml.g7e.2xlarge - General purpose; output throughput: 366 tokens/s; median TTFT: 0.171 s; instance price: $4.2039/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 4; measured in us-east-2 on 2026-12-02. Select configuration." aria-pressed="false" data-recipe="g7e-2xlarge-vllm-tp1-028f69fed8--general" data-instance="ml.g7e.2xlarge" data-x="366.4186889269628" data-y="0.1707468032836914" data-radius="10.0" data-color="var(--c1)" data-scenario="General purpose" data-label="ml.g7e.2xlarge - General purpose" data-throughput="366" data-latency="0.171" data-price="$4.20" data-provenance="2026-12-02, us-east-2" data-workload="4 concurrent requests, not recorded input / not recorded output tokens" style="cursor:pointer;outline:none">
-<title>ml.g7e.2xlarge - General purpose; output throughput: 366 tokens/s; median TTFT: 0.171 s; instance price: $4.2039/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 4; measured in us-east-2 on 2026-12-02</title>
-<circle data-bubble cx="525.5502470708045" cy="49.35404348373413" r="10.000000" fill="var(--c1)" fill-opacity="0.65" stroke="var(--c1)" stroke-width="2" />
-<circle data-ring cx="525.5502470708045" cy="49.35404348373413" r="13.000000" fill="none" stroke="var(--fg)" stroke-width="1.5" opacity="0" pointer-events="none" />
-<circle cx="525.5502470708045" cy="49.35404348373413" r="24" fill="transparent" />
-<text data-point-label x="525.5502470708045" y="27.35404348373413" text-anchor="middle" font-size="13" fill="var(--fg)" stroke="var(--plot)" stroke-width="4" paint-order="stroke" font-weight="700" opacity="0" pointer-events="none">$4.20/h</text>
-</g>
-<g tabindex="0" role="button" aria-label="ml.g7e.2xlarge - Long context; output throughput: 135 tokens/s; median TTFT: 1.82 s; instance price: $4.2039/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 4; measured in eu-west-2 on 2026-12-02. Select configuration." aria-pressed="false" data-recipe="g7e-2xlarge-vllm-tp1-028f69fed8--long_context" data-instance="ml.g7e.2xlarge" data-x="135.03523713100788" data-y="1.8214340209960938" data-radius="10.0" data-color="var(--c3)" data-scenario="Long context" data-label="ml.g7e.2xlarge - Long context" data-throughput="135" data-latency="1.82" data-price="$4.20" data-provenance="2026-12-02, eu-west-2" data-workload="4 concurrent requests, not recorded input / not recorded output tokens" style="cursor:pointer;outline:none">
-<title>ml.g7e.2xlarge - Long context; output throughput: 135 tokens/s; median TTFT: 1.82 s; instance price: $4.2039/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 4; measured in eu-west-2 on 2026-12-02</title>
-<circle data-bubble cx="230.30496257916604" cy="91.44656753540039" r="10.000000" fill="var(--c3)" fill-opacity="0.65" stroke="var(--c3)" stroke-width="2" />
-<circle data-ring cx="230.30496257916604" cy="91.44656753540039" r="13.000000" fill="none" stroke="var(--fg)" stroke-width="1.5" opacity="0" pointer-events="none" />
-<circle cx="230.30496257916604" cy="91.44656753540039" r="24" fill="transparent" />
-<text data-point-label x="230.30496257916604" y="69.44656753540039" text-anchor="middle" font-size="13" fill="var(--fg)" stroke="var(--plot)" stroke-width="4" paint-order="stroke" font-weight="700" opacity="0" pointer-events="none">$4.20/h</text>
-</g>
-<g tabindex="0" role="button" aria-label="ml.g7e.2xlarge - Low latency; output throughput: 383 tokens/s; median TTFT: 0.108 s; instance price: $4.2039/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 4; measured in us-east-2 on 2026-12-02. Select configuration." aria-pressed="false" data-recipe="g7e-2xlarge-vllm-tp1-028f69fed8--low_latency" data-instance="ml.g7e.2xlarge" data-x="382.83686315928605" data-y="0.10777497291564941" data-radius="10.0" data-color="var(--c4)" data-scenario="Low latency" data-label="ml.g7e.2xlarge - Low latency" data-throughput="383" data-latency="0.108" data-price="$4.20" data-provenance="2026-12-02, us-east-2" data-workload="4 concurrent requests, not recorded input / not recorded output tokens" style="cursor:pointer;outline:none">
-<title>ml.g7e.2xlarge - Low latency; output throughput: 383 tokens/s; median TTFT: 0.108 s; instance price: $4.2039/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 4; measured in us-east-2 on 2026-12-02</title>
-<circle data-bubble cx="546.499837391249" cy="47.74826180934906" r="10.000000" fill="var(--c4)" fill-opacity="0.65" stroke="var(--c4)" stroke-width="2" />
-<circle data-ring cx="546.499837391249" cy="47.74826180934906" r="13.000000" fill="none" stroke="var(--fg)" stroke-width="1.5" opacity="0" pointer-events="none" />
-<circle cx="546.499837391249" cy="47.74826180934906" r="24" fill="transparent" />
-<text data-point-label x="546.499837391249" y="25.74826180934906" text-anchor="middle" font-size="13" fill="var(--fg)" stroke="var(--plot)" stroke-width="4" paint-order="stroke" font-weight="700" opacity="0" pointer-events="none">$4.20/h</text>
-</g>
-</svg>
-<div data-point-tooltip hidden aria-hidden="true" style="position:absolute;pointer-events:none;background:var(--surface);border:1px solid var(--border);border-radius:7px;padding:7px 11px;font-size:12px;line-height:1.45;color:var(--muted);max-width:calc(100% - 12px);box-shadow:0 3px 12px color-mix(in srgb,var(--fg) 8%,transparent)"><strong style="display:block;color:var(--fg);font-size:13px"></strong><span></span></div></div>
-
-</div>
-
-<div data-performance-suite="concurrency:8" data-workload-label="8 concurrent requests" hidden>
-
-<div style="position:relative;background:var(--plot);border:1px solid var(--border);border-radius:10px;overflow:hidden">
-<svg data-performance-chart data-xmax="1000" data-ymax="50" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 360" role="group" aria-label="concurrency:8: output throughput and median time to first token" style="display:block;width:100%;height:360px;overflow:visible" fill="var(--fg)">
-<text x="58" y="24" font-size="12" font-weight="600" fill="var(--fg)">Time to first token (s)</text>
-<g data-x-tick="0.0"><line x1="58.0" x2="58.0" y1="45" y2="300" stroke="var(--border)" stroke-opacity="0.35" stroke-dasharray="2 5" /><text x="58.0" y="320" text-anchor="middle" font-size="13" fill="var(--muted)">0</text></g>
-<g data-y-tick="0.0"><line x1="58" x2="696" y1="45.0" y2="45.0" stroke="var(--border)" stroke-opacity="0.55" /><text x="46" y="49.0" text-anchor="end" font-size="13" fill="var(--muted)">0</text></g>
-<g data-x-tick="0.25"><line x1="217.5" x2="217.5" y1="45" y2="300" stroke="var(--border)" stroke-opacity="0.35" stroke-dasharray="2 5" /><text x="217.5" y="320" text-anchor="middle" font-size="13" fill="var(--muted)">250</text></g>
-<g data-y-tick="0.25"><line x1="58" x2="696" y1="108.75" y2="108.75" stroke="var(--border)" stroke-opacity="0.55" /><text x="46" y="112.75" text-anchor="end" font-size="13" fill="var(--muted)">12.5</text></g>
-<g data-x-tick="0.5"><line x1="377.0" x2="377.0" y1="45" y2="300" stroke="var(--border)" stroke-opacity="0.35" stroke-dasharray="2 5" /><text x="377.0" y="320" text-anchor="middle" font-size="13" fill="var(--muted)">500</text></g>
-<g data-y-tick="0.5"><line x1="58" x2="696" y1="172.5" y2="172.5" stroke="var(--border)" stroke-opacity="0.55" /><text x="46" y="176.5" text-anchor="end" font-size="13" fill="var(--muted)">25</text></g>
-<g data-x-tick="0.75"><line x1="536.5" x2="536.5" y1="45" y2="300" stroke="var(--border)" stroke-opacity="0.35" stroke-dasharray="2 5" /><text x="536.5" y="320" text-anchor="middle" font-size="13" fill="var(--muted)">750</text></g>
-<g data-y-tick="0.75"><line x1="58" x2="696" y1="236.25" y2="236.25" stroke="var(--border)" stroke-opacity="0.55" /><text x="46" y="240.25" text-anchor="end" font-size="13" fill="var(--muted)">37.5</text></g>
-<g data-x-tick="1.0"><line x1="696.0" x2="696.0" y1="45" y2="300" stroke="var(--border)" stroke-opacity="0.35" stroke-dasharray="2 5" /><text x="696.0" y="320" text-anchor="middle" font-size="13" fill="var(--muted)">1,000</text></g>
-<g data-y-tick="1.0"><line x1="58" x2="696" y1="300.0" y2="300.0" stroke="var(--border)" stroke-opacity="0.55" /><text x="46" y="304.0" text-anchor="end" font-size="13" fill="var(--muted)">50</text></g>
-<path data-axis d="M 58 45 V 300 H 696" fill="none" stroke="var(--border)" />
-<text data-x-label x="377" y="345" text-anchor="middle" font-size="13" fill="var(--muted)">Output throughput (tokens/s)</text>
-<g data-crosshair opacity="0" pointer-events="none" stroke="var(--fg)" stroke-dasharray="3 5"><line data-crosshair-horizontal x1="58" x2="58" y1="36" y2="36" /><line data-crosshair-vertical x1="58" x2="58" y1="36" y2="300" /><g data-x-readout stroke="none"><rect height="20" rx="4" fill="var(--fg)" /><text font-size="12" text-anchor="middle" fill="var(--surface)"></text></g><g data-y-readout stroke="none"><rect height="20" rx="4" fill="var(--fg)" /><text font-size="12" text-anchor="middle" fill="var(--surface)"></text></g></g>
-<g tabindex="0" role="button" aria-label="ml.g6.xlarge - General purpose; output throughput: 140 tokens/s; median TTFT: 0.852 s; instance price: $1.1267/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 8; measured in eu-west-1 on 2026-12-01; latency targets met. Select configuration." aria-pressed="false" data-recipe="g6-xlarge-vllm-tp1-fd8d8e689c--general" data-instance="ml.g6.xlarge" data-x="140.387231260573" data-y="0.852203369140625" data-radius="5.176997542153571" data-color="var(--c1)" data-scenario="General purpose" data-label="ml.g6.xlarge - General purpose" data-throughput="140" data-latency="0.852" data-price="$1.13" data-provenance="2026-12-01, eu-west-1" data-workload="8 concurrent requests, General purpose use case, latency targets met" style="cursor:pointer;outline:none">
-<title>ml.g6.xlarge - General purpose; output throughput: 140 tokens/s; median TTFT: 0.852 s; instance price: $1.1267/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 8; measured in eu-west-1 on 2026-12-01; latency targets met</title>
-<circle data-bubble cx="147.56705354424557" cy="49.34623718261719" r="5.176998" fill="var(--c1)" fill-opacity="0.65" stroke="var(--c1)" stroke-width="2" />
-<circle data-ring cx="147.56705354424557" cy="49.34623718261719" r="8.176998" fill="none" stroke="var(--fg)" stroke-width="1.5" opacity="0" pointer-events="none" />
-<circle cx="147.56705354424557" cy="49.34623718261719" r="24" fill="transparent" />
-<text data-point-label x="147.56705354424557" y="32.169239640463616" text-anchor="middle" font-size="13" fill="var(--fg)" stroke="var(--plot)" stroke-width="4" paint-order="stroke" font-weight="700" opacity="0" pointer-events="none">$1.13/h</text>
-</g>
-<g tabindex="0" role="button" aria-label="ml.g6.xlarge - Long context; output throughput: 26.9 tokens/s; median TTFT: 40.8 s; instance price: $1.1267/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 8; measured in eu-west-1 on 2026-12-01. Select configuration." aria-pressed="false" data-recipe="g6-xlarge-vllm-tp1-fd8d8e689c--long_context" data-instance="ml.g6.xlarge" data-x="26.90600646391905" data-y="40.77990388870239" data-radius="5.176997542153571" data-color="var(--c3)" data-scenario="Long context" data-label="ml.g6.xlarge - Long context" data-throughput="26.9" data-latency="40.8" data-price="$1.13" data-provenance="2026-12-01, eu-west-1" data-workload="8 concurrent requests, not recorded input / not recorded output tokens" style="cursor:pointer;outline:none">
-<title>ml.g6.xlarge - Long context; output throughput: 26.9 tokens/s; median TTFT: 40.8 s; instance price: $1.1267/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 8; measured in eu-west-1 on 2026-12-01</title>
-<circle data-bubble cx="75.16603212398036" cy="252.9775098323822" r="5.176998" fill="var(--c3)" fill-opacity="0.65" stroke="var(--c3)" stroke-width="2" />
-<circle data-ring cx="75.16603212398036" cy="252.9775098323822" r="8.176998" fill="none" stroke="var(--fg)" stroke-width="1.5" opacity="0" pointer-events="none" />
-<circle cx="75.16603212398036" cy="252.9775098323822" r="24" fill="transparent" />
-<text data-point-label x="75.16603212398036" y="235.80051229022862" text-anchor="middle" font-size="13" fill="var(--fg)" stroke="var(--plot)" stroke-width="4" paint-order="stroke" font-weight="700" opacity="0" pointer-events="none">$1.13/h</text>
-</g>
-<g tabindex="0" role="button" aria-label="ml.g6.xlarge - Low latency; output throughput: 158 tokens/s; median TTFT: 0.483 s; instance price: $1.1267/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 8; measured in eu-west-1 on 2026-12-01. Select configuration." aria-pressed="false" data-recipe="g6-xlarge-vllm-tp1-fd8d8e689c--low_latency" data-instance="ml.g6.xlarge" data-x="158.04654029370755" data-y="0.4830777645111084" data-radius="5.176997542153571" data-color="var(--c4)" data-scenario="Low latency" data-label="ml.g6.xlarge - Low latency" data-throughput="158" data-latency="0.483" data-price="$1.13" data-provenance="2026-12-01, eu-west-1" data-workload="8 concurrent requests, not recorded input / not recorded output tokens" style="cursor:pointer;outline:none">
-<title>ml.g6.xlarge - Low latency; output throughput: 158 tokens/s; median TTFT: 0.483 s; instance price: $1.1267/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 8; measured in eu-west-1 on 2026-12-01</title>
-<circle data-bubble cx="158.8336927073854" cy="47.46369659900665" r="5.176998" fill="var(--c4)" fill-opacity="0.65" stroke="var(--c4)" stroke-width="2" />
-<circle data-ring cx="158.8336927073854" cy="47.46369659900665" r="8.176998" fill="none" stroke="var(--fg)" stroke-width="1.5" opacity="0" pointer-events="none" />
-<circle cx="158.8336927073854" cy="47.46369659900665" r="24" fill="transparent" />
-<text data-point-label x="158.8336927073854" y="30.28669905685308" text-anchor="middle" font-size="13" fill="var(--fg)" stroke="var(--plot)" stroke-width="4" paint-order="stroke" font-weight="700" opacity="0" pointer-events="none">$1.13/h</text>
-</g>
-<g tabindex="0" role="button" aria-label="ml.g5.xlarge - General purpose; output throughput: 221 tokens/s; median TTFT: 0.496 s; instance price: $1.4080/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 8; measured in us-east-2 on 2026-12-01. Select configuration." aria-pressed="false" data-recipe="g5-xlarge-vllm-tp1-5c0395ee14--general" data-instance="ml.g5.xlarge" data-x="221.1655808919789" data-y="0.4962289333343506" data-radius="5.78728858370018" data-color="var(--c1)" data-scenario="General purpose" data-label="ml.g5.xlarge - General purpose" data-throughput="221" data-latency="0.496" data-price="$1.41" data-provenance="2026-12-01, us-east-2" data-workload="8 concurrent requests, not recorded input / not recorded output tokens" style="cursor:pointer;outline:none">
-<title>ml.g5.xlarge - General purpose; output throughput: 221 tokens/s; median TTFT: 0.496 s; instance price: $1.4080/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 8; measured in us-east-2 on 2026-12-01</title>
-<circle data-bubble cx="199.10364060908253" cy="47.53076756000519" r="5.787289" fill="var(--c1)" fill-opacity="0.65" stroke="var(--c1)" stroke-width="2" />
-<circle data-ring cx="199.10364060908253" cy="47.53076756000519" r="8.787289" fill="none" stroke="var(--fg)" stroke-width="1.5" opacity="0" pointer-events="none" />
-<circle cx="199.10364060908253" cy="47.53076756000519" r="24" fill="transparent" />
-<text data-point-label x="199.10364060908253" y="29.743478976305006" text-anchor="middle" font-size="13" fill="var(--fg)" stroke="var(--plot)" stroke-width="4" paint-order="stroke" font-weight="700" opacity="0" pointer-events="none">$1.41/h</text>
-</g>
-<g tabindex="0" role="button" aria-label="ml.g5.xlarge - Long context; output throughput: 36.4 tokens/s; median TTFT: 31.6 s; instance price: $1.4080/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 8; measured in us-east-2 on 2026-12-01. Select configuration." aria-pressed="false" data-recipe="g5-xlarge-vllm-tp1-5c0395ee14--long_context" data-instance="ml.g5.xlarge" data-x="36.36582554622005" data-y="31.60097074508667" data-radius="5.78728858370018" data-color="var(--c3)" data-scenario="Long context" data-label="ml.g5.xlarge - Long context" data-throughput="36.4" data-latency="31.6" data-price="$1.41" data-provenance="2026-12-01, us-east-2" data-workload="8 concurrent requests, not recorded input / not recorded output tokens" style="cursor:pointer;outline:none">
-<title>ml.g5.xlarge - Long context; output throughput: 36.4 tokens/s; median TTFT: 31.6 s; instance price: $1.4080/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 8; measured in us-east-2 on 2026-12-01</title>
-<circle data-bubble cx="81.2013966984884" cy="206.164950799942" r="5.787289" fill="var(--c3)" fill-opacity="0.65" stroke="var(--c3)" stroke-width="2" />
-<circle data-ring cx="81.2013966984884" cy="206.164950799942" r="8.787289" fill="none" stroke="var(--fg)" stroke-width="1.5" opacity="0" pointer-events="none" />
-<circle cx="81.2013966984884" cy="206.164950799942" r="24" fill="transparent" />
-<text data-point-label x="81.2013966984884" y="188.37766221624182" text-anchor="middle" font-size="13" fill="var(--fg)" stroke="var(--plot)" stroke-width="4" paint-order="stroke" font-weight="700" opacity="0" pointer-events="none">$1.41/h</text>
-</g>
-<g tabindex="0" role="button" aria-label="ml.g5.xlarge - Low latency; output throughput: 268 tokens/s; median TTFT: 0.218 s; instance price: $1.4080/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 8; measured in us-east-2 on 2026-12-01. Select configuration." aria-pressed="false" data-recipe="g5-xlarge-vllm-tp1-5c0395ee14--low_latency" data-instance="ml.g5.xlarge" data-x="267.8342452022573" data-y="0.21830010414123535" data-radius="5.78728858370018" data-color="var(--c4)" data-scenario="Low latency" data-label="ml.g5.xlarge - Low latency" data-throughput="268" data-latency="0.218" data-price="$1.41" data-provenance="2026-12-01, us-east-2" data-workload="8 concurrent requests, not recorded input / not recorded output tokens" style="cursor:pointer;outline:none">
-<title>ml.g5.xlarge - Low latency; output throughput: 268 tokens/s; median TTFT: 0.218 s; instance price: $1.4080/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 8; measured in us-east-2 on 2026-12-01</title>
-<circle data-bubble cx="228.87824843904016" cy="46.1133305311203" r="5.787289" fill="var(--c4)" fill-opacity="0.65" stroke="var(--c4)" stroke-width="2" />
-<circle data-ring cx="228.87824843904016" cy="46.1133305311203" r="8.787289" fill="none" stroke="var(--fg)" stroke-width="1.5" opacity="0" pointer-events="none" />
-<circle cx="228.87824843904016" cy="46.1133305311203" r="24" fill="transparent" />
-<text data-point-label x="228.87824843904016" y="28.326041947420116" text-anchor="middle" font-size="13" fill="var(--fg)" stroke="var(--plot)" stroke-width="4" paint-order="stroke" font-weight="700" opacity="0" pointer-events="none">$1.41/h</text>
-</g>
-<g tabindex="0" role="button" aria-label="ml.g6e.2xlarge - General purpose; output throughput: 383 tokens/s; median TTFT: 0.243 s; instance price: $2.8026/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 8; measured in ca-central-1 on 2026-12-01. Select configuration." aria-pressed="false" data-recipe="g6e-2xlarge-vllm-tp1-5590a065b2--general" data-instance="ml.g6e.2xlarge" data-x="383.1339812820861" data-y="0.2425401210784912" data-radius="8.16496580927726" data-color="var(--c1)" data-scenario="General purpose" data-label="ml.g6e.2xlarge - General purpose" data-throughput="383" data-latency="0.243" data-price="$2.80" data-provenance="2026-12-01, ca-central-1" data-workload="8 concurrent requests, not recorded input / not recorded output tokens" style="cursor:pointer;outline:none">
-<title>ml.g6e.2xlarge - General purpose; output throughput: 383 tokens/s; median TTFT: 0.243 s; instance price: $2.8026/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 8; measured in ca-central-1 on 2026-12-01</title>
-<circle data-bubble cx="302.43948005797097" cy="46.2369546175003" r="8.164966" fill="var(--c1)" fill-opacity="0.65" stroke="var(--c1)" stroke-width="2" />
-<circle data-ring cx="302.43948005797097" cy="46.2369546175003" r="11.164966" fill="none" stroke="var(--fg)" stroke-width="1.5" opacity="0" pointer-events="none" />
-<circle cx="302.43948005797097" cy="46.2369546175003" r="24" fill="transparent" />
-<text data-point-label x="302.43948005797097" y="26.07198880822304" text-anchor="middle" font-size="13" fill="var(--fg)" stroke="var(--plot)" stroke-width="4" paint-order="stroke" font-weight="700" opacity="0" pointer-events="none">$2.80/h</text>
-</g>
-<g tabindex="0" role="button" aria-label="ml.g6e.2xlarge - Long context; output throughput: 95.1 tokens/s; median TTFT: 2.39 s; instance price: $2.8026/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 8; measured in ca-central-1 on 2026-12-01; latency targets met. Select configuration." aria-pressed="false" data-recipe="g6e-2xlarge-vllm-tp1-5590a065b2--long_context" data-instance="ml.g6e.2xlarge" data-x="95.05824511864233" data-y="2.3896372318267822" data-radius="8.16496580927726" data-color="var(--c3)" data-scenario="Long context" data-label="ml.g6e.2xlarge - Long context" data-throughput="95.1" data-latency="2.39" data-price="$2.80" data-provenance="2026-12-01, ca-central-1" data-workload="8 concurrent requests, Long context use case, latency targets met" style="cursor:pointer;outline:none">
-<title>ml.g6e.2xlarge - Long context; output throughput: 95.1 tokens/s; median TTFT: 2.39 s; instance price: $2.8026/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 8; measured in ca-central-1 on 2026-12-01; latency targets met</title>
-<circle data-bubble cx="118.64716038569381" cy="57.18714988231659" r="8.164966" fill="var(--c3)" fill-opacity="0.65" stroke="var(--c3)" stroke-width="2" />
-<circle data-ring cx="118.64716038569381" cy="57.18714988231659" r="11.164966" fill="none" stroke="var(--fg)" stroke-width="1.5" opacity="0" pointer-events="none" />
-<circle cx="118.64716038569381" cy="57.18714988231659" r="24" fill="transparent" />
-<text data-point-label x="118.64716038569381" y="37.02218407303933" text-anchor="middle" font-size="13" fill="var(--fg)" stroke="var(--plot)" stroke-width="4" paint-order="stroke" font-weight="700" opacity="0" pointer-events="none">$2.80/h</text>
-</g>
-<g tabindex="0" role="button" aria-label="ml.g6e.2xlarge - Low latency; output throughput: 392 tokens/s; median TTFT: 0.344 s; instance price: $2.8026/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 8; measured in ca-central-1 on 2026-12-01. Select configuration." aria-pressed="false" data-recipe="g6e-2xlarge-vllm-tp1-5590a065b2--low_latency" data-instance="ml.g6e.2xlarge" data-x="391.8636907179979" data-y="0.34363269805908203" data-radius="8.16496580927726" data-color="var(--c4)" data-scenario="Low latency" data-label="ml.g6e.2xlarge - Low latency" data-throughput="392" data-latency="0.344" data-price="$2.80" data-provenance="2026-12-01, ca-central-1" data-workload="8 concurrent requests, not recorded input / not recorded output tokens" style="cursor:pointer;outline:none">
-<title>ml.g6e.2xlarge - Low latency; output throughput: 392 tokens/s; median TTFT: 0.344 s; instance price: $2.8026/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 8; measured in ca-central-1 on 2026-12-01</title>
-<circle data-bubble cx="308.0090346780827" cy="46.75252676010132" r="8.164966" fill="var(--c4)" fill-opacity="0.65" stroke="var(--c4)" stroke-width="2" />
-<circle data-ring cx="308.0090346780827" cy="46.75252676010132" r="11.164966" fill="none" stroke="var(--fg)" stroke-width="1.5" opacity="0" pointer-events="none" />
-<circle cx="308.0090346780827" cy="46.75252676010132" r="24" fill="transparent" />
-<text data-point-label x="308.0090346780827" y="26.587560950824056" text-anchor="middle" font-size="13" fill="var(--fg)" stroke="var(--plot)" stroke-width="4" paint-order="stroke" font-weight="700" opacity="0" pointer-events="none">$2.80/h</text>
-</g>
-<g tabindex="0" role="button" aria-label="ml.g7e.2xlarge - General purpose; output throughput: 636 tokens/s; median TTFT: 0.169 s; instance price: $4.2039/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 8; measured in us-east-2 on 2026-12-02. Select configuration." aria-pressed="false" data-recipe="g7e-2xlarge-vllm-tp1-028f69fed8--general" data-instance="ml.g7e.2xlarge" data-x="636.4756531725318" data-y="0.16895437240600586" data-radius="10.0" data-color="var(--c1)" data-scenario="General purpose" data-label="ml.g7e.2xlarge - General purpose" data-throughput="636" data-latency="0.169" data-price="$4.20" data-provenance="2026-12-02, us-east-2" data-workload="8 concurrent requests, not recorded input / not recorded output tokens" style="cursor:pointer;outline:none">
-<title>ml.g7e.2xlarge - General purpose; output throughput: 636 tokens/s; median TTFT: 0.169 s; instance price: $4.2039/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 8; measured in us-east-2 on 2026-12-02</title>
-<circle data-bubble cx="464.07146672407526" cy="45.86166729927063" r="10.000000" fill="var(--c1)" fill-opacity="0.65" stroke="var(--c1)" stroke-width="2" />
-<circle data-ring cx="464.07146672407526" cy="45.86166729927063" r="13.000000" fill="none" stroke="var(--fg)" stroke-width="1.5" opacity="0" pointer-events="none" />
-<circle cx="464.07146672407526" cy="45.86166729927063" r="24" fill="transparent" />
-<text data-point-label x="464.07146672407526" y="23.86166729927063" text-anchor="middle" font-size="13" fill="var(--fg)" stroke="var(--plot)" stroke-width="4" paint-order="stroke" font-weight="700" opacity="0" pointer-events="none">$4.20/h</text>
-</g>
-<g tabindex="0" role="button" aria-label="ml.g7e.2xlarge - Long context; output throughput: 171 tokens/s; median TTFT: 2.07 s; instance price: $4.2039/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 8; measured in eu-west-2 on 2026-12-02; latency targets met. Select configuration." aria-pressed="false" data-recipe="g7e-2xlarge-vllm-tp1-028f69fed8--long_context" data-instance="ml.g7e.2xlarge" data-x="170.6313418284671" data-y="2.07230544090271" data-radius="10.0" data-color="var(--c3)" data-scenario="Long context" data-label="ml.g7e.2xlarge - Long context" data-throughput="171" data-latency="2.07" data-price="$4.20" data-provenance="2026-12-02, eu-west-2" data-workload="8 concurrent requests, Long context use case, latency targets met" style="cursor:pointer;outline:none">
-<title>ml.g7e.2xlarge - Long context; output throughput: 171 tokens/s; median TTFT: 2.07 s; instance price: $4.2039/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 8; measured in eu-west-2 on 2026-12-02; latency targets met</title>
-<circle data-bubble cx="166.862796086562" cy="55.56875774860382" r="10.000000" fill="var(--c3)" fill-opacity="0.65" stroke="var(--c3)" stroke-width="2" />
-<circle data-ring cx="166.862796086562" cy="55.56875774860382" r="13.000000" fill="none" stroke="var(--fg)" stroke-width="1.5" opacity="0" pointer-events="none" />
-<circle cx="166.862796086562" cy="55.56875774860382" r="24" fill="transparent" />
-<text data-point-label x="166.862796086562" y="33.56875774860382" text-anchor="middle" font-size="13" fill="var(--fg)" stroke="var(--plot)" stroke-width="4" paint-order="stroke" font-weight="700" opacity="0" pointer-events="none">$4.20/h</text>
-</g>
-<g tabindex="0" role="button" aria-label="ml.g7e.2xlarge - Low latency; output throughput: 693 tokens/s; median TTFT: 0.108 s; instance price: $4.2039/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 8; measured in us-east-2 on 2026-12-02; latency targets met. Select configuration." aria-pressed="false" data-recipe="g7e-2xlarge-vllm-tp1-028f69fed8--low_latency" data-instance="ml.g7e.2xlarge" data-x="693.4780279918768" data-y="0.1075129508972168" data-radius="10.0" data-color="var(--c4)" data-scenario="Low latency" data-label="ml.g7e.2xlarge - Low latency" data-throughput="693" data-latency="0.108" data-price="$4.20" data-provenance="2026-12-02, us-east-2" data-workload="8 concurrent requests, Low latency use case, latency targets met" style="cursor:pointer;outline:none">
-<title>ml.g7e.2xlarge - Low latency; output throughput: 693 tokens/s; median TTFT: 0.108 s; instance price: $4.2039/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 8; measured in us-east-2 on 2026-12-02; latency targets met</title>
-<circle data-bubble cx="500.43898185881744" cy="45.5483160495758" r="10.000000" fill="var(--c4)" fill-opacity="0.65" stroke="var(--c4)" stroke-width="2" />
-<circle data-ring cx="500.43898185881744" cy="45.5483160495758" r="13.000000" fill="none" stroke="var(--fg)" stroke-width="1.5" opacity="0" pointer-events="none" />
-<circle cx="500.43898185881744" cy="45.5483160495758" r="24" fill="transparent" />
-<text data-point-label x="500.43898185881744" y="23.548316049575803" text-anchor="middle" font-size="13" fill="var(--fg)" stroke="var(--plot)" stroke-width="4" paint-order="stroke" font-weight="700" opacity="0" pointer-events="none">$4.20/h</text>
-</g>
-</svg>
-<div data-point-tooltip hidden aria-hidden="true" style="position:absolute;pointer-events:none;background:var(--surface);border:1px solid var(--border);border-radius:7px;padding:7px 11px;font-size:12px;line-height:1.45;color:var(--muted);max-width:calc(100% - 12px);box-shadow:0 3px 12px color-mix(in srgb,var(--fg) 8%,transparent)"><strong style="display:block;color:var(--fg);font-size:13px"></strong><span></span></div></div>
-
-</div>
-
-<div data-performance-suite="concurrency:16" data-workload-label="16 concurrent requests" hidden>
-
-<div style="position:relative;background:var(--plot);border:1px solid var(--border);border-radius:10px;overflow:hidden">
-<svg data-performance-chart data-xmax="2000" data-ymax="1.0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 360" role="group" aria-label="concurrency:16: output throughput and median time to first token" style="display:block;width:100%;height:360px;overflow:visible" fill="var(--fg)">
-<text x="58" y="24" font-size="12" font-weight="600" fill="var(--fg)">Time to first token (s)</text>
-<g data-x-tick="0.0"><line x1="58.0" x2="58.0" y1="45" y2="300" stroke="var(--border)" stroke-opacity="0.35" stroke-dasharray="2 5" /><text x="58.0" y="320" text-anchor="middle" font-size="13" fill="var(--muted)">0</text></g>
-<g data-y-tick="0.0"><line x1="58" x2="696" y1="45.0" y2="45.0" stroke="var(--border)" stroke-opacity="0.55" /><text x="46" y="49.0" text-anchor="end" font-size="13" fill="var(--muted)">0</text></g>
-<g data-x-tick="0.25"><line x1="217.5" x2="217.5" y1="45" y2="300" stroke="var(--border)" stroke-opacity="0.35" stroke-dasharray="2 5" /><text x="217.5" y="320" text-anchor="middle" font-size="13" fill="var(--muted)">500</text></g>
-<g data-y-tick="0.25"><line x1="58" x2="696" y1="108.75" y2="108.75" stroke="var(--border)" stroke-opacity="0.55" /><text x="46" y="112.75" text-anchor="end" font-size="13" fill="var(--muted)">0.25</text></g>
-<g data-x-tick="0.5"><line x1="377.0" x2="377.0" y1="45" y2="300" stroke="var(--border)" stroke-opacity="0.35" stroke-dasharray="2 5" /><text x="377.0" y="320" text-anchor="middle" font-size="13" fill="var(--muted)">1,000</text></g>
-<g data-y-tick="0.5"><line x1="58" x2="696" y1="172.5" y2="172.5" stroke="var(--border)" stroke-opacity="0.55" /><text x="46" y="176.5" text-anchor="end" font-size="13" fill="var(--muted)">0.5</text></g>
-<g data-x-tick="0.75"><line x1="536.5" x2="536.5" y1="45" y2="300" stroke="var(--border)" stroke-opacity="0.35" stroke-dasharray="2 5" /><text x="536.5" y="320" text-anchor="middle" font-size="13" fill="var(--muted)">1,500</text></g>
-<g data-y-tick="0.75"><line x1="58" x2="696" y1="236.25" y2="236.25" stroke="var(--border)" stroke-opacity="0.55" /><text x="46" y="240.25" text-anchor="end" font-size="13" fill="var(--muted)">0.75</text></g>
-<g data-x-tick="1.0"><line x1="696.0" x2="696.0" y1="45" y2="300" stroke="var(--border)" stroke-opacity="0.35" stroke-dasharray="2 5" /><text x="696.0" y="320" text-anchor="middle" font-size="13" fill="var(--muted)">2,000</text></g>
-<g data-y-tick="1.0"><line x1="58" x2="696" y1="300.0" y2="300.0" stroke="var(--border)" stroke-opacity="0.55" /><text x="46" y="304.0" text-anchor="end" font-size="13" fill="var(--muted)">1</text></g>
-<path data-axis d="M 58 45 V 300 H 696" fill="none" stroke="var(--border)" />
-<text data-x-label x="377" y="345" text-anchor="middle" font-size="13" fill="var(--muted)">Output throughput (tokens/s)</text>
-<g data-crosshair opacity="0" pointer-events="none" stroke="var(--fg)" stroke-dasharray="3 5"><line data-crosshair-horizontal x1="58" x2="58" y1="36" y2="36" /><line data-crosshair-vertical x1="58" x2="58" y1="36" y2="300" /><g data-x-readout stroke="none"><rect height="20" rx="4" fill="var(--fg)" /><text font-size="12" text-anchor="middle" fill="var(--surface)"></text></g><g data-y-readout stroke="none"><rect height="20" rx="4" fill="var(--fg)" /><text font-size="12" text-anchor="middle" fill="var(--surface)"></text></g></g>
-<g tabindex="0" role="button" aria-label="ml.g6.xlarge - General purpose; output throughput: 214 tokens/s; median TTFT: 0.903 s; instance price: $1.1267/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 16; measured in eu-west-1 on 2026-12-01. Select configuration." aria-pressed="false" data-recipe="g6-xlarge-vllm-tp1-fd8d8e689c--general" data-instance="ml.g6.xlarge" data-x="213.75249328589035" data-y="0.9031023979187012" data-radius="5.176997542153571" data-color="var(--c1)" data-scenario="General purpose" data-label="ml.g6.xlarge - General purpose" data-throughput="214" data-latency="0.903" data-price="$1.13" data-provenance="2026-12-01, eu-west-1" data-workload="16 concurrent requests, not recorded input / not recorded output tokens" style="cursor:pointer;outline:none">
-<title>ml.g6.xlarge - General purpose; output throughput: 214 tokens/s; median TTFT: 0.903 s; instance price: $1.1267/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 16; measured in eu-west-1 on 2026-12-01</title>
-<circle data-bubble cx="126.18704535819903" cy="275.2911114692688" r="5.176998" fill="var(--c1)" fill-opacity="0.65" stroke="var(--c1)" stroke-width="2" />
-<circle data-ring cx="126.18704535819903" cy="275.2911114692688" r="8.176998" fill="none" stroke="var(--fg)" stroke-width="1.5" opacity="0" pointer-events="none" />
-<circle cx="126.18704535819903" cy="275.2911114692688" r="24" fill="transparent" />
-<text data-point-label x="126.18704535819903" y="258.1141139271152" text-anchor="middle" font-size="13" fill="var(--fg)" stroke="var(--plot)" stroke-width="4" paint-order="stroke" font-weight="700" opacity="0" pointer-events="none">$1.13/h</text>
-</g>
-<g tabindex="0" role="button" aria-label="ml.g6.xlarge - Low latency; output throughput: 263 tokens/s; median TTFT: 0.508 s; instance price: $1.1267/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 16; measured in eu-west-1 on 2026-12-01. Select configuration." aria-pressed="false" data-recipe="g6-xlarge-vllm-tp1-fd8d8e689c--low_latency" data-instance="ml.g6.xlarge" data-x="262.8223364784984" data-y="0.5077576637268066" data-radius="5.176997542153571" data-color="var(--c4)" data-scenario="Low latency" data-label="ml.g6.xlarge - Low latency" data-throughput="263" data-latency="0.508" data-price="$1.13" data-provenance="2026-12-01, eu-west-1" data-workload="16 concurrent requests, not recorded input / not recorded output tokens" style="cursor:pointer;outline:none">
-<title>ml.g6.xlarge - Low latency; output throughput: 263 tokens/s; median TTFT: 0.508 s; instance price: $1.1267/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 16; measured in eu-west-1 on 2026-12-01</title>
-<circle data-bubble cx="141.840325336641" cy="174.4782042503357" r="5.176998" fill="var(--c4)" fill-opacity="0.65" stroke="var(--c4)" stroke-width="2" />
-<circle data-ring cx="141.840325336641" cy="174.4782042503357" r="8.176998" fill="none" stroke="var(--fg)" stroke-width="1.5" opacity="0" pointer-events="none" />
-<circle cx="141.840325336641" cy="174.4782042503357" r="24" fill="transparent" />
-<text data-point-label x="141.840325336641" y="157.30120670818212" text-anchor="middle" font-size="13" fill="var(--fg)" stroke="var(--plot)" stroke-width="4" paint-order="stroke" font-weight="700" opacity="0" pointer-events="none">$1.13/h</text>
-</g>
-<g tabindex="0" role="button" aria-label="ml.g6.xlarge - Maximum throughput; output throughput: 328 tokens/s; median TTFT: 0.52 s; instance price: $1.1267/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 16; measured in eu-west-1 on 2026-12-01. Select configuration." aria-pressed="false" data-recipe="g6-xlarge-vllm-tp1-fd8d8e689c--max_throughput" data-instance="ml.g6.xlarge" data-x="328.38800632690607" data-y="0.5200037956237793" data-radius="5.176997542153571" data-color="var(--c5)" data-scenario="Maximum throughput" data-label="ml.g6.xlarge - Maximum throughput" data-throughput="328" data-latency="0.52" data-price="$1.13" data-provenance="2026-12-01, eu-west-1" data-workload="16 concurrent requests, not recorded input / not recorded output tokens" style="cursor:pointer;outline:none">
-<title>ml.g6.xlarge - Maximum throughput; output throughput: 328 tokens/s; median TTFT: 0.52 s; instance price: $1.1267/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 16; measured in eu-west-1 on 2026-12-01</title>
-<circle data-bubble cx="162.75577401828303" cy="177.60096788406372" r="5.176998" fill="var(--c5)" fill-opacity="0.65" stroke="var(--c5)" stroke-width="2" />
-<circle data-ring cx="162.75577401828303" cy="177.60096788406372" r="8.176998" fill="none" stroke="var(--fg)" stroke-width="1.5" opacity="0" pointer-events="none" />
-<circle cx="162.75577401828303" cy="177.60096788406372" r="24" fill="transparent" />
-<text data-point-label x="162.75577401828303" y="160.42397034191015" text-anchor="middle" font-size="13" fill="var(--fg)" stroke="var(--plot)" stroke-width="4" paint-order="stroke" font-weight="700" opacity="0" pointer-events="none">$1.13/h</text>
-</g>
-<g tabindex="0" role="button" aria-label="ml.g5.xlarge - General purpose; output throughput: 322 tokens/s; median TTFT: 0.542 s; instance price: $1.4080/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 16; measured in us-east-2 on 2026-12-01; latency targets met. Select configuration." aria-pressed="false" data-recipe="g5-xlarge-vllm-tp1-5c0395ee14--general" data-instance="ml.g5.xlarge" data-x="322.0587753651521" data-y="0.5418846607208252" data-radius="5.78728858370018" data-color="var(--c1)" data-scenario="General purpose" data-label="ml.g5.xlarge - General purpose" data-throughput="322" data-latency="0.542" data-price="$1.41" data-provenance="2026-12-01, us-east-2" data-workload="16 concurrent requests, General purpose use case, latency targets met" style="cursor:pointer;outline:none">
-<title>ml.g5.xlarge - General purpose; output throughput: 322 tokens/s; median TTFT: 0.542 s; instance price: $1.4080/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 16; measured in us-east-2 on 2026-12-01; latency targets met</title>
-<circle data-bubble cx="160.73674934148352" cy="183.18058848381042" r="5.787289" fill="var(--c1)" fill-opacity="0.65" stroke="var(--c1)" stroke-width="2" />
-<circle data-ring cx="160.73674934148352" cy="183.18058848381042" r="8.787289" fill="none" stroke="var(--fg)" stroke-width="1.5" opacity="0" pointer-events="none" />
-<circle cx="160.73674934148352" cy="183.18058848381042" r="24" fill="transparent" />
-<text data-point-label x="160.73674934148352" y="165.39329990011024" text-anchor="middle" font-size="13" fill="var(--fg)" stroke="var(--plot)" stroke-width="4" paint-order="stroke" font-weight="700" opacity="0" pointer-events="none">$1.41/h</text>
-</g>
-<g tabindex="0" role="button" aria-label="ml.g5.xlarge - Low latency; output throughput: 411 tokens/s; median TTFT: 0.252 s; instance price: $1.4080/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 16; measured in us-east-2 on 2026-12-01; latency targets met. Select configuration." aria-pressed="false" data-recipe="g5-xlarge-vllm-tp1-5c0395ee14--low_latency" data-instance="ml.g5.xlarge" data-x="411.15061772645765" data-y="0.25228118896484375" data-radius="5.78728858370018" data-color="var(--c4)" data-scenario="Low latency" data-label="ml.g5.xlarge - Low latency" data-throughput="411" data-latency="0.252" data-price="$1.41" data-provenance="2026-12-01, us-east-2" data-workload="16 concurrent requests, Low latency use case, latency targets met" style="cursor:pointer;outline:none">
-<title>ml.g5.xlarge - Low latency; output throughput: 411 tokens/s; median TTFT: 0.252 s; instance price: $1.4080/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 16; measured in us-east-2 on 2026-12-01; latency targets met</title>
-<circle data-bubble cx="189.15704705474" cy="109.33170318603516" r="5.787289" fill="var(--c4)" fill-opacity="0.65" stroke="var(--c4)" stroke-width="2" />
-<circle data-ring cx="189.15704705474" cy="109.33170318603516" r="8.787289" fill="none" stroke="var(--fg)" stroke-width="1.5" opacity="0" pointer-events="none" />
-<circle cx="189.15704705474" cy="109.33170318603516" r="24" fill="transparent" />
-<text data-point-label x="189.15704705474" y="91.54441460233498" text-anchor="middle" font-size="13" fill="var(--fg)" stroke="var(--plot)" stroke-width="4" paint-order="stroke" font-weight="700" opacity="0" pointer-events="none">$1.41/h</text>
-</g>
-<g tabindex="0" role="button" aria-label="ml.g5.xlarge - Maximum throughput; output throughput: 554 tokens/s; median TTFT: 0.469 s; instance price: $1.4080/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 16; measured in us-east-2 on 2026-12-01. Select configuration." aria-pressed="false" data-recipe="g5-xlarge-vllm-tp1-5c0395ee14--max_throughput" data-instance="ml.g5.xlarge" data-x="554.131796709236" data-y="0.46936964988708496" data-radius="5.78728858370018" data-color="var(--c5)" data-scenario="Maximum throughput" data-label="ml.g5.xlarge - Maximum throughput" data-throughput="554" data-latency="0.469" data-price="$1.41" data-provenance="2026-12-01, us-east-2" data-workload="16 concurrent requests, not recorded input / not recorded output tokens" style="cursor:pointer;outline:none">
-<title>ml.g5.xlarge - Maximum throughput; output throughput: 554 tokens/s; median TTFT: 0.469 s; instance price: $1.4080/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 16; measured in us-east-2 on 2026-12-01</title>
-<circle data-bubble cx="234.76804315024629" cy="164.68926072120667" r="5.787289" fill="var(--c5)" fill-opacity="0.65" stroke="var(--c5)" stroke-width="2" />
-<circle data-ring cx="234.76804315024629" cy="164.68926072120667" r="8.787289" fill="none" stroke="var(--fg)" stroke-width="1.5" opacity="0" pointer-events="none" />
-<circle cx="234.76804315024629" cy="164.68926072120667" r="24" fill="transparent" />
-<text data-point-label x="234.76804315024629" y="146.90197213750648" text-anchor="middle" font-size="13" fill="var(--fg)" stroke="var(--plot)" stroke-width="4" paint-order="stroke" font-weight="700" opacity="0" pointer-events="none">$1.41/h</text>
-</g>
-<g tabindex="0" role="button" aria-label="ml.g6e.2xlarge - General purpose; output throughput: 598 tokens/s; median TTFT: 0.27 s; instance price: $2.8026/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 16; measured in ca-central-1 on 2026-12-01. Select configuration." aria-pressed="false" data-recipe="g6e-2xlarge-vllm-tp1-5590a065b2--general" data-instance="ml.g6e.2xlarge" data-x="598.0975639641687" data-y="0.27015256881713867" data-radius="8.16496580927726" data-color="var(--c1)" data-scenario="General purpose" data-label="ml.g6e.2xlarge - General purpose" data-throughput="598" data-latency="0.27" data-price="$2.80" data-provenance="2026-12-01, ca-central-1" data-workload="16 concurrent requests, not recorded input / not recorded output tokens" style="cursor:pointer;outline:none">
-<title>ml.g6e.2xlarge - General purpose; output throughput: 598 tokens/s; median TTFT: 0.27 s; instance price: $2.8026/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 16; measured in ca-central-1 on 2026-12-01</title>
-<circle data-bubble cx="248.7931229045698" cy="113.88890504837036" r="8.164966" fill="var(--c1)" fill-opacity="0.65" stroke="var(--c1)" stroke-width="2" />
-<circle data-ring cx="248.7931229045698" cy="113.88890504837036" r="11.164966" fill="none" stroke="var(--fg)" stroke-width="1.5" opacity="0" pointer-events="none" />
-<circle cx="248.7931229045698" cy="113.88890504837036" r="24" fill="transparent" />
-<text data-point-label x="248.7931229045698" y="93.7239392390931" text-anchor="middle" font-size="13" fill="var(--fg)" stroke="var(--plot)" stroke-width="4" paint-order="stroke" font-weight="700" opacity="0" pointer-events="none">$2.80/h</text>
-</g>
-<g tabindex="0" role="button" aria-label="ml.g6e.2xlarge - Low latency; output throughput: 624 tokens/s; median TTFT: 0.271 s; instance price: $2.8026/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 16; measured in ca-central-1 on 2026-12-01. Select configuration." aria-pressed="false" data-recipe="g6e-2xlarge-vllm-tp1-5590a065b2--low_latency" data-instance="ml.g6e.2xlarge" data-x="624.3753070613923" data-y="0.2714664936065674" data-radius="8.16496580927726" data-color="var(--c4)" data-scenario="Low latency" data-label="ml.g6e.2xlarge - Low latency" data-throughput="624" data-latency="0.271" data-price="$2.80" data-provenance="2026-12-01, ca-central-1" data-workload="16 concurrent requests, not recorded input / not recorded output tokens" style="cursor:pointer;outline:none">
-<title>ml.g6e.2xlarge - Low latency; output throughput: 624 tokens/s; median TTFT: 0.271 s; instance price: $2.8026/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 16; measured in ca-central-1 on 2026-12-01</title>
-<circle data-bubble cx="257.1757229525841" cy="114.22395586967468" r="8.164966" fill="var(--c4)" fill-opacity="0.65" stroke="var(--c4)" stroke-width="2" />
-<circle data-ring cx="257.1757229525841" cy="114.22395586967468" r="11.164966" fill="none" stroke="var(--fg)" stroke-width="1.5" opacity="0" pointer-events="none" />
-<circle cx="257.1757229525841" cy="114.22395586967468" r="24" fill="transparent" />
-<text data-point-label x="257.1757229525841" y="94.05899006039742" text-anchor="middle" font-size="13" fill="var(--fg)" stroke="var(--plot)" stroke-width="4" paint-order="stroke" font-weight="700" opacity="0" pointer-events="none">$2.80/h</text>
-</g>
-<g tabindex="0" role="button" aria-label="ml.g6e.2xlarge - Maximum throughput; output throughput: 880 tokens/s; median TTFT: 0.323 s; instance price: $2.8026/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 16; measured in ca-central-1 on 2026-12-01. Select configuration." aria-pressed="false" data-recipe="g6e-2xlarge-vllm-tp1-5590a065b2--max_throughput" data-instance="ml.g6e.2xlarge" data-x="880.404050791919" data-y="0.3229072093963623" data-radius="8.16496580927726" data-color="var(--c5)" data-scenario="Maximum throughput" data-label="ml.g6e.2xlarge - Maximum throughput" data-throughput="880" data-latency="0.323" data-price="$2.80" data-provenance="2026-12-01, ca-central-1" data-workload="16 concurrent requests, not recorded input / not recorded output tokens" style="cursor:pointer;outline:none">
-<title>ml.g6e.2xlarge - Maximum throughput; output throughput: 880 tokens/s; median TTFT: 0.323 s; instance price: $2.8026/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 16; measured in ca-central-1 on 2026-12-01</title>
-<circle data-bubble cx="338.84889220262215" cy="127.34133839607239" r="8.164966" fill="var(--c5)" fill-opacity="0.65" stroke="var(--c5)" stroke-width="2" />
-<circle data-ring cx="338.84889220262215" cy="127.34133839607239" r="11.164966" fill="none" stroke="var(--fg)" stroke-width="1.5" opacity="0" pointer-events="none" />
-<circle cx="338.84889220262215" cy="127.34133839607239" r="24" fill="transparent" />
-<text data-point-label x="338.84889220262215" y="107.17637258679513" text-anchor="middle" font-size="13" fill="var(--fg)" stroke="var(--plot)" stroke-width="4" paint-order="stroke" font-weight="700" opacity="0" pointer-events="none">$2.80/h</text>
-</g>
-<g tabindex="0" role="button" aria-label="ml.g7e.2xlarge - General purpose; output throughput: 983 tokens/s; median TTFT: 0.176 s; instance price: $4.2039/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 16; measured in us-east-2 on 2026-12-02. Select configuration." aria-pressed="false" data-recipe="g7e-2xlarge-vllm-tp1-028f69fed8--general" data-instance="ml.g7e.2xlarge" data-x="982.5277929314503" data-y="0.17631936073303223" data-radius="10.0" data-color="var(--c1)" data-scenario="General purpose" data-label="ml.g7e.2xlarge - General purpose" data-throughput="983" data-latency="0.176" data-price="$4.20" data-provenance="2026-12-02, us-east-2" data-workload="16 concurrent requests, not recorded input / not recorded output tokens" style="cursor:pointer;outline:none">
-<title>ml.g7e.2xlarge - General purpose; output throughput: 983 tokens/s; median TTFT: 0.176 s; instance price: $4.2039/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 16; measured in us-east-2 on 2026-12-02</title>
-<circle data-bubble cx="371.42636594513266" cy="89.96143698692322" r="10.000000" fill="var(--c1)" fill-opacity="0.65" stroke="var(--c1)" stroke-width="2" />
-<circle data-ring cx="371.42636594513266" cy="89.96143698692322" r="13.000000" fill="none" stroke="var(--fg)" stroke-width="1.5" opacity="0" pointer-events="none" />
-<circle cx="371.42636594513266" cy="89.96143698692322" r="24" fill="transparent" />
-<text data-point-label x="371.42636594513266" y="67.96143698692322" text-anchor="middle" font-size="13" fill="var(--fg)" stroke="var(--plot)" stroke-width="4" paint-order="stroke" font-weight="700" opacity="0" pointer-events="none">$4.20/h</text>
-</g>
-<g tabindex="0" role="button" aria-label="ml.g7e.2xlarge - Low latency; output throughput: 973 tokens/s; median TTFT: 0.112 s; instance price: $4.2039/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 16; measured in us-east-2 on 2026-12-02. Select configuration." aria-pressed="false" data-recipe="g7e-2xlarge-vllm-tp1-028f69fed8--low_latency" data-instance="ml.g7e.2xlarge" data-x="972.5639645089416" data-y="0.11187410354614258" data-radius="10.0" data-color="var(--c4)" data-scenario="Low latency" data-label="ml.g7e.2xlarge - Low latency" data-throughput="973" data-latency="0.112" data-price="$4.20" data-provenance="2026-12-02, us-east-2" data-workload="16 concurrent requests, not recorded input / not recorded output tokens" style="cursor:pointer;outline:none">
-<title>ml.g7e.2xlarge - Low latency; output throughput: 973 tokens/s; median TTFT: 0.112 s; instance price: $4.2039/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 16; measured in us-east-2 on 2026-12-02</title>
-<circle data-bubble cx="368.24790467835237" cy="73.52789640426636" r="10.000000" fill="var(--c4)" fill-opacity="0.65" stroke="var(--c4)" stroke-width="2" />
-<circle data-ring cx="368.24790467835237" cy="73.52789640426636" r="13.000000" fill="none" stroke="var(--fg)" stroke-width="1.5" opacity="0" pointer-events="none" />
-<circle cx="368.24790467835237" cy="73.52789640426636" r="24" fill="transparent" />
-<text data-point-label x="368.24790467835237" y="51.52789640426636" text-anchor="middle" font-size="13" fill="var(--fg)" stroke="var(--plot)" stroke-width="4" paint-order="stroke" font-weight="700" opacity="0" pointer-events="none">$4.20/h</text>
-</g>
-<g tabindex="0" role="button" aria-label="ml.g7e.2xlarge - Maximum throughput; output throughput: 1,416 tokens/s; median TTFT: 0.489 s; instance price: $4.2039/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 16; measured in eu-west-2 on 2026-12-02. Select configuration." aria-pressed="false" data-recipe="g7e-2xlarge-vllm-tp1-028f69fed8--max_throughput" data-instance="ml.g7e.2xlarge" data-x="1415.9863777994474" data-y="0.4886047840118408" data-radius="10.0" data-color="var(--c5)" data-scenario="Maximum throughput" data-label="ml.g7e.2xlarge - Maximum throughput" data-throughput="1,416" data-latency="0.489" data-price="$4.20" data-provenance="2026-12-02, eu-west-2" data-workload="16 concurrent requests, not recorded input / not recorded output tokens" style="cursor:pointer;outline:none">
-<title>ml.g7e.2xlarge - Maximum throughput; output throughput: 1,416 tokens/s; median TTFT: 0.489 s; instance price: $4.2039/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 16; measured in eu-west-2 on 2026-12-02</title>
-<circle data-bubble cx="509.6996545180237" cy="169.5942199230194" r="10.000000" fill="var(--c5)" fill-opacity="0.65" stroke="var(--c5)" stroke-width="2" />
-<circle data-ring cx="509.6996545180237" cy="169.5942199230194" r="13.000000" fill="none" stroke="var(--fg)" stroke-width="1.5" opacity="0" pointer-events="none" />
-<circle cx="509.6996545180237" cy="169.5942199230194" r="24" fill="transparent" />
-<text data-point-label x="509.6996545180237" y="147.5942199230194" text-anchor="middle" font-size="13" fill="var(--fg)" stroke="var(--plot)" stroke-width="4" paint-order="stroke" font-weight="700" opacity="0" pointer-events="none">$4.20/h</text>
-</g>
-</svg>
-<div data-point-tooltip hidden aria-hidden="true" style="position:absolute;pointer-events:none;background:var(--surface);border:1px solid var(--border);border-radius:7px;padding:7px 11px;font-size:12px;line-height:1.45;color:var(--muted);max-width:calc(100% - 12px);box-shadow:0 3px 12px color-mix(in srgb,var(--fg) 8%,transparent)"><strong style="display:block;color:var(--fg);font-size:13px"></strong><span></span></div></div>
-
-</div>
-
-<div data-performance-suite="concurrency:32" data-workload-label="32 concurrent requests" hidden>
-
-<div style="position:relative;background:var(--plot);border:1px solid var(--border);border-radius:10px;overflow:hidden">
-<svg data-performance-chart data-xmax="2500.0" data-ymax="2" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 360" role="group" aria-label="concurrency:32: output throughput and median time to first token" style="display:block;width:100%;height:360px;overflow:visible" fill="var(--fg)">
-<text x="58" y="24" font-size="12" font-weight="600" fill="var(--fg)">Time to first token (s)</text>
-<g data-x-tick="0.0"><line x1="58.0" x2="58.0" y1="45" y2="300" stroke="var(--border)" stroke-opacity="0.35" stroke-dasharray="2 5" /><text x="58.0" y="320" text-anchor="middle" font-size="13" fill="var(--muted)">0</text></g>
-<g data-y-tick="0.0"><line x1="58" x2="696" y1="45.0" y2="45.0" stroke="var(--border)" stroke-opacity="0.55" /><text x="46" y="49.0" text-anchor="end" font-size="13" fill="var(--muted)">0</text></g>
-<g data-x-tick="0.25"><line x1="217.5" x2="217.5" y1="45" y2="300" stroke="var(--border)" stroke-opacity="0.35" stroke-dasharray="2 5" /><text x="217.5" y="320" text-anchor="middle" font-size="13" fill="var(--muted)">625</text></g>
-<g data-y-tick="0.25"><line x1="58" x2="696" y1="108.75" y2="108.75" stroke="var(--border)" stroke-opacity="0.55" /><text x="46" y="112.75" text-anchor="end" font-size="13" fill="var(--muted)">0.5</text></g>
-<g data-x-tick="0.5"><line x1="377.0" x2="377.0" y1="45" y2="300" stroke="var(--border)" stroke-opacity="0.35" stroke-dasharray="2 5" /><text x="377.0" y="320" text-anchor="middle" font-size="13" fill="var(--muted)">1,250</text></g>
-<g data-y-tick="0.5"><line x1="58" x2="696" y1="172.5" y2="172.5" stroke="var(--border)" stroke-opacity="0.55" /><text x="46" y="176.5" text-anchor="end" font-size="13" fill="var(--muted)">1</text></g>
-<g data-x-tick="0.75"><line x1="536.5" x2="536.5" y1="45" y2="300" stroke="var(--border)" stroke-opacity="0.35" stroke-dasharray="2 5" /><text x="536.5" y="320" text-anchor="middle" font-size="13" fill="var(--muted)">1,875</text></g>
-<g data-y-tick="0.75"><line x1="58" x2="696" y1="236.25" y2="236.25" stroke="var(--border)" stroke-opacity="0.55" /><text x="46" y="240.25" text-anchor="end" font-size="13" fill="var(--muted)">1.5</text></g>
-<g data-x-tick="1.0"><line x1="696.0" x2="696.0" y1="45" y2="300" stroke="var(--border)" stroke-opacity="0.35" stroke-dasharray="2 5" /><text x="696.0" y="320" text-anchor="middle" font-size="13" fill="var(--muted)">2,500</text></g>
-<g data-y-tick="1.0"><line x1="58" x2="696" y1="300.0" y2="300.0" stroke="var(--border)" stroke-opacity="0.55" /><text x="46" y="304.0" text-anchor="end" font-size="13" fill="var(--muted)">2</text></g>
-<path data-axis d="M 58 45 V 300 H 696" fill="none" stroke="var(--border)" />
-<text data-x-label x="377" y="345" text-anchor="middle" font-size="13" fill="var(--muted)">Output throughput (tokens/s)</text>
-<g data-crosshair opacity="0" pointer-events="none" stroke="var(--fg)" stroke-dasharray="3 5"><line data-crosshair-horizontal x1="58" x2="58" y1="36" y2="36" /><line data-crosshair-vertical x1="58" x2="58" y1="36" y2="300" /><g data-x-readout stroke="none"><rect height="20" rx="4" fill="var(--fg)" /><text font-size="12" text-anchor="middle" fill="var(--surface)"></text></g><g data-y-readout stroke="none"><rect height="20" rx="4" fill="var(--fg)" /><text font-size="12" text-anchor="middle" fill="var(--surface)"></text></g></g>
-<g tabindex="0" role="button" aria-label="ml.g6.xlarge - General purpose; output throughput: 300 tokens/s; median TTFT: 1.08 s; instance price: $1.1267/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 32; measured in eu-west-1 on 2026-12-01. Select configuration." aria-pressed="false" data-recipe="g6-xlarge-vllm-tp1-fd8d8e689c--general" data-instance="ml.g6.xlarge" data-x="299.61871750064006" data-y="1.07905912399292" data-radius="5.176997542153571" data-color="var(--c1)" data-scenario="General purpose" data-label="ml.g6.xlarge - General purpose" data-throughput="300" data-latency="1.08" data-price="$1.13" data-provenance="2026-12-01, eu-west-1" data-workload="32 concurrent requests, not recorded input / not recorded output tokens" style="cursor:pointer;outline:none">
-<title>ml.g6.xlarge - General purpose; output throughput: 300 tokens/s; median TTFT: 1.08 s; instance price: $1.1267/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 32; measured in eu-west-1 on 2026-12-01</title>
-<circle data-bubble cx="134.46269670616334" cy="182.5800383090973" r="5.176998" fill="var(--c1)" fill-opacity="0.65" stroke="var(--c1)" stroke-width="2" />
-<circle data-ring cx="134.46269670616334" cy="182.5800383090973" r="8.176998" fill="none" stroke="var(--fg)" stroke-width="1.5" opacity="0" pointer-events="none" />
-<circle cx="134.46269670616334" cy="182.5800383090973" r="24" fill="transparent" />
-<text data-point-label x="134.46269670616334" y="165.40304076694372" text-anchor="middle" font-size="13" fill="var(--fg)" stroke="var(--plot)" stroke-width="4" paint-order="stroke" font-weight="700" opacity="0" pointer-events="none">$1.13/h</text>
-</g>
-<g tabindex="0" role="button" aria-label="ml.g6.xlarge - Low latency; output throughput: 360 tokens/s; median TTFT: 0.554 s; instance price: $1.1267/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 32; measured in eu-west-1 on 2026-12-01. Select configuration." aria-pressed="false" data-recipe="g6-xlarge-vllm-tp1-fd8d8e689c--low_latency" data-instance="ml.g6.xlarge" data-x="359.63651109988615" data-y="0.5538880825042725" data-radius="5.176997542153571" data-color="var(--c4)" data-scenario="Low latency" data-label="ml.g6.xlarge - Low latency" data-throughput="360" data-latency="0.554" data-price="$1.13" data-provenance="2026-12-01, eu-west-1" data-workload="32 concurrent requests, not recorded input / not recorded output tokens" style="cursor:pointer;outline:none">
-<title>ml.g6.xlarge - Low latency; output throughput: 360 tokens/s; median TTFT: 0.554 s; instance price: $1.1267/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 32; measured in eu-west-1 on 2026-12-01</title>
-<circle data-bubble cx="149.77923763269092" cy="115.62073051929474" r="5.176998" fill="var(--c4)" fill-opacity="0.65" stroke="var(--c4)" stroke-width="2" />
-<circle data-ring cx="149.77923763269092" cy="115.62073051929474" r="8.176998" fill="none" stroke="var(--fg)" stroke-width="1.5" opacity="0" pointer-events="none" />
-<circle cx="149.77923763269092" cy="115.62073051929474" r="24" fill="transparent" />
-<text data-point-label x="149.77923763269092" y="98.44373297714117" text-anchor="middle" font-size="13" fill="var(--fg)" stroke="var(--plot)" stroke-width="4" paint-order="stroke" font-weight="700" opacity="0" pointer-events="none">$1.13/h</text>
-</g>
-<g tabindex="0" role="button" aria-label="ml.g6.xlarge - Maximum throughput; output throughput: 540 tokens/s; median TTFT: 0.655 s; instance price: $1.1267/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 32; measured in eu-west-1 on 2026-12-01; latency targets met. Select configuration." aria-pressed="false" data-recipe="g6-xlarge-vllm-tp1-fd8d8e689c--max_throughput" data-instance="ml.g6.xlarge" data-x="540.2487059407378" data-y="0.6547732353210449" data-radius="5.176997542153571" data-color="var(--c5)" data-scenario="Maximum throughput" data-label="ml.g6.xlarge - Maximum throughput" data-throughput="540" data-latency="0.655" data-price="$1.13" data-provenance="2026-12-01, eu-west-1" data-workload="32 concurrent requests, Maximum throughput use case, latency targets met" style="cursor:pointer;outline:none">
-<title>ml.g6.xlarge - Maximum throughput; output throughput: 540 tokens/s; median TTFT: 0.655 s; instance price: $1.1267/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 32; measured in eu-west-1 on 2026-12-01; latency targets met</title>
-<circle data-bubble cx="195.87146975607627" cy="128.48358750343323" r="5.176998" fill="var(--c5)" fill-opacity="0.65" stroke="var(--c5)" stroke-width="2" />
-<circle data-ring cx="195.87146975607627" cy="128.48358750343323" r="8.176998" fill="none" stroke="var(--fg)" stroke-width="1.5" opacity="0" pointer-events="none" />
-<circle cx="195.87146975607627" cy="128.48358750343323" r="24" fill="transparent" />
-<text data-point-label x="195.87146975607627" y="111.30658996127966" text-anchor="middle" font-size="13" fill="var(--fg)" stroke="var(--plot)" stroke-width="4" paint-order="stroke" font-weight="700" opacity="0" pointer-events="none">$1.13/h</text>
-</g>
-<g tabindex="0" role="button" aria-label="ml.g5.xlarge - General purpose; output throughput: 429 tokens/s; median TTFT: 0.74 s; instance price: $1.4080/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 32; measured in us-east-2 on 2026-12-01. Select configuration." aria-pressed="false" data-recipe="g5-xlarge-vllm-tp1-5c0395ee14--general" data-instance="ml.g5.xlarge" data-x="429.2931210932786" data-y="0.7397663593292236" data-radius="5.78728858370018" data-color="var(--c1)" data-scenario="General purpose" data-label="ml.g5.xlarge - General purpose" data-throughput="429" data-latency="0.74" data-price="$1.41" data-provenance="2026-12-01, us-east-2" data-workload="32 concurrent requests, not recorded input / not recorded output tokens" style="cursor:pointer;outline:none">
-<title>ml.g5.xlarge - General purpose; output throughput: 429 tokens/s; median TTFT: 0.74 s; instance price: $1.4080/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 32; measured in us-east-2 on 2026-12-01</title>
-<circle data-bubble cx="167.5556045030047" cy="139.320210814476" r="5.787289" fill="var(--c1)" fill-opacity="0.65" stroke="var(--c1)" stroke-width="2" />
-<circle data-ring cx="167.5556045030047" cy="139.320210814476" r="8.787289" fill="none" stroke="var(--fg)" stroke-width="1.5" opacity="0" pointer-events="none" />
-<circle cx="167.5556045030047" cy="139.320210814476" r="24" fill="transparent" />
-<text data-point-label x="167.5556045030047" y="121.53292223077582" text-anchor="middle" font-size="13" fill="var(--fg)" stroke="var(--plot)" stroke-width="4" paint-order="stroke" font-weight="700" opacity="0" pointer-events="none">$1.41/h</text>
-</g>
-<g tabindex="0" role="button" aria-label="ml.g5.xlarge - Low latency; output throughput: 510 tokens/s; median TTFT: 0.298 s; instance price: $1.4080/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 32; measured in us-east-2 on 2026-12-01. Select configuration." aria-pressed="false" data-recipe="g5-xlarge-vllm-tp1-5c0395ee14--low_latency" data-instance="ml.g5.xlarge" data-x="509.6119717937306" data-y="0.2981891632080078" data-radius="5.78728858370018" data-color="var(--c4)" data-scenario="Low latency" data-label="ml.g5.xlarge - Low latency" data-throughput="510" data-latency="0.298" data-price="$1.41" data-provenance="2026-12-01, us-east-2" data-workload="32 concurrent requests, not recorded input / not recorded output tokens" style="cursor:pointer;outline:none">
-<title>ml.g5.xlarge - Low latency; output throughput: 510 tokens/s; median TTFT: 0.298 s; instance price: $1.4080/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 32; measured in us-east-2 on 2026-12-01</title>
-<circle data-bubble cx="188.05297520176003" cy="83.019118309021" r="5.787289" fill="var(--c4)" fill-opacity="0.65" stroke="var(--c4)" stroke-width="2" />
-<circle data-ring cx="188.05297520176003" cy="83.019118309021" r="8.787289" fill="none" stroke="var(--fg)" stroke-width="1.5" opacity="0" pointer-events="none" />
-<circle cx="188.05297520176003" cy="83.019118309021" r="24" fill="transparent" />
-<text data-point-label x="188.05297520176003" y="65.23182972532082" text-anchor="middle" font-size="13" fill="var(--fg)" stroke="var(--plot)" stroke-width="4" paint-order="stroke" font-weight="700" opacity="0" pointer-events="none">$1.41/h</text>
-</g>
-<g tabindex="0" role="button" aria-label="ml.g5.xlarge - Maximum throughput; output throughput: 868 tokens/s; median TTFT: 0.761 s; instance price: $1.4080/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 32; measured in us-east-2 on 2026-12-01; latency targets met. Select configuration." aria-pressed="false" data-recipe="g5-xlarge-vllm-tp1-5c0395ee14--max_throughput" data-instance="ml.g5.xlarge" data-x="868.0301823637907" data-y="0.7614932060241699" data-radius="5.78728858370018" data-color="var(--c5)" data-scenario="Maximum throughput" data-label="ml.g5.xlarge - Maximum throughput" data-throughput="868" data-latency="0.761" data-price="$1.41" data-provenance="2026-12-01, us-east-2" data-workload="32 concurrent requests, Maximum throughput use case, latency targets met" style="cursor:pointer;outline:none">
-<title>ml.g5.xlarge - Maximum throughput; output throughput: 868 tokens/s; median TTFT: 0.761 s; instance price: $1.4080/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 32; measured in us-east-2 on 2026-12-01; latency targets met</title>
-<circle data-bubble cx="279.5213025392394" cy="142.09038376808167" r="5.787289" fill="var(--c5)" fill-opacity="0.65" stroke="var(--c5)" stroke-width="2" />
-<circle data-ring cx="279.5213025392394" cy="142.09038376808167" r="8.787289" fill="none" stroke="var(--fg)" stroke-width="1.5" opacity="0" pointer-events="none" />
-<circle cx="279.5213025392394" cy="142.09038376808167" r="24" fill="transparent" />
-<text data-point-label x="279.5213025392394" y="124.30309518438148" text-anchor="middle" font-size="13" fill="var(--fg)" stroke="var(--plot)" stroke-width="4" paint-order="stroke" font-weight="700" opacity="0" pointer-events="none">$1.41/h</text>
-</g>
-<g tabindex="0" role="button" aria-label="ml.g6e.2xlarge - General purpose; output throughput: 850 tokens/s; median TTFT: 0.361 s; instance price: $2.8026/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 32; measured in ca-central-1 on 2026-12-01; latency targets met. Select configuration." aria-pressed="false" data-recipe="g6e-2xlarge-vllm-tp1-5590a065b2--general" data-instance="ml.g6e.2xlarge" data-x="849.9201983901119" data-y="0.3607804775238037" data-radius="8.16496580927726" data-color="var(--c1)" data-scenario="General purpose" data-label="ml.g6e.2xlarge - General purpose" data-throughput="850" data-latency="0.361" data-price="$2.80" data-provenance="2026-12-01, ca-central-1" data-workload="32 concurrent requests, General purpose use case, latency targets met" style="cursor:pointer;outline:none">
-<title>ml.g6e.2xlarge - General purpose; output throughput: 850 tokens/s; median TTFT: 0.361 s; instance price: $2.8026/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 32; measured in ca-central-1 on 2026-12-01; latency targets met</title>
-<circle data-bubble cx="274.89963462915654" cy="90.99951088428497" r="8.164966" fill="var(--c1)" fill-opacity="0.65" stroke="var(--c1)" stroke-width="2" />
-<circle data-ring cx="274.89963462915654" cy="90.99951088428497" r="11.164966" fill="none" stroke="var(--fg)" stroke-width="1.5" opacity="0" pointer-events="none" />
-<circle cx="274.89963462915654" cy="90.99951088428497" r="24" fill="transparent" />
-<text data-point-label x="274.89963462915654" y="70.83454507500771" text-anchor="middle" font-size="13" fill="var(--fg)" stroke="var(--plot)" stroke-width="4" paint-order="stroke" font-weight="700" opacity="0" pointer-events="none">$2.80/h</text>
-</g>
-<g tabindex="0" role="button" aria-label="ml.g6e.2xlarge - Low latency; output throughput: 905 tokens/s; median TTFT: 0.454 s; instance price: $2.8026/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 32; measured in ca-central-1 on 2026-12-01. Select configuration." aria-pressed="false" data-recipe="g6e-2xlarge-vllm-tp1-5590a065b2--low_latency" data-instance="ml.g6e.2xlarge" data-x="905.25045745954" data-y="0.45350217819213867" data-radius="8.16496580927726" data-color="var(--c4)" data-scenario="Low latency" data-label="ml.g6e.2xlarge - Low latency" data-throughput="905" data-latency="0.454" data-price="$2.80" data-provenance="2026-12-01, ca-central-1" data-workload="32 concurrent requests, not recorded input / not recorded output tokens" style="cursor:pointer;outline:none">
-<title>ml.g6e.2xlarge - Low latency; output throughput: 905 tokens/s; median TTFT: 0.454 s; instance price: $2.8026/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 32; measured in ca-central-1 on 2026-12-01</title>
-<circle data-bubble cx="289.01991674367457" cy="102.82152771949768" r="8.164966" fill="var(--c4)" fill-opacity="0.65" stroke="var(--c4)" stroke-width="2" />
-<circle data-ring cx="289.01991674367457" cy="102.82152771949768" r="11.164966" fill="none" stroke="var(--fg)" stroke-width="1.5" opacity="0" pointer-events="none" />
-<circle cx="289.01991674367457" cy="102.82152771949768" r="24" fill="transparent" />
-<text data-point-label x="289.01991674367457" y="82.65656191022042" text-anchor="middle" font-size="13" fill="var(--fg)" stroke="var(--plot)" stroke-width="4" paint-order="stroke" font-weight="700" opacity="0" pointer-events="none">$2.80/h</text>
-</g>
-<g tabindex="0" role="button" aria-label="ml.g6e.2xlarge - Maximum throughput; output throughput: 1,409 tokens/s; median TTFT: 0.549 s; instance price: $2.8026/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 32; measured in ca-central-1 on 2026-12-01. Select configuration." aria-pressed="false" data-recipe="g6e-2xlarge-vllm-tp1-5590a065b2--max_throughput" data-instance="ml.g6e.2xlarge" data-x="1409.1414730441736" data-y="0.5491101741790771" data-radius="8.16496580927726" data-color="var(--c5)" data-scenario="Maximum throughput" data-label="ml.g6e.2xlarge - Maximum throughput" data-throughput="1,409" data-latency="0.549" data-price="$2.80" data-provenance="2026-12-01, ca-central-1" data-workload="32 concurrent requests, not recorded input / not recorded output tokens" style="cursor:pointer;outline:none">
-<title>ml.g6e.2xlarge - Maximum throughput; output throughput: 1,409 tokens/s; median TTFT: 0.549 s; instance price: $2.8026/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 32; measured in ca-central-1 on 2026-12-01</title>
-<circle data-bubble cx="417.6129039208731" cy="115.01154720783234" r="8.164966" fill="var(--c5)" fill-opacity="0.65" stroke="var(--c5)" stroke-width="2" />
-<circle data-ring cx="417.6129039208731" cy="115.01154720783234" r="11.164966" fill="none" stroke="var(--fg)" stroke-width="1.5" opacity="0" pointer-events="none" />
-<circle cx="417.6129039208731" cy="115.01154720783234" r="24" fill="transparent" />
-<text data-point-label x="417.6129039208731" y="94.84658139855507" text-anchor="middle" font-size="13" fill="var(--fg)" stroke="var(--plot)" stroke-width="4" paint-order="stroke" font-weight="700" opacity="0" pointer-events="none">$2.80/h</text>
-</g>
-<g tabindex="0" role="button" aria-label="ml.g7e.2xlarge - General purpose; output throughput: 1,399 tokens/s; median TTFT: 0.282 s; instance price: $4.2039/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 32; measured in us-east-2 on 2026-12-02; latency targets met. Select configuration." aria-pressed="false" data-recipe="g7e-2xlarge-vllm-tp1-028f69fed8--general" data-instance="ml.g7e.2xlarge" data-x="1399.470819485436" data-y="0.2824125289916992" data-radius="10.0" data-color="var(--c1)" data-scenario="General purpose" data-label="ml.g7e.2xlarge - General purpose" data-throughput="1,399" data-latency="0.282" data-price="$4.20" data-provenance="2026-12-02, us-east-2" data-workload="32 concurrent requests, General purpose use case, latency targets met" style="cursor:pointer;outline:none">
-<title>ml.g7e.2xlarge - General purpose; output throughput: 1,399 tokens/s; median TTFT: 0.282 s; instance price: $4.2039/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 32; measured in us-east-2 on 2026-12-02; latency targets met</title>
-<circle data-bubble cx="415.14495313268327" cy="81.00759744644165" r="10.000000" fill="var(--c1)" fill-opacity="0.65" stroke="var(--c1)" stroke-width="2" />
-<circle data-ring cx="415.14495313268327" cy="81.00759744644165" r="13.000000" fill="none" stroke="var(--fg)" stroke-width="1.5" opacity="0" pointer-events="none" />
-<circle cx="415.14495313268327" cy="81.00759744644165" r="24" fill="transparent" />
-<text data-point-label x="415.14495313268327" y="59.00759744644165" text-anchor="middle" font-size="13" fill="var(--fg)" stroke="var(--plot)" stroke-width="4" paint-order="stroke" font-weight="700" opacity="0" pointer-events="none">$4.20/h</text>
-</g>
-<g tabindex="0" role="button" aria-label="ml.g7e.2xlarge - Low latency; output throughput: 0 tokens/s; median TTFT: 0 s; instance price: $4.2039/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 32; measured in us-east-2 on 2026-12-02. Select configuration." aria-pressed="false" data-recipe="g7e-2xlarge-vllm-tp1-028f69fed8--low_latency" data-instance="ml.g7e.2xlarge" data-x="0" data-y="0.0" data-radius="10.0" data-color="var(--c4)" data-scenario="Low latency" data-label="ml.g7e.2xlarge - Low latency" data-throughput="0" data-latency="0" data-price="$4.20" data-provenance="2026-12-02, us-east-2" data-workload="32 concurrent requests, not recorded input / not recorded output tokens" style="cursor:pointer;outline:none">
-<title>ml.g7e.2xlarge - Low latency; output throughput: 0 tokens/s; median TTFT: 0 s; instance price: $4.2039/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 32; measured in us-east-2 on 2026-12-02</title>
-<circle data-bubble cx="58.0" cy="45.0" r="10.000000" fill="var(--c4)" fill-opacity="0.65" stroke="var(--c4)" stroke-width="2" />
-<circle data-ring cx="58.0" cy="45.0" r="13.000000" fill="none" stroke="var(--fg)" stroke-width="1.5" opacity="0" pointer-events="none" />
-<circle cx="58.0" cy="45.0" r="24" fill="transparent" />
-<text data-point-label x="58.0" y="23.0" text-anchor="middle" font-size="13" fill="var(--fg)" stroke="var(--plot)" stroke-width="4" paint-order="stroke" font-weight="700" opacity="0" pointer-events="none">$4.20/h</text>
-</g>
-<g tabindex="0" role="button" aria-label="ml.g7e.2xlarge - Maximum throughput; output throughput: 2,370 tokens/s; median TTFT: 0.639 s; instance price: $4.2039/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 32; measured in eu-west-2 on 2026-12-02. Select configuration." aria-pressed="false" data-recipe="g7e-2xlarge-vllm-tp1-028f69fed8--max_throughput" data-instance="ml.g7e.2xlarge" data-x="2369.7545724846204" data-y="0.6387102603912354" data-radius="10.0" data-color="var(--c5)" data-scenario="Maximum throughput" data-label="ml.g7e.2xlarge - Maximum throughput" data-throughput="2,370" data-latency="0.639" data-price="$4.20" data-provenance="2026-12-02, eu-west-2" data-workload="32 concurrent requests, not recorded input / not recorded output tokens" style="cursor:pointer;outline:none">
-<title>ml.g7e.2xlarge - Maximum throughput; output throughput: 2,370 tokens/s; median TTFT: 0.639 s; instance price: $4.2039/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 32; measured in eu-west-2 on 2026-12-02</title>
-<circle data-bubble cx="662.7613668980752" cy="126.43555819988251" r="10.000000" fill="var(--c5)" fill-opacity="0.65" stroke="var(--c5)" stroke-width="2" />
-<circle data-ring cx="662.7613668980752" cy="126.43555819988251" r="13.000000" fill="none" stroke="var(--fg)" stroke-width="1.5" opacity="0" pointer-events="none" />
-<circle cx="662.7613668980752" cy="126.43555819988251" r="24" fill="transparent" />
-<text data-point-label x="662.7613668980752" y="104.43555819988251" text-anchor="middle" font-size="13" fill="var(--fg)" stroke="var(--plot)" stroke-width="4" paint-order="stroke" font-weight="700" opacity="0" pointer-events="none">$4.20/h</text>
-</g>
-</svg>
-<div data-point-tooltip hidden aria-hidden="true" style="position:absolute;pointer-events:none;background:var(--surface);border:1px solid var(--border);border-radius:7px;padding:7px 11px;font-size:12px;line-height:1.45;color:var(--muted);max-width:calc(100% - 12px);box-shadow:0 3px 12px color-mix(in srgb,var(--fg) 8%,transparent)"><strong style="display:block;color:var(--fg);font-size:13px"></strong><span></span></div></div>
-
-</div>
-
-<div data-performance-suite="concurrency:64" data-workload-label="64 concurrent requests" hidden>
-
-<div style="position:relative;background:var(--plot);border:1px solid var(--border);border-radius:10px;overflow:hidden">
-<svg data-performance-chart data-xmax="2500.0" data-ymax="100" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 360" role="group" aria-label="concurrency:64: output throughput and median time to first token" style="display:block;width:100%;height:360px;overflow:visible" fill="var(--fg)">
-<text x="58" y="24" font-size="12" font-weight="600" fill="var(--fg)">Time to first token (s)</text>
-<g data-x-tick="0.0"><line x1="58.0" x2="58.0" y1="45" y2="300" stroke="var(--border)" stroke-opacity="0.35" stroke-dasharray="2 5" /><text x="58.0" y="320" text-anchor="middle" font-size="13" fill="var(--muted)">0</text></g>
-<g data-y-tick="0.0"><line x1="58" x2="696" y1="45.0" y2="45.0" stroke="var(--border)" stroke-opacity="0.55" /><text x="46" y="49.0" text-anchor="end" font-size="13" fill="var(--muted)">0</text></g>
-<g data-x-tick="0.25"><line x1="217.5" x2="217.5" y1="45" y2="300" stroke="var(--border)" stroke-opacity="0.35" stroke-dasharray="2 5" /><text x="217.5" y="320" text-anchor="middle" font-size="13" fill="var(--muted)">625</text></g>
-<g data-y-tick="0.25"><line x1="58" x2="696" y1="108.75" y2="108.75" stroke="var(--border)" stroke-opacity="0.55" /><text x="46" y="112.75" text-anchor="end" font-size="13" fill="var(--muted)">25</text></g>
-<g data-x-tick="0.5"><line x1="377.0" x2="377.0" y1="45" y2="300" stroke="var(--border)" stroke-opacity="0.35" stroke-dasharray="2 5" /><text x="377.0" y="320" text-anchor="middle" font-size="13" fill="var(--muted)">1,250</text></g>
-<g data-y-tick="0.5"><line x1="58" x2="696" y1="172.5" y2="172.5" stroke="var(--border)" stroke-opacity="0.55" /><text x="46" y="176.5" text-anchor="end" font-size="13" fill="var(--muted)">50</text></g>
-<g data-x-tick="0.75"><line x1="536.5" x2="536.5" y1="45" y2="300" stroke="var(--border)" stroke-opacity="0.35" stroke-dasharray="2 5" /><text x="536.5" y="320" text-anchor="middle" font-size="13" fill="var(--muted)">1,875</text></g>
-<g data-y-tick="0.75"><line x1="58" x2="696" y1="236.25" y2="236.25" stroke="var(--border)" stroke-opacity="0.55" /><text x="46" y="240.25" text-anchor="end" font-size="13" fill="var(--muted)">75</text></g>
-<g data-x-tick="1.0"><line x1="696.0" x2="696.0" y1="45" y2="300" stroke="var(--border)" stroke-opacity="0.35" stroke-dasharray="2 5" /><text x="696.0" y="320" text-anchor="middle" font-size="13" fill="var(--muted)">2,500</text></g>
-<g data-y-tick="1.0"><line x1="58" x2="696" y1="300.0" y2="300.0" stroke="var(--border)" stroke-opacity="0.55" /><text x="46" y="304.0" text-anchor="end" font-size="13" fill="var(--muted)">100</text></g>
-<path data-axis d="M 58 45 V 300 H 696" fill="none" stroke="var(--border)" />
-<text data-x-label x="377" y="345" text-anchor="middle" font-size="13" fill="var(--muted)">Output throughput (tokens/s)</text>
-<g data-crosshair opacity="0" pointer-events="none" stroke="var(--fg)" stroke-dasharray="3 5"><line data-crosshair-horizontal x1="58" x2="58" y1="36" y2="36" /><line data-crosshair-vertical x1="58" x2="58" y1="36" y2="300" /><g data-x-readout stroke="none"><rect height="20" rx="4" fill="var(--fg)" /><text font-size="12" text-anchor="middle" fill="var(--surface)"></text></g><g data-y-readout stroke="none"><rect height="20" rx="4" fill="var(--fg)" /><text font-size="12" text-anchor="middle" fill="var(--surface)"></text></g></g>
-<g tabindex="0" role="button" aria-label="ml.g6.xlarge - General purpose; output throughput: 301 tokens/s; median TTFT: 26.6 s; instance price: $1.1267/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 64; measured in eu-west-1 on 2026-12-01. Select configuration." aria-pressed="false" data-recipe="g6-xlarge-vllm-tp1-fd8d8e689c--general" data-instance="ml.g6.xlarge" data-x="301.1030477171728" data-y="26.626752853393555" data-radius="5.176997542153571" data-color="var(--c1)" data-scenario="General purpose" data-label="ml.g6.xlarge - General purpose" data-throughput="301" data-latency="26.6" data-price="$1.13" data-provenance="2026-12-01, eu-west-1" data-workload="64 concurrent requests, not recorded input / not recorded output tokens" style="cursor:pointer;outline:none">
-<title>ml.g6.xlarge - General purpose; output throughput: 301 tokens/s; median TTFT: 26.6 s; instance price: $1.1267/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 64; measured in eu-west-1 on 2026-12-01</title>
-<circle data-bubble cx="134.8414977774225" cy="112.89821977615357" r="5.176998" fill="var(--c1)" fill-opacity="0.65" stroke="var(--c1)" stroke-width="2" />
-<circle data-ring cx="134.8414977774225" cy="112.89821977615357" r="8.176998" fill="none" stroke="var(--fg)" stroke-width="1.5" opacity="0" pointer-events="none" />
-<circle cx="134.8414977774225" cy="112.89821977615357" r="24" fill="transparent" />
-<text data-point-label x="134.8414977774225" y="95.721222234" text-anchor="middle" font-size="13" fill="var(--fg)" stroke="var(--plot)" stroke-width="4" paint-order="stroke" font-weight="700" opacity="0" pointer-events="none">$1.13/h</text>
-</g>
-<g tabindex="0" role="button" aria-label="ml.g6.xlarge - Maximum throughput; output throughput: 551 tokens/s; median TTFT: 55.7 s; instance price: $1.1267/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 64; measured in eu-west-1 on 2026-12-01. Select configuration." aria-pressed="false" data-recipe="g6-xlarge-vllm-tp1-fd8d8e689c--max_throughput" data-instance="ml.g6.xlarge" data-x="551.4232554362427" data-y="55.708950996398926" data-radius="5.176997542153571" data-color="var(--c5)" data-scenario="Maximum throughput" data-label="ml.g6.xlarge - Maximum throughput" data-throughput="551" data-latency="55.7" data-price="$1.13" data-provenance="2026-12-01, eu-west-1" data-workload="64 concurrent requests, not recorded input / not recorded output tokens" style="cursor:pointer;outline:none">
-<title>ml.g6.xlarge - Maximum throughput; output throughput: 551 tokens/s; median TTFT: 55.7 s; instance price: $1.1267/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 64; measured in eu-west-1 on 2026-12-01</title>
-<circle data-bubble cx="198.72321478732914" cy="187.05782504081725" r="5.176998" fill="var(--c5)" fill-opacity="0.65" stroke="var(--c5)" stroke-width="2" />
-<circle data-ring cx="198.72321478732914" cy="187.05782504081725" r="8.176998" fill="none" stroke="var(--fg)" stroke-width="1.5" opacity="0" pointer-events="none" />
-<circle cx="198.72321478732914" cy="187.05782504081725" r="24" fill="transparent" />
-<text data-point-label x="198.72321478732914" y="169.88082749866368" text-anchor="middle" font-size="13" fill="var(--fg)" stroke="var(--plot)" stroke-width="4" paint-order="stroke" font-weight="700" opacity="0" pointer-events="none">$1.13/h</text>
-</g>
-<g tabindex="0" role="button" aria-label="ml.g5.xlarge - General purpose; output throughput: 411 tokens/s; median TTFT: 19.3 s; instance price: $1.4080/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 64; measured in us-east-2 on 2026-12-01. Select configuration." aria-pressed="false" data-recipe="g5-xlarge-vllm-tp1-5c0395ee14--general" data-instance="ml.g5.xlarge" data-x="411.0833400154648" data-y="19.322311639785767" data-radius="5.78728858370018" data-color="var(--c1)" data-scenario="General purpose" data-label="ml.g5.xlarge - General purpose" data-throughput="411" data-latency="19.3" data-price="$1.41" data-provenance="2026-12-01, us-east-2" data-workload="64 concurrent requests, not recorded input / not recorded output tokens" style="cursor:pointer;outline:none">
-<title>ml.g5.xlarge - General purpose; output throughput: 411 tokens/s; median TTFT: 19.3 s; instance price: $1.4080/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 64; measured in us-east-2 on 2026-12-01</title>
-<circle data-bubble cx="162.90846837194664" cy="94.2718946814537" r="5.787289" fill="var(--c1)" fill-opacity="0.65" stroke="var(--c1)" stroke-width="2" />
-<circle data-ring cx="162.90846837194664" cy="94.2718946814537" r="8.787289" fill="none" stroke="var(--fg)" stroke-width="1.5" opacity="0" pointer-events="none" />
-<circle cx="162.90846837194664" cy="94.2718946814537" r="24" fill="transparent" />
-<text data-point-label x="162.90846837194664" y="76.48460609775353" text-anchor="middle" font-size="13" fill="var(--fg)" stroke="var(--plot)" stroke-width="4" paint-order="stroke" font-weight="700" opacity="0" pointer-events="none">$1.41/h</text>
-</g>
-<g tabindex="0" role="button" aria-label="ml.g5.xlarge - Maximum throughput; output throughput: 906 tokens/s; median TTFT: 33.9 s; instance price: $1.4080/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 64; measured in us-east-2 on 2026-12-01. Select configuration." aria-pressed="false" data-recipe="g5-xlarge-vllm-tp1-5c0395ee14--max_throughput" data-instance="ml.g5.xlarge" data-x="905.5937427760092" data-y="33.94526505470276" data-radius="5.78728858370018" data-color="var(--c5)" data-scenario="Maximum throughput" data-label="ml.g5.xlarge - Maximum throughput" data-throughput="906" data-latency="33.9" data-price="$1.41" data-provenance="2026-12-01, us-east-2" data-workload="64 concurrent requests, not recorded input / not recorded output tokens" style="cursor:pointer;outline:none">
-<title>ml.g5.xlarge - Maximum throughput; output throughput: 906 tokens/s; median TTFT: 33.9 s; instance price: $1.4080/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 64; measured in us-east-2 on 2026-12-01</title>
-<circle data-bubble cx="289.10752315643754" cy="131.56042588949202" r="5.787289" fill="var(--c5)" fill-opacity="0.65" stroke="var(--c5)" stroke-width="2" />
-<circle data-ring cx="289.10752315643754" cy="131.56042588949202" r="8.787289" fill="none" stroke="var(--fg)" stroke-width="1.5" opacity="0" pointer-events="none" />
-<circle cx="289.10752315643754" cy="131.56042588949202" r="24" fill="transparent" />
-<text data-point-label x="289.10752315643754" y="113.77313730579185" text-anchor="middle" font-size="13" fill="var(--fg)" stroke="var(--plot)" stroke-width="4" paint-order="stroke" font-weight="700" opacity="0" pointer-events="none">$1.41/h</text>
-</g>
-<g tabindex="0" role="button" aria-label="ml.g6e.2xlarge - General purpose; output throughput: 999 tokens/s; median TTFT: 0.705 s; instance price: $2.8026/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 64; measured in ca-central-1 on 2026-12-01. Select configuration." aria-pressed="false" data-recipe="g6e-2xlarge-vllm-tp1-5590a065b2--general" data-instance="ml.g6e.2xlarge" data-x="998.5031211900027" data-y="0.7047908306121826" data-radius="8.16496580927726" data-color="var(--c1)" data-scenario="General purpose" data-label="ml.g6e.2xlarge - General purpose" data-throughput="999" data-latency="0.705" data-price="$2.80" data-provenance="2026-12-01, ca-central-1" data-workload="64 concurrent requests, not recorded input / not recorded output tokens" style="cursor:pointer;outline:none">
-<title>ml.g6e.2xlarge - General purpose; output throughput: 999 tokens/s; median TTFT: 0.705 s; instance price: $2.8026/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 64; measured in ca-central-1 on 2026-12-01</title>
-<circle data-bubble cx="312.8179965276887" cy="46.797216618061064" r="8.164966" fill="var(--c1)" fill-opacity="0.65" stroke="var(--c1)" stroke-width="2" />
-<circle data-ring cx="312.8179965276887" cy="46.797216618061064" r="11.164966" fill="none" stroke="var(--fg)" stroke-width="1.5" opacity="0" pointer-events="none" />
-<circle cx="312.8179965276887" cy="46.797216618061064" r="24" fill="transparent" />
-<text data-point-label x="312.8179965276887" y="26.6322508087838" text-anchor="middle" font-size="13" fill="var(--fg)" stroke="var(--plot)" stroke-width="4" paint-order="stroke" font-weight="700" opacity="0" pointer-events="none">$2.80/h</text>
-</g>
-<g tabindex="0" role="button" aria-label="ml.g6e.2xlarge - Maximum throughput; output throughput: 2,071 tokens/s; median TTFT: 0.996 s; instance price: $2.8026/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 64; measured in ca-central-1 on 2026-12-01. Select configuration." aria-pressed="false" data-recipe="g6e-2xlarge-vllm-tp1-5590a065b2--max_throughput" data-instance="ml.g6e.2xlarge" data-x="2071.2708523009574" data-y="0.995872974395752" data-radius="8.16496580927726" data-color="var(--c5)" data-scenario="Maximum throughput" data-label="ml.g6e.2xlarge - Maximum throughput" data-throughput="2,071" data-latency="0.996" data-price="$2.80" data-provenance="2026-12-01, ca-central-1" data-workload="64 concurrent requests, not recorded input / not recorded output tokens" style="cursor:pointer;outline:none">
-<title>ml.g6e.2xlarge - Maximum throughput; output throughput: 2,071 tokens/s; median TTFT: 0.996 s; instance price: $2.8026/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 64; measured in ca-central-1 on 2026-12-01</title>
-<circle data-bubble cx="586.5883215072043" cy="47.539476084709165" r="8.164966" fill="var(--c5)" fill-opacity="0.65" stroke="var(--c5)" stroke-width="2" />
-<circle data-ring cx="586.5883215072043" cy="47.539476084709165" r="11.164966" fill="none" stroke="var(--fg)" stroke-width="1.5" opacity="0" pointer-events="none" />
-<circle cx="586.5883215072043" cy="47.539476084709165" r="24" fill="transparent" />
-<text data-point-label x="586.5883215072043" y="27.374510275431902" text-anchor="middle" font-size="13" fill="var(--fg)" stroke="var(--plot)" stroke-width="4" paint-order="stroke" font-weight="700" opacity="0" pointer-events="none">$2.80/h</text>
-</g>
-<g tabindex="0" role="button" aria-label="ml.g7e.2xlarge - General purpose; output throughput: 1,417 tokens/s; median TTFT: 4.94 s; instance price: $4.2039/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 64; measured in us-east-2 on 2026-12-02. Select configuration." aria-pressed="false" data-recipe="g7e-2xlarge-vllm-tp1-028f69fed8--general" data-instance="ml.g7e.2xlarge" data-x="1417.1726946454005" data-y="4.936466932296753" data-radius="10.0" data-color="var(--c1)" data-scenario="General purpose" data-label="ml.g7e.2xlarge - General purpose" data-throughput="1,417" data-latency="4.94" data-price="$4.20" data-provenance="2026-12-02, us-east-2" data-workload="64 concurrent requests, not recorded input / not recorded output tokens" style="cursor:pointer;outline:none">
-<title>ml.g7e.2xlarge - General purpose; output throughput: 1,417 tokens/s; median TTFT: 4.94 s; instance price: $4.2039/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 64; measured in us-east-2 on 2026-12-02</title>
-<circle data-bubble cx="419.6624716735062" cy="57.58799067735672" r="10.000000" fill="var(--c1)" fill-opacity="0.65" stroke="var(--c1)" stroke-width="2" />
-<circle data-ring cx="419.6624716735062" cy="57.58799067735672" r="13.000000" fill="none" stroke="var(--fg)" stroke-width="1.5" opacity="0" pointer-events="none" />
-<circle cx="419.6624716735062" cy="57.58799067735672" r="24" fill="transparent" />
-<text data-point-label x="419.6624716735062" y="35.58799067735672" text-anchor="middle" font-size="13" fill="var(--fg)" stroke="var(--plot)" stroke-width="4" paint-order="stroke" font-weight="700" opacity="0" pointer-events="none">$4.20/h</text>
-</g>
-<g tabindex="0" role="button" aria-label="ml.g7e.2xlarge - Maximum throughput; output throughput: 2,422 tokens/s; median TTFT: 11.6 s; instance price: $4.2039/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 64; measured in eu-west-2 on 2026-12-02; latency targets met. Select configuration." aria-pressed="false" data-recipe="g7e-2xlarge-vllm-tp1-028f69fed8--max_throughput" data-instance="ml.g7e.2xlarge" data-x="2421.899323549222" data-y="11.5582435131073" data-radius="10.0" data-color="var(--c5)" data-scenario="Maximum throughput" data-label="ml.g7e.2xlarge - Maximum throughput" data-throughput="2,422" data-latency="11.6" data-price="$4.20" data-provenance="2026-12-02, eu-west-2" data-workload="64 concurrent requests, Maximum throughput use case, latency targets met" style="cursor:pointer;outline:none">
-<title>ml.g7e.2xlarge - Maximum throughput; output throughput: 2,422 tokens/s; median TTFT: 11.6 s; instance price: $4.2039/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 64; measured in eu-west-2 on 2026-12-02; latency targets met</title>
-<circle data-bubble cx="676.0687073697615" cy="74.47352095842362" r="10.000000" fill="var(--c5)" fill-opacity="0.65" stroke="var(--c5)" stroke-width="2" />
-<circle data-ring cx="676.0687073697615" cy="74.47352095842362" r="13.000000" fill="none" stroke="var(--fg)" stroke-width="1.5" opacity="0" pointer-events="none" />
-<circle cx="676.0687073697615" cy="74.47352095842362" r="24" fill="transparent" />
-<text data-point-label x="676.0687073697615" y="52.47352095842362" text-anchor="middle" font-size="13" fill="var(--fg)" stroke="var(--plot)" stroke-width="4" paint-order="stroke" font-weight="700" opacity="0" pointer-events="none">$4.20/h</text>
-</g>
-</svg>
-<div data-point-tooltip hidden aria-hidden="true" style="position:absolute;pointer-events:none;background:var(--surface);border:1px solid var(--border);border-radius:7px;padding:7px 11px;font-size:12px;line-height:1.45;color:var(--muted);max-width:calc(100% - 12px);box-shadow:0 3px 12px color-mix(in srgb,var(--fg) 8%,transparent)"><strong style="display:block;color:var(--fg);font-size:13px"></strong><span></span></div></div>
-
-</div>
-
-<div data-performance-suite="concurrency:128" data-workload-label="128 concurrent requests" hidden>
-
-<div style="position:relative;background:var(--plot);border:1px solid var(--border);border-radius:10px;overflow:hidden">
-<svg data-performance-chart data-xmax="5000" data-ymax="200" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 360" role="group" aria-label="concurrency:128: output throughput and median time to first token" style="display:block;width:100%;height:360px;overflow:visible" fill="var(--fg)">
-<text x="58" y="24" font-size="12" font-weight="600" fill="var(--fg)">Time to first token (s)</text>
-<g data-x-tick="0.0"><line x1="58.0" x2="58.0" y1="45" y2="300" stroke="var(--border)" stroke-opacity="0.35" stroke-dasharray="2 5" /><text x="58.0" y="320" text-anchor="middle" font-size="13" fill="var(--muted)">0</text></g>
-<g data-y-tick="0.0"><line x1="58" x2="696" y1="45.0" y2="45.0" stroke="var(--border)" stroke-opacity="0.55" /><text x="46" y="49.0" text-anchor="end" font-size="13" fill="var(--muted)">0</text></g>
-<g data-x-tick="0.25"><line x1="217.5" x2="217.5" y1="45" y2="300" stroke="var(--border)" stroke-opacity="0.35" stroke-dasharray="2 5" /><text x="217.5" y="320" text-anchor="middle" font-size="13" fill="var(--muted)">1,250</text></g>
-<g data-y-tick="0.25"><line x1="58" x2="696" y1="108.75" y2="108.75" stroke="var(--border)" stroke-opacity="0.55" /><text x="46" y="112.75" text-anchor="end" font-size="13" fill="var(--muted)">50</text></g>
-<g data-x-tick="0.5"><line x1="377.0" x2="377.0" y1="45" y2="300" stroke="var(--border)" stroke-opacity="0.35" stroke-dasharray="2 5" /><text x="377.0" y="320" text-anchor="middle" font-size="13" fill="var(--muted)">2,500</text></g>
-<g data-y-tick="0.5"><line x1="58" x2="696" y1="172.5" y2="172.5" stroke="var(--border)" stroke-opacity="0.55" /><text x="46" y="176.5" text-anchor="end" font-size="13" fill="var(--muted)">100</text></g>
-<g data-x-tick="0.75"><line x1="536.5" x2="536.5" y1="45" y2="300" stroke="var(--border)" stroke-opacity="0.35" stroke-dasharray="2 5" /><text x="536.5" y="320" text-anchor="middle" font-size="13" fill="var(--muted)">3,750</text></g>
-<g data-y-tick="0.75"><line x1="58" x2="696" y1="236.25" y2="236.25" stroke="var(--border)" stroke-opacity="0.55" /><text x="46" y="240.25" text-anchor="end" font-size="13" fill="var(--muted)">150</text></g>
-<g data-x-tick="1.0"><line x1="696.0" x2="696.0" y1="45" y2="300" stroke="var(--border)" stroke-opacity="0.35" stroke-dasharray="2 5" /><text x="696.0" y="320" text-anchor="middle" font-size="13" fill="var(--muted)">5,000</text></g>
-<g data-y-tick="1.0"><line x1="58" x2="696" y1="300.0" y2="300.0" stroke="var(--border)" stroke-opacity="0.55" /><text x="46" y="304.0" text-anchor="end" font-size="13" fill="var(--muted)">200</text></g>
-<path data-axis d="M 58 45 V 300 H 696" fill="none" stroke="var(--border)" />
-<text data-x-label x="377" y="345" text-anchor="middle" font-size="13" fill="var(--muted)">Output throughput (tokens/s)</text>
-<g data-crosshair opacity="0" pointer-events="none" stroke="var(--fg)" stroke-dasharray="3 5"><line data-crosshair-horizontal x1="58" x2="58" y1="36" y2="36" /><line data-crosshair-vertical x1="58" x2="58" y1="36" y2="300" /><g data-x-readout stroke="none"><rect height="20" rx="4" fill="var(--fg)" /><text font-size="12" text-anchor="middle" fill="var(--surface)"></text></g><g data-y-readout stroke="none"><rect height="20" rx="4" fill="var(--fg)" /><text font-size="12" text-anchor="middle" fill="var(--surface)"></text></g></g>
-<g tabindex="0" role="button" aria-label="ml.g6.xlarge - Maximum throughput; output throughput: 551 tokens/s; median TTFT: 166 s; instance price: $1.1267/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 128; measured in eu-west-1 on 2026-12-01. Select configuration." aria-pressed="false" data-recipe="g6-xlarge-vllm-tp1-fd8d8e689c--max_throughput" data-instance="ml.g6.xlarge" data-x="551.0880797550844" data-y="165.8627371788025" data-radius="5.176997542153571" data-color="var(--c5)" data-scenario="Maximum throughput" data-label="ml.g6.xlarge - Maximum throughput" data-throughput="551" data-latency="166" data-price="$1.13" data-provenance="2026-12-01, eu-west-1" data-workload="128 concurrent requests, not recorded input / not recorded output tokens" style="cursor:pointer;outline:none">
-<title>ml.g6.xlarge - Maximum throughput; output throughput: 551 tokens/s; median TTFT: 166 s; instance price: $1.1267/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 128; measured in eu-west-1 on 2026-12-01</title>
-<circle data-bubble cx="128.3188389767488" cy="256.47498990297316" r="5.176998" fill="var(--c5)" fill-opacity="0.65" stroke="var(--c5)" stroke-width="2" />
-<circle data-ring cx="128.3188389767488" cy="256.47498990297316" r="8.176998" fill="none" stroke="var(--fg)" stroke-width="1.5" opacity="0" pointer-events="none" />
-<circle cx="128.3188389767488" cy="256.47498990297316" r="24" fill="transparent" />
-<text data-point-label x="128.3188389767488" y="239.2979923608196" text-anchor="middle" font-size="13" fill="var(--fg)" stroke="var(--plot)" stroke-width="4" paint-order="stroke" font-weight="700" opacity="0" pointer-events="none">$1.13/h</text>
-</g>
-<g tabindex="0" role="button" aria-label="ml.g5.xlarge - Maximum throughput; output throughput: 915 tokens/s; median TTFT: 99.9 s; instance price: $1.4080/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 128; measured in us-east-2 on 2026-12-01. Select configuration." aria-pressed="false" data-recipe="g5-xlarge-vllm-tp1-5c0395ee14--max_throughput" data-instance="ml.g5.xlarge" data-x="914.6255133349075" data-y="99.90406131744385" data-radius="5.78728858370018" data-color="var(--c5)" data-scenario="Maximum throughput" data-label="ml.g5.xlarge - Maximum throughput" data-throughput="915" data-latency="99.9" data-price="$1.41" data-provenance="2026-12-01, us-east-2" data-workload="128 concurrent requests, not recorded input / not recorded output tokens" style="cursor:pointer;outline:none">
-<title>ml.g5.xlarge - Maximum throughput; output throughput: 915 tokens/s; median TTFT: 99.9 s; instance price: $1.4080/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 128; measured in us-east-2 on 2026-12-01</title>
-<circle data-bubble cx="174.7062155015342" cy="172.3776781797409" r="5.787289" fill="var(--c5)" fill-opacity="0.65" stroke="var(--c5)" stroke-width="2" />
-<circle data-ring cx="174.7062155015342" cy="172.3776781797409" r="8.787289" fill="none" stroke="var(--fg)" stroke-width="1.5" opacity="0" pointer-events="none" />
-<circle cx="174.7062155015342" cy="172.3776781797409" r="24" fill="transparent" />
-<text data-point-label x="174.7062155015342" y="154.59038959604072" text-anchor="middle" font-size="13" fill="var(--fg)" stroke="var(--plot)" stroke-width="4" paint-order="stroke" font-weight="700" opacity="0" pointer-events="none">$1.41/h</text>
-</g>
-<g tabindex="0" role="button" aria-label="ml.g6e.2xlarge - Maximum throughput; output throughput: 3,223 tokens/s; median TTFT: 2.1 s; instance price: $2.8026/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 128; measured in ca-central-1 on 2026-12-01; latency targets met. Select configuration." aria-pressed="false" data-recipe="g6e-2xlarge-vllm-tp1-5590a065b2--max_throughput" data-instance="ml.g6e.2xlarge" data-x="3222.9336922326265" data-y="2.0999717712402344" data-radius="8.16496580927726" data-color="var(--c5)" data-scenario="Maximum throughput" data-label="ml.g6e.2xlarge - Maximum throughput" data-throughput="3,223" data-latency="2.1" data-price="$2.80" data-provenance="2026-12-01, ca-central-1" data-workload="128 concurrent requests, Maximum throughput use case, latency targets met" style="cursor:pointer;outline:none">
-<title>ml.g6e.2xlarge - Maximum throughput; output throughput: 3,223 tokens/s; median TTFT: 2.1 s; instance price: $2.8026/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 128; measured in ca-central-1 on 2026-12-01; latency targets met</title>
-<circle data-bubble cx="469.24633912888316" cy="47.6774640083313" r="8.164966" fill="var(--c5)" fill-opacity="0.65" stroke="var(--c5)" stroke-width="2" />
-<circle data-ring cx="469.24633912888316" cy="47.6774640083313" r="11.164966" fill="none" stroke="var(--fg)" stroke-width="1.5" opacity="0" pointer-events="none" />
-<circle cx="469.24633912888316" cy="47.6774640083313" r="24" fill="transparent" />
-<text data-point-label x="469.24633912888316" y="27.512498199054036" text-anchor="middle" font-size="13" fill="var(--fg)" stroke="var(--plot)" stroke-width="4" paint-order="stroke" font-weight="700" opacity="0" pointer-events="none">$2.80/h</text>
-</g>
-<g tabindex="0" role="button" aria-label="ml.g7e.2xlarge - Maximum throughput; output throughput: 2,447 tokens/s; median TTFT: 34.8 s; instance price: $4.2039/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 128; measured in eu-west-2 on 2026-12-02. Select configuration." aria-pressed="false" data-recipe="g7e-2xlarge-vllm-tp1-028f69fed8--max_throughput" data-instance="ml.g7e.2xlarge" data-x="2447.431714256968" data-y="34.765623331069946" data-radius="10.0" data-color="var(--c5)" data-scenario="Maximum throughput" data-label="ml.g7e.2xlarge - Maximum throughput" data-throughput="2,447" data-latency="34.8" data-price="$4.20" data-provenance="2026-12-02, eu-west-2" data-workload="128 concurrent requests, not recorded input / not recorded output tokens" style="cursor:pointer;outline:none">
-<title>ml.g7e.2xlarge - Maximum throughput; output throughput: 2,447 tokens/s; median TTFT: 34.8 s; instance price: $4.2039/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 128; measured in eu-west-2 on 2026-12-02</title>
-<circle data-bubble cx="370.29228673918914" cy="89.32616974711418" r="10.000000" fill="var(--c5)" fill-opacity="0.65" stroke="var(--c5)" stroke-width="2" />
-<circle data-ring cx="370.29228673918914" cy="89.32616974711418" r="13.000000" fill="none" stroke="var(--fg)" stroke-width="1.5" opacity="0" pointer-events="none" />
-<circle cx="370.29228673918914" cy="89.32616974711418" r="24" fill="transparent" />
-<text data-point-label x="370.29228673918914" y="67.32616974711418" text-anchor="middle" font-size="13" fill="var(--fg)" stroke="var(--plot)" stroke-width="4" paint-order="stroke" font-weight="700" opacity="0" pointer-events="none">$4.20/h</text>
-</g>
-</svg>
-<div data-point-tooltip hidden aria-hidden="true" style="position:absolute;pointer-events:none;background:var(--surface);border:1px solid var(--border);border-radius:7px;padding:7px 11px;font-size:12px;line-height:1.45;color:var(--muted);max-width:calc(100% - 12px);box-shadow:0 3px 12px color-mix(in srgb,var(--fg) 8%,transparent)"><strong style="display:block;color:var(--fg);font-size:13px"></strong><span></span></div></div>
-
-</div>
-
-<div data-performance-suite="concurrency:256" data-workload-label="256 concurrent requests" hidden>
-
-<div style="position:relative;background:var(--plot);border:1px solid var(--border);border-radius:10px;overflow:hidden">
-<svg data-performance-chart data-xmax="2500.0" data-ymax="250.0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 360" role="group" aria-label="concurrency:256: output throughput and median time to first token" style="display:block;width:100%;height:360px;overflow:visible" fill="var(--fg)">
-<text x="58" y="24" font-size="12" font-weight="600" fill="var(--fg)">Time to first token (s)</text>
-<g data-x-tick="0.0"><line x1="58.0" x2="58.0" y1="45" y2="300" stroke="var(--border)" stroke-opacity="0.35" stroke-dasharray="2 5" /><text x="58.0" y="320" text-anchor="middle" font-size="13" fill="var(--muted)">0</text></g>
-<g data-y-tick="0.0"><line x1="58" x2="696" y1="45.0" y2="45.0" stroke="var(--border)" stroke-opacity="0.55" /><text x="46" y="49.0" text-anchor="end" font-size="13" fill="var(--muted)">0</text></g>
-<g data-x-tick="0.25"><line x1="217.5" x2="217.5" y1="45" y2="300" stroke="var(--border)" stroke-opacity="0.35" stroke-dasharray="2 5" /><text x="217.5" y="320" text-anchor="middle" font-size="13" fill="var(--muted)">625</text></g>
-<g data-y-tick="0.25"><line x1="58" x2="696" y1="108.75" y2="108.75" stroke="var(--border)" stroke-opacity="0.55" /><text x="46" y="112.75" text-anchor="end" font-size="13" fill="var(--muted)">62.5</text></g>
-<g data-x-tick="0.5"><line x1="377.0" x2="377.0" y1="45" y2="300" stroke="var(--border)" stroke-opacity="0.35" stroke-dasharray="2 5" /><text x="377.0" y="320" text-anchor="middle" font-size="13" fill="var(--muted)">1,250</text></g>
-<g data-y-tick="0.5"><line x1="58" x2="696" y1="172.5" y2="172.5" stroke="var(--border)" stroke-opacity="0.55" /><text x="46" y="176.5" text-anchor="end" font-size="13" fill="var(--muted)">125</text></g>
-<g data-x-tick="0.75"><line x1="536.5" x2="536.5" y1="45" y2="300" stroke="var(--border)" stroke-opacity="0.35" stroke-dasharray="2 5" /><text x="536.5" y="320" text-anchor="middle" font-size="13" fill="var(--muted)">1,875</text></g>
-<g data-y-tick="0.75"><line x1="58" x2="696" y1="236.25" y2="236.25" stroke="var(--border)" stroke-opacity="0.55" /><text x="46" y="240.25" text-anchor="end" font-size="13" fill="var(--muted)">188</text></g>
-<g data-x-tick="1.0"><line x1="696.0" x2="696.0" y1="45" y2="300" stroke="var(--border)" stroke-opacity="0.35" stroke-dasharray="2 5" /><text x="696.0" y="320" text-anchor="middle" font-size="13" fill="var(--muted)">2,500</text></g>
-<g data-y-tick="1.0"><line x1="58" x2="696" y1="300.0" y2="300.0" stroke="var(--border)" stroke-opacity="0.55" /><text x="46" y="304.0" text-anchor="end" font-size="13" fill="var(--muted)">250</text></g>
-<path data-axis d="M 58 45 V 300 H 696" fill="none" stroke="var(--border)" />
-<text data-x-label x="377" y="345" text-anchor="middle" font-size="13" fill="var(--muted)">Output throughput (tokens/s)</text>
-<g data-crosshair opacity="0" pointer-events="none" stroke="var(--fg)" stroke-dasharray="3 5"><line data-crosshair-horizontal x1="58" x2="58" y1="36" y2="36" /><line data-crosshair-vertical x1="58" x2="58" y1="36" y2="300" /><g data-x-readout stroke="none"><rect height="20" rx="4" fill="var(--fg)" /><text font-size="12" text-anchor="middle" fill="var(--surface)"></text></g><g data-y-readout stroke="none"><rect height="20" rx="4" fill="var(--fg)" /><text font-size="12" text-anchor="middle" fill="var(--surface)"></text></g></g>
-<g tabindex="0" role="button" aria-label="ml.g6.xlarge - Maximum throughput; output throughput: 553 tokens/s; median TTFT: 247 s; instance price: $1.1267/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 256; measured in eu-west-1 on 2026-12-01. Select configuration." aria-pressed="false" data-recipe="g6-xlarge-vllm-tp1-fd8d8e689c--max_throughput" data-instance="ml.g6.xlarge" data-x="552.8748981342096" data-y="247.1184458732605" data-radius="5.176997542153571" data-color="var(--c5)" data-scenario="Maximum throughput" data-label="ml.g6.xlarge - Maximum throughput" data-throughput="553" data-latency="247" data-price="$1.13" data-provenance="2026-12-01, eu-west-1" data-workload="256 concurrent requests, not recorded input / not recorded output tokens" style="cursor:pointer;outline:none">
-<title>ml.g6.xlarge - Maximum throughput; output throughput: 553 tokens/s; median TTFT: 247 s; instance price: $1.1267/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 256; measured in eu-west-1 on 2026-12-01</title>
-<circle data-bubble cx="199.0936740038503" cy="297.0608147907257" r="5.176998" fill="var(--c5)" fill-opacity="0.65" stroke="var(--c5)" stroke-width="2" />
-<circle data-ring cx="199.0936740038503" cy="297.0608147907257" r="8.176998" fill="none" stroke="var(--fg)" stroke-width="1.5" opacity="0" pointer-events="none" />
-<circle cx="199.0936740038503" cy="297.0608147907257" r="24" fill="transparent" />
-<text data-point-label x="199.0936740038503" y="279.88381724857214" text-anchor="middle" font-size="13" fill="var(--fg)" stroke="var(--plot)" stroke-width="4" paint-order="stroke" font-weight="700" opacity="0" pointer-events="none">$1.13/h</text>
-</g>
-<g tabindex="0" role="button" aria-label="ml.g5.xlarge - Maximum throughput; output throughput: 871 tokens/s; median TTFT: 115 s; instance price: $1.4080/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 256; measured in us-east-2 on 2026-12-01. Select configuration." aria-pressed="false" data-recipe="g5-xlarge-vllm-tp1-5c0395ee14--max_throughput" data-instance="ml.g5.xlarge" data-x="871.4634900151339" data-y="115.09492659568787" data-radius="5.78728858370018" data-color="var(--c5)" data-scenario="Maximum throughput" data-label="ml.g5.xlarge - Maximum throughput" data-throughput="871" data-latency="115" data-price="$1.41" data-provenance="2026-12-01, us-east-2" data-workload="256 concurrent requests, not recorded input / not recorded output tokens" style="cursor:pointer;outline:none">
-<title>ml.g5.xlarge - Maximum throughput; output throughput: 871 tokens/s; median TTFT: 115 s; instance price: $1.4080/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 256; measured in us-east-2 on 2026-12-01</title>
-<circle data-bubble cx="280.39748265186216" cy="162.39682512760163" r="5.787289" fill="var(--c5)" fill-opacity="0.65" stroke="var(--c5)" stroke-width="2" />
-<circle data-ring cx="280.39748265186216" cy="162.39682512760163" r="8.787289" fill="none" stroke="var(--fg)" stroke-width="1.5" opacity="0" pointer-events="none" />
-<circle cx="280.39748265186216" cy="162.39682512760163" r="24" fill="transparent" />
-<text data-point-label x="280.39748265186216" y="144.60953654390144" text-anchor="middle" font-size="13" fill="var(--fg)" stroke="var(--plot)" stroke-width="4" paint-order="stroke" font-weight="700" opacity="0" pointer-events="none">$1.41/h</text>
-</g>
-<g tabindex="0" role="button" aria-label="ml.g6e.2xlarge - Maximum throughput; output throughput: 1,099 tokens/s; median TTFT: 5.43 s; instance price: $2.8026/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 256; measured in ca-central-1 on 2026-12-01. Select configuration." aria-pressed="false" data-recipe="g6e-2xlarge-vllm-tp1-5590a065b2--max_throughput" data-instance="ml.g6e.2xlarge" data-x="1099.1647669461609" data-y="5.430673599243164" data-radius="8.16496580927726" data-color="var(--c5)" data-scenario="Maximum throughput" data-label="ml.g6e.2xlarge - Maximum throughput" data-throughput="1,099" data-latency="5.43" data-price="$2.80" data-provenance="2026-12-01, ca-central-1" data-workload="256 concurrent requests, not recorded input / not recorded output tokens" style="cursor:pointer;outline:none">
-<title>ml.g6e.2xlarge - Maximum throughput; output throughput: 1,099 tokens/s; median TTFT: 5.43 s; instance price: $2.8026/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 256; measured in ca-central-1 on 2026-12-01</title>
-<circle data-bubble cx="338.50684852466026" cy="50.53928707122803" r="8.164966" fill="var(--c5)" fill-opacity="0.65" stroke="var(--c5)" stroke-width="2" />
-<circle data-ring cx="338.50684852466026" cy="50.53928707122803" r="11.164966" fill="none" stroke="var(--fg)" stroke-width="1.5" opacity="0" pointer-events="none" />
-<circle cx="338.50684852466026" cy="50.53928707122803" r="24" fill="transparent" />
-<text data-point-label x="338.50684852466026" y="30.37432126195077" text-anchor="middle" font-size="13" fill="var(--fg)" stroke="var(--plot)" stroke-width="4" paint-order="stroke" font-weight="700" opacity="0" pointer-events="none">$2.80/h</text>
-</g>
-<g tabindex="0" role="button" aria-label="ml.g7e.2xlarge - Maximum throughput; output throughput: 2,426 tokens/s; median TTFT: 79.5 s; instance price: $4.2039/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 256; measured in eu-west-2 on 2026-12-02. Select configuration." aria-pressed="false" data-recipe="g7e-2xlarge-vllm-tp1-028f69fed8--max_throughput" data-instance="ml.g7e.2xlarge" data-x="2426.460215995212" data-y="79.53723740577698" data-radius="10.0" data-color="var(--c5)" data-scenario="Maximum throughput" data-label="ml.g7e.2xlarge - Maximum throughput" data-throughput="2,426" data-latency="79.5" data-price="$4.20" data-provenance="2026-12-02, eu-west-2" data-workload="256 concurrent requests, not recorded input / not recorded output tokens" style="cursor:pointer;outline:none">
-<title>ml.g7e.2xlarge - Maximum throughput; output throughput: 2,426 tokens/s; median TTFT: 79.5 s; instance price: $4.2039/h (us-east-1); workload: use-case; nominal input tokens: not recorded; nominal output tokens: not recorded; concurrency: 256; measured in eu-west-2 on 2026-12-02</title>
-<circle data-bubble cx="677.2326471219781" cy="126.12798215389252" r="10.000000" fill="var(--c5)" fill-opacity="0.65" stroke="var(--c5)" stroke-width="2" />
-<circle data-ring cx="677.2326471219781" cy="126.12798215389252" r="13.000000" fill="none" stroke="var(--fg)" stroke-width="1.5" opacity="0" pointer-events="none" />
-<circle cx="677.2326471219781" cy="126.12798215389252" r="24" fill="transparent" />
-<text data-point-label x="677.2326471219781" y="104.12798215389252" text-anchor="middle" font-size="13" fill="var(--fg)" stroke="var(--plot)" stroke-width="4" paint-order="stroke" font-weight="700" opacity="0" pointer-events="none">$4.20/h</text>
-</g>
-</svg>
-<div data-point-tooltip hidden aria-hidden="true" style="position:absolute;pointer-events:none;background:var(--surface);border:1px solid var(--border);border-radius:7px;padding:7px 11px;font-size:12px;line-height:1.45;color:var(--muted);max-width:calc(100% - 12px);box-shadow:0 3px 12px color-mix(in srgb,var(--fg) 8%,transparent)"><strong style="display:block;color:var(--fg);font-size:13px"></strong><span></span></div></div>
-
-</div>
-
-</div><aside style="min-width:0;padding:6px 0 0 3px" aria-label="Chart guide">
-<div style="font-size:14px;font-weight:600">Use case</div>
-<div data-chart-legend style="display:grid;gap:11px;margin:13px 0 20px;flex-wrap:wrap"><span style="display:inline-flex;align-items:center;gap:9px;font-size:13px"><span style="width:11px;height:11px;border-radius:50%;border:2px solid var(--c1);background:color-mix(in srgb,var(--c1) 30%,var(--surface));flex-shrink:0"></span>General purpose</span><span style="display:inline-flex;align-items:center;gap:9px;font-size:13px"><span style="width:11px;height:11px;border-radius:50%;border:2px solid var(--c3);background:color-mix(in srgb,var(--c3) 30%,var(--surface));flex-shrink:0"></span>Long context</span><span style="display:inline-flex;align-items:center;gap:9px;font-size:13px"><span style="width:11px;height:11px;border-radius:50%;border:2px solid var(--c4);background:color-mix(in srgb,var(--c4) 30%,var(--surface));flex-shrink:0"></span>Low latency</span><span style="display:inline-flex;align-items:center;gap:9px;font-size:13px"><span style="width:11px;height:11px;border-radius:50%;border:2px solid var(--c5);background:color-mix(in srgb,var(--c5) 30%,var(--surface));flex-shrink:0"></span>Maximum throughput</span></div>
-<div style="border-top:1px solid var(--border);padding-top:15px;margin-top:16px"><div style="font-size:14px;font-weight:600">Hourly cost</div><div aria-hidden="true" style="display:flex;align-items:end;gap:6px;margin:10px 0"><i style="width:11px;height:11px;border:1.5px solid var(--muted);border-radius:50%;background:var(--plot)"></i><i style="width:18px;height:18px;border:1.5px solid var(--muted);border-radius:50%;background:var(--plot)"></i><i style="width:25px;height:25px;border:1.5px solid var(--muted);border-radius:50%;background:var(--plot)"></i></div><p style="font-size:13px;line-height:1.55;color:var(--muted);margin:0">Bubble area is proportional to the instance price in USD per hour.</p></div>
-<div style="border-top:1px solid var(--border);padding-top:15px;margin-top:16px"><div style="font-size:14px;font-weight:600">How to read the chart</div><p style="font-size:13px;line-height:1.55;color:var(--muted);margin:6px 0 0">Higher points return the first token sooner. Points farther right produce more output tokens per second.</p></div>
-</aside></div>
-<p data-inspection-hint style="padding:12px clamp(14px,3vw,26px);border-top:1px solid var(--border);font-size:13px;color:var(--muted);margin:0">Hover to inspect. Click or tap a point to set the filters and select its deployment configuration, or press Enter when it has focus.</p>
-<div data-inspector role="status" aria-live="polite" style="border-top:1px solid var(--border);padding:16px 20px">
-<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
-<div style="min-width:0"><div data-selection-status style="font-size:12px;color:var(--muted);margin-bottom:5px">Preview configuration</div><div style="display:flex;align-items:center;gap:8px"><span data-detail-swatch style="width:8px;height:8px;border-radius:2px;flex-shrink:0;background:var(--c1)"></span><span data-detail="label" style="font-weight:600;overflow-wrap:anywhere">ml.g6.xlarge - Long context</span></div></div>
-<button type="button" data-use-configuration style="font:inherit;font-size:13px;font-weight:600;cursor:pointer;background:var(--action);color:var(--action-ink);border:1px solid transparent;border-radius:6px;padding:8px 12px">Use this configuration</button>
-</div>
-<dl style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0 0"><div><dt style="font-size:12px;color:var(--muted);margin:0 0 5px">Throughput</dt><dd style="margin:0;font-size:clamp(16px,3vw,20px);line-height:1.2;font-variant-numeric:tabular-nums"><span data-detail="throughput">15.3</span><span style="display:block;white-space:nowrap;font-size:12px;color:var(--muted);margin-top:4px">tokens/s</span></dd></div><div><dt style="font-size:12px;color:var(--muted);margin:0 0 5px">First token</dt><dd style="margin:0;font-size:clamp(16px,3vw,20px);line-height:1.2;font-variant-numeric:tabular-nums"><span data-detail="latency">6.17</span><span style="display:block;white-space:nowrap;font-size:12px;color:var(--muted);margin-top:4px">seconds</span></dd></div><div><dt style="font-size:12px;color:var(--muted);margin:0 0 5px">Instance price</dt><dd style="margin:0;font-size:clamp(16px,3vw,20px);line-height:1.2;font-variant-numeric:tabular-nums"><span data-detail="price">$1.13</span><span style="display:block;white-space:nowrap;font-size:12px;color:var(--muted);margin-top:4px">/hour</span></dd></div></dl>
-</div>
-</section>
-<details style="margin-top:16px;border:1px solid var(--border);border-radius:16px;background:var(--surface);overflow:hidden">
-<summary style="cursor:pointer;padding:17px 26px;font-size:15px;font-weight:600">Configuration data</summary>
-<div tabindex="0" role="region" aria-label="Configuration data for the current filters" style="overflow:auto">
-<table style="width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums;margin:0"><thead><tr>
-<th style="padding:10px 15px;border-top:1px solid var(--border);text-align:left;white-space:nowrap;font-size:12px;color:var(--muted);background:var(--plot)">Instance type</th>
-<th style="padding:10px 15px;border-top:1px solid var(--border);text-align:left;white-space:nowrap;font-size:12px;color:var(--muted);background:var(--plot)">Use case</th>
-<th style="padding:10px 15px;border-top:1px solid var(--border);text-align:left;white-space:nowrap;font-size:12px;color:var(--muted);background:var(--plot)">Output tokens/s</th>
-<th style="padding:10px 15px;border-top:1px solid var(--border);text-align:left;white-space:nowrap;font-size:12px;color:var(--muted);background:var(--plot)">First token (s)</th>
-<th style="padding:10px 15px;border-top:1px solid var(--border);text-align:left;white-space:nowrap;font-size:12px;color:var(--muted);background:var(--plot)">USD/hour</th>
-</tr></thead><tbody>
-<tr data-configuration-row data-suite="concurrency:1" data-instance="ml.g6.xlarge" data-scenario="Long context"><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">ml.g6.xlarge</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">Long context</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">15.3</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">6.17</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">1.13</td></tr>
-<tr data-configuration-row data-suite="concurrency:1" data-instance="ml.g6.xlarge" data-scenario="Low latency"><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">ml.g6.xlarge</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">Low latency</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">24.2</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">0.396</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">1.13</td></tr>
-<tr data-configuration-row data-suite="concurrency:1" data-instance="ml.g5.xlarge" data-scenario="Long context"><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">ml.g5.xlarge</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">Long context</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">23</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">4.85</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">1.41</td></tr>
-<tr data-configuration-row data-suite="concurrency:1" data-instance="ml.g5.xlarge" data-scenario="Low latency"><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">ml.g5.xlarge</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">Low latency</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">42</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">0.173</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">1.41</td></tr>
-<tr data-configuration-row data-suite="concurrency:1" data-instance="ml.g6e.2xlarge" data-scenario="Long context"><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">ml.g6e.2xlarge</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">Long context</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">41.2</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">2.07</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">2.80</td></tr>
-<tr data-configuration-row data-suite="concurrency:1" data-instance="ml.g6e.2xlarge" data-scenario="Low latency"><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">ml.g6e.2xlarge</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">Low latency</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">66.1</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">0.112</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">2.80</td></tr>
-<tr data-configuration-row data-suite="concurrency:1" data-instance="ml.g7e.2xlarge" data-scenario="Long context"><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">ml.g7e.2xlarge</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">Long context</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">63.2</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">1.61</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">4.20</td></tr>
-<tr data-configuration-row data-suite="concurrency:1" data-instance="ml.g7e.2xlarge" data-scenario="Low latency"><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">ml.g7e.2xlarge</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">Low latency</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">107</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">0.104</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">4.20</td></tr>
-<tr data-configuration-row data-suite="concurrency:2" data-instance="ml.g6.xlarge" data-scenario="General purpose"><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">ml.g6.xlarge</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">General purpose</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">44.4</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">0.808</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">1.13</td></tr>
-<tr data-configuration-row data-suite="concurrency:2" data-instance="ml.g6.xlarge" data-scenario="Long context"><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">ml.g6.xlarge</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">Long context</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">19.7</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">7.56</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">1.13</td></tr>
-<tr data-configuration-row data-suite="concurrency:2" data-instance="ml.g6.xlarge" data-scenario="Low latency"><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">ml.g6.xlarge</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">Low latency</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">44.6</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">0.473</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">1.13</td></tr>
-<tr data-configuration-row data-suite="concurrency:2" data-instance="ml.g5.xlarge" data-scenario="General purpose"><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">ml.g5.xlarge</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">General purpose</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">75.8</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">0.45</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">1.41</td></tr>
-<tr data-configuration-row data-suite="concurrency:2" data-instance="ml.g5.xlarge" data-scenario="Long context"><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">ml.g5.xlarge</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">Long context</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">28.5</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">5.78</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">1.41</td></tr>
-<tr data-configuration-row data-suite="concurrency:2" data-instance="ml.g5.xlarge" data-scenario="Low latency"><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">ml.g5.xlarge</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">Low latency</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">78.8</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">0.214</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">1.41</td></tr>
-<tr data-configuration-row data-suite="concurrency:2" data-instance="ml.g6e.2xlarge" data-scenario="General purpose"><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">ml.g6e.2xlarge</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">General purpose</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">117</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">0.24</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">2.80</td></tr>
-<tr data-configuration-row data-suite="concurrency:2" data-instance="ml.g6e.2xlarge" data-scenario="Long context"><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">ml.g6e.2xlarge</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">Long context</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">57.2</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">2.28</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">2.80</td></tr>
-<tr data-configuration-row data-suite="concurrency:2" data-instance="ml.g6e.2xlarge" data-scenario="Low latency"><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">ml.g6e.2xlarge</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">Low latency</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">116</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">0.197</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">2.80</td></tr>
-<tr data-configuration-row data-suite="concurrency:2" data-instance="ml.g7e.2xlarge" data-scenario="General purpose"><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">ml.g7e.2xlarge</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">General purpose</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">193</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">0.162</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">4.20</td></tr>
-<tr data-configuration-row data-suite="concurrency:2" data-instance="ml.g7e.2xlarge" data-scenario="Long context"><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">ml.g7e.2xlarge</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">Long context</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">94.3</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">1.78</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">4.20</td></tr>
-<tr data-configuration-row data-suite="concurrency:2" data-instance="ml.g7e.2xlarge" data-scenario="Low latency"><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">ml.g7e.2xlarge</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">Low latency</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">193</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">0.108</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">4.20</td></tr>
-<tr data-configuration-row data-suite="concurrency:4" data-instance="ml.g6.xlarge" data-scenario="General purpose"><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">ml.g6.xlarge</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">General purpose</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">79.8</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">0.9</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">1.13</td></tr>
-<tr data-configuration-row data-suite="concurrency:4" data-instance="ml.g6.xlarge" data-scenario="Long context"><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">ml.g6.xlarge</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">Long context</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">25.2</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">7.38</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">1.13</td></tr>
-<tr data-configuration-row data-suite="concurrency:4" data-instance="ml.g6.xlarge" data-scenario="Low latency"><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">ml.g6.xlarge</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">Low latency</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">87.9</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">0.473</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">1.13</td></tr>
-<tr data-configuration-row data-suite="concurrency:4" data-instance="ml.g5.xlarge" data-scenario="General purpose"><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">ml.g5.xlarge</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">General purpose</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">132</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">0.525</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">1.41</td></tr>
-<tr data-configuration-row data-suite="concurrency:4" data-instance="ml.g5.xlarge" data-scenario="Long context"><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">ml.g5.xlarge</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">Long context</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">35.8</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">5.69</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">1.41</td></tr>
-<tr data-configuration-row data-suite="concurrency:4" data-instance="ml.g5.xlarge" data-scenario="Low latency"><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">ml.g5.xlarge</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">Low latency</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">149</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">0.211</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">1.41</td></tr>
-<tr data-configuration-row data-suite="concurrency:4" data-instance="ml.g6e.2xlarge" data-scenario="General purpose"><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">ml.g6e.2xlarge</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">General purpose</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">221</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">0.248</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">2.80</td></tr>
-<tr data-configuration-row data-suite="concurrency:4" data-instance="ml.g6e.2xlarge" data-scenario="Long context"><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">ml.g6e.2xlarge</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">Long context</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">77</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">2.26</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">2.80</td></tr>
-<tr data-configuration-row data-suite="concurrency:4" data-instance="ml.g6e.2xlarge" data-scenario="Low latency"><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">ml.g6e.2xlarge</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">Low latency</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">220</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">0.262</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">2.80</td></tr>
-<tr data-configuration-row data-suite="concurrency:4" data-instance="ml.g7e.2xlarge" data-scenario="General purpose"><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">ml.g7e.2xlarge</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">General purpose</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">366</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">0.171</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">4.20</td></tr>
-<tr data-configuration-row data-suite="concurrency:4" data-instance="ml.g7e.2xlarge" data-scenario="Long context"><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">ml.g7e.2xlarge</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">Long context</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">135</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">1.82</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">4.20</td></tr>
-<tr data-configuration-row data-suite="concurrency:4" data-instance="ml.g7e.2xlarge" data-scenario="Low latency"><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">ml.g7e.2xlarge</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">Low latency</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">383</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">0.108</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">4.20</td></tr>
-<tr data-configuration-row data-suite="concurrency:8" data-instance="ml.g6.xlarge" data-scenario="General purpose"><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">ml.g6.xlarge</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">General purpose</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">140</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">0.852</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">1.13</td></tr>
-<tr data-configuration-row data-suite="concurrency:8" data-instance="ml.g6.xlarge" data-scenario="Long context"><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">ml.g6.xlarge</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">Long context</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">26.9</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">40.8</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">1.13</td></tr>
-<tr data-configuration-row data-suite="concurrency:8" data-instance="ml.g6.xlarge" data-scenario="Low latency"><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">ml.g6.xlarge</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">Low latency</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">158</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">0.483</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">1.13</td></tr>
-<tr data-configuration-row data-suite="concurrency:8" data-instance="ml.g5.xlarge" data-scenario="General purpose"><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">ml.g5.xlarge</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">General purpose</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">221</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">0.496</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">1.41</td></tr>
-<tr data-configuration-row data-suite="concurrency:8" data-instance="ml.g5.xlarge" data-scenario="Long context"><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">ml.g5.xlarge</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">Long context</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">36.4</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">31.6</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">1.41</td></tr>
-<tr data-configuration-row data-suite="concurrency:8" data-instance="ml.g5.xlarge" data-scenario="Low latency"><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">ml.g5.xlarge</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">Low latency</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">268</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">0.218</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">1.41</td></tr>
-<tr data-configuration-row data-suite="concurrency:8" data-instance="ml.g6e.2xlarge" data-scenario="General purpose"><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">ml.g6e.2xlarge</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">General purpose</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">383</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">0.243</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">2.80</td></tr>
-<tr data-configuration-row data-suite="concurrency:8" data-instance="ml.g6e.2xlarge" data-scenario="Long context"><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">ml.g6e.2xlarge</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">Long context</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">95.1</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">2.39</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">2.80</td></tr>
-<tr data-configuration-row data-suite="concurrency:8" data-instance="ml.g6e.2xlarge" data-scenario="Low latency"><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">ml.g6e.2xlarge</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">Low latency</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">392</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">0.344</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">2.80</td></tr>
-<tr data-configuration-row data-suite="concurrency:8" data-instance="ml.g7e.2xlarge" data-scenario="General purpose"><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">ml.g7e.2xlarge</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">General purpose</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">636</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">0.169</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">4.20</td></tr>
-<tr data-configuration-row data-suite="concurrency:8" data-instance="ml.g7e.2xlarge" data-scenario="Long context"><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">ml.g7e.2xlarge</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">Long context</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">171</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">2.07</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">4.20</td></tr>
-<tr data-configuration-row data-suite="concurrency:8" data-instance="ml.g7e.2xlarge" data-scenario="Low latency"><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">ml.g7e.2xlarge</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">Low latency</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">693</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">0.108</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">4.20</td></tr>
-<tr data-configuration-row data-suite="concurrency:16" data-instance="ml.g6.xlarge" data-scenario="General purpose"><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">ml.g6.xlarge</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">General purpose</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">214</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">0.903</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">1.13</td></tr>
-<tr data-configuration-row data-suite="concurrency:16" data-instance="ml.g6.xlarge" data-scenario="Low latency"><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">ml.g6.xlarge</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">Low latency</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">263</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">0.508</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">1.13</td></tr>
-<tr data-configuration-row data-suite="concurrency:16" data-instance="ml.g6.xlarge" data-scenario="Maximum throughput"><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">ml.g6.xlarge</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">Maximum throughput</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">328</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">0.52</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">1.13</td></tr>
-<tr data-configuration-row data-suite="concurrency:16" data-instance="ml.g5.xlarge" data-scenario="General purpose"><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">ml.g5.xlarge</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">General purpose</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">322</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">0.542</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">1.41</td></tr>
-<tr data-configuration-row data-suite="concurrency:16" data-instance="ml.g5.xlarge" data-scenario="Low latency"><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">ml.g5.xlarge</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">Low latency</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">411</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">0.252</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">1.41</td></tr>
-<tr data-configuration-row data-suite="concurrency:16" data-instance="ml.g5.xlarge" data-scenario="Maximum throughput"><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">ml.g5.xlarge</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">Maximum throughput</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">554</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">0.469</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">1.41</td></tr>
-<tr data-configuration-row data-suite="concurrency:16" data-instance="ml.g6e.2xlarge" data-scenario="General purpose"><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">ml.g6e.2xlarge</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">General purpose</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">598</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">0.27</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">2.80</td></tr>
-<tr data-configuration-row data-suite="concurrency:16" data-instance="ml.g6e.2xlarge" data-scenario="Low latency"><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">ml.g6e.2xlarge</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">Low latency</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">624</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">0.271</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">2.80</td></tr>
-<tr data-configuration-row data-suite="concurrency:16" data-instance="ml.g6e.2xlarge" data-scenario="Maximum throughput"><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">ml.g6e.2xlarge</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">Maximum throughput</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">880</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">0.323</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">2.80</td></tr>
-<tr data-configuration-row data-suite="concurrency:16" data-instance="ml.g7e.2xlarge" data-scenario="General purpose"><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">ml.g7e.2xlarge</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">General purpose</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">983</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">0.176</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">4.20</td></tr>
-<tr data-configuration-row data-suite="concurrency:16" data-instance="ml.g7e.2xlarge" data-scenario="Low latency"><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">ml.g7e.2xlarge</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">Low latency</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">973</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">0.112</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">4.20</td></tr>
-<tr data-configuration-row data-suite="concurrency:16" data-instance="ml.g7e.2xlarge" data-scenario="Maximum throughput"><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">ml.g7e.2xlarge</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">Maximum throughput</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">1,416</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">0.489</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">4.20</td></tr>
-<tr data-configuration-row data-suite="concurrency:32" data-instance="ml.g6.xlarge" data-scenario="General purpose"><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">ml.g6.xlarge</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">General purpose</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">300</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">1.08</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">1.13</td></tr>
-<tr data-configuration-row data-suite="concurrency:32" data-instance="ml.g6.xlarge" data-scenario="Low latency"><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">ml.g6.xlarge</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">Low latency</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">360</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">0.554</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">1.13</td></tr>
-<tr data-configuration-row data-suite="concurrency:32" data-instance="ml.g6.xlarge" data-scenario="Maximum throughput"><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">ml.g6.xlarge</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">Maximum throughput</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">540</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">0.655</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">1.13</td></tr>
-<tr data-configuration-row data-suite="concurrency:32" data-instance="ml.g5.xlarge" data-scenario="General purpose"><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">ml.g5.xlarge</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">General purpose</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">429</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">0.74</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">1.41</td></tr>
-<tr data-configuration-row data-suite="concurrency:32" data-instance="ml.g5.xlarge" data-scenario="Low latency"><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">ml.g5.xlarge</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">Low latency</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">510</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">0.298</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">1.41</td></tr>
-<tr data-configuration-row data-suite="concurrency:32" data-instance="ml.g5.xlarge" data-scenario="Maximum throughput"><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">ml.g5.xlarge</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">Maximum throughput</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">868</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">0.761</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">1.41</td></tr>
-<tr data-configuration-row data-suite="concurrency:32" data-instance="ml.g6e.2xlarge" data-scenario="General purpose"><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">ml.g6e.2xlarge</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">General purpose</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">850</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">0.361</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">2.80</td></tr>
-<tr data-configuration-row data-suite="concurrency:32" data-instance="ml.g6e.2xlarge" data-scenario="Low latency"><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">ml.g6e.2xlarge</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">Low latency</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">905</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">0.454</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">2.80</td></tr>
-<tr data-configuration-row data-suite="concurrency:32" data-instance="ml.g6e.2xlarge" data-scenario="Maximum throughput"><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">ml.g6e.2xlarge</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">Maximum throughput</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">1,409</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">0.549</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">2.80</td></tr>
-<tr data-configuration-row data-suite="concurrency:32" data-instance="ml.g7e.2xlarge" data-scenario="General purpose"><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">ml.g7e.2xlarge</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">General purpose</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">1,399</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">0.282</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">4.20</td></tr>
-<tr data-configuration-row data-suite="concurrency:32" data-instance="ml.g7e.2xlarge" data-scenario="Low latency"><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">ml.g7e.2xlarge</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">Low latency</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">0</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">0</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">4.20</td></tr>
-<tr data-configuration-row data-suite="concurrency:32" data-instance="ml.g7e.2xlarge" data-scenario="Maximum throughput"><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">ml.g7e.2xlarge</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">Maximum throughput</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">2,370</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">0.639</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">4.20</td></tr>
-<tr data-configuration-row data-suite="concurrency:64" data-instance="ml.g6.xlarge" data-scenario="General purpose"><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">ml.g6.xlarge</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">General purpose</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">301</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">26.6</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">1.13</td></tr>
-<tr data-configuration-row data-suite="concurrency:64" data-instance="ml.g6.xlarge" data-scenario="Maximum throughput"><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">ml.g6.xlarge</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">Maximum throughput</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">551</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">55.7</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">1.13</td></tr>
-<tr data-configuration-row data-suite="concurrency:64" data-instance="ml.g5.xlarge" data-scenario="General purpose"><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">ml.g5.xlarge</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">General purpose</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">411</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">19.3</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">1.41</td></tr>
-<tr data-configuration-row data-suite="concurrency:64" data-instance="ml.g5.xlarge" data-scenario="Maximum throughput"><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">ml.g5.xlarge</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">Maximum throughput</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">906</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">33.9</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">1.41</td></tr>
-<tr data-configuration-row data-suite="concurrency:64" data-instance="ml.g6e.2xlarge" data-scenario="General purpose"><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">ml.g6e.2xlarge</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">General purpose</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">999</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">0.705</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">2.80</td></tr>
-<tr data-configuration-row data-suite="concurrency:64" data-instance="ml.g6e.2xlarge" data-scenario="Maximum throughput"><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">ml.g6e.2xlarge</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">Maximum throughput</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">2,071</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">0.996</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">2.80</td></tr>
-<tr data-configuration-row data-suite="concurrency:64" data-instance="ml.g7e.2xlarge" data-scenario="General purpose"><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">ml.g7e.2xlarge</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">General purpose</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">1,417</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">4.94</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">4.20</td></tr>
-<tr data-configuration-row data-suite="concurrency:64" data-instance="ml.g7e.2xlarge" data-scenario="Maximum throughput"><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">ml.g7e.2xlarge</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">Maximum throughput</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">2,422</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">11.6</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">4.20</td></tr>
-<tr data-configuration-row data-suite="concurrency:128" data-instance="ml.g6.xlarge" data-scenario="Maximum throughput"><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">ml.g6.xlarge</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">Maximum throughput</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">551</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">166</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">1.13</td></tr>
-<tr data-configuration-row data-suite="concurrency:128" data-instance="ml.g5.xlarge" data-scenario="Maximum throughput"><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">ml.g5.xlarge</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">Maximum throughput</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">915</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">99.9</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">1.41</td></tr>
-<tr data-configuration-row data-suite="concurrency:128" data-instance="ml.g6e.2xlarge" data-scenario="Maximum throughput"><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">ml.g6e.2xlarge</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">Maximum throughput</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">3,223</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">2.1</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">2.80</td></tr>
-<tr data-configuration-row data-suite="concurrency:128" data-instance="ml.g7e.2xlarge" data-scenario="Maximum throughput"><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">ml.g7e.2xlarge</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">Maximum throughput</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">2,447</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">34.8</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">4.20</td></tr>
-<tr data-configuration-row data-suite="concurrency:256" data-instance="ml.g6.xlarge" data-scenario="Maximum throughput"><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">ml.g6.xlarge</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">Maximum throughput</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">553</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">247</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">1.13</td></tr>
-<tr data-configuration-row data-suite="concurrency:256" data-instance="ml.g5.xlarge" data-scenario="Maximum throughput"><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">ml.g5.xlarge</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">Maximum throughput</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">871</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">115</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">1.41</td></tr>
-<tr data-configuration-row data-suite="concurrency:256" data-instance="ml.g6e.2xlarge" data-scenario="Maximum throughput"><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">ml.g6e.2xlarge</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">Maximum throughput</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">1,099</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">5.43</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">2.80</td></tr>
-<tr data-configuration-row data-suite="concurrency:256" data-instance="ml.g7e.2xlarge" data-scenario="Maximum throughput"><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">ml.g7e.2xlarge</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:left">Maximum throughput</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">2,426</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">79.5</td><td style="padding:10px 15px;border-top:1px solid var(--border);white-space:nowrap;text-align:right">4.20</td></tr>
-</tbody></table></div></details>
-<details style="margin-top:12px;padding:12px 4px;font-size:12px;color:var(--muted)"><summary style="cursor:pointer">Measurement details</summary><p data-detail="workload">1 concurrent requests, not recorded input / not recorded output tokens</p><p data-detail="provenance">2026-12-01, eu-west-1</p><p>Each use case can have different prompt lengths and measured load levels. A missing point means there is no measurement at this load, not that the deployment is unavailable. Prices are for us-east-1. Latency is median time to first token, not full answer time. <a href="./methodology#how-to-read-the-metrics" style="color:var(--c1)">How to read the metrics</a></p></details>
-
-</div>
-
-<div data-configuration-panel="g6-xlarge-vllm-tp1-fd8d8e689c--general">
-
-<p data-configuration-label class="font-semibold">ml.g6.xlarge: General purpose</p>
-
-<div class="not-prose my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800"><div class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Selected configuration: General purpose</div><div class="mt-1 text-xl font-semibold text-gray-900 dark:text-white">NVIDIA L4<span class="ml-2 text-sm font-normal text-gray-500 dark:text-gray-400">ml.g6.xlarge, 24 GB</span></div><span class="mt-2 flex flex-wrap gap-1.5 text-xs"><span class="rounded-md px-1.5 py-0.5 bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-300">Tools</span><span class="rounded-md px-1.5 py-0.5 bg-purple-50 text-purple-600 dark:bg-purple-500/10 dark:text-purple-300">Reasoning</span><span class="rounded-md px-1.5 py-0.5 bg-orange-50 text-orange-600 dark:bg-orange-500/10 dark:text-orange-300">Vision</span></span><dl class="mt-3 grid grid-cols-1 gap-x-6 gap-y-2 sm:grid-cols-3"><div><dt class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Price</dt><dd class="mt-1 font-semibold text-gray-900 dark:text-white">$1.13 per hour</dd></div><div><dt class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Context</dt><dd class="mt-1 font-semibold text-gray-900 dark:text-white">32,768 tokens</dd></div><div><dt class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Engine</dt><dd class="mt-1 font-semibold text-gray-900 dark:text-white">vLLM 0.34.0, Hugging Face DLC</dd></div></dl></div>
-
-Measured on 1 Dec 2026 in `eu-west-1`. Instance pricing is for `us-east-1`.
-
-Measurements use the benchmark text workload, not the full configured context length. Token cost assumes sustained load at the measured throughput. See [How to read the metrics](./methodology#how-to-read-the-metrics) to interpret the results.
-
-</div>
-
-<div data-configuration-panel="g6-xlarge-vllm-tp1-fd8d8e689c--long_context">
-
-<p data-configuration-label class="font-semibold">ml.g6.xlarge: Long context</p>
-
-<div class="not-prose my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800"><div class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Selected configuration: Long context</div><div class="mt-1 text-xl font-semibold text-gray-900 dark:text-white">NVIDIA L4<span class="ml-2 text-sm font-normal text-gray-500 dark:text-gray-400">ml.g6.xlarge, 24 GB</span></div><span class="mt-2 flex flex-wrap gap-1.5 text-xs"><span class="rounded-md px-1.5 py-0.5 bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-300">Tools</span><span class="rounded-md px-1.5 py-0.5 bg-purple-50 text-purple-600 dark:bg-purple-500/10 dark:text-purple-300">Reasoning</span><span class="rounded-md px-1.5 py-0.5 bg-orange-50 text-orange-600 dark:bg-orange-500/10 dark:text-orange-300">Vision</span></span><dl class="mt-3 grid grid-cols-1 gap-x-6 gap-y-2 sm:grid-cols-3"><div><dt class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Price</dt><dd class="mt-1 font-semibold text-gray-900 dark:text-white">$1.13 per hour</dd></div><div><dt class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Context</dt><dd class="mt-1 font-semibold text-gray-900 dark:text-white">32,768 tokens</dd></div><div><dt class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Engine</dt><dd class="mt-1 font-semibold text-gray-900 dark:text-white">vLLM 0.34.0, Hugging Face DLC</dd></div></dl></div>
-
-Measured on 1 Dec 2026 in `eu-west-1`. Instance pricing is for `us-east-1`.
-
-Measurements use the benchmark text workload, not the full configured context length. Token cost assumes sustained load at the measured throughput. See [How to read the metrics](./methodology#how-to-read-the-metrics) to interpret the results.
-
-</div>
-
-<div data-configuration-panel="g6-xlarge-vllm-tp1-fd8d8e689c--low_latency">
-
-<p data-configuration-label class="font-semibold">ml.g6.xlarge: Low latency</p>
-
-<div class="not-prose my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800"><div class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Selected configuration: Low latency</div><div class="mt-1 text-xl font-semibold text-gray-900 dark:text-white">NVIDIA L4<span class="ml-2 text-sm font-normal text-gray-500 dark:text-gray-400">ml.g6.xlarge, 24 GB</span></div><span class="mt-2 flex flex-wrap gap-1.5 text-xs"><span class="rounded-md px-1.5 py-0.5 bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-300">Tools</span><span class="rounded-md px-1.5 py-0.5 bg-purple-50 text-purple-600 dark:bg-purple-500/10 dark:text-purple-300">Reasoning</span><span class="rounded-md px-1.5 py-0.5 bg-orange-50 text-orange-600 dark:bg-orange-500/10 dark:text-orange-300">Vision</span></span><dl class="mt-3 grid grid-cols-1 gap-x-6 gap-y-2 sm:grid-cols-3"><div><dt class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Price</dt><dd class="mt-1 font-semibold text-gray-900 dark:text-white">$1.13 per hour</dd></div><div><dt class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Context</dt><dd class="mt-1 font-semibold text-gray-900 dark:text-white">32,768 tokens</dd></div><div><dt class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Engine</dt><dd class="mt-1 font-semibold text-gray-900 dark:text-white">vLLM 0.34.0, Hugging Face DLC</dd></div></dl></div>
-
-Measured on 1 Dec 2026 in `eu-west-1`. Instance pricing is for `us-east-1`.
-
-Measurements use the benchmark text workload, not the full configured context length. Token cost assumes sustained load at the measured throughput. See [How to read the metrics](./methodology#how-to-read-the-metrics) to interpret the results.
-
-</div>
-
-<div data-configuration-panel="g6-xlarge-vllm-tp1-fd8d8e689c--max_throughput">
-
-<p data-configuration-label class="font-semibold">ml.g6.xlarge: Maximum throughput</p>
-
-<div class="not-prose my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800"><div class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Selected configuration: Maximum throughput</div><div class="mt-1 text-xl font-semibold text-gray-900 dark:text-white">NVIDIA L4<span class="ml-2 text-sm font-normal text-gray-500 dark:text-gray-400">ml.g6.xlarge, 24 GB</span></div><span class="mt-2 flex flex-wrap gap-1.5 text-xs"><span class="rounded-md px-1.5 py-0.5 bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-300">Tools</span><span class="rounded-md px-1.5 py-0.5 bg-purple-50 text-purple-600 dark:bg-purple-500/10 dark:text-purple-300">Reasoning</span><span class="rounded-md px-1.5 py-0.5 bg-orange-50 text-orange-600 dark:bg-orange-500/10 dark:text-orange-300">Vision</span></span><dl class="mt-3 grid grid-cols-1 gap-x-6 gap-y-2 sm:grid-cols-3"><div><dt class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Price</dt><dd class="mt-1 font-semibold text-gray-900 dark:text-white">$1.13 per hour</dd></div><div><dt class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Context</dt><dd class="mt-1 font-semibold text-gray-900 dark:text-white">32,768 tokens</dd></div><div><dt class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Engine</dt><dd class="mt-1 font-semibold text-gray-900 dark:text-white">vLLM 0.34.0, Hugging Face DLC</dd></div></dl></div>
-
-Measured on 1 Dec 2026 in `eu-west-1`. Instance pricing is for `us-east-1`.
-
-Measurements use the benchmark text workload, not the full configured context length. Token cost assumes sustained load at the measured throughput. See [How to read the metrics](./methodology#how-to-read-the-metrics) to interpret the results.
-
-</div>
-
-<div data-configuration-panel="g5-xlarge-vllm-tp1-5c0395ee14--general">
-
-<p data-configuration-label class="font-semibold">ml.g5.xlarge: General purpose</p>
-
-<div class="not-prose my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800"><div class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Selected configuration: General purpose</div><div class="mt-1 text-xl font-semibold text-gray-900 dark:text-white">NVIDIA A10G<span class="ml-2 text-sm font-normal text-gray-500 dark:text-gray-400">ml.g5.xlarge, 24 GB</span></div><span class="mt-2 flex flex-wrap gap-1.5 text-xs"><span class="rounded-md px-1.5 py-0.5 bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-300">Tools</span><span class="rounded-md px-1.5 py-0.5 bg-purple-50 text-purple-600 dark:bg-purple-500/10 dark:text-purple-300">Reasoning</span><span class="rounded-md px-1.5 py-0.5 bg-orange-50 text-orange-600 dark:bg-orange-500/10 dark:text-orange-300">Vision</span></span><dl class="mt-3 grid grid-cols-1 gap-x-6 gap-y-2 sm:grid-cols-3"><div><dt class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Price</dt><dd class="mt-1 font-semibold text-gray-900 dark:text-white">$1.41 per hour</dd></div><div><dt class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Context</dt><dd class="mt-1 font-semibold text-gray-900 dark:text-white">32,768 tokens</dd></div><div><dt class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Engine</dt><dd class="mt-1 font-semibold text-gray-900 dark:text-white">vLLM 0.34.0, Hugging Face DLC</dd></div></dl></div>
-
-Measured on 1 Dec 2026 in `us-east-2`. Instance pricing is for `us-east-1`.
-
-Measurements use the benchmark text workload, not the full configured context length. Token cost assumes sustained load at the measured throughput. See [How to read the metrics](./methodology#how-to-read-the-metrics) to interpret the results.
-
-</div>
-
-<div data-configuration-panel="g5-xlarge-vllm-tp1-5c0395ee14--long_context">
-
-<p data-configuration-label class="font-semibold">ml.g5.xlarge: Long context</p>
-
-<div class="not-prose my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800"><div class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Selected configuration: Long context</div><div class="mt-1 text-xl font-semibold text-gray-900 dark:text-white">NVIDIA A10G<span class="ml-2 text-sm font-normal text-gray-500 dark:text-gray-400">ml.g5.xlarge, 24 GB</span></div><span class="mt-2 flex flex-wrap gap-1.5 text-xs"><span class="rounded-md px-1.5 py-0.5 bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-300">Tools</span><span class="rounded-md px-1.5 py-0.5 bg-purple-50 text-purple-600 dark:bg-purple-500/10 dark:text-purple-300">Reasoning</span><span class="rounded-md px-1.5 py-0.5 bg-orange-50 text-orange-600 dark:bg-orange-500/10 dark:text-orange-300">Vision</span></span><dl class="mt-3 grid grid-cols-1 gap-x-6 gap-y-2 sm:grid-cols-3"><div><dt class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Price</dt><dd class="mt-1 font-semibold text-gray-900 dark:text-white">$1.41 per hour</dd></div><div><dt class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Context</dt><dd class="mt-1 font-semibold text-gray-900 dark:text-white">32,768 tokens</dd></div><div><dt class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Engine</dt><dd class="mt-1 font-semibold text-gray-900 dark:text-white">vLLM 0.34.0, Hugging Face DLC</dd></div></dl></div>
-
-Measured on 1 Dec 2026 in `us-east-2`. Instance pricing is for `us-east-1`.
-
-Measurements use the benchmark text workload, not the full configured context length. Token cost assumes sustained load at the measured throughput. See [How to read the metrics](./methodology#how-to-read-the-metrics) to interpret the results.
-
-</div>
-
-<div data-configuration-panel="g5-xlarge-vllm-tp1-5c0395ee14--low_latency">
-
-<p data-configuration-label class="font-semibold">ml.g5.xlarge: Low latency</p>
-
-<div class="not-prose my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800"><div class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Selected configuration: Low latency</div><div class="mt-1 text-xl font-semibold text-gray-900 dark:text-white">NVIDIA A10G<span class="ml-2 text-sm font-normal text-gray-500 dark:text-gray-400">ml.g5.xlarge, 24 GB</span></div><span class="mt-2 flex flex-wrap gap-1.5 text-xs"><span class="rounded-md px-1.5 py-0.5 bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-300">Tools</span><span class="rounded-md px-1.5 py-0.5 bg-purple-50 text-purple-600 dark:bg-purple-500/10 dark:text-purple-300">Reasoning</span><span class="rounded-md px-1.5 py-0.5 bg-orange-50 text-orange-600 dark:bg-orange-500/10 dark:text-orange-300">Vision</span></span><dl class="mt-3 grid grid-cols-1 gap-x-6 gap-y-2 sm:grid-cols-3"><div><dt class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Price</dt><dd class="mt-1 font-semibold text-gray-900 dark:text-white">$1.41 per hour</dd></div><div><dt class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Context</dt><dd class="mt-1 font-semibold text-gray-900 dark:text-white">32,768 tokens</dd></div><div><dt class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Engine</dt><dd class="mt-1 font-semibold text-gray-900 dark:text-white">vLLM 0.34.0, Hugging Face DLC</dd></div></dl></div>
-
-Measured on 1 Dec 2026 in `us-east-2`. Instance pricing is for `us-east-1`.
-
-Measurements use the benchmark text workload, not the full configured context length. Token cost assumes sustained load at the measured throughput. See [How to read the metrics](./methodology#how-to-read-the-metrics) to interpret the results.
-
-</div>
-
-<div data-configuration-panel="g5-xlarge-vllm-tp1-5c0395ee14--max_throughput">
-
-<p data-configuration-label class="font-semibold">ml.g5.xlarge: Maximum throughput</p>
-
-<div class="not-prose my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800"><div class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Selected configuration: Maximum throughput</div><div class="mt-1 text-xl font-semibold text-gray-900 dark:text-white">NVIDIA A10G<span class="ml-2 text-sm font-normal text-gray-500 dark:text-gray-400">ml.g5.xlarge, 24 GB</span></div><span class="mt-2 flex flex-wrap gap-1.5 text-xs"><span class="rounded-md px-1.5 py-0.5 bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-300">Tools</span><span class="rounded-md px-1.5 py-0.5 bg-purple-50 text-purple-600 dark:bg-purple-500/10 dark:text-purple-300">Reasoning</span><span class="rounded-md px-1.5 py-0.5 bg-orange-50 text-orange-600 dark:bg-orange-500/10 dark:text-orange-300">Vision</span></span><dl class="mt-3 grid grid-cols-1 gap-x-6 gap-y-2 sm:grid-cols-3"><div><dt class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Price</dt><dd class="mt-1 font-semibold text-gray-900 dark:text-white">$1.41 per hour</dd></div><div><dt class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Context</dt><dd class="mt-1 font-semibold text-gray-900 dark:text-white">32,768 tokens</dd></div><div><dt class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Engine</dt><dd class="mt-1 font-semibold text-gray-900 dark:text-white">vLLM 0.34.0, Hugging Face DLC</dd></div></dl></div>
-
-Measured on 1 Dec 2026 in `us-east-2`. Instance pricing is for `us-east-1`.
-
-Measurements use the benchmark text workload, not the full configured context length. Token cost assumes sustained load at the measured throughput. See [How to read the metrics](./methodology#how-to-read-the-metrics) to interpret the results.
-
-</div>
-
-<div data-configuration-panel="g6e-2xlarge-vllm-tp1-5590a065b2">
-
-<p data-configuration-label class="font-semibold">ml.g6e.2xlarge: Balanced</p>
-
-<div class="not-prose my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800"><div class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Selected configuration: Balanced</div><div class="mt-1 text-xl font-semibold text-gray-900 dark:text-white">NVIDIA L40S<span class="ml-2 text-sm font-normal text-gray-500 dark:text-gray-400">ml.g6e.2xlarge, 48 GB</span></div><span class="mt-2 flex flex-wrap gap-1.5 text-xs"><span class="rounded-md px-1.5 py-0.5 bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-300">Tools</span><span class="rounded-md px-1.5 py-0.5 bg-purple-50 text-purple-600 dark:bg-purple-500/10 dark:text-purple-300">Reasoning</span><span class="rounded-md px-1.5 py-0.5 bg-orange-50 text-orange-600 dark:bg-orange-500/10 dark:text-orange-300">Vision</span></span><dl class="mt-3 grid grid-cols-1 gap-x-6 gap-y-2 sm:grid-cols-3"><div><dt class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Price</dt><dd class="mt-1 font-semibold text-gray-900 dark:text-white">$2.80 per hour</dd></div><div><dt class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Context</dt><dd class="mt-1 font-semibold text-gray-900 dark:text-white">65,536 tokens</dd></div><div><dt class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Engine</dt><dd class="mt-1 font-semibold text-gray-900 dark:text-white">vLLM 0.34.0, Hugging Face DLC</dd></div></dl></div>
-
-Measured on 25 Nov 2026 in `us-east-2`. Instance pricing is for `us-east-1`.
-
-Measurements use the benchmark text workload, not the full configured context length. Token cost assumes sustained load at the measured throughput. See [How to read the metrics](./methodology#how-to-read-the-metrics) to interpret the results.
-
-</div>
-
-<div data-configuration-panel="g6e-2xlarge-vllm-tp1-5590a065b2--general">
-
-<p data-configuration-label class="font-semibold">ml.g6e.2xlarge: General purpose</p>
-
-<div class="not-prose my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800"><div class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Selected configuration: General purpose</div><div class="mt-1 text-xl font-semibold text-gray-900 dark:text-white">NVIDIA L40S<span class="ml-2 text-sm font-normal text-gray-500 dark:text-gray-400">ml.g6e.2xlarge, 48 GB</span></div><span class="mt-2 flex flex-wrap gap-1.5 text-xs"><span class="rounded-md px-1.5 py-0.5 bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-300">Tools</span><span class="rounded-md px-1.5 py-0.5 bg-purple-50 text-purple-600 dark:bg-purple-500/10 dark:text-purple-300">Reasoning</span><span class="rounded-md px-1.5 py-0.5 bg-orange-50 text-orange-600 dark:bg-orange-500/10 dark:text-orange-300">Vision</span></span><dl class="mt-3 grid grid-cols-1 gap-x-6 gap-y-2 sm:grid-cols-3"><div><dt class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Price</dt><dd class="mt-1 font-semibold text-gray-900 dark:text-white">$2.80 per hour</dd></div><div><dt class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Context</dt><dd class="mt-1 font-semibold text-gray-900 dark:text-white">65,536 tokens</dd></div><div><dt class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Engine</dt><dd class="mt-1 font-semibold text-gray-900 dark:text-white">vLLM 0.34.0, Hugging Face DLC</dd></div></dl></div>
-
-Measured on 1 Dec 2026 in `ca-central-1`. Instance pricing is for `us-east-1`.
-
-Measurements use the benchmark text workload, not the full configured context length. Token cost assumes sustained load at the measured throughput. See [How to read the metrics](./methodology#how-to-read-the-metrics) to interpret the results.
-
-</div>
-
-<div data-configuration-panel="g6e-2xlarge-vllm-tp1-5590a065b2--long_context">
-
-<p data-configuration-label class="font-semibold">ml.g6e.2xlarge: Long context</p>
-
-<div class="not-prose my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800"><div class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Selected configuration: Long context</div><div class="mt-1 text-xl font-semibold text-gray-900 dark:text-white">NVIDIA L40S<span class="ml-2 text-sm font-normal text-gray-500 dark:text-gray-400">ml.g6e.2xlarge, 48 GB</span></div><span class="mt-2 flex flex-wrap gap-1.5 text-xs"><span class="rounded-md px-1.5 py-0.5 bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-300">Tools</span><span class="rounded-md px-1.5 py-0.5 bg-purple-50 text-purple-600 dark:bg-purple-500/10 dark:text-purple-300">Reasoning</span><span class="rounded-md px-1.5 py-0.5 bg-orange-50 text-orange-600 dark:bg-orange-500/10 dark:text-orange-300">Vision</span></span><dl class="mt-3 grid grid-cols-1 gap-x-6 gap-y-2 sm:grid-cols-3"><div><dt class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Price</dt><dd class="mt-1 font-semibold text-gray-900 dark:text-white">$2.80 per hour</dd></div><div><dt class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Context</dt><dd class="mt-1 font-semibold text-gray-900 dark:text-white">65,536 tokens</dd></div><div><dt class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Engine</dt><dd class="mt-1 font-semibold text-gray-900 dark:text-white">vLLM 0.34.0, Hugging Face DLC</dd></div></dl></div>
-
-Measured on 1 Dec 2026 in `ca-central-1`. Instance pricing is for `us-east-1`.
-
-Measurements use the benchmark text workload, not the full configured context length. Token cost assumes sustained load at the measured throughput. See [How to read the metrics](./methodology#how-to-read-the-metrics) to interpret the results.
-
-</div>
-
-<div data-configuration-panel="g6e-2xlarge-vllm-tp1-5590a065b2--low_latency">
-
-<p data-configuration-label class="font-semibold">ml.g6e.2xlarge: Low latency</p>
-
-<div class="not-prose my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800"><div class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Selected configuration: Low latency</div><div class="mt-1 text-xl font-semibold text-gray-900 dark:text-white">NVIDIA L40S<span class="ml-2 text-sm font-normal text-gray-500 dark:text-gray-400">ml.g6e.2xlarge, 48 GB</span></div><span class="mt-2 flex flex-wrap gap-1.5 text-xs"><span class="rounded-md px-1.5 py-0.5 bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-300">Tools</span><span class="rounded-md px-1.5 py-0.5 bg-purple-50 text-purple-600 dark:bg-purple-500/10 dark:text-purple-300">Reasoning</span><span class="rounded-md px-1.5 py-0.5 bg-orange-50 text-orange-600 dark:bg-orange-500/10 dark:text-orange-300">Vision</span></span><dl class="mt-3 grid grid-cols-1 gap-x-6 gap-y-2 sm:grid-cols-3"><div><dt class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Price</dt><dd class="mt-1 font-semibold text-gray-900 dark:text-white">$2.80 per hour</dd></div><div><dt class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Context</dt><dd class="mt-1 font-semibold text-gray-900 dark:text-white">65,536 tokens</dd></div><div><dt class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Engine</dt><dd class="mt-1 font-semibold text-gray-900 dark:text-white">vLLM 0.34.0, Hugging Face DLC</dd></div></dl></div>
-
-Measured on 1 Dec 2026 in `ca-central-1`. Instance pricing is for `us-east-1`.
-
-Measurements use the benchmark text workload, not the full configured context length. Token cost assumes sustained load at the measured throughput. See [How to read the metrics](./methodology#how-to-read-the-metrics) to interpret the results.
-
-</div>
-
-<div data-configuration-panel="g6e-2xlarge-vllm-tp1-5590a065b2--max_throughput">
-
-<p data-configuration-label class="font-semibold">ml.g6e.2xlarge: Maximum throughput</p>
-
-<div class="not-prose my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800"><div class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Selected configuration: Maximum throughput</div><div class="mt-1 text-xl font-semibold text-gray-900 dark:text-white">NVIDIA L40S<span class="ml-2 text-sm font-normal text-gray-500 dark:text-gray-400">ml.g6e.2xlarge, 48 GB</span></div><span class="mt-2 flex flex-wrap gap-1.5 text-xs"><span class="rounded-md px-1.5 py-0.5 bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-300">Tools</span><span class="rounded-md px-1.5 py-0.5 bg-purple-50 text-purple-600 dark:bg-purple-500/10 dark:text-purple-300">Reasoning</span><span class="rounded-md px-1.5 py-0.5 bg-orange-50 text-orange-600 dark:bg-orange-500/10 dark:text-orange-300">Vision</span></span><dl class="mt-3 grid grid-cols-1 gap-x-6 gap-y-2 sm:grid-cols-3"><div><dt class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Price</dt><dd class="mt-1 font-semibold text-gray-900 dark:text-white">$2.80 per hour</dd></div><div><dt class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Context</dt><dd class="mt-1 font-semibold text-gray-900 dark:text-white">65,536 tokens</dd></div><div><dt class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Engine</dt><dd class="mt-1 font-semibold text-gray-900 dark:text-white">vLLM 0.34.0, Hugging Face DLC</dd></div></dl></div>
-
-Measured on 1 Dec 2026 in `ca-central-1`. Instance pricing is for `us-east-1`.
-
-Measurements use the benchmark text workload, not the full configured context length. Token cost assumes sustained load at the measured throughput. See [How to read the metrics](./methodology#how-to-read-the-metrics) to interpret the results.
-
-</div>
-
-<div data-configuration-panel="g7e-2xlarge-vllm-tp1-028f69fed8--general">
-
-<p data-configuration-label class="font-semibold">ml.g7e.2xlarge: General purpose</p>
-
-<div class="not-prose my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800"><div class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Selected configuration: General purpose</div><div class="mt-1 text-xl font-semibold text-gray-900 dark:text-white">NVIDIA RTX PRO 6000<span class="ml-2 text-sm font-normal text-gray-500 dark:text-gray-400">ml.g7e.2xlarge, 96 GB</span></div><span class="mt-2 flex flex-wrap gap-1.5 text-xs"><span class="rounded-md px-1.5 py-0.5 bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-300">Tools</span><span class="rounded-md px-1.5 py-0.5 bg-purple-50 text-purple-600 dark:bg-purple-500/10 dark:text-purple-300">Reasoning</span><span class="rounded-md px-1.5 py-0.5 bg-orange-50 text-orange-600 dark:bg-orange-500/10 dark:text-orange-300">Vision</span></span><dl class="mt-3 grid grid-cols-1 gap-x-6 gap-y-2 sm:grid-cols-3"><div><dt class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Price</dt><dd class="mt-1 font-semibold text-gray-900 dark:text-white">$4.20 per hour</dd></div><div><dt class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Context</dt><dd class="mt-1 font-semibold text-gray-900 dark:text-white">32,768 tokens</dd></div><div><dt class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Engine</dt><dd class="mt-1 font-semibold text-gray-900 dark:text-white">vLLM 0.34.0, Hugging Face DLC</dd></div></dl></div>
-
-Measured on 2 Dec 2026 in `us-east-2`. Instance pricing is for `us-east-1`.
-
-Measurements use the benchmark text workload, not the full configured context length. Token cost assumes sustained load at the measured throughput. See [How to read the metrics](./methodology#how-to-read-the-metrics) to interpret the results.
-
-</div>
-
-<div data-configuration-panel="g7e-2xlarge-vllm-tp1-028f69fed8--long_context">
-
-<p data-configuration-label class="font-semibold">ml.g7e.2xlarge: Long context</p>
-
-<div class="not-prose my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800"><div class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Selected configuration: Long context</div><div class="mt-1 text-xl font-semibold text-gray-900 dark:text-white">NVIDIA RTX PRO 6000<span class="ml-2 text-sm font-normal text-gray-500 dark:text-gray-400">ml.g7e.2xlarge, 96 GB</span></div><span class="mt-2 flex flex-wrap gap-1.5 text-xs"><span class="rounded-md px-1.5 py-0.5 bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-300">Tools</span><span class="rounded-md px-1.5 py-0.5 bg-purple-50 text-purple-600 dark:bg-purple-500/10 dark:text-purple-300">Reasoning</span><span class="rounded-md px-1.5 py-0.5 bg-orange-50 text-orange-600 dark:bg-orange-500/10 dark:text-orange-300">Vision</span></span><dl class="mt-3 grid grid-cols-1 gap-x-6 gap-y-2 sm:grid-cols-3"><div><dt class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Price</dt><dd class="mt-1 font-semibold text-gray-900 dark:text-white">$4.20 per hour</dd></div><div><dt class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Context</dt><dd class="mt-1 font-semibold text-gray-900 dark:text-white">32,768 tokens</dd></div><div><dt class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Engine</dt><dd class="mt-1 font-semibold text-gray-900 dark:text-white">vLLM 0.34.0, Hugging Face DLC</dd></div></dl></div>
-
-Measured on 2 Dec 2026 in `eu-west-2`. Instance pricing is for `us-east-1`.
-
-Measurements use the benchmark text workload, not the full configured context length. Token cost assumes sustained load at the measured throughput. See [How to read the metrics](./methodology#how-to-read-the-metrics) to interpret the results.
-
-</div>
-
-<div data-configuration-panel="g7e-2xlarge-vllm-tp1-028f69fed8--low_latency">
-
-<p data-configuration-label class="font-semibold">ml.g7e.2xlarge: Low latency</p>
-
-<div class="not-prose my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800"><div class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Selected configuration: Low latency</div><div class="mt-1 text-xl font-semibold text-gray-900 dark:text-white">NVIDIA RTX PRO 6000<span class="ml-2 text-sm font-normal text-gray-500 dark:text-gray-400">ml.g7e.2xlarge, 96 GB</span></div><span class="mt-2 flex flex-wrap gap-1.5 text-xs"><span class="rounded-md px-1.5 py-0.5 bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-300">Tools</span><span class="rounded-md px-1.5 py-0.5 bg-purple-50 text-purple-600 dark:bg-purple-500/10 dark:text-purple-300">Reasoning</span><span class="rounded-md px-1.5 py-0.5 bg-orange-50 text-orange-600 dark:bg-orange-500/10 dark:text-orange-300">Vision</span></span><dl class="mt-3 grid grid-cols-1 gap-x-6 gap-y-2 sm:grid-cols-3"><div><dt class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Price</dt><dd class="mt-1 font-semibold text-gray-900 dark:text-white">$4.20 per hour</dd></div><div><dt class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Context</dt><dd class="mt-1 font-semibold text-gray-900 dark:text-white">32,768 tokens</dd></div><div><dt class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Engine</dt><dd class="mt-1 font-semibold text-gray-900 dark:text-white">vLLM 0.34.0, Hugging Face DLC</dd></div></dl></div>
-
-Measured on 2 Dec 2026 in `us-east-2`. Instance pricing is for `us-east-1`.
-
-Measurements use the benchmark text workload, not the full configured context length. Token cost assumes sustained load at the measured throughput. See [How to read the metrics](./methodology#how-to-read-the-metrics) to interpret the results.
-
-</div>
-
-<div data-configuration-panel="g7e-2xlarge-vllm-tp1-028f69fed8--max_throughput">
-
-<p data-configuration-label class="font-semibold">ml.g7e.2xlarge: Maximum throughput</p>
-
-<div class="not-prose my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800"><div class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Selected configuration: Maximum throughput</div><div class="mt-1 text-xl font-semibold text-gray-900 dark:text-white">NVIDIA RTX PRO 6000<span class="ml-2 text-sm font-normal text-gray-500 dark:text-gray-400">ml.g7e.2xlarge, 96 GB</span></div><span class="mt-2 flex flex-wrap gap-1.5 text-xs"><span class="rounded-md px-1.5 py-0.5 bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-300">Tools</span><span class="rounded-md px-1.5 py-0.5 bg-purple-50 text-purple-600 dark:bg-purple-500/10 dark:text-purple-300">Reasoning</span><span class="rounded-md px-1.5 py-0.5 bg-orange-50 text-orange-600 dark:bg-orange-500/10 dark:text-orange-300">Vision</span></span><dl class="mt-3 grid grid-cols-1 gap-x-6 gap-y-2 sm:grid-cols-3"><div><dt class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Price</dt><dd class="mt-1 font-semibold text-gray-900 dark:text-white">$4.20 per hour</dd></div><div><dt class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Context</dt><dd class="mt-1 font-semibold text-gray-900 dark:text-white">32,768 tokens</dd></div><div><dt class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Engine</dt><dd class="mt-1 font-semibold text-gray-900 dark:text-white">vLLM 0.34.0, Hugging Face DLC</dd></div></dl></div>
-
-Measured on 2 Dec 2026 in `eu-west-2`. Instance pricing is for `us-east-1`.
-
-Measurements use the benchmark text workload, not the full configured context length. Token cost assumes sustained load at the measured throughput. See [How to read the metrics](./methodology#how-to-read-the-metrics) to interpret the results.
-
-</div>
-
-<div data-configuration-panel="g6-xlarge-vllm-tp1-fd8d8e689c">
-
-<p data-configuration-label class="font-semibold">ml.g6.xlarge: Balanced</p>
-
-<div class="not-prose my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800"><div class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Selected configuration: Balanced</div><div class="mt-1 text-xl font-semibold text-gray-900 dark:text-white">NVIDIA L4<span class="ml-2 text-sm font-normal text-gray-500 dark:text-gray-400">ml.g6.xlarge, 24 GB</span></div><span class="mt-2 flex flex-wrap gap-1.5 text-xs"><span class="rounded-md px-1.5 py-0.5 bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-300">Tools</span><span class="rounded-md px-1.5 py-0.5 bg-purple-50 text-purple-600 dark:bg-purple-500/10 dark:text-purple-300">Reasoning</span><span class="rounded-md px-1.5 py-0.5 bg-orange-50 text-orange-600 dark:bg-orange-500/10 dark:text-orange-300">Vision</span></span><dl class="mt-3 grid grid-cols-1 gap-x-6 gap-y-2 sm:grid-cols-3"><div><dt class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Price</dt><dd class="mt-1 font-semibold text-gray-900 dark:text-white">$1.13 per hour</dd></div><div><dt class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Context</dt><dd class="mt-1 font-semibold text-gray-900 dark:text-white">32,768 tokens</dd></div><div><dt class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Engine</dt><dd class="mt-1 font-semibold text-gray-900 dark:text-white">vLLM 0.34.0, Hugging Face DLC</dd></div></dl></div>
-
-Benchmark results are not available for this configuration.
-
-Measured on 1 Dec 2026 in `us-east-1`. Instance pricing is for `us-east-1`.
-
-Measurements use the benchmark text workload, not the full configured context length. Token cost assumes sustained load at the measured throughput. See [How to read the metrics](./methodology#how-to-read-the-metrics) to interpret the results.
-
-</div>
-
-<div data-configuration-panel="g5-xlarge-vllm-tp1-5c0395ee14">
-
-<p data-configuration-label class="font-semibold">ml.g5.xlarge: Balanced</p>
-
-<div class="not-prose my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800"><div class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Selected configuration: Balanced</div><div class="mt-1 text-xl font-semibold text-gray-900 dark:text-white">NVIDIA A10G<span class="ml-2 text-sm font-normal text-gray-500 dark:text-gray-400">ml.g5.xlarge, 24 GB</span></div><span class="mt-2 flex flex-wrap gap-1.5 text-xs"><span class="rounded-md px-1.5 py-0.5 bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-300">Tools</span><span class="rounded-md px-1.5 py-0.5 bg-purple-50 text-purple-600 dark:bg-purple-500/10 dark:text-purple-300">Reasoning</span><span class="rounded-md px-1.5 py-0.5 bg-orange-50 text-orange-600 dark:bg-orange-500/10 dark:text-orange-300">Vision</span></span><dl class="mt-3 grid grid-cols-1 gap-x-6 gap-y-2 sm:grid-cols-3"><div><dt class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Price</dt><dd class="mt-1 font-semibold text-gray-900 dark:text-white">$1.41 per hour</dd></div><div><dt class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Context</dt><dd class="mt-1 font-semibold text-gray-900 dark:text-white">32,768 tokens</dd></div><div><dt class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Engine</dt><dd class="mt-1 font-semibold text-gray-900 dark:text-white">vLLM 0.34.0, Hugging Face DLC</dd></div></dl></div>
-
-Benchmark results are not available for this configuration.
-
-Measured on 1 Dec 2026 in `us-east-1`. Instance pricing is for `us-east-1`.
-
-Measurements use the benchmark text workload, not the full configured context length. Token cost assumes sustained load at the measured throughput. See [How to read the metrics](./methodology#how-to-read-the-metrics) to interpret the results.
-
-</div>
-
-<div data-configuration-panel="g7e-2xlarge-vllm-tp1-028f69fed8">
-
-<p data-configuration-label class="font-semibold">ml.g7e.2xlarge: Balanced</p>
-
-<div class="not-prose my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800"><div class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Selected configuration: Balanced</div><div class="mt-1 text-xl font-semibold text-gray-900 dark:text-white">NVIDIA RTX PRO 6000<span class="ml-2 text-sm font-normal text-gray-500 dark:text-gray-400">ml.g7e.2xlarge, 96 GB</span></div><span class="mt-2 flex flex-wrap gap-1.5 text-xs"><span class="rounded-md px-1.5 py-0.5 bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-300">Tools</span><span class="rounded-md px-1.5 py-0.5 bg-purple-50 text-purple-600 dark:bg-purple-500/10 dark:text-purple-300">Reasoning</span><span class="rounded-md px-1.5 py-0.5 bg-orange-50 text-orange-600 dark:bg-orange-500/10 dark:text-orange-300">Vision</span></span><dl class="mt-3 grid grid-cols-1 gap-x-6 gap-y-2 sm:grid-cols-3"><div><dt class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Price</dt><dd class="mt-1 font-semibold text-gray-900 dark:text-white">$4.20 per hour</dd></div><div><dt class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Context</dt><dd class="mt-1 font-semibold text-gray-900 dark:text-white">32,768 tokens</dd></div><div><dt class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Engine</dt><dd class="mt-1 font-semibold text-gray-900 dark:text-white">vLLM 0.34.0, Hugging Face DLC</dd></div></dl></div>
-
-Benchmark results are not available for this configuration.
-
-Measured on 2 Dec 2026 in `us-east-1`. Instance pricing is for `us-east-1`.
-
-Measurements use the benchmark text workload, not the full configured context length. Token cost assumes sustained load at the measured throughput. See [How to read the metrics](./methodology#how-to-read-the-metrics) to interpret the results.
-
-</div>
-
+<div data-configuration-root {@attach (root) => { const controls = root.querySelector("[data-configuration-controls]"); const instance = controls.querySelector("select[name=instance]"); const scenario = controls.querySelector("select[name=scenario]"); const description = controls.querySelector("#use-case-description"); const choices = Array.from(instance.options); const panels = Array.from(root.querySelectorAll("[data-configuration-panel]")); const apply = (choice) => { instance.replaceChildren(...choices.filter(option => option.dataset.scenario === choice.dataset.scenario)); scenario.value = choice.dataset.scenario; instance.value = choice.value; description.textContent = scenario.selectedOptions[0].dataset.description; for (const panel of panels) { panel.hidden = panel.dataset.configurationPanel !== choice.value; } const url = new URL(window.location.href); url.searchParams.set("instance", choice.dataset.instance); url.searchParams.set("scenario", choice.value); history.replaceState(history.state, "", url.toString()); }; const restore = () => { const params = new URLSearchParams(window.location.search); const type = params.get("instance"); const requested = choices.find(choice => choice.value === params.get("scenario") && (!type || choice.dataset.instance === type)); apply(requested || choices.find(choice => choice.dataset.instance === type) || choices[0]); }; const changeInstance = () => apply(instance.selectedOptions[0]); const changeScenario = () => { const type = instance.selectedOptions[0].dataset.instance; const available = choices.filter(choice => choice.dataset.scenario === scenario.value); apply(available.find(choice => choice.dataset.instance === type) || available[0]); }; instance.addEventListener("change", changeInstance); scenario.addEventListener("change", changeScenario); window.addEventListener("popstate", restore); restore(); controls.hidden = false; return () => { instance.removeEventListener("change", changeInstance); scenario.removeEventListener("change", changeScenario); window.removeEventListener("popstate", restore); }; }}>
 
 ## Deploy
 
-Choose the configuration to deploy below, or click a point in the chart to select it.
+Choose a use case, then an instance that fits your budget.
 
-<div data-configuration-controls hidden><div class="not-prose my-4 grid grid-cols-1 gap-3 sm:grid-cols-2"><label class="text-sm font-semibold">Instance type<select name="instance" class="mt-1 w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm dark:border-gray-700 dark:bg-gray-900"><option value="ml.g6.xlarge">ml.g6.xlarge ($1.13/h)</option><option value="ml.g5.xlarge">ml.g5.xlarge ($1.41/h)</option><option value="ml.g6e.2xlarge">ml.g6e.2xlarge ($2.80/h)</option><option value="ml.g7e.2xlarge">ml.g7e.2xlarge ($4.20/h)</option></select></label><label class="text-sm font-semibold">Use case<select name="scenario" class="mt-1 w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm dark:border-gray-700 dark:bg-gray-900"><option value="g6-xlarge-vllm-tp1-fd8d8e689c--general" data-instance="ml.g6.xlarge" data-scenario="general" data-scenario-label="General purpose">General purpose (vLLM 0.34.0 DLC, 32,768 tokens)</option><option value="g6-xlarge-vllm-tp1-fd8d8e689c--long_context" data-instance="ml.g6.xlarge" data-scenario="long_context" data-scenario-label="Long context">Long context (vLLM 0.34.0 DLC, 32,768 tokens)</option><option value="g6-xlarge-vllm-tp1-fd8d8e689c--low_latency" data-instance="ml.g6.xlarge" data-scenario="low_latency" data-scenario-label="Low latency">Low latency (vLLM 0.34.0 DLC, 32,768 tokens)</option><option value="g6-xlarge-vllm-tp1-fd8d8e689c--max_throughput" data-instance="ml.g6.xlarge" data-scenario="max_throughput" data-scenario-label="Maximum throughput">Maximum throughput (vLLM 0.34.0 DLC, 32,768 tokens)</option><option value="g5-xlarge-vllm-tp1-5c0395ee14--general" data-instance="ml.g5.xlarge" data-scenario="general" data-scenario-label="General purpose">General purpose (vLLM 0.34.0 DLC, 32,768 tokens)</option><option value="g5-xlarge-vllm-tp1-5c0395ee14--long_context" data-instance="ml.g5.xlarge" data-scenario="long_context" data-scenario-label="Long context">Long context (vLLM 0.34.0 DLC, 32,768 tokens)</option><option value="g5-xlarge-vllm-tp1-5c0395ee14--low_latency" data-instance="ml.g5.xlarge" data-scenario="low_latency" data-scenario-label="Low latency">Low latency (vLLM 0.34.0 DLC, 32,768 tokens)</option><option value="g5-xlarge-vllm-tp1-5c0395ee14--max_throughput" data-instance="ml.g5.xlarge" data-scenario="max_throughput" data-scenario-label="Maximum throughput">Maximum throughput (vLLM 0.34.0 DLC, 32,768 tokens)</option><option value="g6e-2xlarge-vllm-tp1-5590a065b2" data-instance="ml.g6e.2xlarge" data-scenario="default" data-scenario-label="Balanced">Balanced (vLLM 0.34.0 DLC, 65,536 tokens)</option><option value="g6e-2xlarge-vllm-tp1-5590a065b2--general" data-instance="ml.g6e.2xlarge" data-scenario="general" data-scenario-label="General purpose">General purpose (vLLM 0.34.0 DLC, 65,536 tokens)</option><option value="g6e-2xlarge-vllm-tp1-5590a065b2--long_context" data-instance="ml.g6e.2xlarge" data-scenario="long_context" data-scenario-label="Long context">Long context (vLLM 0.34.0 DLC, 65,536 tokens)</option><option value="g6e-2xlarge-vllm-tp1-5590a065b2--low_latency" data-instance="ml.g6e.2xlarge" data-scenario="low_latency" data-scenario-label="Low latency">Low latency (vLLM 0.34.0 DLC, 65,536 tokens)</option><option value="g6e-2xlarge-vllm-tp1-5590a065b2--max_throughput" data-instance="ml.g6e.2xlarge" data-scenario="max_throughput" data-scenario-label="Maximum throughput">Maximum throughput (vLLM 0.34.0 DLC, 65,536 tokens)</option><option value="g7e-2xlarge-vllm-tp1-028f69fed8--general" data-instance="ml.g7e.2xlarge" data-scenario="general" data-scenario-label="General purpose">General purpose (vLLM 0.34.0 DLC, 32,768 tokens)</option><option value="g7e-2xlarge-vllm-tp1-028f69fed8--long_context" data-instance="ml.g7e.2xlarge" data-scenario="long_context" data-scenario-label="Long context">Long context (vLLM 0.34.0 DLC, 32,768 tokens)</option><option value="g7e-2xlarge-vllm-tp1-028f69fed8--low_latency" data-instance="ml.g7e.2xlarge" data-scenario="low_latency" data-scenario-label="Low latency">Low latency (vLLM 0.34.0 DLC, 32,768 tokens)</option><option value="g7e-2xlarge-vllm-tp1-028f69fed8--max_throughput" data-instance="ml.g7e.2xlarge" data-scenario="max_throughput" data-scenario-label="Maximum throughput">Maximum throughput (vLLM 0.34.0 DLC, 32,768 tokens)</option><option value="g6-xlarge-vllm-tp1-fd8d8e689c" data-instance="ml.g6.xlarge" data-scenario="default" data-scenario-label="Balanced">Balanced (vLLM 0.34.0 DLC, 32,768 tokens)</option><option value="g5-xlarge-vllm-tp1-5c0395ee14" data-instance="ml.g5.xlarge" data-scenario="default" data-scenario-label="Balanced">Balanced (vLLM 0.34.0 DLC, 32,768 tokens)</option><option value="g7e-2xlarge-vllm-tp1-028f69fed8" data-instance="ml.g7e.2xlarge" data-scenario="default" data-scenario-label="Balanced">Balanced (vLLM 0.34.0 DLC, 32,768 tokens)</option></select></label></div></div>
+<div data-configuration-controls hidden><div class="not-prose my-4 grid grid-cols-1 gap-3 sm:grid-cols-2"><div><label class="text-sm font-semibold">Use case<select name="scenario" aria-describedby="use-case-description" class="mt-1 w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm dark:border-gray-700 dark:bg-gray-900"><option value="general" data-description="For everyday traffic where both response time and the number of requests you can serve matter.">General purpose</option><option value="long_context" data-description="For long prompts such as documents, transcripts, or extended chat histories.">Long context</option><option value="low_latency" data-description="For live chat and copilots where users need a reply that starts quickly and streams smoothly.">Low latency</option><option value="max_throughput" data-description="For bulk jobs or many simultaneous requests. Prioritizes total output tokens per second over how quickly each reply starts.">Maximum throughput</option></select></label><p id="use-case-description" class="mt-2 text-sm text-gray-600 dark:text-gray-400"></p></div><div><label class="text-sm font-semibold">Instance<select name="instance" aria-describedby="instance-price-region" class="mt-1 w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm dark:border-gray-700 dark:bg-gray-900"><option value="g6-xlarge-vllm-tp1-fd8d8e689c--general" data-instance="ml.g6.xlarge" data-scenario="general">NVIDIA L4 (ml.g6.xlarge) ($1.13/h)</option><option value="g5-xlarge-vllm-tp1-5c0395ee14--general" data-instance="ml.g5.xlarge" data-scenario="general">NVIDIA A10G (ml.g5.xlarge) ($1.41/h)</option><option value="g6e-2xlarge-vllm-tp1-5590a065b2--general" data-instance="ml.g6e.2xlarge" data-scenario="general">NVIDIA L40S (ml.g6e.2xlarge) ($2.80/h)</option><option value="g7e-2xlarge-vllm-tp1-028f69fed8--general" data-instance="ml.g7e.2xlarge" data-scenario="general">NVIDIA RTX PRO 6000 (ml.g7e.2xlarge) ($4.20/h)</option><option value="g6-xlarge-vllm-tp1-fd8d8e689c--long_context" data-instance="ml.g6.xlarge" data-scenario="long_context">NVIDIA L4 (ml.g6.xlarge) ($1.13/h)</option><option value="g6-xlarge-vllm-tp1-fd8d8e689c--low_latency" data-instance="ml.g6.xlarge" data-scenario="low_latency">NVIDIA L4 (ml.g6.xlarge) ($1.13/h)</option><option value="g6-xlarge-vllm-tp1-fd8d8e689c--max_throughput" data-instance="ml.g6.xlarge" data-scenario="max_throughput">NVIDIA L4 (ml.g6.xlarge) ($1.13/h)</option><option value="g5-xlarge-vllm-tp1-5c0395ee14--long_context" data-instance="ml.g5.xlarge" data-scenario="long_context">NVIDIA A10G (ml.g5.xlarge) ($1.41/h)</option><option value="g5-xlarge-vllm-tp1-5c0395ee14--low_latency" data-instance="ml.g5.xlarge" data-scenario="low_latency">NVIDIA A10G (ml.g5.xlarge) ($1.41/h)</option><option value="g5-xlarge-vllm-tp1-5c0395ee14--max_throughput" data-instance="ml.g5.xlarge" data-scenario="max_throughput">NVIDIA A10G (ml.g5.xlarge) ($1.41/h)</option><option value="g6e-2xlarge-vllm-tp1-5590a065b2--long_context" data-instance="ml.g6e.2xlarge" data-scenario="long_context">NVIDIA L40S (ml.g6e.2xlarge) ($2.80/h)</option><option value="g6e-2xlarge-vllm-tp1-5590a065b2--low_latency" data-instance="ml.g6e.2xlarge" data-scenario="low_latency">NVIDIA L40S (ml.g6e.2xlarge) ($2.80/h)</option><option value="g6e-2xlarge-vllm-tp1-5590a065b2--max_throughput" data-instance="ml.g6e.2xlarge" data-scenario="max_throughput">NVIDIA L40S (ml.g6e.2xlarge) ($2.80/h)</option><option value="g7e-2xlarge-vllm-tp1-028f69fed8--long_context" data-instance="ml.g7e.2xlarge" data-scenario="long_context">NVIDIA RTX PRO 6000 (ml.g7e.2xlarge) ($4.20/h)</option><option value="g7e-2xlarge-vllm-tp1-028f69fed8--low_latency" data-instance="ml.g7e.2xlarge" data-scenario="low_latency">NVIDIA RTX PRO 6000 (ml.g7e.2xlarge) ($4.20/h)</option><option value="g7e-2xlarge-vllm-tp1-028f69fed8--max_throughput" data-instance="ml.g7e.2xlarge" data-scenario="max_throughput">NVIDIA RTX PRO 6000 (ml.g7e.2xlarge) ($4.20/h)</option></select></label><p id="instance-price-region" class="mt-2 text-sm text-gray-600 dark:text-gray-400">On-demand prices in us-east-1.</p></div></div></div>
 
 <div data-configuration-panel="g6-xlarge-vllm-tp1-fd8d8e689c--general">
 
-<p data-configuration-label class="font-semibold">ml.g6.xlarge: General purpose</p>
+<div class="not-prose my-4 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<p class="font-semibold">Measured at 8 concurrent requests</p>
+<dl class="my-3 grid grid-cols-2 gap-3">
+<div><dt class="text-sm text-gray-600 dark:text-gray-400">Median time to first token</dt><dd class="text-lg font-semibold">0.852 s</dd></div>
+<div><dt class="text-sm text-gray-600 dark:text-gray-400">Total output</dt><dd class="text-lg font-semibold">140.4 tokens/s</dd></div>
+</dl>
+<p class="text-sm text-gray-600 dark:text-gray-400">Measured on 1 Dec 2026 in eu-west-1. <a class="underline" href="./methodology#how-to-read-the-metrics">About these measurements</a></p>
+</div>
+
+</div>
+
+<div data-configuration-panel="g5-xlarge-vllm-tp1-5c0395ee14--general" hidden>
+
+<div class="not-prose my-4 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<p class="font-semibold">Measured at 16 concurrent requests</p>
+<dl class="my-3 grid grid-cols-2 gap-3">
+<div><dt class="text-sm text-gray-600 dark:text-gray-400">Median time to first token</dt><dd class="text-lg font-semibold">0.542 s</dd></div>
+<div><dt class="text-sm text-gray-600 dark:text-gray-400">Total output</dt><dd class="text-lg font-semibold">322.1 tokens/s</dd></div>
+</dl>
+<p class="text-sm text-gray-600 dark:text-gray-400">Measured on 1 Dec 2026 in us-east-2. <a class="underline" href="./methodology#how-to-read-the-metrics">About these measurements</a></p>
+</div>
+
+</div>
+
+<div data-configuration-panel="g6e-2xlarge-vllm-tp1-5590a065b2--general" hidden>
+
+<div class="not-prose my-4 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<p class="font-semibold">Measured at 32 concurrent requests</p>
+<dl class="my-3 grid grid-cols-2 gap-3">
+<div><dt class="text-sm text-gray-600 dark:text-gray-400">Median time to first token</dt><dd class="text-lg font-semibold">0.361 s</dd></div>
+<div><dt class="text-sm text-gray-600 dark:text-gray-400">Total output</dt><dd class="text-lg font-semibold">849.9 tokens/s</dd></div>
+</dl>
+<p class="text-sm text-gray-600 dark:text-gray-400">Measured on 1 Dec 2026 in ca-central-1. <a class="underline" href="./methodology#how-to-read-the-metrics">About these measurements</a></p>
+</div>
+
+</div>
+
+<div data-configuration-panel="g7e-2xlarge-vllm-tp1-028f69fed8--general" hidden>
+
+<div class="not-prose my-4 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<p class="font-semibold">Measured at 32 concurrent requests</p>
+<dl class="my-3 grid grid-cols-2 gap-3">
+<div><dt class="text-sm text-gray-600 dark:text-gray-400">Median time to first token</dt><dd class="text-lg font-semibold">0.282 s</dd></div>
+<div><dt class="text-sm text-gray-600 dark:text-gray-400">Total output</dt><dd class="text-lg font-semibold">1,399.5 tokens/s</dd></div>
+</dl>
+<p class="text-sm text-gray-600 dark:text-gray-400">Measured on 2 Dec 2026 in us-east-2. <a class="underline" href="./methodology#how-to-read-the-metrics">About these measurements</a></p>
+</div>
+
+</div>
+
+<div data-configuration-panel="g6-xlarge-vllm-tp1-fd8d8e689c--long_context" hidden>
+
+<div class="not-prose my-4 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<p class="font-semibold">Measured at 4 concurrent requests</p>
+<dl class="my-3 grid grid-cols-2 gap-3">
+<div><dt class="text-sm text-gray-600 dark:text-gray-400">Median time to first token</dt><dd class="text-lg font-semibold">7.377 s</dd></div>
+<div><dt class="text-sm text-gray-600 dark:text-gray-400">Total output</dt><dd class="text-lg font-semibold">25.2 tokens/s</dd></div>
+</dl>
+<p class="my-2 text-sm font-semibold">This run did not meet the benchmark latency targets.</p>
+<p class="text-sm text-gray-600 dark:text-gray-400">Measured on 1 Dec 2026 in eu-west-1. <a class="underline" href="./methodology#how-to-read-the-metrics">About these measurements</a></p>
+</div>
+
+</div>
+
+<div data-configuration-panel="g6-xlarge-vllm-tp1-fd8d8e689c--low_latency" hidden>
+
+<div class="not-prose my-4 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<p class="font-semibold">Measured at 4 concurrent requests</p>
+<dl class="my-3 grid grid-cols-2 gap-3">
+<div><dt class="text-sm text-gray-600 dark:text-gray-400">Median time to first token</dt><dd class="text-lg font-semibold">0.473 s</dd></div>
+<div><dt class="text-sm text-gray-600 dark:text-gray-400">Total output</dt><dd class="text-lg font-semibold">87.9 tokens/s</dd></div>
+</dl>
+<p class="my-2 text-sm font-semibold">This run did not meet the benchmark latency targets.</p>
+<p class="text-sm text-gray-600 dark:text-gray-400">Measured on 1 Dec 2026 in eu-west-1. <a class="underline" href="./methodology#how-to-read-the-metrics">About these measurements</a></p>
+</div>
+
+</div>
+
+<div data-configuration-panel="g6-xlarge-vllm-tp1-fd8d8e689c--max_throughput" hidden>
+
+<div class="not-prose my-4 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<p class="font-semibold">Measured at 32 concurrent requests</p>
+<dl class="my-3 grid grid-cols-2 gap-3">
+<div><dt class="text-sm text-gray-600 dark:text-gray-400">Median time to first token</dt><dd class="text-lg font-semibold">0.655 s</dd></div>
+<div><dt class="text-sm text-gray-600 dark:text-gray-400">Total output</dt><dd class="text-lg font-semibold">540.2 tokens/s</dd></div>
+</dl>
+<p class="text-sm text-gray-600 dark:text-gray-400">Measured on 1 Dec 2026 in eu-west-1. <a class="underline" href="./methodology#how-to-read-the-metrics">About these measurements</a></p>
+</div>
+
+</div>
+
+<div data-configuration-panel="g5-xlarge-vllm-tp1-5c0395ee14--long_context" hidden>
+
+<div class="not-prose my-4 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<p class="font-semibold">Measured at 2 concurrent requests</p>
+<dl class="my-3 grid grid-cols-2 gap-3">
+<div><dt class="text-sm text-gray-600 dark:text-gray-400">Median time to first token</dt><dd class="text-lg font-semibold">5.782 s</dd></div>
+<div><dt class="text-sm text-gray-600 dark:text-gray-400">Total output</dt><dd class="text-lg font-semibold">28.5 tokens/s</dd></div>
+</dl>
+<p class="text-sm text-gray-600 dark:text-gray-400">Measured on 1 Dec 2026 in us-east-2. <a class="underline" href="./methodology#how-to-read-the-metrics">About these measurements</a></p>
+</div>
+
+</div>
+
+<div data-configuration-panel="g5-xlarge-vllm-tp1-5c0395ee14--low_latency" hidden>
+
+<div class="not-prose my-4 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<p class="font-semibold">Measured at 16 concurrent requests</p>
+<dl class="my-3 grid grid-cols-2 gap-3">
+<div><dt class="text-sm text-gray-600 dark:text-gray-400">Median time to first token</dt><dd class="text-lg font-semibold">0.252 s</dd></div>
+<div><dt class="text-sm text-gray-600 dark:text-gray-400">Total output</dt><dd class="text-lg font-semibold">411.2 tokens/s</dd></div>
+</dl>
+<p class="text-sm text-gray-600 dark:text-gray-400">Measured on 1 Dec 2026 in us-east-2. <a class="underline" href="./methodology#how-to-read-the-metrics">About these measurements</a></p>
+</div>
+
+</div>
+
+<div data-configuration-panel="g5-xlarge-vllm-tp1-5c0395ee14--max_throughput" hidden>
+
+<div class="not-prose my-4 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<p class="font-semibold">Measured at 32 concurrent requests</p>
+<dl class="my-3 grid grid-cols-2 gap-3">
+<div><dt class="text-sm text-gray-600 dark:text-gray-400">Median time to first token</dt><dd class="text-lg font-semibold">0.761 s</dd></div>
+<div><dt class="text-sm text-gray-600 dark:text-gray-400">Total output</dt><dd class="text-lg font-semibold">868 tokens/s</dd></div>
+</dl>
+<p class="text-sm text-gray-600 dark:text-gray-400">Measured on 1 Dec 2026 in us-east-2. <a class="underline" href="./methodology#how-to-read-the-metrics">About these measurements</a></p>
+</div>
+
+</div>
+
+<div data-configuration-panel="g6e-2xlarge-vllm-tp1-5590a065b2--long_context" hidden>
+
+<div class="not-prose my-4 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<p class="font-semibold">Measured at 8 concurrent requests</p>
+<dl class="my-3 grid grid-cols-2 gap-3">
+<div><dt class="text-sm text-gray-600 dark:text-gray-400">Median time to first token</dt><dd class="text-lg font-semibold">2.39 s</dd></div>
+<div><dt class="text-sm text-gray-600 dark:text-gray-400">Total output</dt><dd class="text-lg font-semibold">95.1 tokens/s</dd></div>
+</dl>
+<p class="text-sm text-gray-600 dark:text-gray-400">Measured on 1 Dec 2026 in ca-central-1. <a class="underline" href="./methodology#how-to-read-the-metrics">About these measurements</a></p>
+</div>
+
+</div>
+
+<div data-configuration-panel="g6e-2xlarge-vllm-tp1-5590a065b2--low_latency" hidden>
+
+<div class="not-prose my-4 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<p class="font-semibold">Measured at 1 concurrent request</p>
+<dl class="my-3 grid grid-cols-2 gap-3">
+<div><dt class="text-sm text-gray-600 dark:text-gray-400">Median time to first token</dt><dd class="text-lg font-semibold">0.112 s</dd></div>
+<div><dt class="text-sm text-gray-600 dark:text-gray-400">Total output</dt><dd class="text-lg font-semibold">66.1 tokens/s</dd></div>
+</dl>
+<p class="text-sm text-gray-600 dark:text-gray-400">Measured on 1 Dec 2026 in ca-central-1. <a class="underline" href="./methodology#how-to-read-the-metrics">About these measurements</a></p>
+</div>
+
+</div>
+
+<div data-configuration-panel="g6e-2xlarge-vllm-tp1-5590a065b2--max_throughput" hidden>
+
+<div class="not-prose my-4 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<p class="font-semibold">Measured at 128 concurrent requests</p>
+<dl class="my-3 grid grid-cols-2 gap-3">
+<div><dt class="text-sm text-gray-600 dark:text-gray-400">Median time to first token</dt><dd class="text-lg font-semibold">2.1 s</dd></div>
+<div><dt class="text-sm text-gray-600 dark:text-gray-400">Total output</dt><dd class="text-lg font-semibold">3,222.9 tokens/s</dd></div>
+</dl>
+<p class="text-sm text-gray-600 dark:text-gray-400">Measured on 1 Dec 2026 in ca-central-1. <a class="underline" href="./methodology#how-to-read-the-metrics">About these measurements</a></p>
+</div>
+
+</div>
+
+<div data-configuration-panel="g7e-2xlarge-vllm-tp1-028f69fed8--long_context" hidden>
+
+<div class="not-prose my-4 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<p class="font-semibold">Measured at 8 concurrent requests</p>
+<dl class="my-3 grid grid-cols-2 gap-3">
+<div><dt class="text-sm text-gray-600 dark:text-gray-400">Median time to first token</dt><dd class="text-lg font-semibold">2.072 s</dd></div>
+<div><dt class="text-sm text-gray-600 dark:text-gray-400">Total output</dt><dd class="text-lg font-semibold">170.6 tokens/s</dd></div>
+</dl>
+<p class="text-sm text-gray-600 dark:text-gray-400">Measured on 2 Dec 2026 in eu-west-2. <a class="underline" href="./methodology#how-to-read-the-metrics">About these measurements</a></p>
+</div>
+
+</div>
+
+<div data-configuration-panel="g7e-2xlarge-vllm-tp1-028f69fed8--low_latency" hidden>
+
+<div class="not-prose my-4 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<p class="font-semibold">Measured at 8 concurrent requests</p>
+<dl class="my-3 grid grid-cols-2 gap-3">
+<div><dt class="text-sm text-gray-600 dark:text-gray-400">Median time to first token</dt><dd class="text-lg font-semibold">0.108 s</dd></div>
+<div><dt class="text-sm text-gray-600 dark:text-gray-400">Total output</dt><dd class="text-lg font-semibold">693.5 tokens/s</dd></div>
+</dl>
+<p class="text-sm text-gray-600 dark:text-gray-400">Measured on 2 Dec 2026 in us-east-2. <a class="underline" href="./methodology#how-to-read-the-metrics">About these measurements</a></p>
+</div>
+
+</div>
+
+<div data-configuration-panel="g7e-2xlarge-vllm-tp1-028f69fed8--max_throughput" hidden>
+
+<div class="not-prose my-4 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<p class="font-semibold">Measured at 64 concurrent requests</p>
+<dl class="my-3 grid grid-cols-2 gap-3">
+<div><dt class="text-sm text-gray-600 dark:text-gray-400">Median time to first token</dt><dd class="text-lg font-semibold">11.558 s</dd></div>
+<div><dt class="text-sm text-gray-600 dark:text-gray-400">Total output</dt><dd class="text-lg font-semibold">2,421.9 tokens/s</dd></div>
+</dl>
+<p class="text-sm text-gray-600 dark:text-gray-400">Measured on 2 Dec 2026 in eu-west-2. <a class="underline" href="./methodology#how-to-read-the-metrics">About these measurements</a></p>
+</div>
+
+</div>
+
+<div data-configuration-panel="g6-xlarge-vllm-tp1-fd8d8e689c--general">
 
 <div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
 
@@ -1233,60 +259,7 @@ Before deploying, make sure your [SageMaker quota](https://us-east-1.console.aws
 <details class="my-3 rounded-xl border border-gray-200 px-5 py-4 dark:border-gray-800">
 <summary class="cursor-pointer font-semibold text-gray-900 dark:text-white">Configuration details</summary>
 
-Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e9563743fd763d2934c110191568cfe39`. The endpoint uses inference AMI `al2023-ami-sagemaker-inference-gpu-4-1` and allows 3,600 seconds for the container to start.
-
-| Environment variable | vLLM flag | Value |
-|---|---|---|
-| `SM_VLLM_ENABLE_AUTO_TOOL_CHOICE` | `--enable-auto-tool-choice` | `true` |
-| `SM_VLLM_ENABLE_PROMPT_TOKENS_DETAILS` | `--enable-prompt-tokens-details` | `true` |
-| `SM_VLLM_MAX_MODEL_LEN` | `--max-model-len` | `32768` |
-| `SM_VLLM_MAX_NUM_BATCHED_TOKENS` | `--max-num-batched-tokens` | `16384` |
-| `SM_VLLM_MAX_NUM_SEQS` | `--max-num-seqs` | `32` |
-| `SM_VLLM_MODEL` | `--model` | `google/gemma-4-E4B-it` |
-| `SM_VLLM_REASONING_PARSER` | `--reasoning-parser` | `gemma4` |
-| `SM_VLLM_REVISION` | `--revision` | `4ecc2ba63bcac23ba4a767fc87025b1450f84c9c` |
-| `SM_VLLM_SERVED_MODEL_NAME` | `--served-model-name` | `google/gemma-4-E4B-it` |
-| `SM_VLLM_TENSOR_PARALLEL_SIZE` | `--tensor-parallel-size` | `1` |
-| `SM_VLLM_TOOL_CALL_PARSER` | `--tool-call-parser` | `gemma4` |
-
-</details>
-
-</div>
-
-<div data-configuration-panel="g6-xlarge-vllm-tp1-fd8d8e689c--long_context">
-
-<p data-configuration-label class="font-semibold">ml.g6.xlarge: Long context</p>
-
-<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
-
-<hfoptions id="deploy">
-<hfoption id="AWS console">
-
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fgoogle-gemma-4-e4b-it%2Fg6-xlarge-vllm-tp1-fd8d8e689c.json&amp;stackName=gemma-4-e4b-it-g6-xlarge-long-context-20430dc24f&amp;param_EndpointName=gemma-4-e4b-it-g6-xlarge-long-context-20430dc24f">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/google-gemma-4-e4b-it/g6-xlarge-vllm-tp1-fd8d8e689c.json">copy the template URL</a>.</span></div>
-
-</hfoption>
-<hfoption id="Hugging Face CLI">
-
-Prefer the terminal? Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI. Preview the configuration with `--inspect`, then deploy it using your SageMaker execution role.
-
-```bash
-hf extensions install huggingface/hf-aws
-hf aws deploy google/gemma-4-E4B-it --recipe g6-xlarge-vllm-tp1-fd8d8e689c --inspect
-hf aws deploy google/gemma-4-E4B-it \
-    --recipe g6-xlarge-vllm-tp1-fd8d8e689c \
-    --name gemma-4-e4b-it-g6-xlarge-long-context-20430dc24f --region us-east-1 \
-    --role-name YOUR_SAGEMAKER_EXECUTION_ROLE
-```
-
-</hfoption>
-</hfoptions>
-
-</div>
-
-Before deploying, make sure your [SageMaker quota](https://us-east-1.console.aws.amazon.com/servicequotas/home/services/sagemaker/quotas) allows at least one `ml.g6.xlarge` endpoint instance in `us-east-1`.
-
-<details class="my-3 rounded-xl border border-gray-200 px-5 py-4 dark:border-gray-800">
-<summary class="cursor-pointer font-semibold text-gray-900 dark:text-white">Configuration details</summary>
+Configured context length: 32,768 tokens.
 
 Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e9563743fd763d2934c110191568cfe39`. The endpoint uses inference AMI `al2023-ami-sagemaker-inference-gpu-4-1` and allows 3,600 seconds for the container to start.
 
@@ -1308,119 +281,7 @@ Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e956374
 
 </div>
 
-<div data-configuration-panel="g6-xlarge-vllm-tp1-fd8d8e689c--low_latency">
-
-<p data-configuration-label class="font-semibold">ml.g6.xlarge: Low latency</p>
-
-<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
-
-<hfoptions id="deploy">
-<hfoption id="AWS console">
-
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fgoogle-gemma-4-e4b-it%2Fg6-xlarge-vllm-tp1-fd8d8e689c.json&amp;stackName=gemma-4-e4b-it-g6-xlarge-low-latency-a54a7e0740&amp;param_EndpointName=gemma-4-e4b-it-g6-xlarge-low-latency-a54a7e0740">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/google-gemma-4-e4b-it/g6-xlarge-vllm-tp1-fd8d8e689c.json">copy the template URL</a>.</span></div>
-
-</hfoption>
-<hfoption id="Hugging Face CLI">
-
-Prefer the terminal? Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI. Preview the configuration with `--inspect`, then deploy it using your SageMaker execution role.
-
-```bash
-hf extensions install huggingface/hf-aws
-hf aws deploy google/gemma-4-E4B-it --recipe g6-xlarge-vllm-tp1-fd8d8e689c --inspect
-hf aws deploy google/gemma-4-E4B-it \
-    --recipe g6-xlarge-vllm-tp1-fd8d8e689c \
-    --name gemma-4-e4b-it-g6-xlarge-low-latency-a54a7e0740 --region us-east-1 \
-    --role-name YOUR_SAGEMAKER_EXECUTION_ROLE
-```
-
-</hfoption>
-</hfoptions>
-
-</div>
-
-Before deploying, make sure your [SageMaker quota](https://us-east-1.console.aws.amazon.com/servicequotas/home/services/sagemaker/quotas) allows at least one `ml.g6.xlarge` endpoint instance in `us-east-1`.
-
-<details class="my-3 rounded-xl border border-gray-200 px-5 py-4 dark:border-gray-800">
-<summary class="cursor-pointer font-semibold text-gray-900 dark:text-white">Configuration details</summary>
-
-Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e9563743fd763d2934c110191568cfe39`. The endpoint uses inference AMI `al2023-ami-sagemaker-inference-gpu-4-1` and allows 3,600 seconds for the container to start.
-
-| Environment variable | vLLM flag | Value |
-|---|---|---|
-| `SM_VLLM_ENABLE_AUTO_TOOL_CHOICE` | `--enable-auto-tool-choice` | `true` |
-| `SM_VLLM_ENABLE_PROMPT_TOKENS_DETAILS` | `--enable-prompt-tokens-details` | `true` |
-| `SM_VLLM_MAX_MODEL_LEN` | `--max-model-len` | `32768` |
-| `SM_VLLM_MAX_NUM_BATCHED_TOKENS` | `--max-num-batched-tokens` | `16384` |
-| `SM_VLLM_MAX_NUM_SEQS` | `--max-num-seqs` | `32` |
-| `SM_VLLM_MODEL` | `--model` | `google/gemma-4-E4B-it` |
-| `SM_VLLM_REASONING_PARSER` | `--reasoning-parser` | `gemma4` |
-| `SM_VLLM_REVISION` | `--revision` | `4ecc2ba63bcac23ba4a767fc87025b1450f84c9c` |
-| `SM_VLLM_SERVED_MODEL_NAME` | `--served-model-name` | `google/gemma-4-E4B-it` |
-| `SM_VLLM_TENSOR_PARALLEL_SIZE` | `--tensor-parallel-size` | `1` |
-| `SM_VLLM_TOOL_CALL_PARSER` | `--tool-call-parser` | `gemma4` |
-
-</details>
-
-</div>
-
-<div data-configuration-panel="g6-xlarge-vllm-tp1-fd8d8e689c--max_throughput">
-
-<p data-configuration-label class="font-semibold">ml.g6.xlarge: Maximum throughput</p>
-
-<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
-
-<hfoptions id="deploy">
-<hfoption id="AWS console">
-
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fgoogle-gemma-4-e4b-it%2Fg6-xlarge-vllm-tp1-fd8d8e689c.json&amp;stackName=gemma-4-e4b-it-g6-xlarge-max-throughput-18bf4fa5a0&amp;param_EndpointName=gemma-4-e4b-it-g6-xlarge-max-throughput-18bf4fa5a0">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/google-gemma-4-e4b-it/g6-xlarge-vllm-tp1-fd8d8e689c.json">copy the template URL</a>.</span></div>
-
-</hfoption>
-<hfoption id="Hugging Face CLI">
-
-Prefer the terminal? Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI. Preview the configuration with `--inspect`, then deploy it using your SageMaker execution role.
-
-```bash
-hf extensions install huggingface/hf-aws
-hf aws deploy google/gemma-4-E4B-it --recipe g6-xlarge-vllm-tp1-fd8d8e689c --inspect
-hf aws deploy google/gemma-4-E4B-it \
-    --recipe g6-xlarge-vllm-tp1-fd8d8e689c \
-    --name gemma-4-e4b-it-g6-xlarge-max-throughput-18bf4fa5a0 --region us-east-1 \
-    --role-name YOUR_SAGEMAKER_EXECUTION_ROLE
-```
-
-</hfoption>
-</hfoptions>
-
-</div>
-
-Before deploying, make sure your [SageMaker quota](https://us-east-1.console.aws.amazon.com/servicequotas/home/services/sagemaker/quotas) allows at least one `ml.g6.xlarge` endpoint instance in `us-east-1`.
-
-<details class="my-3 rounded-xl border border-gray-200 px-5 py-4 dark:border-gray-800">
-<summary class="cursor-pointer font-semibold text-gray-900 dark:text-white">Configuration details</summary>
-
-Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e9563743fd763d2934c110191568cfe39`. The endpoint uses inference AMI `al2023-ami-sagemaker-inference-gpu-4-1` and allows 3,600 seconds for the container to start.
-
-| Environment variable | vLLM flag | Value |
-|---|---|---|
-| `SM_VLLM_ENABLE_AUTO_TOOL_CHOICE` | `--enable-auto-tool-choice` | `true` |
-| `SM_VLLM_ENABLE_PROMPT_TOKENS_DETAILS` | `--enable-prompt-tokens-details` | `true` |
-| `SM_VLLM_MAX_MODEL_LEN` | `--max-model-len` | `32768` |
-| `SM_VLLM_MAX_NUM_BATCHED_TOKENS` | `--max-num-batched-tokens` | `16384` |
-| `SM_VLLM_MAX_NUM_SEQS` | `--max-num-seqs` | `32` |
-| `SM_VLLM_MODEL` | `--model` | `google/gemma-4-E4B-it` |
-| `SM_VLLM_REASONING_PARSER` | `--reasoning-parser` | `gemma4` |
-| `SM_VLLM_REVISION` | `--revision` | `4ecc2ba63bcac23ba4a767fc87025b1450f84c9c` |
-| `SM_VLLM_SERVED_MODEL_NAME` | `--served-model-name` | `google/gemma-4-E4B-it` |
-| `SM_VLLM_TENSOR_PARALLEL_SIZE` | `--tensor-parallel-size` | `1` |
-| `SM_VLLM_TOOL_CALL_PARSER` | `--tool-call-parser` | `gemma4` |
-
-</details>
-
-</div>
-
-<div data-configuration-panel="g5-xlarge-vllm-tp1-5c0395ee14--general">
-
-<p data-configuration-label class="font-semibold">ml.g5.xlarge: General purpose</p>
+<div data-configuration-panel="g5-xlarge-vllm-tp1-5c0395ee14--general" hidden>
 
 <div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
 
@@ -1453,60 +314,7 @@ Before deploying, make sure your [SageMaker quota](https://us-east-1.console.aws
 <details class="my-3 rounded-xl border border-gray-200 px-5 py-4 dark:border-gray-800">
 <summary class="cursor-pointer font-semibold text-gray-900 dark:text-white">Configuration details</summary>
 
-Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e9563743fd763d2934c110191568cfe39`. The endpoint uses inference AMI `al2023-ami-sagemaker-inference-gpu-4-1` and allows 3,600 seconds for the container to start.
-
-| Environment variable | vLLM flag | Value |
-|---|---|---|
-| `SM_VLLM_ENABLE_AUTO_TOOL_CHOICE` | `--enable-auto-tool-choice` | `true` |
-| `SM_VLLM_ENABLE_PROMPT_TOKENS_DETAILS` | `--enable-prompt-tokens-details` | `true` |
-| `SM_VLLM_MAX_MODEL_LEN` | `--max-model-len` | `32768` |
-| `SM_VLLM_MAX_NUM_BATCHED_TOKENS` | `--max-num-batched-tokens` | `16384` |
-| `SM_VLLM_MAX_NUM_SEQS` | `--max-num-seqs` | `32` |
-| `SM_VLLM_MODEL` | `--model` | `google/gemma-4-E4B-it` |
-| `SM_VLLM_REASONING_PARSER` | `--reasoning-parser` | `gemma4` |
-| `SM_VLLM_REVISION` | `--revision` | `4ecc2ba63bcac23ba4a767fc87025b1450f84c9c` |
-| `SM_VLLM_SERVED_MODEL_NAME` | `--served-model-name` | `google/gemma-4-E4B-it` |
-| `SM_VLLM_TENSOR_PARALLEL_SIZE` | `--tensor-parallel-size` | `1` |
-| `SM_VLLM_TOOL_CALL_PARSER` | `--tool-call-parser` | `gemma4` |
-
-</details>
-
-</div>
-
-<div data-configuration-panel="g5-xlarge-vllm-tp1-5c0395ee14--long_context">
-
-<p data-configuration-label class="font-semibold">ml.g5.xlarge: Long context</p>
-
-<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
-
-<hfoptions id="deploy">
-<hfoption id="AWS console">
-
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fgoogle-gemma-4-e4b-it%2Fg5-xlarge-vllm-tp1-5c0395ee14.json&amp;stackName=gemma-4-e4b-it-g5-xlarge-long-context-1d96300f7c&amp;param_EndpointName=gemma-4-e4b-it-g5-xlarge-long-context-1d96300f7c">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/google-gemma-4-e4b-it/g5-xlarge-vllm-tp1-5c0395ee14.json">copy the template URL</a>.</span></div>
-
-</hfoption>
-<hfoption id="Hugging Face CLI">
-
-Prefer the terminal? Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI. Preview the configuration with `--inspect`, then deploy it using your SageMaker execution role.
-
-```bash
-hf extensions install huggingface/hf-aws
-hf aws deploy google/gemma-4-E4B-it --recipe g5-xlarge-vllm-tp1-5c0395ee14 --inspect
-hf aws deploy google/gemma-4-E4B-it \
-    --recipe g5-xlarge-vllm-tp1-5c0395ee14 \
-    --name gemma-4-e4b-it-g5-xlarge-long-context-1d96300f7c --region us-east-1 \
-    --role-name YOUR_SAGEMAKER_EXECUTION_ROLE
-```
-
-</hfoption>
-</hfoptions>
-
-</div>
-
-Before deploying, make sure your [SageMaker quota](https://us-east-1.console.aws.amazon.com/servicequotas/home/services/sagemaker/quotas) allows at least one `ml.g5.xlarge` endpoint instance in `us-east-1`.
-
-<details class="my-3 rounded-xl border border-gray-200 px-5 py-4 dark:border-gray-800">
-<summary class="cursor-pointer font-semibold text-gray-900 dark:text-white">Configuration details</summary>
+Configured context length: 32,768 tokens.
 
 Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e9563743fd763d2934c110191568cfe39`. The endpoint uses inference AMI `al2023-ami-sagemaker-inference-gpu-4-1` and allows 3,600 seconds for the container to start.
 
@@ -1528,173 +336,7 @@ Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e956374
 
 </div>
 
-<div data-configuration-panel="g5-xlarge-vllm-tp1-5c0395ee14--low_latency">
-
-<p data-configuration-label class="font-semibold">ml.g5.xlarge: Low latency</p>
-
-<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
-
-<hfoptions id="deploy">
-<hfoption id="AWS console">
-
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fgoogle-gemma-4-e4b-it%2Fg5-xlarge-vllm-tp1-5c0395ee14.json&amp;stackName=gemma-4-e4b-it-g5-xlarge-low-latency-8447487dec&amp;param_EndpointName=gemma-4-e4b-it-g5-xlarge-low-latency-8447487dec">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/google-gemma-4-e4b-it/g5-xlarge-vllm-tp1-5c0395ee14.json">copy the template URL</a>.</span></div>
-
-</hfoption>
-<hfoption id="Hugging Face CLI">
-
-Prefer the terminal? Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI. Preview the configuration with `--inspect`, then deploy it using your SageMaker execution role.
-
-```bash
-hf extensions install huggingface/hf-aws
-hf aws deploy google/gemma-4-E4B-it --recipe g5-xlarge-vllm-tp1-5c0395ee14 --inspect
-hf aws deploy google/gemma-4-E4B-it \
-    --recipe g5-xlarge-vllm-tp1-5c0395ee14 \
-    --name gemma-4-e4b-it-g5-xlarge-low-latency-8447487dec --region us-east-1 \
-    --role-name YOUR_SAGEMAKER_EXECUTION_ROLE
-```
-
-</hfoption>
-</hfoptions>
-
-</div>
-
-Before deploying, make sure your [SageMaker quota](https://us-east-1.console.aws.amazon.com/servicequotas/home/services/sagemaker/quotas) allows at least one `ml.g5.xlarge` endpoint instance in `us-east-1`.
-
-<details class="my-3 rounded-xl border border-gray-200 px-5 py-4 dark:border-gray-800">
-<summary class="cursor-pointer font-semibold text-gray-900 dark:text-white">Configuration details</summary>
-
-Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e9563743fd763d2934c110191568cfe39`. The endpoint uses inference AMI `al2023-ami-sagemaker-inference-gpu-4-1` and allows 3,600 seconds for the container to start.
-
-| Environment variable | vLLM flag | Value |
-|---|---|---|
-| `SM_VLLM_ENABLE_AUTO_TOOL_CHOICE` | `--enable-auto-tool-choice` | `true` |
-| `SM_VLLM_ENABLE_PROMPT_TOKENS_DETAILS` | `--enable-prompt-tokens-details` | `true` |
-| `SM_VLLM_MAX_MODEL_LEN` | `--max-model-len` | `32768` |
-| `SM_VLLM_MAX_NUM_BATCHED_TOKENS` | `--max-num-batched-tokens` | `16384` |
-| `SM_VLLM_MAX_NUM_SEQS` | `--max-num-seqs` | `32` |
-| `SM_VLLM_MODEL` | `--model` | `google/gemma-4-E4B-it` |
-| `SM_VLLM_REASONING_PARSER` | `--reasoning-parser` | `gemma4` |
-| `SM_VLLM_REVISION` | `--revision` | `4ecc2ba63bcac23ba4a767fc87025b1450f84c9c` |
-| `SM_VLLM_SERVED_MODEL_NAME` | `--served-model-name` | `google/gemma-4-E4B-it` |
-| `SM_VLLM_TENSOR_PARALLEL_SIZE` | `--tensor-parallel-size` | `1` |
-| `SM_VLLM_TOOL_CALL_PARSER` | `--tool-call-parser` | `gemma4` |
-
-</details>
-
-</div>
-
-<div data-configuration-panel="g5-xlarge-vllm-tp1-5c0395ee14--max_throughput">
-
-<p data-configuration-label class="font-semibold">ml.g5.xlarge: Maximum throughput</p>
-
-<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
-
-<hfoptions id="deploy">
-<hfoption id="AWS console">
-
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fgoogle-gemma-4-e4b-it%2Fg5-xlarge-vllm-tp1-5c0395ee14.json&amp;stackName=gemma-4-e4b-it-g5-xlarge-max-throughput-6d0aba82ff&amp;param_EndpointName=gemma-4-e4b-it-g5-xlarge-max-throughput-6d0aba82ff">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/google-gemma-4-e4b-it/g5-xlarge-vllm-tp1-5c0395ee14.json">copy the template URL</a>.</span></div>
-
-</hfoption>
-<hfoption id="Hugging Face CLI">
-
-Prefer the terminal? Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI. Preview the configuration with `--inspect`, then deploy it using your SageMaker execution role.
-
-```bash
-hf extensions install huggingface/hf-aws
-hf aws deploy google/gemma-4-E4B-it --recipe g5-xlarge-vllm-tp1-5c0395ee14 --inspect
-hf aws deploy google/gemma-4-E4B-it \
-    --recipe g5-xlarge-vllm-tp1-5c0395ee14 \
-    --name gemma-4-e4b-it-g5-xlarge-max-throughput-6d0aba82ff --region us-east-1 \
-    --role-name YOUR_SAGEMAKER_EXECUTION_ROLE
-```
-
-</hfoption>
-</hfoptions>
-
-</div>
-
-Before deploying, make sure your [SageMaker quota](https://us-east-1.console.aws.amazon.com/servicequotas/home/services/sagemaker/quotas) allows at least one `ml.g5.xlarge` endpoint instance in `us-east-1`.
-
-<details class="my-3 rounded-xl border border-gray-200 px-5 py-4 dark:border-gray-800">
-<summary class="cursor-pointer font-semibold text-gray-900 dark:text-white">Configuration details</summary>
-
-Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e9563743fd763d2934c110191568cfe39`. The endpoint uses inference AMI `al2023-ami-sagemaker-inference-gpu-4-1` and allows 3,600 seconds for the container to start.
-
-| Environment variable | vLLM flag | Value |
-|---|---|---|
-| `SM_VLLM_ENABLE_AUTO_TOOL_CHOICE` | `--enable-auto-tool-choice` | `true` |
-| `SM_VLLM_ENABLE_PROMPT_TOKENS_DETAILS` | `--enable-prompt-tokens-details` | `true` |
-| `SM_VLLM_MAX_MODEL_LEN` | `--max-model-len` | `32768` |
-| `SM_VLLM_MAX_NUM_BATCHED_TOKENS` | `--max-num-batched-tokens` | `16384` |
-| `SM_VLLM_MAX_NUM_SEQS` | `--max-num-seqs` | `32` |
-| `SM_VLLM_MODEL` | `--model` | `google/gemma-4-E4B-it` |
-| `SM_VLLM_REASONING_PARSER` | `--reasoning-parser` | `gemma4` |
-| `SM_VLLM_REVISION` | `--revision` | `4ecc2ba63bcac23ba4a767fc87025b1450f84c9c` |
-| `SM_VLLM_SERVED_MODEL_NAME` | `--served-model-name` | `google/gemma-4-E4B-it` |
-| `SM_VLLM_TENSOR_PARALLEL_SIZE` | `--tensor-parallel-size` | `1` |
-| `SM_VLLM_TOOL_CALL_PARSER` | `--tool-call-parser` | `gemma4` |
-
-</details>
-
-</div>
-
-<div data-configuration-panel="g6e-2xlarge-vllm-tp1-5590a065b2">
-
-<p data-configuration-label class="font-semibold">ml.g6e.2xlarge: Balanced</p>
-
-<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
-
-<hfoptions id="deploy">
-<hfoption id="AWS console">
-
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fgoogle-gemma-4-e4b-it%2Fg6e-2xlarge-vllm-tp1-5590a065b2.json&amp;stackName=gemma-4-e4b-it-g6e-2xlarge-default-1244ad6c7c&amp;param_EndpointName=gemma-4-e4b-it-g6e-2xlarge-default-1244ad6c7c">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/google-gemma-4-e4b-it/g6e-2xlarge-vllm-tp1-5590a065b2.json">copy the template URL</a>.</span></div>
-
-</hfoption>
-<hfoption id="Hugging Face CLI">
-
-Prefer the terminal? Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI. Preview the configuration with `--inspect`, then deploy it using your SageMaker execution role.
-
-```bash
-hf extensions install huggingface/hf-aws
-hf aws deploy google/gemma-4-E4B-it --recipe g6e-2xlarge-vllm-tp1-5590a065b2 --inspect
-hf aws deploy google/gemma-4-E4B-it \
-    --recipe g6e-2xlarge-vllm-tp1-5590a065b2 \
-    --name gemma-4-e4b-it-g6e-2xlarge-default-1244ad6c7c --region us-east-1 \
-    --role-name YOUR_SAGEMAKER_EXECUTION_ROLE
-```
-
-</hfoption>
-</hfoptions>
-
-</div>
-
-Before deploying, make sure your [SageMaker quota](https://us-east-1.console.aws.amazon.com/servicequotas/home/services/sagemaker/quotas) allows at least one `ml.g6e.2xlarge` endpoint instance in `us-east-1`.
-
-<details class="my-3 rounded-xl border border-gray-200 px-5 py-4 dark:border-gray-800">
-<summary class="cursor-pointer font-semibold text-gray-900 dark:text-white">Configuration details</summary>
-
-Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e9563743fd763d2934c110191568cfe39`. The endpoint uses inference AMI `al2023-ami-sagemaker-inference-gpu-4-1` and allows 3,600 seconds for the container to start.
-
-| Environment variable | vLLM flag | Value |
-|---|---|---|
-| `SM_VLLM_ENABLE_AUTO_TOOL_CHOICE` | `--enable-auto-tool-choice` | `true` |
-| `SM_VLLM_ENABLE_PROMPT_TOKENS_DETAILS` | `--enable-prompt-tokens-details` | `true` |
-| `SM_VLLM_MAX_MODEL_LEN` | `--max-model-len` | `65536` |
-| `SM_VLLM_MAX_NUM_BATCHED_TOKENS` | `--max-num-batched-tokens` | `16384` |
-| `SM_VLLM_MODEL` | `--model` | `google/gemma-4-E4B-it` |
-| `SM_VLLM_REASONING_PARSER` | `--reasoning-parser` | `gemma4` |
-| `SM_VLLM_REVISION` | `--revision` | `4ecc2ba63bcac23ba4a767fc87025b1450f84c9c` |
-| `SM_VLLM_SERVED_MODEL_NAME` | `--served-model-name` | `google/gemma-4-E4B-it` |
-| `SM_VLLM_TENSOR_PARALLEL_SIZE` | `--tensor-parallel-size` | `1` |
-| `SM_VLLM_TOOL_CALL_PARSER` | `--tool-call-parser` | `gemma4` |
-
-</details>
-
-</div>
-
-<div data-configuration-panel="g6e-2xlarge-vllm-tp1-5590a065b2--general">
-
-<p data-configuration-label class="font-semibold">ml.g6e.2xlarge: General purpose</p>
+<div data-configuration-panel="g6e-2xlarge-vllm-tp1-5590a065b2--general" hidden>
 
 <div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
 
@@ -1727,59 +369,7 @@ Before deploying, make sure your [SageMaker quota](https://us-east-1.console.aws
 <details class="my-3 rounded-xl border border-gray-200 px-5 py-4 dark:border-gray-800">
 <summary class="cursor-pointer font-semibold text-gray-900 dark:text-white">Configuration details</summary>
 
-Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e9563743fd763d2934c110191568cfe39`. The endpoint uses inference AMI `al2023-ami-sagemaker-inference-gpu-4-1` and allows 3,600 seconds for the container to start.
-
-| Environment variable | vLLM flag | Value |
-|---|---|---|
-| `SM_VLLM_ENABLE_AUTO_TOOL_CHOICE` | `--enable-auto-tool-choice` | `true` |
-| `SM_VLLM_ENABLE_PROMPT_TOKENS_DETAILS` | `--enable-prompt-tokens-details` | `true` |
-| `SM_VLLM_MAX_MODEL_LEN` | `--max-model-len` | `65536` |
-| `SM_VLLM_MAX_NUM_BATCHED_TOKENS` | `--max-num-batched-tokens` | `16384` |
-| `SM_VLLM_MODEL` | `--model` | `google/gemma-4-E4B-it` |
-| `SM_VLLM_REASONING_PARSER` | `--reasoning-parser` | `gemma4` |
-| `SM_VLLM_REVISION` | `--revision` | `4ecc2ba63bcac23ba4a767fc87025b1450f84c9c` |
-| `SM_VLLM_SERVED_MODEL_NAME` | `--served-model-name` | `google/gemma-4-E4B-it` |
-| `SM_VLLM_TENSOR_PARALLEL_SIZE` | `--tensor-parallel-size` | `1` |
-| `SM_VLLM_TOOL_CALL_PARSER` | `--tool-call-parser` | `gemma4` |
-
-</details>
-
-</div>
-
-<div data-configuration-panel="g6e-2xlarge-vllm-tp1-5590a065b2--long_context">
-
-<p data-configuration-label class="font-semibold">ml.g6e.2xlarge: Long context</p>
-
-<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
-
-<hfoptions id="deploy">
-<hfoption id="AWS console">
-
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fgoogle-gemma-4-e4b-it%2Fg6e-2xlarge-vllm-tp1-5590a065b2.json&amp;stackName=gemma-4-e4b-it-g6e-2xlarge-long-context-8891581f6a&amp;param_EndpointName=gemma-4-e4b-it-g6e-2xlarge-long-context-8891581f6a">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/google-gemma-4-e4b-it/g6e-2xlarge-vllm-tp1-5590a065b2.json">copy the template URL</a>.</span></div>
-
-</hfoption>
-<hfoption id="Hugging Face CLI">
-
-Prefer the terminal? Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI. Preview the configuration with `--inspect`, then deploy it using your SageMaker execution role.
-
-```bash
-hf extensions install huggingface/hf-aws
-hf aws deploy google/gemma-4-E4B-it --recipe g6e-2xlarge-vllm-tp1-5590a065b2 --inspect
-hf aws deploy google/gemma-4-E4B-it \
-    --recipe g6e-2xlarge-vllm-tp1-5590a065b2 \
-    --name gemma-4-e4b-it-g6e-2xlarge-long-context-8891581f6a --region us-east-1 \
-    --role-name YOUR_SAGEMAKER_EXECUTION_ROLE
-```
-
-</hfoption>
-</hfoptions>
-
-</div>
-
-Before deploying, make sure your [SageMaker quota](https://us-east-1.console.aws.amazon.com/servicequotas/home/services/sagemaker/quotas) allows at least one `ml.g6e.2xlarge` endpoint instance in `us-east-1`.
-
-<details class="my-3 rounded-xl border border-gray-200 px-5 py-4 dark:border-gray-800">
-<summary class="cursor-pointer font-semibold text-gray-900 dark:text-white">Configuration details</summary>
+Configured context length: 65,536 tokens.
 
 Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e9563743fd763d2934c110191568cfe39`. The endpoint uses inference AMI `al2023-ami-sagemaker-inference-gpu-4-1` and allows 3,600 seconds for the container to start.
 
@@ -1800,117 +390,7 @@ Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e956374
 
 </div>
 
-<div data-configuration-panel="g6e-2xlarge-vllm-tp1-5590a065b2--low_latency">
-
-<p data-configuration-label class="font-semibold">ml.g6e.2xlarge: Low latency</p>
-
-<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
-
-<hfoptions id="deploy">
-<hfoption id="AWS console">
-
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fgoogle-gemma-4-e4b-it%2Fg6e-2xlarge-vllm-tp1-5590a065b2.json&amp;stackName=gemma-4-e4b-it-g6e-2xlarge-low-latency-75361056c1&amp;param_EndpointName=gemma-4-e4b-it-g6e-2xlarge-low-latency-75361056c1">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/google-gemma-4-e4b-it/g6e-2xlarge-vllm-tp1-5590a065b2.json">copy the template URL</a>.</span></div>
-
-</hfoption>
-<hfoption id="Hugging Face CLI">
-
-Prefer the terminal? Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI. Preview the configuration with `--inspect`, then deploy it using your SageMaker execution role.
-
-```bash
-hf extensions install huggingface/hf-aws
-hf aws deploy google/gemma-4-E4B-it --recipe g6e-2xlarge-vllm-tp1-5590a065b2 --inspect
-hf aws deploy google/gemma-4-E4B-it \
-    --recipe g6e-2xlarge-vllm-tp1-5590a065b2 \
-    --name gemma-4-e4b-it-g6e-2xlarge-low-latency-75361056c1 --region us-east-1 \
-    --role-name YOUR_SAGEMAKER_EXECUTION_ROLE
-```
-
-</hfoption>
-</hfoptions>
-
-</div>
-
-Before deploying, make sure your [SageMaker quota](https://us-east-1.console.aws.amazon.com/servicequotas/home/services/sagemaker/quotas) allows at least one `ml.g6e.2xlarge` endpoint instance in `us-east-1`.
-
-<details class="my-3 rounded-xl border border-gray-200 px-5 py-4 dark:border-gray-800">
-<summary class="cursor-pointer font-semibold text-gray-900 dark:text-white">Configuration details</summary>
-
-Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e9563743fd763d2934c110191568cfe39`. The endpoint uses inference AMI `al2023-ami-sagemaker-inference-gpu-4-1` and allows 3,600 seconds for the container to start.
-
-| Environment variable | vLLM flag | Value |
-|---|---|---|
-| `SM_VLLM_ENABLE_AUTO_TOOL_CHOICE` | `--enable-auto-tool-choice` | `true` |
-| `SM_VLLM_ENABLE_PROMPT_TOKENS_DETAILS` | `--enable-prompt-tokens-details` | `true` |
-| `SM_VLLM_MAX_MODEL_LEN` | `--max-model-len` | `65536` |
-| `SM_VLLM_MAX_NUM_BATCHED_TOKENS` | `--max-num-batched-tokens` | `16384` |
-| `SM_VLLM_MODEL` | `--model` | `google/gemma-4-E4B-it` |
-| `SM_VLLM_REASONING_PARSER` | `--reasoning-parser` | `gemma4` |
-| `SM_VLLM_REVISION` | `--revision` | `4ecc2ba63bcac23ba4a767fc87025b1450f84c9c` |
-| `SM_VLLM_SERVED_MODEL_NAME` | `--served-model-name` | `google/gemma-4-E4B-it` |
-| `SM_VLLM_TENSOR_PARALLEL_SIZE` | `--tensor-parallel-size` | `1` |
-| `SM_VLLM_TOOL_CALL_PARSER` | `--tool-call-parser` | `gemma4` |
-
-</details>
-
-</div>
-
-<div data-configuration-panel="g6e-2xlarge-vllm-tp1-5590a065b2--max_throughput">
-
-<p data-configuration-label class="font-semibold">ml.g6e.2xlarge: Maximum throughput</p>
-
-<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
-
-<hfoptions id="deploy">
-<hfoption id="AWS console">
-
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fgoogle-gemma-4-e4b-it%2Fg6e-2xlarge-vllm-tp1-5590a065b2.json&amp;stackName=gemma-4-e4b-it-g6e-2xlarge-max-throughput-1929414b70&amp;param_EndpointName=gemma-4-e4b-it-g6e-2xlarge-max-throughput-1929414b70">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/google-gemma-4-e4b-it/g6e-2xlarge-vllm-tp1-5590a065b2.json">copy the template URL</a>.</span></div>
-
-</hfoption>
-<hfoption id="Hugging Face CLI">
-
-Prefer the terminal? Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI. Preview the configuration with `--inspect`, then deploy it using your SageMaker execution role.
-
-```bash
-hf extensions install huggingface/hf-aws
-hf aws deploy google/gemma-4-E4B-it --recipe g6e-2xlarge-vllm-tp1-5590a065b2 --inspect
-hf aws deploy google/gemma-4-E4B-it \
-    --recipe g6e-2xlarge-vllm-tp1-5590a065b2 \
-    --name gemma-4-e4b-it-g6e-2xlarge-max-throughput-1929414b70 --region us-east-1 \
-    --role-name YOUR_SAGEMAKER_EXECUTION_ROLE
-```
-
-</hfoption>
-</hfoptions>
-
-</div>
-
-Before deploying, make sure your [SageMaker quota](https://us-east-1.console.aws.amazon.com/servicequotas/home/services/sagemaker/quotas) allows at least one `ml.g6e.2xlarge` endpoint instance in `us-east-1`.
-
-<details class="my-3 rounded-xl border border-gray-200 px-5 py-4 dark:border-gray-800">
-<summary class="cursor-pointer font-semibold text-gray-900 dark:text-white">Configuration details</summary>
-
-Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e9563743fd763d2934c110191568cfe39`. The endpoint uses inference AMI `al2023-ami-sagemaker-inference-gpu-4-1` and allows 3,600 seconds for the container to start.
-
-| Environment variable | vLLM flag | Value |
-|---|---|---|
-| `SM_VLLM_ENABLE_AUTO_TOOL_CHOICE` | `--enable-auto-tool-choice` | `true` |
-| `SM_VLLM_ENABLE_PROMPT_TOKENS_DETAILS` | `--enable-prompt-tokens-details` | `true` |
-| `SM_VLLM_MAX_MODEL_LEN` | `--max-model-len` | `65536` |
-| `SM_VLLM_MAX_NUM_BATCHED_TOKENS` | `--max-num-batched-tokens` | `16384` |
-| `SM_VLLM_MODEL` | `--model` | `google/gemma-4-E4B-it` |
-| `SM_VLLM_REASONING_PARSER` | `--reasoning-parser` | `gemma4` |
-| `SM_VLLM_REVISION` | `--revision` | `4ecc2ba63bcac23ba4a767fc87025b1450f84c9c` |
-| `SM_VLLM_SERVED_MODEL_NAME` | `--served-model-name` | `google/gemma-4-E4B-it` |
-| `SM_VLLM_TENSOR_PARALLEL_SIZE` | `--tensor-parallel-size` | `1` |
-| `SM_VLLM_TOOL_CALL_PARSER` | `--tool-call-parser` | `gemma4` |
-
-</details>
-
-</div>
-
-<div data-configuration-panel="g7e-2xlarge-vllm-tp1-028f69fed8--general">
-
-<p data-configuration-label class="font-semibold">ml.g7e.2xlarge: General purpose</p>
+<div data-configuration-panel="g7e-2xlarge-vllm-tp1-028f69fed8--general" hidden>
 
 <div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
 
@@ -1943,6 +423,8 @@ Before deploying, make sure your [SageMaker quota](https://us-east-1.console.aws
 <details class="my-3 rounded-xl border border-gray-200 px-5 py-4 dark:border-gray-800">
 <summary class="cursor-pointer font-semibold text-gray-900 dark:text-white">Configuration details</summary>
 
+Configured context length: 32,768 tokens.
+
 Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e9563743fd763d2934c110191568cfe39`. The endpoint uses inference AMI `al2023-ami-sagemaker-inference-gpu-4-1` and allows 3,600 seconds for the container to start.
 
 | Environment variable | vLLM flag | Value |
@@ -1963,9 +445,499 @@ Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e956374
 
 </div>
 
-<div data-configuration-panel="g7e-2xlarge-vllm-tp1-028f69fed8--long_context">
+<div data-configuration-panel="g6-xlarge-vllm-tp1-fd8d8e689c--long_context" hidden>
 
-<p data-configuration-label class="font-semibold">ml.g7e.2xlarge: Long context</p>
+<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+
+<hfoptions id="deploy">
+<hfoption id="AWS console">
+
+<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fgoogle-gemma-4-e4b-it%2Fg6-xlarge-vllm-tp1-fd8d8e689c.json&amp;stackName=gemma-4-e4b-it-g6-xlarge-long-context-20430dc24f&amp;param_EndpointName=gemma-4-e4b-it-g6-xlarge-long-context-20430dc24f">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/google-gemma-4-e4b-it/g6-xlarge-vllm-tp1-fd8d8e689c.json">copy the template URL</a>.</span></div>
+
+</hfoption>
+<hfoption id="Hugging Face CLI">
+
+Prefer the terminal? Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI. Preview the configuration with `--inspect`, then deploy it using your SageMaker execution role.
+
+```bash
+hf extensions install huggingface/hf-aws
+hf aws deploy google/gemma-4-E4B-it --recipe g6-xlarge-vllm-tp1-fd8d8e689c --inspect
+hf aws deploy google/gemma-4-E4B-it \
+    --recipe g6-xlarge-vllm-tp1-fd8d8e689c \
+    --name gemma-4-e4b-it-g6-xlarge-long-context-20430dc24f --region us-east-1 \
+    --role-name YOUR_SAGEMAKER_EXECUTION_ROLE
+```
+
+</hfoption>
+</hfoptions>
+
+</div>
+
+Before deploying, make sure your [SageMaker quota](https://us-east-1.console.aws.amazon.com/servicequotas/home/services/sagemaker/quotas) allows at least one `ml.g6.xlarge` endpoint instance in `us-east-1`.
+
+<details class="my-3 rounded-xl border border-gray-200 px-5 py-4 dark:border-gray-800">
+<summary class="cursor-pointer font-semibold text-gray-900 dark:text-white">Configuration details</summary>
+
+Configured context length: 32,768 tokens.
+
+Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e9563743fd763d2934c110191568cfe39`. The endpoint uses inference AMI `al2023-ami-sagemaker-inference-gpu-4-1` and allows 3,600 seconds for the container to start.
+
+| Environment variable | vLLM flag | Value |
+|---|---|---|
+| `SM_VLLM_ENABLE_AUTO_TOOL_CHOICE` | `--enable-auto-tool-choice` | `true` |
+| `SM_VLLM_ENABLE_PROMPT_TOKENS_DETAILS` | `--enable-prompt-tokens-details` | `true` |
+| `SM_VLLM_MAX_MODEL_LEN` | `--max-model-len` | `32768` |
+| `SM_VLLM_MAX_NUM_BATCHED_TOKENS` | `--max-num-batched-tokens` | `16384` |
+| `SM_VLLM_MAX_NUM_SEQS` | `--max-num-seqs` | `32` |
+| `SM_VLLM_MODEL` | `--model` | `google/gemma-4-E4B-it` |
+| `SM_VLLM_REASONING_PARSER` | `--reasoning-parser` | `gemma4` |
+| `SM_VLLM_REVISION` | `--revision` | `4ecc2ba63bcac23ba4a767fc87025b1450f84c9c` |
+| `SM_VLLM_SERVED_MODEL_NAME` | `--served-model-name` | `google/gemma-4-E4B-it` |
+| `SM_VLLM_TENSOR_PARALLEL_SIZE` | `--tensor-parallel-size` | `1` |
+| `SM_VLLM_TOOL_CALL_PARSER` | `--tool-call-parser` | `gemma4` |
+
+</details>
+
+</div>
+
+<div data-configuration-panel="g6-xlarge-vllm-tp1-fd8d8e689c--low_latency" hidden>
+
+<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+
+<hfoptions id="deploy">
+<hfoption id="AWS console">
+
+<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fgoogle-gemma-4-e4b-it%2Fg6-xlarge-vllm-tp1-fd8d8e689c.json&amp;stackName=gemma-4-e4b-it-g6-xlarge-low-latency-a54a7e0740&amp;param_EndpointName=gemma-4-e4b-it-g6-xlarge-low-latency-a54a7e0740">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/google-gemma-4-e4b-it/g6-xlarge-vllm-tp1-fd8d8e689c.json">copy the template URL</a>.</span></div>
+
+</hfoption>
+<hfoption id="Hugging Face CLI">
+
+Prefer the terminal? Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI. Preview the configuration with `--inspect`, then deploy it using your SageMaker execution role.
+
+```bash
+hf extensions install huggingface/hf-aws
+hf aws deploy google/gemma-4-E4B-it --recipe g6-xlarge-vllm-tp1-fd8d8e689c --inspect
+hf aws deploy google/gemma-4-E4B-it \
+    --recipe g6-xlarge-vllm-tp1-fd8d8e689c \
+    --name gemma-4-e4b-it-g6-xlarge-low-latency-a54a7e0740 --region us-east-1 \
+    --role-name YOUR_SAGEMAKER_EXECUTION_ROLE
+```
+
+</hfoption>
+</hfoptions>
+
+</div>
+
+Before deploying, make sure your [SageMaker quota](https://us-east-1.console.aws.amazon.com/servicequotas/home/services/sagemaker/quotas) allows at least one `ml.g6.xlarge` endpoint instance in `us-east-1`.
+
+<details class="my-3 rounded-xl border border-gray-200 px-5 py-4 dark:border-gray-800">
+<summary class="cursor-pointer font-semibold text-gray-900 dark:text-white">Configuration details</summary>
+
+Configured context length: 32,768 tokens.
+
+Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e9563743fd763d2934c110191568cfe39`. The endpoint uses inference AMI `al2023-ami-sagemaker-inference-gpu-4-1` and allows 3,600 seconds for the container to start.
+
+| Environment variable | vLLM flag | Value |
+|---|---|---|
+| `SM_VLLM_ENABLE_AUTO_TOOL_CHOICE` | `--enable-auto-tool-choice` | `true` |
+| `SM_VLLM_ENABLE_PROMPT_TOKENS_DETAILS` | `--enable-prompt-tokens-details` | `true` |
+| `SM_VLLM_MAX_MODEL_LEN` | `--max-model-len` | `32768` |
+| `SM_VLLM_MAX_NUM_BATCHED_TOKENS` | `--max-num-batched-tokens` | `16384` |
+| `SM_VLLM_MAX_NUM_SEQS` | `--max-num-seqs` | `32` |
+| `SM_VLLM_MODEL` | `--model` | `google/gemma-4-E4B-it` |
+| `SM_VLLM_REASONING_PARSER` | `--reasoning-parser` | `gemma4` |
+| `SM_VLLM_REVISION` | `--revision` | `4ecc2ba63bcac23ba4a767fc87025b1450f84c9c` |
+| `SM_VLLM_SERVED_MODEL_NAME` | `--served-model-name` | `google/gemma-4-E4B-it` |
+| `SM_VLLM_TENSOR_PARALLEL_SIZE` | `--tensor-parallel-size` | `1` |
+| `SM_VLLM_TOOL_CALL_PARSER` | `--tool-call-parser` | `gemma4` |
+
+</details>
+
+</div>
+
+<div data-configuration-panel="g6-xlarge-vllm-tp1-fd8d8e689c--max_throughput" hidden>
+
+<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+
+<hfoptions id="deploy">
+<hfoption id="AWS console">
+
+<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fgoogle-gemma-4-e4b-it%2Fg6-xlarge-vllm-tp1-fd8d8e689c.json&amp;stackName=gemma-4-e4b-it-g6-xlarge-max-throughput-18bf4fa5a0&amp;param_EndpointName=gemma-4-e4b-it-g6-xlarge-max-throughput-18bf4fa5a0">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/google-gemma-4-e4b-it/g6-xlarge-vllm-tp1-fd8d8e689c.json">copy the template URL</a>.</span></div>
+
+</hfoption>
+<hfoption id="Hugging Face CLI">
+
+Prefer the terminal? Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI. Preview the configuration with `--inspect`, then deploy it using your SageMaker execution role.
+
+```bash
+hf extensions install huggingface/hf-aws
+hf aws deploy google/gemma-4-E4B-it --recipe g6-xlarge-vllm-tp1-fd8d8e689c --inspect
+hf aws deploy google/gemma-4-E4B-it \
+    --recipe g6-xlarge-vllm-tp1-fd8d8e689c \
+    --name gemma-4-e4b-it-g6-xlarge-max-throughput-18bf4fa5a0 --region us-east-1 \
+    --role-name YOUR_SAGEMAKER_EXECUTION_ROLE
+```
+
+</hfoption>
+</hfoptions>
+
+</div>
+
+Before deploying, make sure your [SageMaker quota](https://us-east-1.console.aws.amazon.com/servicequotas/home/services/sagemaker/quotas) allows at least one `ml.g6.xlarge` endpoint instance in `us-east-1`.
+
+<details class="my-3 rounded-xl border border-gray-200 px-5 py-4 dark:border-gray-800">
+<summary class="cursor-pointer font-semibold text-gray-900 dark:text-white">Configuration details</summary>
+
+Configured context length: 32,768 tokens.
+
+Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e9563743fd763d2934c110191568cfe39`. The endpoint uses inference AMI `al2023-ami-sagemaker-inference-gpu-4-1` and allows 3,600 seconds for the container to start.
+
+| Environment variable | vLLM flag | Value |
+|---|---|---|
+| `SM_VLLM_ENABLE_AUTO_TOOL_CHOICE` | `--enable-auto-tool-choice` | `true` |
+| `SM_VLLM_ENABLE_PROMPT_TOKENS_DETAILS` | `--enable-prompt-tokens-details` | `true` |
+| `SM_VLLM_MAX_MODEL_LEN` | `--max-model-len` | `32768` |
+| `SM_VLLM_MAX_NUM_BATCHED_TOKENS` | `--max-num-batched-tokens` | `16384` |
+| `SM_VLLM_MAX_NUM_SEQS` | `--max-num-seqs` | `32` |
+| `SM_VLLM_MODEL` | `--model` | `google/gemma-4-E4B-it` |
+| `SM_VLLM_REASONING_PARSER` | `--reasoning-parser` | `gemma4` |
+| `SM_VLLM_REVISION` | `--revision` | `4ecc2ba63bcac23ba4a767fc87025b1450f84c9c` |
+| `SM_VLLM_SERVED_MODEL_NAME` | `--served-model-name` | `google/gemma-4-E4B-it` |
+| `SM_VLLM_TENSOR_PARALLEL_SIZE` | `--tensor-parallel-size` | `1` |
+| `SM_VLLM_TOOL_CALL_PARSER` | `--tool-call-parser` | `gemma4` |
+
+</details>
+
+</div>
+
+<div data-configuration-panel="g5-xlarge-vllm-tp1-5c0395ee14--long_context" hidden>
+
+<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+
+<hfoptions id="deploy">
+<hfoption id="AWS console">
+
+<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fgoogle-gemma-4-e4b-it%2Fg5-xlarge-vllm-tp1-5c0395ee14.json&amp;stackName=gemma-4-e4b-it-g5-xlarge-long-context-1d96300f7c&amp;param_EndpointName=gemma-4-e4b-it-g5-xlarge-long-context-1d96300f7c">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/google-gemma-4-e4b-it/g5-xlarge-vllm-tp1-5c0395ee14.json">copy the template URL</a>.</span></div>
+
+</hfoption>
+<hfoption id="Hugging Face CLI">
+
+Prefer the terminal? Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI. Preview the configuration with `--inspect`, then deploy it using your SageMaker execution role.
+
+```bash
+hf extensions install huggingface/hf-aws
+hf aws deploy google/gemma-4-E4B-it --recipe g5-xlarge-vllm-tp1-5c0395ee14 --inspect
+hf aws deploy google/gemma-4-E4B-it \
+    --recipe g5-xlarge-vllm-tp1-5c0395ee14 \
+    --name gemma-4-e4b-it-g5-xlarge-long-context-1d96300f7c --region us-east-1 \
+    --role-name YOUR_SAGEMAKER_EXECUTION_ROLE
+```
+
+</hfoption>
+</hfoptions>
+
+</div>
+
+Before deploying, make sure your [SageMaker quota](https://us-east-1.console.aws.amazon.com/servicequotas/home/services/sagemaker/quotas) allows at least one `ml.g5.xlarge` endpoint instance in `us-east-1`.
+
+<details class="my-3 rounded-xl border border-gray-200 px-5 py-4 dark:border-gray-800">
+<summary class="cursor-pointer font-semibold text-gray-900 dark:text-white">Configuration details</summary>
+
+Configured context length: 32,768 tokens.
+
+Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e9563743fd763d2934c110191568cfe39`. The endpoint uses inference AMI `al2023-ami-sagemaker-inference-gpu-4-1` and allows 3,600 seconds for the container to start.
+
+| Environment variable | vLLM flag | Value |
+|---|---|---|
+| `SM_VLLM_ENABLE_AUTO_TOOL_CHOICE` | `--enable-auto-tool-choice` | `true` |
+| `SM_VLLM_ENABLE_PROMPT_TOKENS_DETAILS` | `--enable-prompt-tokens-details` | `true` |
+| `SM_VLLM_MAX_MODEL_LEN` | `--max-model-len` | `32768` |
+| `SM_VLLM_MAX_NUM_BATCHED_TOKENS` | `--max-num-batched-tokens` | `16384` |
+| `SM_VLLM_MAX_NUM_SEQS` | `--max-num-seqs` | `32` |
+| `SM_VLLM_MODEL` | `--model` | `google/gemma-4-E4B-it` |
+| `SM_VLLM_REASONING_PARSER` | `--reasoning-parser` | `gemma4` |
+| `SM_VLLM_REVISION` | `--revision` | `4ecc2ba63bcac23ba4a767fc87025b1450f84c9c` |
+| `SM_VLLM_SERVED_MODEL_NAME` | `--served-model-name` | `google/gemma-4-E4B-it` |
+| `SM_VLLM_TENSOR_PARALLEL_SIZE` | `--tensor-parallel-size` | `1` |
+| `SM_VLLM_TOOL_CALL_PARSER` | `--tool-call-parser` | `gemma4` |
+
+</details>
+
+</div>
+
+<div data-configuration-panel="g5-xlarge-vllm-tp1-5c0395ee14--low_latency" hidden>
+
+<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+
+<hfoptions id="deploy">
+<hfoption id="AWS console">
+
+<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fgoogle-gemma-4-e4b-it%2Fg5-xlarge-vllm-tp1-5c0395ee14.json&amp;stackName=gemma-4-e4b-it-g5-xlarge-low-latency-8447487dec&amp;param_EndpointName=gemma-4-e4b-it-g5-xlarge-low-latency-8447487dec">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/google-gemma-4-e4b-it/g5-xlarge-vllm-tp1-5c0395ee14.json">copy the template URL</a>.</span></div>
+
+</hfoption>
+<hfoption id="Hugging Face CLI">
+
+Prefer the terminal? Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI. Preview the configuration with `--inspect`, then deploy it using your SageMaker execution role.
+
+```bash
+hf extensions install huggingface/hf-aws
+hf aws deploy google/gemma-4-E4B-it --recipe g5-xlarge-vllm-tp1-5c0395ee14 --inspect
+hf aws deploy google/gemma-4-E4B-it \
+    --recipe g5-xlarge-vllm-tp1-5c0395ee14 \
+    --name gemma-4-e4b-it-g5-xlarge-low-latency-8447487dec --region us-east-1 \
+    --role-name YOUR_SAGEMAKER_EXECUTION_ROLE
+```
+
+</hfoption>
+</hfoptions>
+
+</div>
+
+Before deploying, make sure your [SageMaker quota](https://us-east-1.console.aws.amazon.com/servicequotas/home/services/sagemaker/quotas) allows at least one `ml.g5.xlarge` endpoint instance in `us-east-1`.
+
+<details class="my-3 rounded-xl border border-gray-200 px-5 py-4 dark:border-gray-800">
+<summary class="cursor-pointer font-semibold text-gray-900 dark:text-white">Configuration details</summary>
+
+Configured context length: 32,768 tokens.
+
+Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e9563743fd763d2934c110191568cfe39`. The endpoint uses inference AMI `al2023-ami-sagemaker-inference-gpu-4-1` and allows 3,600 seconds for the container to start.
+
+| Environment variable | vLLM flag | Value |
+|---|---|---|
+| `SM_VLLM_ENABLE_AUTO_TOOL_CHOICE` | `--enable-auto-tool-choice` | `true` |
+| `SM_VLLM_ENABLE_PROMPT_TOKENS_DETAILS` | `--enable-prompt-tokens-details` | `true` |
+| `SM_VLLM_MAX_MODEL_LEN` | `--max-model-len` | `32768` |
+| `SM_VLLM_MAX_NUM_BATCHED_TOKENS` | `--max-num-batched-tokens` | `16384` |
+| `SM_VLLM_MAX_NUM_SEQS` | `--max-num-seqs` | `32` |
+| `SM_VLLM_MODEL` | `--model` | `google/gemma-4-E4B-it` |
+| `SM_VLLM_REASONING_PARSER` | `--reasoning-parser` | `gemma4` |
+| `SM_VLLM_REVISION` | `--revision` | `4ecc2ba63bcac23ba4a767fc87025b1450f84c9c` |
+| `SM_VLLM_SERVED_MODEL_NAME` | `--served-model-name` | `google/gemma-4-E4B-it` |
+| `SM_VLLM_TENSOR_PARALLEL_SIZE` | `--tensor-parallel-size` | `1` |
+| `SM_VLLM_TOOL_CALL_PARSER` | `--tool-call-parser` | `gemma4` |
+
+</details>
+
+</div>
+
+<div data-configuration-panel="g5-xlarge-vllm-tp1-5c0395ee14--max_throughput" hidden>
+
+<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+
+<hfoptions id="deploy">
+<hfoption id="AWS console">
+
+<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fgoogle-gemma-4-e4b-it%2Fg5-xlarge-vllm-tp1-5c0395ee14.json&amp;stackName=gemma-4-e4b-it-g5-xlarge-max-throughput-6d0aba82ff&amp;param_EndpointName=gemma-4-e4b-it-g5-xlarge-max-throughput-6d0aba82ff">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/google-gemma-4-e4b-it/g5-xlarge-vllm-tp1-5c0395ee14.json">copy the template URL</a>.</span></div>
+
+</hfoption>
+<hfoption id="Hugging Face CLI">
+
+Prefer the terminal? Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI. Preview the configuration with `--inspect`, then deploy it using your SageMaker execution role.
+
+```bash
+hf extensions install huggingface/hf-aws
+hf aws deploy google/gemma-4-E4B-it --recipe g5-xlarge-vllm-tp1-5c0395ee14 --inspect
+hf aws deploy google/gemma-4-E4B-it \
+    --recipe g5-xlarge-vllm-tp1-5c0395ee14 \
+    --name gemma-4-e4b-it-g5-xlarge-max-throughput-6d0aba82ff --region us-east-1 \
+    --role-name YOUR_SAGEMAKER_EXECUTION_ROLE
+```
+
+</hfoption>
+</hfoptions>
+
+</div>
+
+Before deploying, make sure your [SageMaker quota](https://us-east-1.console.aws.amazon.com/servicequotas/home/services/sagemaker/quotas) allows at least one `ml.g5.xlarge` endpoint instance in `us-east-1`.
+
+<details class="my-3 rounded-xl border border-gray-200 px-5 py-4 dark:border-gray-800">
+<summary class="cursor-pointer font-semibold text-gray-900 dark:text-white">Configuration details</summary>
+
+Configured context length: 32,768 tokens.
+
+Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e9563743fd763d2934c110191568cfe39`. The endpoint uses inference AMI `al2023-ami-sagemaker-inference-gpu-4-1` and allows 3,600 seconds for the container to start.
+
+| Environment variable | vLLM flag | Value |
+|---|---|---|
+| `SM_VLLM_ENABLE_AUTO_TOOL_CHOICE` | `--enable-auto-tool-choice` | `true` |
+| `SM_VLLM_ENABLE_PROMPT_TOKENS_DETAILS` | `--enable-prompt-tokens-details` | `true` |
+| `SM_VLLM_MAX_MODEL_LEN` | `--max-model-len` | `32768` |
+| `SM_VLLM_MAX_NUM_BATCHED_TOKENS` | `--max-num-batched-tokens` | `16384` |
+| `SM_VLLM_MAX_NUM_SEQS` | `--max-num-seqs` | `32` |
+| `SM_VLLM_MODEL` | `--model` | `google/gemma-4-E4B-it` |
+| `SM_VLLM_REASONING_PARSER` | `--reasoning-parser` | `gemma4` |
+| `SM_VLLM_REVISION` | `--revision` | `4ecc2ba63bcac23ba4a767fc87025b1450f84c9c` |
+| `SM_VLLM_SERVED_MODEL_NAME` | `--served-model-name` | `google/gemma-4-E4B-it` |
+| `SM_VLLM_TENSOR_PARALLEL_SIZE` | `--tensor-parallel-size` | `1` |
+| `SM_VLLM_TOOL_CALL_PARSER` | `--tool-call-parser` | `gemma4` |
+
+</details>
+
+</div>
+
+<div data-configuration-panel="g6e-2xlarge-vllm-tp1-5590a065b2--long_context" hidden>
+
+<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+
+<hfoptions id="deploy">
+<hfoption id="AWS console">
+
+<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fgoogle-gemma-4-e4b-it%2Fg6e-2xlarge-vllm-tp1-5590a065b2.json&amp;stackName=gemma-4-e4b-it-g6e-2xlarge-long-context-8891581f6a&amp;param_EndpointName=gemma-4-e4b-it-g6e-2xlarge-long-context-8891581f6a">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/google-gemma-4-e4b-it/g6e-2xlarge-vllm-tp1-5590a065b2.json">copy the template URL</a>.</span></div>
+
+</hfoption>
+<hfoption id="Hugging Face CLI">
+
+Prefer the terminal? Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI. Preview the configuration with `--inspect`, then deploy it using your SageMaker execution role.
+
+```bash
+hf extensions install huggingface/hf-aws
+hf aws deploy google/gemma-4-E4B-it --recipe g6e-2xlarge-vllm-tp1-5590a065b2 --inspect
+hf aws deploy google/gemma-4-E4B-it \
+    --recipe g6e-2xlarge-vllm-tp1-5590a065b2 \
+    --name gemma-4-e4b-it-g6e-2xlarge-long-context-8891581f6a --region us-east-1 \
+    --role-name YOUR_SAGEMAKER_EXECUTION_ROLE
+```
+
+</hfoption>
+</hfoptions>
+
+</div>
+
+Before deploying, make sure your [SageMaker quota](https://us-east-1.console.aws.amazon.com/servicequotas/home/services/sagemaker/quotas) allows at least one `ml.g6e.2xlarge` endpoint instance in `us-east-1`.
+
+<details class="my-3 rounded-xl border border-gray-200 px-5 py-4 dark:border-gray-800">
+<summary class="cursor-pointer font-semibold text-gray-900 dark:text-white">Configuration details</summary>
+
+Configured context length: 65,536 tokens.
+
+Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e9563743fd763d2934c110191568cfe39`. The endpoint uses inference AMI `al2023-ami-sagemaker-inference-gpu-4-1` and allows 3,600 seconds for the container to start.
+
+| Environment variable | vLLM flag | Value |
+|---|---|---|
+| `SM_VLLM_ENABLE_AUTO_TOOL_CHOICE` | `--enable-auto-tool-choice` | `true` |
+| `SM_VLLM_ENABLE_PROMPT_TOKENS_DETAILS` | `--enable-prompt-tokens-details` | `true` |
+| `SM_VLLM_MAX_MODEL_LEN` | `--max-model-len` | `65536` |
+| `SM_VLLM_MAX_NUM_BATCHED_TOKENS` | `--max-num-batched-tokens` | `16384` |
+| `SM_VLLM_MODEL` | `--model` | `google/gemma-4-E4B-it` |
+| `SM_VLLM_REASONING_PARSER` | `--reasoning-parser` | `gemma4` |
+| `SM_VLLM_REVISION` | `--revision` | `4ecc2ba63bcac23ba4a767fc87025b1450f84c9c` |
+| `SM_VLLM_SERVED_MODEL_NAME` | `--served-model-name` | `google/gemma-4-E4B-it` |
+| `SM_VLLM_TENSOR_PARALLEL_SIZE` | `--tensor-parallel-size` | `1` |
+| `SM_VLLM_TOOL_CALL_PARSER` | `--tool-call-parser` | `gemma4` |
+
+</details>
+
+</div>
+
+<div data-configuration-panel="g6e-2xlarge-vllm-tp1-5590a065b2--low_latency" hidden>
+
+<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+
+<hfoptions id="deploy">
+<hfoption id="AWS console">
+
+<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fgoogle-gemma-4-e4b-it%2Fg6e-2xlarge-vllm-tp1-5590a065b2.json&amp;stackName=gemma-4-e4b-it-g6e-2xlarge-low-latency-75361056c1&amp;param_EndpointName=gemma-4-e4b-it-g6e-2xlarge-low-latency-75361056c1">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/google-gemma-4-e4b-it/g6e-2xlarge-vllm-tp1-5590a065b2.json">copy the template URL</a>.</span></div>
+
+</hfoption>
+<hfoption id="Hugging Face CLI">
+
+Prefer the terminal? Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI. Preview the configuration with `--inspect`, then deploy it using your SageMaker execution role.
+
+```bash
+hf extensions install huggingface/hf-aws
+hf aws deploy google/gemma-4-E4B-it --recipe g6e-2xlarge-vllm-tp1-5590a065b2 --inspect
+hf aws deploy google/gemma-4-E4B-it \
+    --recipe g6e-2xlarge-vllm-tp1-5590a065b2 \
+    --name gemma-4-e4b-it-g6e-2xlarge-low-latency-75361056c1 --region us-east-1 \
+    --role-name YOUR_SAGEMAKER_EXECUTION_ROLE
+```
+
+</hfoption>
+</hfoptions>
+
+</div>
+
+Before deploying, make sure your [SageMaker quota](https://us-east-1.console.aws.amazon.com/servicequotas/home/services/sagemaker/quotas) allows at least one `ml.g6e.2xlarge` endpoint instance in `us-east-1`.
+
+<details class="my-3 rounded-xl border border-gray-200 px-5 py-4 dark:border-gray-800">
+<summary class="cursor-pointer font-semibold text-gray-900 dark:text-white">Configuration details</summary>
+
+Configured context length: 65,536 tokens.
+
+Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e9563743fd763d2934c110191568cfe39`. The endpoint uses inference AMI `al2023-ami-sagemaker-inference-gpu-4-1` and allows 3,600 seconds for the container to start.
+
+| Environment variable | vLLM flag | Value |
+|---|---|---|
+| `SM_VLLM_ENABLE_AUTO_TOOL_CHOICE` | `--enable-auto-tool-choice` | `true` |
+| `SM_VLLM_ENABLE_PROMPT_TOKENS_DETAILS` | `--enable-prompt-tokens-details` | `true` |
+| `SM_VLLM_MAX_MODEL_LEN` | `--max-model-len` | `65536` |
+| `SM_VLLM_MAX_NUM_BATCHED_TOKENS` | `--max-num-batched-tokens` | `16384` |
+| `SM_VLLM_MODEL` | `--model` | `google/gemma-4-E4B-it` |
+| `SM_VLLM_REASONING_PARSER` | `--reasoning-parser` | `gemma4` |
+| `SM_VLLM_REVISION` | `--revision` | `4ecc2ba63bcac23ba4a767fc87025b1450f84c9c` |
+| `SM_VLLM_SERVED_MODEL_NAME` | `--served-model-name` | `google/gemma-4-E4B-it` |
+| `SM_VLLM_TENSOR_PARALLEL_SIZE` | `--tensor-parallel-size` | `1` |
+| `SM_VLLM_TOOL_CALL_PARSER` | `--tool-call-parser` | `gemma4` |
+
+</details>
+
+</div>
+
+<div data-configuration-panel="g6e-2xlarge-vllm-tp1-5590a065b2--max_throughput" hidden>
+
+<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+
+<hfoptions id="deploy">
+<hfoption id="AWS console">
+
+<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fgoogle-gemma-4-e4b-it%2Fg6e-2xlarge-vllm-tp1-5590a065b2.json&amp;stackName=gemma-4-e4b-it-g6e-2xlarge-max-throughput-1929414b70&amp;param_EndpointName=gemma-4-e4b-it-g6e-2xlarge-max-throughput-1929414b70">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/google-gemma-4-e4b-it/g6e-2xlarge-vllm-tp1-5590a065b2.json">copy the template URL</a>.</span></div>
+
+</hfoption>
+<hfoption id="Hugging Face CLI">
+
+Prefer the terminal? Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI. Preview the configuration with `--inspect`, then deploy it using your SageMaker execution role.
+
+```bash
+hf extensions install huggingface/hf-aws
+hf aws deploy google/gemma-4-E4B-it --recipe g6e-2xlarge-vllm-tp1-5590a065b2 --inspect
+hf aws deploy google/gemma-4-E4B-it \
+    --recipe g6e-2xlarge-vllm-tp1-5590a065b2 \
+    --name gemma-4-e4b-it-g6e-2xlarge-max-throughput-1929414b70 --region us-east-1 \
+    --role-name YOUR_SAGEMAKER_EXECUTION_ROLE
+```
+
+</hfoption>
+</hfoptions>
+
+</div>
+
+Before deploying, make sure your [SageMaker quota](https://us-east-1.console.aws.amazon.com/servicequotas/home/services/sagemaker/quotas) allows at least one `ml.g6e.2xlarge` endpoint instance in `us-east-1`.
+
+<details class="my-3 rounded-xl border border-gray-200 px-5 py-4 dark:border-gray-800">
+<summary class="cursor-pointer font-semibold text-gray-900 dark:text-white">Configuration details</summary>
+
+Configured context length: 65,536 tokens.
+
+Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e9563743fd763d2934c110191568cfe39`. The endpoint uses inference AMI `al2023-ami-sagemaker-inference-gpu-4-1` and allows 3,600 seconds for the container to start.
+
+| Environment variable | vLLM flag | Value |
+|---|---|---|
+| `SM_VLLM_ENABLE_AUTO_TOOL_CHOICE` | `--enable-auto-tool-choice` | `true` |
+| `SM_VLLM_ENABLE_PROMPT_TOKENS_DETAILS` | `--enable-prompt-tokens-details` | `true` |
+| `SM_VLLM_MAX_MODEL_LEN` | `--max-model-len` | `65536` |
+| `SM_VLLM_MAX_NUM_BATCHED_TOKENS` | `--max-num-batched-tokens` | `16384` |
+| `SM_VLLM_MODEL` | `--model` | `google/gemma-4-E4B-it` |
+| `SM_VLLM_REASONING_PARSER` | `--reasoning-parser` | `gemma4` |
+| `SM_VLLM_REVISION` | `--revision` | `4ecc2ba63bcac23ba4a767fc87025b1450f84c9c` |
+| `SM_VLLM_SERVED_MODEL_NAME` | `--served-model-name` | `google/gemma-4-E4B-it` |
+| `SM_VLLM_TENSOR_PARALLEL_SIZE` | `--tensor-parallel-size` | `1` |
+| `SM_VLLM_TOOL_CALL_PARSER` | `--tool-call-parser` | `gemma4` |
+
+</details>
+
+</div>
+
+<div data-configuration-panel="g7e-2xlarge-vllm-tp1-028f69fed8--long_context" hidden>
 
 <div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
 
@@ -1998,6 +970,8 @@ Before deploying, make sure your [SageMaker quota](https://us-east-1.console.aws
 <details class="my-3 rounded-xl border border-gray-200 px-5 py-4 dark:border-gray-800">
 <summary class="cursor-pointer font-semibold text-gray-900 dark:text-white">Configuration details</summary>
 
+Configured context length: 32,768 tokens.
+
 Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e9563743fd763d2934c110191568cfe39`. The endpoint uses inference AMI `al2023-ami-sagemaker-inference-gpu-4-1` and allows 3,600 seconds for the container to start.
 
 | Environment variable | vLLM flag | Value |
@@ -2018,9 +992,7 @@ Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e956374
 
 </div>
 
-<div data-configuration-panel="g7e-2xlarge-vllm-tp1-028f69fed8--low_latency">
-
-<p data-configuration-label class="font-semibold">ml.g7e.2xlarge: Low latency</p>
+<div data-configuration-panel="g7e-2xlarge-vllm-tp1-028f69fed8--low_latency" hidden>
 
 <div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
 
@@ -2053,6 +1025,8 @@ Before deploying, make sure your [SageMaker quota](https://us-east-1.console.aws
 <details class="my-3 rounded-xl border border-gray-200 px-5 py-4 dark:border-gray-800">
 <summary class="cursor-pointer font-semibold text-gray-900 dark:text-white">Configuration details</summary>
 
+Configured context length: 32,768 tokens.
+
 Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e9563743fd763d2934c110191568cfe39`. The endpoint uses inference AMI `al2023-ami-sagemaker-inference-gpu-4-1` and allows 3,600 seconds for the container to start.
 
 | Environment variable | vLLM flag | Value |
@@ -2073,9 +1047,7 @@ Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e956374
 
 </div>
 
-<div data-configuration-panel="g7e-2xlarge-vllm-tp1-028f69fed8--max_throughput">
-
-<p data-configuration-label class="font-semibold">ml.g7e.2xlarge: Maximum throughput</p>
+<div data-configuration-panel="g7e-2xlarge-vllm-tp1-028f69fed8--max_throughput" hidden>
 
 <div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
 
@@ -2108,170 +1080,7 @@ Before deploying, make sure your [SageMaker quota](https://us-east-1.console.aws
 <details class="my-3 rounded-xl border border-gray-200 px-5 py-4 dark:border-gray-800">
 <summary class="cursor-pointer font-semibold text-gray-900 dark:text-white">Configuration details</summary>
 
-Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e9563743fd763d2934c110191568cfe39`. The endpoint uses inference AMI `al2023-ami-sagemaker-inference-gpu-4-1` and allows 3,600 seconds for the container to start.
-
-| Environment variable | vLLM flag | Value |
-|---|---|---|
-| `SM_VLLM_ENABLE_AUTO_TOOL_CHOICE` | `--enable-auto-tool-choice` | `true` |
-| `SM_VLLM_ENABLE_PROMPT_TOKENS_DETAILS` | `--enable-prompt-tokens-details` | `true` |
-| `SM_VLLM_MAX_MODEL_LEN` | `--max-model-len` | `32768` |
-| `SM_VLLM_MAX_NUM_BATCHED_TOKENS` | `--max-num-batched-tokens` | `16384` |
-| `SM_VLLM_MAX_NUM_SEQS` | `--max-num-seqs` | `32` |
-| `SM_VLLM_MODEL` | `--model` | `google/gemma-4-E4B-it` |
-| `SM_VLLM_REASONING_PARSER` | `--reasoning-parser` | `gemma4` |
-| `SM_VLLM_REVISION` | `--revision` | `4ecc2ba63bcac23ba4a767fc87025b1450f84c9c` |
-| `SM_VLLM_SERVED_MODEL_NAME` | `--served-model-name` | `google/gemma-4-E4B-it` |
-| `SM_VLLM_TENSOR_PARALLEL_SIZE` | `--tensor-parallel-size` | `1` |
-| `SM_VLLM_TOOL_CALL_PARSER` | `--tool-call-parser` | `gemma4` |
-
-</details>
-
-</div>
-
-<div data-configuration-panel="g6-xlarge-vllm-tp1-fd8d8e689c">
-
-<p data-configuration-label class="font-semibold">ml.g6.xlarge: Balanced</p>
-
-<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
-
-<hfoptions id="deploy">
-<hfoption id="AWS console">
-
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fgoogle-gemma-4-e4b-it%2Fg6-xlarge-vllm-tp1-fd8d8e689c.json&amp;stackName=gemma-4-e4b-it-g6-xlarge-default-4f75551caa&amp;param_EndpointName=gemma-4-e4b-it-g6-xlarge-default-4f75551caa">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/google-gemma-4-e4b-it/g6-xlarge-vllm-tp1-fd8d8e689c.json">copy the template URL</a>.</span></div>
-
-</hfoption>
-<hfoption id="Hugging Face CLI">
-
-Prefer the terminal? Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI. Preview the configuration with `--inspect`, then deploy it using your SageMaker execution role.
-
-```bash
-hf extensions install huggingface/hf-aws
-hf aws deploy google/gemma-4-E4B-it --recipe g6-xlarge-vllm-tp1-fd8d8e689c --inspect
-hf aws deploy google/gemma-4-E4B-it \
-    --recipe g6-xlarge-vllm-tp1-fd8d8e689c \
-    --name gemma-4-e4b-it-g6-xlarge-default-4f75551caa --region us-east-1 \
-    --role-name YOUR_SAGEMAKER_EXECUTION_ROLE
-```
-
-</hfoption>
-</hfoptions>
-
-</div>
-
-Before deploying, make sure your [SageMaker quota](https://us-east-1.console.aws.amazon.com/servicequotas/home/services/sagemaker/quotas) allows at least one `ml.g6.xlarge` endpoint instance in `us-east-1`.
-
-<details class="my-3 rounded-xl border border-gray-200 px-5 py-4 dark:border-gray-800">
-<summary class="cursor-pointer font-semibold text-gray-900 dark:text-white">Configuration details</summary>
-
-Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e9563743fd763d2934c110191568cfe39`. The endpoint uses inference AMI `al2023-ami-sagemaker-inference-gpu-4-1` and allows 3,600 seconds for the container to start.
-
-| Environment variable | vLLM flag | Value |
-|---|---|---|
-| `SM_VLLM_ENABLE_AUTO_TOOL_CHOICE` | `--enable-auto-tool-choice` | `true` |
-| `SM_VLLM_ENABLE_PROMPT_TOKENS_DETAILS` | `--enable-prompt-tokens-details` | `true` |
-| `SM_VLLM_MAX_MODEL_LEN` | `--max-model-len` | `32768` |
-| `SM_VLLM_MAX_NUM_BATCHED_TOKENS` | `--max-num-batched-tokens` | `16384` |
-| `SM_VLLM_MAX_NUM_SEQS` | `--max-num-seqs` | `32` |
-| `SM_VLLM_MODEL` | `--model` | `google/gemma-4-E4B-it` |
-| `SM_VLLM_REASONING_PARSER` | `--reasoning-parser` | `gemma4` |
-| `SM_VLLM_REVISION` | `--revision` | `4ecc2ba63bcac23ba4a767fc87025b1450f84c9c` |
-| `SM_VLLM_SERVED_MODEL_NAME` | `--served-model-name` | `google/gemma-4-E4B-it` |
-| `SM_VLLM_TENSOR_PARALLEL_SIZE` | `--tensor-parallel-size` | `1` |
-| `SM_VLLM_TOOL_CALL_PARSER` | `--tool-call-parser` | `gemma4` |
-
-</details>
-
-</div>
-
-<div data-configuration-panel="g5-xlarge-vllm-tp1-5c0395ee14">
-
-<p data-configuration-label class="font-semibold">ml.g5.xlarge: Balanced</p>
-
-<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
-
-<hfoptions id="deploy">
-<hfoption id="AWS console">
-
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fgoogle-gemma-4-e4b-it%2Fg5-xlarge-vllm-tp1-5c0395ee14.json&amp;stackName=gemma-4-e4b-it-g5-xlarge-default-c549f329f2&amp;param_EndpointName=gemma-4-e4b-it-g5-xlarge-default-c549f329f2">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/google-gemma-4-e4b-it/g5-xlarge-vllm-tp1-5c0395ee14.json">copy the template URL</a>.</span></div>
-
-</hfoption>
-<hfoption id="Hugging Face CLI">
-
-Prefer the terminal? Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI. Preview the configuration with `--inspect`, then deploy it using your SageMaker execution role.
-
-```bash
-hf extensions install huggingface/hf-aws
-hf aws deploy google/gemma-4-E4B-it --recipe g5-xlarge-vllm-tp1-5c0395ee14 --inspect
-hf aws deploy google/gemma-4-E4B-it \
-    --recipe g5-xlarge-vllm-tp1-5c0395ee14 \
-    --name gemma-4-e4b-it-g5-xlarge-default-c549f329f2 --region us-east-1 \
-    --role-name YOUR_SAGEMAKER_EXECUTION_ROLE
-```
-
-</hfoption>
-</hfoptions>
-
-</div>
-
-Before deploying, make sure your [SageMaker quota](https://us-east-1.console.aws.amazon.com/servicequotas/home/services/sagemaker/quotas) allows at least one `ml.g5.xlarge` endpoint instance in `us-east-1`.
-
-<details class="my-3 rounded-xl border border-gray-200 px-5 py-4 dark:border-gray-800">
-<summary class="cursor-pointer font-semibold text-gray-900 dark:text-white">Configuration details</summary>
-
-Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e9563743fd763d2934c110191568cfe39`. The endpoint uses inference AMI `al2023-ami-sagemaker-inference-gpu-4-1` and allows 3,600 seconds for the container to start.
-
-| Environment variable | vLLM flag | Value |
-|---|---|---|
-| `SM_VLLM_ENABLE_AUTO_TOOL_CHOICE` | `--enable-auto-tool-choice` | `true` |
-| `SM_VLLM_ENABLE_PROMPT_TOKENS_DETAILS` | `--enable-prompt-tokens-details` | `true` |
-| `SM_VLLM_MAX_MODEL_LEN` | `--max-model-len` | `32768` |
-| `SM_VLLM_MAX_NUM_BATCHED_TOKENS` | `--max-num-batched-tokens` | `16384` |
-| `SM_VLLM_MAX_NUM_SEQS` | `--max-num-seqs` | `32` |
-| `SM_VLLM_MODEL` | `--model` | `google/gemma-4-E4B-it` |
-| `SM_VLLM_REASONING_PARSER` | `--reasoning-parser` | `gemma4` |
-| `SM_VLLM_REVISION` | `--revision` | `4ecc2ba63bcac23ba4a767fc87025b1450f84c9c` |
-| `SM_VLLM_SERVED_MODEL_NAME` | `--served-model-name` | `google/gemma-4-E4B-it` |
-| `SM_VLLM_TENSOR_PARALLEL_SIZE` | `--tensor-parallel-size` | `1` |
-| `SM_VLLM_TOOL_CALL_PARSER` | `--tool-call-parser` | `gemma4` |
-
-</details>
-
-</div>
-
-<div data-configuration-panel="g7e-2xlarge-vllm-tp1-028f69fed8">
-
-<p data-configuration-label class="font-semibold">ml.g7e.2xlarge: Balanced</p>
-
-<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
-
-<hfoptions id="deploy">
-<hfoption id="AWS console">
-
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold no-underline! hover:opacity-90" style="background:light-dark(var(--color-gray-900),var(--color-gray-800));color:var(--color-white,white);border:1px solid light-dark(var(--color-gray-900),var(--color-gray-700))" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fgoogle-gemma-4-e4b-it%2Fg7e-2xlarge-vllm-tp1-028f69fed8.json&amp;stackName=gemma-4-e4b-it-g7e-2xlarge-default-ff0f4a4dc6&amp;param_EndpointName=gemma-4-e4b-it-g7e-2xlarge-default-ff0f4a4dc6">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/google-gemma-4-e4b-it/g7e-2xlarge-vllm-tp1-028f69fed8.json">copy the template URL</a>.</span></div>
-
-</hfoption>
-<hfoption id="Hugging Face CLI">
-
-Prefer the terminal? Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI. Preview the configuration with `--inspect`, then deploy it using your SageMaker execution role.
-
-```bash
-hf extensions install huggingface/hf-aws
-hf aws deploy google/gemma-4-E4B-it --recipe g7e-2xlarge-vllm-tp1-028f69fed8 --inspect
-hf aws deploy google/gemma-4-E4B-it \
-    --recipe g7e-2xlarge-vllm-tp1-028f69fed8 \
-    --name gemma-4-e4b-it-g7e-2xlarge-default-ff0f4a4dc6 --region us-east-1 \
-    --role-name YOUR_SAGEMAKER_EXECUTION_ROLE
-```
-
-</hfoption>
-</hfoptions>
-
-</div>
-
-Before deploying, make sure your [SageMaker quota](https://us-east-1.console.aws.amazon.com/servicequotas/home/services/sagemaker/quotas) allows at least one `ml.g7e.2xlarge` endpoint instance in `us-east-1`.
-
-<details class="my-3 rounded-xl border border-gray-200 px-5 py-4 dark:border-gray-800">
-<summary class="cursor-pointer font-semibold text-gray-900 dark:text-white">Configuration details</summary>
+Configured context length: 32,768 tokens.
 
 Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e9563743fd763d2934c110191568cfe39`. The endpoint uses inference AMI `al2023-ami-sagemaker-inference-gpu-4-1` and allows 3,600 seconds for the container to start.
 
@@ -2300,8 +1109,6 @@ Use the OpenAI client to send chat requests to compatible endpoints. The SageMak
 
 <div data-configuration-panel="g6-xlarge-vllm-tp1-fd8d8e689c--general">
 
-<p data-configuration-label class="font-semibold">ml.g6.xlarge: General purpose</p>
-
 ```python
 from openai import OpenAI
 from sagemaker.core.token_generator import generate_token
@@ -2324,87 +1131,7 @@ print(message.content)  # the answer
 
 </div>
 
-<div data-configuration-panel="g6-xlarge-vllm-tp1-fd8d8e689c--long_context">
-
-<p data-configuration-label class="font-semibold">ml.g6.xlarge: Long context</p>
-
-```python
-from openai import OpenAI
-from sagemaker.core.token_generator import generate_token
-
-region = "us-east-1"
-endpoint_name = "gemma-4-e4b-it-g6-xlarge-long-context-20430dc24f"
-client = OpenAI(
-    base_url=f"https://runtime.sagemaker.{region}.amazonaws.com/endpoints/{endpoint_name}/openai/v1",
-    api_key=generate_token(region=region),  # valid for up to 12 hours
-)
-
-response = client.chat.completions.create(
-    model="google/gemma-4-E4B-it",
-    messages=[{"role": "user", "content": "Explain what a hash table is in two sentences."}],
-)
-message = response.choices[0].message
-print(message.reasoning)  # the reasoning
-print(message.content)  # the answer
-```
-
-</div>
-
-<div data-configuration-panel="g6-xlarge-vllm-tp1-fd8d8e689c--low_latency">
-
-<p data-configuration-label class="font-semibold">ml.g6.xlarge: Low latency</p>
-
-```python
-from openai import OpenAI
-from sagemaker.core.token_generator import generate_token
-
-region = "us-east-1"
-endpoint_name = "gemma-4-e4b-it-g6-xlarge-low-latency-a54a7e0740"
-client = OpenAI(
-    base_url=f"https://runtime.sagemaker.{region}.amazonaws.com/endpoints/{endpoint_name}/openai/v1",
-    api_key=generate_token(region=region),  # valid for up to 12 hours
-)
-
-response = client.chat.completions.create(
-    model="google/gemma-4-E4B-it",
-    messages=[{"role": "user", "content": "Explain what a hash table is in two sentences."}],
-)
-message = response.choices[0].message
-print(message.reasoning)  # the reasoning
-print(message.content)  # the answer
-```
-
-</div>
-
-<div data-configuration-panel="g6-xlarge-vllm-tp1-fd8d8e689c--max_throughput">
-
-<p data-configuration-label class="font-semibold">ml.g6.xlarge: Maximum throughput</p>
-
-```python
-from openai import OpenAI
-from sagemaker.core.token_generator import generate_token
-
-region = "us-east-1"
-endpoint_name = "gemma-4-e4b-it-g6-xlarge-max-throughput-18bf4fa5a0"
-client = OpenAI(
-    base_url=f"https://runtime.sagemaker.{region}.amazonaws.com/endpoints/{endpoint_name}/openai/v1",
-    api_key=generate_token(region=region),  # valid for up to 12 hours
-)
-
-response = client.chat.completions.create(
-    model="google/gemma-4-E4B-it",
-    messages=[{"role": "user", "content": "Explain what a hash table is in two sentences."}],
-)
-message = response.choices[0].message
-print(message.reasoning)  # the reasoning
-print(message.content)  # the answer
-```
-
-</div>
-
-<div data-configuration-panel="g5-xlarge-vllm-tp1-5c0395ee14--general">
-
-<p data-configuration-label class="font-semibold">ml.g5.xlarge: General purpose</p>
+<div data-configuration-panel="g5-xlarge-vllm-tp1-5c0395ee14--general" hidden>
 
 ```python
 from openai import OpenAI
@@ -2428,113 +1155,7 @@ print(message.content)  # the answer
 
 </div>
 
-<div data-configuration-panel="g5-xlarge-vllm-tp1-5c0395ee14--long_context">
-
-<p data-configuration-label class="font-semibold">ml.g5.xlarge: Long context</p>
-
-```python
-from openai import OpenAI
-from sagemaker.core.token_generator import generate_token
-
-region = "us-east-1"
-endpoint_name = "gemma-4-e4b-it-g5-xlarge-long-context-1d96300f7c"
-client = OpenAI(
-    base_url=f"https://runtime.sagemaker.{region}.amazonaws.com/endpoints/{endpoint_name}/openai/v1",
-    api_key=generate_token(region=region),  # valid for up to 12 hours
-)
-
-response = client.chat.completions.create(
-    model="google/gemma-4-E4B-it",
-    messages=[{"role": "user", "content": "Explain what a hash table is in two sentences."}],
-)
-message = response.choices[0].message
-print(message.reasoning)  # the reasoning
-print(message.content)  # the answer
-```
-
-</div>
-
-<div data-configuration-panel="g5-xlarge-vllm-tp1-5c0395ee14--low_latency">
-
-<p data-configuration-label class="font-semibold">ml.g5.xlarge: Low latency</p>
-
-```python
-from openai import OpenAI
-from sagemaker.core.token_generator import generate_token
-
-region = "us-east-1"
-endpoint_name = "gemma-4-e4b-it-g5-xlarge-low-latency-8447487dec"
-client = OpenAI(
-    base_url=f"https://runtime.sagemaker.{region}.amazonaws.com/endpoints/{endpoint_name}/openai/v1",
-    api_key=generate_token(region=region),  # valid for up to 12 hours
-)
-
-response = client.chat.completions.create(
-    model="google/gemma-4-E4B-it",
-    messages=[{"role": "user", "content": "Explain what a hash table is in two sentences."}],
-)
-message = response.choices[0].message
-print(message.reasoning)  # the reasoning
-print(message.content)  # the answer
-```
-
-</div>
-
-<div data-configuration-panel="g5-xlarge-vllm-tp1-5c0395ee14--max_throughput">
-
-<p data-configuration-label class="font-semibold">ml.g5.xlarge: Maximum throughput</p>
-
-```python
-from openai import OpenAI
-from sagemaker.core.token_generator import generate_token
-
-region = "us-east-1"
-endpoint_name = "gemma-4-e4b-it-g5-xlarge-max-throughput-6d0aba82ff"
-client = OpenAI(
-    base_url=f"https://runtime.sagemaker.{region}.amazonaws.com/endpoints/{endpoint_name}/openai/v1",
-    api_key=generate_token(region=region),  # valid for up to 12 hours
-)
-
-response = client.chat.completions.create(
-    model="google/gemma-4-E4B-it",
-    messages=[{"role": "user", "content": "Explain what a hash table is in two sentences."}],
-)
-message = response.choices[0].message
-print(message.reasoning)  # the reasoning
-print(message.content)  # the answer
-```
-
-</div>
-
-<div data-configuration-panel="g6e-2xlarge-vllm-tp1-5590a065b2">
-
-<p data-configuration-label class="font-semibold">ml.g6e.2xlarge: Balanced</p>
-
-```python
-from openai import OpenAI
-from sagemaker.core.token_generator import generate_token
-
-region = "us-east-1"
-endpoint_name = "gemma-4-e4b-it-g6e-2xlarge-default-1244ad6c7c"
-client = OpenAI(
-    base_url=f"https://runtime.sagemaker.{region}.amazonaws.com/endpoints/{endpoint_name}/openai/v1",
-    api_key=generate_token(region=region),  # valid for up to 12 hours
-)
-
-response = client.chat.completions.create(
-    model="google/gemma-4-E4B-it",
-    messages=[{"role": "user", "content": "Explain what a hash table is in two sentences."}],
-)
-message = response.choices[0].message
-print(message.reasoning)  # the reasoning
-print(message.content)  # the answer
-```
-
-</div>
-
-<div data-configuration-panel="g6e-2xlarge-vllm-tp1-5590a065b2--general">
-
-<p data-configuration-label class="font-semibold">ml.g6e.2xlarge: General purpose</p>
+<div data-configuration-panel="g6e-2xlarge-vllm-tp1-5590a065b2--general" hidden>
 
 ```python
 from openai import OpenAI
@@ -2558,87 +1179,7 @@ print(message.content)  # the answer
 
 </div>
 
-<div data-configuration-panel="g6e-2xlarge-vllm-tp1-5590a065b2--long_context">
-
-<p data-configuration-label class="font-semibold">ml.g6e.2xlarge: Long context</p>
-
-```python
-from openai import OpenAI
-from sagemaker.core.token_generator import generate_token
-
-region = "us-east-1"
-endpoint_name = "gemma-4-e4b-it-g6e-2xlarge-long-context-8891581f6a"
-client = OpenAI(
-    base_url=f"https://runtime.sagemaker.{region}.amazonaws.com/endpoints/{endpoint_name}/openai/v1",
-    api_key=generate_token(region=region),  # valid for up to 12 hours
-)
-
-response = client.chat.completions.create(
-    model="google/gemma-4-E4B-it",
-    messages=[{"role": "user", "content": "Explain what a hash table is in two sentences."}],
-)
-message = response.choices[0].message
-print(message.reasoning)  # the reasoning
-print(message.content)  # the answer
-```
-
-</div>
-
-<div data-configuration-panel="g6e-2xlarge-vllm-tp1-5590a065b2--low_latency">
-
-<p data-configuration-label class="font-semibold">ml.g6e.2xlarge: Low latency</p>
-
-```python
-from openai import OpenAI
-from sagemaker.core.token_generator import generate_token
-
-region = "us-east-1"
-endpoint_name = "gemma-4-e4b-it-g6e-2xlarge-low-latency-75361056c1"
-client = OpenAI(
-    base_url=f"https://runtime.sagemaker.{region}.amazonaws.com/endpoints/{endpoint_name}/openai/v1",
-    api_key=generate_token(region=region),  # valid for up to 12 hours
-)
-
-response = client.chat.completions.create(
-    model="google/gemma-4-E4B-it",
-    messages=[{"role": "user", "content": "Explain what a hash table is in two sentences."}],
-)
-message = response.choices[0].message
-print(message.reasoning)  # the reasoning
-print(message.content)  # the answer
-```
-
-</div>
-
-<div data-configuration-panel="g6e-2xlarge-vllm-tp1-5590a065b2--max_throughput">
-
-<p data-configuration-label class="font-semibold">ml.g6e.2xlarge: Maximum throughput</p>
-
-```python
-from openai import OpenAI
-from sagemaker.core.token_generator import generate_token
-
-region = "us-east-1"
-endpoint_name = "gemma-4-e4b-it-g6e-2xlarge-max-throughput-1929414b70"
-client = OpenAI(
-    base_url=f"https://runtime.sagemaker.{region}.amazonaws.com/endpoints/{endpoint_name}/openai/v1",
-    api_key=generate_token(region=region),  # valid for up to 12 hours
-)
-
-response = client.chat.completions.create(
-    model="google/gemma-4-E4B-it",
-    messages=[{"role": "user", "content": "Explain what a hash table is in two sentences."}],
-)
-message = response.choices[0].message
-print(message.reasoning)  # the reasoning
-print(message.content)  # the answer
-```
-
-</div>
-
-<div data-configuration-panel="g7e-2xlarge-vllm-tp1-028f69fed8--general">
-
-<p data-configuration-label class="font-semibold">ml.g7e.2xlarge: General purpose</p>
+<div data-configuration-panel="g7e-2xlarge-vllm-tp1-028f69fed8--general" hidden>
 
 ```python
 from openai import OpenAI
@@ -2662,9 +1203,223 @@ print(message.content)  # the answer
 
 </div>
 
-<div data-configuration-panel="g7e-2xlarge-vllm-tp1-028f69fed8--long_context">
+<div data-configuration-panel="g6-xlarge-vllm-tp1-fd8d8e689c--long_context" hidden>
 
-<p data-configuration-label class="font-semibold">ml.g7e.2xlarge: Long context</p>
+```python
+from openai import OpenAI
+from sagemaker.core.token_generator import generate_token
+
+region = "us-east-1"
+endpoint_name = "gemma-4-e4b-it-g6-xlarge-long-context-20430dc24f"
+client = OpenAI(
+    base_url=f"https://runtime.sagemaker.{region}.amazonaws.com/endpoints/{endpoint_name}/openai/v1",
+    api_key=generate_token(region=region),  # valid for up to 12 hours
+)
+
+response = client.chat.completions.create(
+    model="google/gemma-4-E4B-it",
+    messages=[{"role": "user", "content": "Explain what a hash table is in two sentences."}],
+)
+message = response.choices[0].message
+print(message.reasoning)  # the reasoning
+print(message.content)  # the answer
+```
+
+</div>
+
+<div data-configuration-panel="g6-xlarge-vllm-tp1-fd8d8e689c--low_latency" hidden>
+
+```python
+from openai import OpenAI
+from sagemaker.core.token_generator import generate_token
+
+region = "us-east-1"
+endpoint_name = "gemma-4-e4b-it-g6-xlarge-low-latency-a54a7e0740"
+client = OpenAI(
+    base_url=f"https://runtime.sagemaker.{region}.amazonaws.com/endpoints/{endpoint_name}/openai/v1",
+    api_key=generate_token(region=region),  # valid for up to 12 hours
+)
+
+response = client.chat.completions.create(
+    model="google/gemma-4-E4B-it",
+    messages=[{"role": "user", "content": "Explain what a hash table is in two sentences."}],
+)
+message = response.choices[0].message
+print(message.reasoning)  # the reasoning
+print(message.content)  # the answer
+```
+
+</div>
+
+<div data-configuration-panel="g6-xlarge-vllm-tp1-fd8d8e689c--max_throughput" hidden>
+
+```python
+from openai import OpenAI
+from sagemaker.core.token_generator import generate_token
+
+region = "us-east-1"
+endpoint_name = "gemma-4-e4b-it-g6-xlarge-max-throughput-18bf4fa5a0"
+client = OpenAI(
+    base_url=f"https://runtime.sagemaker.{region}.amazonaws.com/endpoints/{endpoint_name}/openai/v1",
+    api_key=generate_token(region=region),  # valid for up to 12 hours
+)
+
+response = client.chat.completions.create(
+    model="google/gemma-4-E4B-it",
+    messages=[{"role": "user", "content": "Explain what a hash table is in two sentences."}],
+)
+message = response.choices[0].message
+print(message.reasoning)  # the reasoning
+print(message.content)  # the answer
+```
+
+</div>
+
+<div data-configuration-panel="g5-xlarge-vllm-tp1-5c0395ee14--long_context" hidden>
+
+```python
+from openai import OpenAI
+from sagemaker.core.token_generator import generate_token
+
+region = "us-east-1"
+endpoint_name = "gemma-4-e4b-it-g5-xlarge-long-context-1d96300f7c"
+client = OpenAI(
+    base_url=f"https://runtime.sagemaker.{region}.amazonaws.com/endpoints/{endpoint_name}/openai/v1",
+    api_key=generate_token(region=region),  # valid for up to 12 hours
+)
+
+response = client.chat.completions.create(
+    model="google/gemma-4-E4B-it",
+    messages=[{"role": "user", "content": "Explain what a hash table is in two sentences."}],
+)
+message = response.choices[0].message
+print(message.reasoning)  # the reasoning
+print(message.content)  # the answer
+```
+
+</div>
+
+<div data-configuration-panel="g5-xlarge-vllm-tp1-5c0395ee14--low_latency" hidden>
+
+```python
+from openai import OpenAI
+from sagemaker.core.token_generator import generate_token
+
+region = "us-east-1"
+endpoint_name = "gemma-4-e4b-it-g5-xlarge-low-latency-8447487dec"
+client = OpenAI(
+    base_url=f"https://runtime.sagemaker.{region}.amazonaws.com/endpoints/{endpoint_name}/openai/v1",
+    api_key=generate_token(region=region),  # valid for up to 12 hours
+)
+
+response = client.chat.completions.create(
+    model="google/gemma-4-E4B-it",
+    messages=[{"role": "user", "content": "Explain what a hash table is in two sentences."}],
+)
+message = response.choices[0].message
+print(message.reasoning)  # the reasoning
+print(message.content)  # the answer
+```
+
+</div>
+
+<div data-configuration-panel="g5-xlarge-vllm-tp1-5c0395ee14--max_throughput" hidden>
+
+```python
+from openai import OpenAI
+from sagemaker.core.token_generator import generate_token
+
+region = "us-east-1"
+endpoint_name = "gemma-4-e4b-it-g5-xlarge-max-throughput-6d0aba82ff"
+client = OpenAI(
+    base_url=f"https://runtime.sagemaker.{region}.amazonaws.com/endpoints/{endpoint_name}/openai/v1",
+    api_key=generate_token(region=region),  # valid for up to 12 hours
+)
+
+response = client.chat.completions.create(
+    model="google/gemma-4-E4B-it",
+    messages=[{"role": "user", "content": "Explain what a hash table is in two sentences."}],
+)
+message = response.choices[0].message
+print(message.reasoning)  # the reasoning
+print(message.content)  # the answer
+```
+
+</div>
+
+<div data-configuration-panel="g6e-2xlarge-vllm-tp1-5590a065b2--long_context" hidden>
+
+```python
+from openai import OpenAI
+from sagemaker.core.token_generator import generate_token
+
+region = "us-east-1"
+endpoint_name = "gemma-4-e4b-it-g6e-2xlarge-long-context-8891581f6a"
+client = OpenAI(
+    base_url=f"https://runtime.sagemaker.{region}.amazonaws.com/endpoints/{endpoint_name}/openai/v1",
+    api_key=generate_token(region=region),  # valid for up to 12 hours
+)
+
+response = client.chat.completions.create(
+    model="google/gemma-4-E4B-it",
+    messages=[{"role": "user", "content": "Explain what a hash table is in two sentences."}],
+)
+message = response.choices[0].message
+print(message.reasoning)  # the reasoning
+print(message.content)  # the answer
+```
+
+</div>
+
+<div data-configuration-panel="g6e-2xlarge-vllm-tp1-5590a065b2--low_latency" hidden>
+
+```python
+from openai import OpenAI
+from sagemaker.core.token_generator import generate_token
+
+region = "us-east-1"
+endpoint_name = "gemma-4-e4b-it-g6e-2xlarge-low-latency-75361056c1"
+client = OpenAI(
+    base_url=f"https://runtime.sagemaker.{region}.amazonaws.com/endpoints/{endpoint_name}/openai/v1",
+    api_key=generate_token(region=region),  # valid for up to 12 hours
+)
+
+response = client.chat.completions.create(
+    model="google/gemma-4-E4B-it",
+    messages=[{"role": "user", "content": "Explain what a hash table is in two sentences."}],
+)
+message = response.choices[0].message
+print(message.reasoning)  # the reasoning
+print(message.content)  # the answer
+```
+
+</div>
+
+<div data-configuration-panel="g6e-2xlarge-vllm-tp1-5590a065b2--max_throughput" hidden>
+
+```python
+from openai import OpenAI
+from sagemaker.core.token_generator import generate_token
+
+region = "us-east-1"
+endpoint_name = "gemma-4-e4b-it-g6e-2xlarge-max-throughput-1929414b70"
+client = OpenAI(
+    base_url=f"https://runtime.sagemaker.{region}.amazonaws.com/endpoints/{endpoint_name}/openai/v1",
+    api_key=generate_token(region=region),  # valid for up to 12 hours
+)
+
+response = client.chat.completions.create(
+    model="google/gemma-4-E4B-it",
+    messages=[{"role": "user", "content": "Explain what a hash table is in two sentences."}],
+)
+message = response.choices[0].message
+print(message.reasoning)  # the reasoning
+print(message.content)  # the answer
+```
+
+</div>
+
+<div data-configuration-panel="g7e-2xlarge-vllm-tp1-028f69fed8--long_context" hidden>
 
 ```python
 from openai import OpenAI
@@ -2688,9 +1443,7 @@ print(message.content)  # the answer
 
 </div>
 
-<div data-configuration-panel="g7e-2xlarge-vllm-tp1-028f69fed8--low_latency">
-
-<p data-configuration-label class="font-semibold">ml.g7e.2xlarge: Low latency</p>
+<div data-configuration-panel="g7e-2xlarge-vllm-tp1-028f69fed8--low_latency" hidden>
 
 ```python
 from openai import OpenAI
@@ -2714,9 +1467,7 @@ print(message.content)  # the answer
 
 </div>
 
-<div data-configuration-panel="g7e-2xlarge-vllm-tp1-028f69fed8--max_throughput">
-
-<p data-configuration-label class="font-semibold">ml.g7e.2xlarge: Maximum throughput</p>
+<div data-configuration-panel="g7e-2xlarge-vllm-tp1-028f69fed8--max_throughput" hidden>
 
 ```python
 from openai import OpenAI
@@ -2740,92 +1491,12 @@ print(message.content)  # the answer
 
 </div>
 
-<div data-configuration-panel="g6-xlarge-vllm-tp1-fd8d8e689c">
-
-<p data-configuration-label class="font-semibold">ml.g6.xlarge: Balanced</p>
-
-```python
-from openai import OpenAI
-from sagemaker.core.token_generator import generate_token
-
-region = "us-east-1"
-endpoint_name = "gemma-4-e4b-it-g6-xlarge-default-4f75551caa"
-client = OpenAI(
-    base_url=f"https://runtime.sagemaker.{region}.amazonaws.com/endpoints/{endpoint_name}/openai/v1",
-    api_key=generate_token(region=region),  # valid for up to 12 hours
-)
-
-response = client.chat.completions.create(
-    model="google/gemma-4-E4B-it",
-    messages=[{"role": "user", "content": "Explain what a hash table is in two sentences."}],
-)
-message = response.choices[0].message
-print(message.reasoning)  # the reasoning
-print(message.content)  # the answer
-```
-
-</div>
-
-<div data-configuration-panel="g5-xlarge-vllm-tp1-5c0395ee14">
-
-<p data-configuration-label class="font-semibold">ml.g5.xlarge: Balanced</p>
-
-```python
-from openai import OpenAI
-from sagemaker.core.token_generator import generate_token
-
-region = "us-east-1"
-endpoint_name = "gemma-4-e4b-it-g5-xlarge-default-c549f329f2"
-client = OpenAI(
-    base_url=f"https://runtime.sagemaker.{region}.amazonaws.com/endpoints/{endpoint_name}/openai/v1",
-    api_key=generate_token(region=region),  # valid for up to 12 hours
-)
-
-response = client.chat.completions.create(
-    model="google/gemma-4-E4B-it",
-    messages=[{"role": "user", "content": "Explain what a hash table is in two sentences."}],
-)
-message = response.choices[0].message
-print(message.reasoning)  # the reasoning
-print(message.content)  # the answer
-```
-
-</div>
-
-<div data-configuration-panel="g7e-2xlarge-vllm-tp1-028f69fed8">
-
-<p data-configuration-label class="font-semibold">ml.g7e.2xlarge: Balanced</p>
-
-```python
-from openai import OpenAI
-from sagemaker.core.token_generator import generate_token
-
-region = "us-east-1"
-endpoint_name = "gemma-4-e4b-it-g7e-2xlarge-default-ff0f4a4dc6"
-client = OpenAI(
-    base_url=f"https://runtime.sagemaker.{region}.amazonaws.com/endpoints/{endpoint_name}/openai/v1",
-    api_key=generate_token(region=region),  # valid for up to 12 hours
-)
-
-response = client.chat.completions.create(
-    model="google/gemma-4-E4B-it",
-    messages=[{"role": "user", "content": "Explain what a hash table is in two sentences."}],
-)
-message = response.choices[0].message
-print(message.reasoning)  # the reasoning
-print(message.content)  # the answer
-```
-
-</div>
-
 
 ### Connect an agent harness
 
 Use this endpoint as the model behind [Pi](https://pi.dev/) or [OpenCode](https://opencode.ai/) with hf-aws. Install your chosen harness, then launch it from your project directory:
 
 <div data-configuration-panel="g6-xlarge-vllm-tp1-fd8d8e689c--general">
-
-<p data-configuration-label class="font-semibold">ml.g6.xlarge: General purpose</p>
 
 ```bash
 hf aws pi gemma-4-e4b-it-g6-xlarge-general-df8c64ab96 --region us-east-1
@@ -2834,42 +1505,7 @@ hf aws opencode gemma-4-e4b-it-g6-xlarge-general-df8c64ab96 --region us-east-1
 
 </div>
 
-<div data-configuration-panel="g6-xlarge-vllm-tp1-fd8d8e689c--long_context">
-
-<p data-configuration-label class="font-semibold">ml.g6.xlarge: Long context</p>
-
-```bash
-hf aws pi gemma-4-e4b-it-g6-xlarge-long-context-20430dc24f --region us-east-1
-hf aws opencode gemma-4-e4b-it-g6-xlarge-long-context-20430dc24f --region us-east-1
-```
-
-</div>
-
-<div data-configuration-panel="g6-xlarge-vllm-tp1-fd8d8e689c--low_latency">
-
-<p data-configuration-label class="font-semibold">ml.g6.xlarge: Low latency</p>
-
-```bash
-hf aws pi gemma-4-e4b-it-g6-xlarge-low-latency-a54a7e0740 --region us-east-1
-hf aws opencode gemma-4-e4b-it-g6-xlarge-low-latency-a54a7e0740 --region us-east-1
-```
-
-</div>
-
-<div data-configuration-panel="g6-xlarge-vllm-tp1-fd8d8e689c--max_throughput">
-
-<p data-configuration-label class="font-semibold">ml.g6.xlarge: Maximum throughput</p>
-
-```bash
-hf aws pi gemma-4-e4b-it-g6-xlarge-max-throughput-18bf4fa5a0 --region us-east-1
-hf aws opencode gemma-4-e4b-it-g6-xlarge-max-throughput-18bf4fa5a0 --region us-east-1
-```
-
-</div>
-
-<div data-configuration-panel="g5-xlarge-vllm-tp1-5c0395ee14--general">
-
-<p data-configuration-label class="font-semibold">ml.g5.xlarge: General purpose</p>
+<div data-configuration-panel="g5-xlarge-vllm-tp1-5c0395ee14--general" hidden>
 
 ```bash
 hf aws pi gemma-4-e4b-it-g5-xlarge-general-41cb3e162c --region us-east-1
@@ -2878,53 +1514,7 @@ hf aws opencode gemma-4-e4b-it-g5-xlarge-general-41cb3e162c --region us-east-1
 
 </div>
 
-<div data-configuration-panel="g5-xlarge-vllm-tp1-5c0395ee14--long_context">
-
-<p data-configuration-label class="font-semibold">ml.g5.xlarge: Long context</p>
-
-```bash
-hf aws pi gemma-4-e4b-it-g5-xlarge-long-context-1d96300f7c --region us-east-1
-hf aws opencode gemma-4-e4b-it-g5-xlarge-long-context-1d96300f7c --region us-east-1
-```
-
-</div>
-
-<div data-configuration-panel="g5-xlarge-vllm-tp1-5c0395ee14--low_latency">
-
-<p data-configuration-label class="font-semibold">ml.g5.xlarge: Low latency</p>
-
-```bash
-hf aws pi gemma-4-e4b-it-g5-xlarge-low-latency-8447487dec --region us-east-1
-hf aws opencode gemma-4-e4b-it-g5-xlarge-low-latency-8447487dec --region us-east-1
-```
-
-</div>
-
-<div data-configuration-panel="g5-xlarge-vllm-tp1-5c0395ee14--max_throughput">
-
-<p data-configuration-label class="font-semibold">ml.g5.xlarge: Maximum throughput</p>
-
-```bash
-hf aws pi gemma-4-e4b-it-g5-xlarge-max-throughput-6d0aba82ff --region us-east-1
-hf aws opencode gemma-4-e4b-it-g5-xlarge-max-throughput-6d0aba82ff --region us-east-1
-```
-
-</div>
-
-<div data-configuration-panel="g6e-2xlarge-vllm-tp1-5590a065b2">
-
-<p data-configuration-label class="font-semibold">ml.g6e.2xlarge: Balanced</p>
-
-```bash
-hf aws pi gemma-4-e4b-it-g6e-2xlarge-default-1244ad6c7c --region us-east-1
-hf aws opencode gemma-4-e4b-it-g6e-2xlarge-default-1244ad6c7c --region us-east-1
-```
-
-</div>
-
-<div data-configuration-panel="g6e-2xlarge-vllm-tp1-5590a065b2--general">
-
-<p data-configuration-label class="font-semibold">ml.g6e.2xlarge: General purpose</p>
+<div data-configuration-panel="g6e-2xlarge-vllm-tp1-5590a065b2--general" hidden>
 
 ```bash
 hf aws pi gemma-4-e4b-it-g6e-2xlarge-general-322360a0e2 --region us-east-1
@@ -2933,42 +1523,7 @@ hf aws opencode gemma-4-e4b-it-g6e-2xlarge-general-322360a0e2 --region us-east-1
 
 </div>
 
-<div data-configuration-panel="g6e-2xlarge-vllm-tp1-5590a065b2--long_context">
-
-<p data-configuration-label class="font-semibold">ml.g6e.2xlarge: Long context</p>
-
-```bash
-hf aws pi gemma-4-e4b-it-g6e-2xlarge-long-context-8891581f6a --region us-east-1
-hf aws opencode gemma-4-e4b-it-g6e-2xlarge-long-context-8891581f6a --region us-east-1
-```
-
-</div>
-
-<div data-configuration-panel="g6e-2xlarge-vllm-tp1-5590a065b2--low_latency">
-
-<p data-configuration-label class="font-semibold">ml.g6e.2xlarge: Low latency</p>
-
-```bash
-hf aws pi gemma-4-e4b-it-g6e-2xlarge-low-latency-75361056c1 --region us-east-1
-hf aws opencode gemma-4-e4b-it-g6e-2xlarge-low-latency-75361056c1 --region us-east-1
-```
-
-</div>
-
-<div data-configuration-panel="g6e-2xlarge-vllm-tp1-5590a065b2--max_throughput">
-
-<p data-configuration-label class="font-semibold">ml.g6e.2xlarge: Maximum throughput</p>
-
-```bash
-hf aws pi gemma-4-e4b-it-g6e-2xlarge-max-throughput-1929414b70 --region us-east-1
-hf aws opencode gemma-4-e4b-it-g6e-2xlarge-max-throughput-1929414b70 --region us-east-1
-```
-
-</div>
-
-<div data-configuration-panel="g7e-2xlarge-vllm-tp1-028f69fed8--general">
-
-<p data-configuration-label class="font-semibold">ml.g7e.2xlarge: General purpose</p>
+<div data-configuration-panel="g7e-2xlarge-vllm-tp1-028f69fed8--general" hidden>
 
 ```bash
 hf aws pi gemma-4-e4b-it-g7e-2xlarge-general-5531fe3de0 --region us-east-1
@@ -2977,9 +1532,88 @@ hf aws opencode gemma-4-e4b-it-g7e-2xlarge-general-5531fe3de0 --region us-east-1
 
 </div>
 
-<div data-configuration-panel="g7e-2xlarge-vllm-tp1-028f69fed8--long_context">
+<div data-configuration-panel="g6-xlarge-vllm-tp1-fd8d8e689c--long_context" hidden>
 
-<p data-configuration-label class="font-semibold">ml.g7e.2xlarge: Long context</p>
+```bash
+hf aws pi gemma-4-e4b-it-g6-xlarge-long-context-20430dc24f --region us-east-1
+hf aws opencode gemma-4-e4b-it-g6-xlarge-long-context-20430dc24f --region us-east-1
+```
+
+</div>
+
+<div data-configuration-panel="g6-xlarge-vllm-tp1-fd8d8e689c--low_latency" hidden>
+
+```bash
+hf aws pi gemma-4-e4b-it-g6-xlarge-low-latency-a54a7e0740 --region us-east-1
+hf aws opencode gemma-4-e4b-it-g6-xlarge-low-latency-a54a7e0740 --region us-east-1
+```
+
+</div>
+
+<div data-configuration-panel="g6-xlarge-vllm-tp1-fd8d8e689c--max_throughput" hidden>
+
+```bash
+hf aws pi gemma-4-e4b-it-g6-xlarge-max-throughput-18bf4fa5a0 --region us-east-1
+hf aws opencode gemma-4-e4b-it-g6-xlarge-max-throughput-18bf4fa5a0 --region us-east-1
+```
+
+</div>
+
+<div data-configuration-panel="g5-xlarge-vllm-tp1-5c0395ee14--long_context" hidden>
+
+```bash
+hf aws pi gemma-4-e4b-it-g5-xlarge-long-context-1d96300f7c --region us-east-1
+hf aws opencode gemma-4-e4b-it-g5-xlarge-long-context-1d96300f7c --region us-east-1
+```
+
+</div>
+
+<div data-configuration-panel="g5-xlarge-vllm-tp1-5c0395ee14--low_latency" hidden>
+
+```bash
+hf aws pi gemma-4-e4b-it-g5-xlarge-low-latency-8447487dec --region us-east-1
+hf aws opencode gemma-4-e4b-it-g5-xlarge-low-latency-8447487dec --region us-east-1
+```
+
+</div>
+
+<div data-configuration-panel="g5-xlarge-vllm-tp1-5c0395ee14--max_throughput" hidden>
+
+```bash
+hf aws pi gemma-4-e4b-it-g5-xlarge-max-throughput-6d0aba82ff --region us-east-1
+hf aws opencode gemma-4-e4b-it-g5-xlarge-max-throughput-6d0aba82ff --region us-east-1
+```
+
+</div>
+
+<div data-configuration-panel="g6e-2xlarge-vllm-tp1-5590a065b2--long_context" hidden>
+
+```bash
+hf aws pi gemma-4-e4b-it-g6e-2xlarge-long-context-8891581f6a --region us-east-1
+hf aws opencode gemma-4-e4b-it-g6e-2xlarge-long-context-8891581f6a --region us-east-1
+```
+
+</div>
+
+<div data-configuration-panel="g6e-2xlarge-vllm-tp1-5590a065b2--low_latency" hidden>
+
+```bash
+hf aws pi gemma-4-e4b-it-g6e-2xlarge-low-latency-75361056c1 --region us-east-1
+hf aws opencode gemma-4-e4b-it-g6e-2xlarge-low-latency-75361056c1 --region us-east-1
+```
+
+</div>
+
+<div data-configuration-panel="g6e-2xlarge-vllm-tp1-5590a065b2--max_throughput" hidden>
+
+```bash
+hf aws pi gemma-4-e4b-it-g6e-2xlarge-max-throughput-1929414b70 --region us-east-1
+hf aws opencode gemma-4-e4b-it-g6e-2xlarge-max-throughput-1929414b70 --region us-east-1
+```
+
+</div>
+
+<div data-configuration-panel="g7e-2xlarge-vllm-tp1-028f69fed8--long_context" hidden>
 
 ```bash
 hf aws pi gemma-4-e4b-it-g7e-2xlarge-long-context-89affd9578 --region us-east-1
@@ -2988,9 +1622,7 @@ hf aws opencode gemma-4-e4b-it-g7e-2xlarge-long-context-89affd9578 --region us-e
 
 </div>
 
-<div data-configuration-panel="g7e-2xlarge-vllm-tp1-028f69fed8--low_latency">
-
-<p data-configuration-label class="font-semibold">ml.g7e.2xlarge: Low latency</p>
+<div data-configuration-panel="g7e-2xlarge-vllm-tp1-028f69fed8--low_latency" hidden>
 
 ```bash
 hf aws pi gemma-4-e4b-it-g7e-2xlarge-low-latency-571665d50f --region us-east-1
@@ -2999,46 +1631,11 @@ hf aws opencode gemma-4-e4b-it-g7e-2xlarge-low-latency-571665d50f --region us-ea
 
 </div>
 
-<div data-configuration-panel="g7e-2xlarge-vllm-tp1-028f69fed8--max_throughput">
-
-<p data-configuration-label class="font-semibold">ml.g7e.2xlarge: Maximum throughput</p>
+<div data-configuration-panel="g7e-2xlarge-vllm-tp1-028f69fed8--max_throughput" hidden>
 
 ```bash
 hf aws pi gemma-4-e4b-it-g7e-2xlarge-max-throughput-d3312abbc5 --region us-east-1
 hf aws opencode gemma-4-e4b-it-g7e-2xlarge-max-throughput-d3312abbc5 --region us-east-1
-```
-
-</div>
-
-<div data-configuration-panel="g6-xlarge-vllm-tp1-fd8d8e689c">
-
-<p data-configuration-label class="font-semibold">ml.g6.xlarge: Balanced</p>
-
-```bash
-hf aws pi gemma-4-e4b-it-g6-xlarge-default-4f75551caa --region us-east-1
-hf aws opencode gemma-4-e4b-it-g6-xlarge-default-4f75551caa --region us-east-1
-```
-
-</div>
-
-<div data-configuration-panel="g5-xlarge-vllm-tp1-5c0395ee14">
-
-<p data-configuration-label class="font-semibold">ml.g5.xlarge: Balanced</p>
-
-```bash
-hf aws pi gemma-4-e4b-it-g5-xlarge-default-c549f329f2 --region us-east-1
-hf aws opencode gemma-4-e4b-it-g5-xlarge-default-c549f329f2 --region us-east-1
-```
-
-</div>
-
-<div data-configuration-panel="g7e-2xlarge-vllm-tp1-028f69fed8">
-
-<p data-configuration-label class="font-semibold">ml.g7e.2xlarge: Balanced</p>
-
-```bash
-hf aws pi gemma-4-e4b-it-g7e-2xlarge-default-ff0f4a4dc6 --region us-east-1
-hf aws opencode gemma-4-e4b-it-g7e-2xlarge-default-ff0f4a4dc6 --region us-east-1
 ```
 
 </div>
@@ -3049,8 +1646,6 @@ See [Connect an agent harness](../agents/agent-harnesses) for prerequisites, con
 ## Clean up
 
 <div data-configuration-panel="g6-xlarge-vllm-tp1-fd8d8e689c--general">
-
-<p data-configuration-label class="font-semibold">ml.g6.xlarge: General purpose</p>
 
 Endpoints incur charges while running, even without traffic. Delete the endpoint when you're done.
 
@@ -3077,96 +1672,7 @@ hf aws deployments delete gemma-4-e4b-it-g6-xlarge-general-df8c64ab96 --yes --wa
 
 </div>
 
-<div data-configuration-panel="g6-xlarge-vllm-tp1-fd8d8e689c--long_context">
-
-<p data-configuration-label class="font-semibold">ml.g6.xlarge: Long context</p>
-
-Endpoints incur charges while running, even without traffic. Delete the endpoint when you're done.
-
-<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
-
-<hfoptions id="deploy">
-<hfoption id="AWS console">
-
-Delete the `gemma-4-e4b-it-g6-xlarge-long-context-20430dc24f` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
-
-</hfoption>
-<hfoption id="Hugging Face CLI">
-
-Delete the CLI deployment with:
-
-```bash
-hf aws deployments delete gemma-4-e4b-it-g6-xlarge-long-context-20430dc24f --yes --wait --region us-east-1
-```
-
-</hfoption>
-</hfoptions>
-
-</div>
-
-</div>
-
-<div data-configuration-panel="g6-xlarge-vllm-tp1-fd8d8e689c--low_latency">
-
-<p data-configuration-label class="font-semibold">ml.g6.xlarge: Low latency</p>
-
-Endpoints incur charges while running, even without traffic. Delete the endpoint when you're done.
-
-<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
-
-<hfoptions id="deploy">
-<hfoption id="AWS console">
-
-Delete the `gemma-4-e4b-it-g6-xlarge-low-latency-a54a7e0740` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
-
-</hfoption>
-<hfoption id="Hugging Face CLI">
-
-Delete the CLI deployment with:
-
-```bash
-hf aws deployments delete gemma-4-e4b-it-g6-xlarge-low-latency-a54a7e0740 --yes --wait --region us-east-1
-```
-
-</hfoption>
-</hfoptions>
-
-</div>
-
-</div>
-
-<div data-configuration-panel="g6-xlarge-vllm-tp1-fd8d8e689c--max_throughput">
-
-<p data-configuration-label class="font-semibold">ml.g6.xlarge: Maximum throughput</p>
-
-Endpoints incur charges while running, even without traffic. Delete the endpoint when you're done.
-
-<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
-
-<hfoptions id="deploy">
-<hfoption id="AWS console">
-
-Delete the `gemma-4-e4b-it-g6-xlarge-max-throughput-18bf4fa5a0` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
-
-</hfoption>
-<hfoption id="Hugging Face CLI">
-
-Delete the CLI deployment with:
-
-```bash
-hf aws deployments delete gemma-4-e4b-it-g6-xlarge-max-throughput-18bf4fa5a0 --yes --wait --region us-east-1
-```
-
-</hfoption>
-</hfoptions>
-
-</div>
-
-</div>
-
-<div data-configuration-panel="g5-xlarge-vllm-tp1-5c0395ee14--general">
-
-<p data-configuration-label class="font-semibold">ml.g5.xlarge: General purpose</p>
+<div data-configuration-panel="g5-xlarge-vllm-tp1-5c0395ee14--general" hidden>
 
 Endpoints incur charges while running, even without traffic. Delete the endpoint when you're done.
 
@@ -3193,125 +1699,7 @@ hf aws deployments delete gemma-4-e4b-it-g5-xlarge-general-41cb3e162c --yes --wa
 
 </div>
 
-<div data-configuration-panel="g5-xlarge-vllm-tp1-5c0395ee14--long_context">
-
-<p data-configuration-label class="font-semibold">ml.g5.xlarge: Long context</p>
-
-Endpoints incur charges while running, even without traffic. Delete the endpoint when you're done.
-
-<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
-
-<hfoptions id="deploy">
-<hfoption id="AWS console">
-
-Delete the `gemma-4-e4b-it-g5-xlarge-long-context-1d96300f7c` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
-
-</hfoption>
-<hfoption id="Hugging Face CLI">
-
-Delete the CLI deployment with:
-
-```bash
-hf aws deployments delete gemma-4-e4b-it-g5-xlarge-long-context-1d96300f7c --yes --wait --region us-east-1
-```
-
-</hfoption>
-</hfoptions>
-
-</div>
-
-</div>
-
-<div data-configuration-panel="g5-xlarge-vllm-tp1-5c0395ee14--low_latency">
-
-<p data-configuration-label class="font-semibold">ml.g5.xlarge: Low latency</p>
-
-Endpoints incur charges while running, even without traffic. Delete the endpoint when you're done.
-
-<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
-
-<hfoptions id="deploy">
-<hfoption id="AWS console">
-
-Delete the `gemma-4-e4b-it-g5-xlarge-low-latency-8447487dec` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
-
-</hfoption>
-<hfoption id="Hugging Face CLI">
-
-Delete the CLI deployment with:
-
-```bash
-hf aws deployments delete gemma-4-e4b-it-g5-xlarge-low-latency-8447487dec --yes --wait --region us-east-1
-```
-
-</hfoption>
-</hfoptions>
-
-</div>
-
-</div>
-
-<div data-configuration-panel="g5-xlarge-vllm-tp1-5c0395ee14--max_throughput">
-
-<p data-configuration-label class="font-semibold">ml.g5.xlarge: Maximum throughput</p>
-
-Endpoints incur charges while running, even without traffic. Delete the endpoint when you're done.
-
-<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
-
-<hfoptions id="deploy">
-<hfoption id="AWS console">
-
-Delete the `gemma-4-e4b-it-g5-xlarge-max-throughput-6d0aba82ff` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
-
-</hfoption>
-<hfoption id="Hugging Face CLI">
-
-Delete the CLI deployment with:
-
-```bash
-hf aws deployments delete gemma-4-e4b-it-g5-xlarge-max-throughput-6d0aba82ff --yes --wait --region us-east-1
-```
-
-</hfoption>
-</hfoptions>
-
-</div>
-
-</div>
-
-<div data-configuration-panel="g6e-2xlarge-vllm-tp1-5590a065b2">
-
-<p data-configuration-label class="font-semibold">ml.g6e.2xlarge: Balanced</p>
-
-Endpoints incur charges while running, even without traffic. Delete the endpoint when you're done.
-
-<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
-
-<hfoptions id="deploy">
-<hfoption id="AWS console">
-
-Delete the `gemma-4-e4b-it-g6e-2xlarge-default-1244ad6c7c` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
-
-</hfoption>
-<hfoption id="Hugging Face CLI">
-
-Delete the CLI deployment with:
-
-```bash
-hf aws deployments delete gemma-4-e4b-it-g6e-2xlarge-default-1244ad6c7c --yes --wait --region us-east-1
-```
-
-</hfoption>
-</hfoptions>
-
-</div>
-
-</div>
-
-<div data-configuration-panel="g6e-2xlarge-vllm-tp1-5590a065b2--general">
-
-<p data-configuration-label class="font-semibold">ml.g6e.2xlarge: General purpose</p>
+<div data-configuration-panel="g6e-2xlarge-vllm-tp1-5590a065b2--general" hidden>
 
 Endpoints incur charges while running, even without traffic. Delete the endpoint when you're done.
 
@@ -3338,96 +1726,7 @@ hf aws deployments delete gemma-4-e4b-it-g6e-2xlarge-general-322360a0e2 --yes --
 
 </div>
 
-<div data-configuration-panel="g6e-2xlarge-vllm-tp1-5590a065b2--long_context">
-
-<p data-configuration-label class="font-semibold">ml.g6e.2xlarge: Long context</p>
-
-Endpoints incur charges while running, even without traffic. Delete the endpoint when you're done.
-
-<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
-
-<hfoptions id="deploy">
-<hfoption id="AWS console">
-
-Delete the `gemma-4-e4b-it-g6e-2xlarge-long-context-8891581f6a` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
-
-</hfoption>
-<hfoption id="Hugging Face CLI">
-
-Delete the CLI deployment with:
-
-```bash
-hf aws deployments delete gemma-4-e4b-it-g6e-2xlarge-long-context-8891581f6a --yes --wait --region us-east-1
-```
-
-</hfoption>
-</hfoptions>
-
-</div>
-
-</div>
-
-<div data-configuration-panel="g6e-2xlarge-vllm-tp1-5590a065b2--low_latency">
-
-<p data-configuration-label class="font-semibold">ml.g6e.2xlarge: Low latency</p>
-
-Endpoints incur charges while running, even without traffic. Delete the endpoint when you're done.
-
-<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
-
-<hfoptions id="deploy">
-<hfoption id="AWS console">
-
-Delete the `gemma-4-e4b-it-g6e-2xlarge-low-latency-75361056c1` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
-
-</hfoption>
-<hfoption id="Hugging Face CLI">
-
-Delete the CLI deployment with:
-
-```bash
-hf aws deployments delete gemma-4-e4b-it-g6e-2xlarge-low-latency-75361056c1 --yes --wait --region us-east-1
-```
-
-</hfoption>
-</hfoptions>
-
-</div>
-
-</div>
-
-<div data-configuration-panel="g6e-2xlarge-vllm-tp1-5590a065b2--max_throughput">
-
-<p data-configuration-label class="font-semibold">ml.g6e.2xlarge: Maximum throughput</p>
-
-Endpoints incur charges while running, even without traffic. Delete the endpoint when you're done.
-
-<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
-
-<hfoptions id="deploy">
-<hfoption id="AWS console">
-
-Delete the `gemma-4-e4b-it-g6e-2xlarge-max-throughput-1929414b70` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
-
-</hfoption>
-<hfoption id="Hugging Face CLI">
-
-Delete the CLI deployment with:
-
-```bash
-hf aws deployments delete gemma-4-e4b-it-g6e-2xlarge-max-throughput-1929414b70 --yes --wait --region us-east-1
-```
-
-</hfoption>
-</hfoptions>
-
-</div>
-
-</div>
-
-<div data-configuration-panel="g7e-2xlarge-vllm-tp1-028f69fed8--general">
-
-<p data-configuration-label class="font-semibold">ml.g7e.2xlarge: General purpose</p>
+<div data-configuration-panel="g7e-2xlarge-vllm-tp1-028f69fed8--general" hidden>
 
 Endpoints incur charges while running, even without traffic. Delete the endpoint when you're done.
 
@@ -3454,9 +1753,250 @@ hf aws deployments delete gemma-4-e4b-it-g7e-2xlarge-general-5531fe3de0 --yes --
 
 </div>
 
-<div data-configuration-panel="g7e-2xlarge-vllm-tp1-028f69fed8--long_context">
+<div data-configuration-panel="g6-xlarge-vllm-tp1-fd8d8e689c--long_context" hidden>
 
-<p data-configuration-label class="font-semibold">ml.g7e.2xlarge: Long context</p>
+Endpoints incur charges while running, even without traffic. Delete the endpoint when you're done.
+
+<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+
+<hfoptions id="deploy">
+<hfoption id="AWS console">
+
+Delete the `gemma-4-e4b-it-g6-xlarge-long-context-20430dc24f` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
+
+</hfoption>
+<hfoption id="Hugging Face CLI">
+
+Delete the CLI deployment with:
+
+```bash
+hf aws deployments delete gemma-4-e4b-it-g6-xlarge-long-context-20430dc24f --yes --wait --region us-east-1
+```
+
+</hfoption>
+</hfoptions>
+
+</div>
+
+</div>
+
+<div data-configuration-panel="g6-xlarge-vllm-tp1-fd8d8e689c--low_latency" hidden>
+
+Endpoints incur charges while running, even without traffic. Delete the endpoint when you're done.
+
+<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+
+<hfoptions id="deploy">
+<hfoption id="AWS console">
+
+Delete the `gemma-4-e4b-it-g6-xlarge-low-latency-a54a7e0740` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
+
+</hfoption>
+<hfoption id="Hugging Face CLI">
+
+Delete the CLI deployment with:
+
+```bash
+hf aws deployments delete gemma-4-e4b-it-g6-xlarge-low-latency-a54a7e0740 --yes --wait --region us-east-1
+```
+
+</hfoption>
+</hfoptions>
+
+</div>
+
+</div>
+
+<div data-configuration-panel="g6-xlarge-vllm-tp1-fd8d8e689c--max_throughput" hidden>
+
+Endpoints incur charges while running, even without traffic. Delete the endpoint when you're done.
+
+<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+
+<hfoptions id="deploy">
+<hfoption id="AWS console">
+
+Delete the `gemma-4-e4b-it-g6-xlarge-max-throughput-18bf4fa5a0` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
+
+</hfoption>
+<hfoption id="Hugging Face CLI">
+
+Delete the CLI deployment with:
+
+```bash
+hf aws deployments delete gemma-4-e4b-it-g6-xlarge-max-throughput-18bf4fa5a0 --yes --wait --region us-east-1
+```
+
+</hfoption>
+</hfoptions>
+
+</div>
+
+</div>
+
+<div data-configuration-panel="g5-xlarge-vllm-tp1-5c0395ee14--long_context" hidden>
+
+Endpoints incur charges while running, even without traffic. Delete the endpoint when you're done.
+
+<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+
+<hfoptions id="deploy">
+<hfoption id="AWS console">
+
+Delete the `gemma-4-e4b-it-g5-xlarge-long-context-1d96300f7c` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
+
+</hfoption>
+<hfoption id="Hugging Face CLI">
+
+Delete the CLI deployment with:
+
+```bash
+hf aws deployments delete gemma-4-e4b-it-g5-xlarge-long-context-1d96300f7c --yes --wait --region us-east-1
+```
+
+</hfoption>
+</hfoptions>
+
+</div>
+
+</div>
+
+<div data-configuration-panel="g5-xlarge-vllm-tp1-5c0395ee14--low_latency" hidden>
+
+Endpoints incur charges while running, even without traffic. Delete the endpoint when you're done.
+
+<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+
+<hfoptions id="deploy">
+<hfoption id="AWS console">
+
+Delete the `gemma-4-e4b-it-g5-xlarge-low-latency-8447487dec` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
+
+</hfoption>
+<hfoption id="Hugging Face CLI">
+
+Delete the CLI deployment with:
+
+```bash
+hf aws deployments delete gemma-4-e4b-it-g5-xlarge-low-latency-8447487dec --yes --wait --region us-east-1
+```
+
+</hfoption>
+</hfoptions>
+
+</div>
+
+</div>
+
+<div data-configuration-panel="g5-xlarge-vllm-tp1-5c0395ee14--max_throughput" hidden>
+
+Endpoints incur charges while running, even without traffic. Delete the endpoint when you're done.
+
+<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+
+<hfoptions id="deploy">
+<hfoption id="AWS console">
+
+Delete the `gemma-4-e4b-it-g5-xlarge-max-throughput-6d0aba82ff` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
+
+</hfoption>
+<hfoption id="Hugging Face CLI">
+
+Delete the CLI deployment with:
+
+```bash
+hf aws deployments delete gemma-4-e4b-it-g5-xlarge-max-throughput-6d0aba82ff --yes --wait --region us-east-1
+```
+
+</hfoption>
+</hfoptions>
+
+</div>
+
+</div>
+
+<div data-configuration-panel="g6e-2xlarge-vllm-tp1-5590a065b2--long_context" hidden>
+
+Endpoints incur charges while running, even without traffic. Delete the endpoint when you're done.
+
+<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+
+<hfoptions id="deploy">
+<hfoption id="AWS console">
+
+Delete the `gemma-4-e4b-it-g6e-2xlarge-long-context-8891581f6a` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
+
+</hfoption>
+<hfoption id="Hugging Face CLI">
+
+Delete the CLI deployment with:
+
+```bash
+hf aws deployments delete gemma-4-e4b-it-g6e-2xlarge-long-context-8891581f6a --yes --wait --region us-east-1
+```
+
+</hfoption>
+</hfoptions>
+
+</div>
+
+</div>
+
+<div data-configuration-panel="g6e-2xlarge-vllm-tp1-5590a065b2--low_latency" hidden>
+
+Endpoints incur charges while running, even without traffic. Delete the endpoint when you're done.
+
+<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+
+<hfoptions id="deploy">
+<hfoption id="AWS console">
+
+Delete the `gemma-4-e4b-it-g6e-2xlarge-low-latency-75361056c1` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
+
+</hfoption>
+<hfoption id="Hugging Face CLI">
+
+Delete the CLI deployment with:
+
+```bash
+hf aws deployments delete gemma-4-e4b-it-g6e-2xlarge-low-latency-75361056c1 --yes --wait --region us-east-1
+```
+
+</hfoption>
+</hfoptions>
+
+</div>
+
+</div>
+
+<div data-configuration-panel="g6e-2xlarge-vllm-tp1-5590a065b2--max_throughput" hidden>
+
+Endpoints incur charges while running, even without traffic. Delete the endpoint when you're done.
+
+<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+
+<hfoptions id="deploy">
+<hfoption id="AWS console">
+
+Delete the `gemma-4-e4b-it-g6e-2xlarge-max-throughput-1929414b70` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
+
+</hfoption>
+<hfoption id="Hugging Face CLI">
+
+Delete the CLI deployment with:
+
+```bash
+hf aws deployments delete gemma-4-e4b-it-g6e-2xlarge-max-throughput-1929414b70 --yes --wait --region us-east-1
+```
+
+</hfoption>
+</hfoptions>
+
+</div>
+
+</div>
+
+<div data-configuration-panel="g7e-2xlarge-vllm-tp1-028f69fed8--long_context" hidden>
 
 Endpoints incur charges while running, even without traffic. Delete the endpoint when you're done.
 
@@ -3483,9 +2023,7 @@ hf aws deployments delete gemma-4-e4b-it-g7e-2xlarge-long-context-89affd9578 --y
 
 </div>
 
-<div data-configuration-panel="g7e-2xlarge-vllm-tp1-028f69fed8--low_latency">
-
-<p data-configuration-label class="font-semibold">ml.g7e.2xlarge: Low latency</p>
+<div data-configuration-panel="g7e-2xlarge-vllm-tp1-028f69fed8--low_latency" hidden>
 
 Endpoints incur charges while running, even without traffic. Delete the endpoint when you're done.
 
@@ -3512,9 +2050,7 @@ hf aws deployments delete gemma-4-e4b-it-g7e-2xlarge-low-latency-571665d50f --ye
 
 </div>
 
-<div data-configuration-panel="g7e-2xlarge-vllm-tp1-028f69fed8--max_throughput">
-
-<p data-configuration-label class="font-semibold">ml.g7e.2xlarge: Maximum throughput</p>
+<div data-configuration-panel="g7e-2xlarge-vllm-tp1-028f69fed8--max_throughput" hidden>
 
 Endpoints incur charges while running, even without traffic. Delete the endpoint when you're done.
 
@@ -3532,93 +2068,6 @@ Delete the CLI deployment with:
 
 ```bash
 hf aws deployments delete gemma-4-e4b-it-g7e-2xlarge-max-throughput-d3312abbc5 --yes --wait --region us-east-1
-```
-
-</hfoption>
-</hfoptions>
-
-</div>
-
-</div>
-
-<div data-configuration-panel="g6-xlarge-vllm-tp1-fd8d8e689c">
-
-<p data-configuration-label class="font-semibold">ml.g6.xlarge: Balanced</p>
-
-Endpoints incur charges while running, even without traffic. Delete the endpoint when you're done.
-
-<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
-
-<hfoptions id="deploy">
-<hfoption id="AWS console">
-
-Delete the `gemma-4-e4b-it-g6-xlarge-default-4f75551caa` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
-
-</hfoption>
-<hfoption id="Hugging Face CLI">
-
-Delete the CLI deployment with:
-
-```bash
-hf aws deployments delete gemma-4-e4b-it-g6-xlarge-default-4f75551caa --yes --wait --region us-east-1
-```
-
-</hfoption>
-</hfoptions>
-
-</div>
-
-</div>
-
-<div data-configuration-panel="g5-xlarge-vllm-tp1-5c0395ee14">
-
-<p data-configuration-label class="font-semibold">ml.g5.xlarge: Balanced</p>
-
-Endpoints incur charges while running, even without traffic. Delete the endpoint when you're done.
-
-<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
-
-<hfoptions id="deploy">
-<hfoption id="AWS console">
-
-Delete the `gemma-4-e4b-it-g5-xlarge-default-c549f329f2` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
-
-</hfoption>
-<hfoption id="Hugging Face CLI">
-
-Delete the CLI deployment with:
-
-```bash
-hf aws deployments delete gemma-4-e4b-it-g5-xlarge-default-c549f329f2 --yes --wait --region us-east-1
-```
-
-</hfoption>
-</hfoptions>
-
-</div>
-
-</div>
-
-<div data-configuration-panel="g7e-2xlarge-vllm-tp1-028f69fed8">
-
-<p data-configuration-label class="font-semibold">ml.g7e.2xlarge: Balanced</p>
-
-Endpoints incur charges while running, even without traffic. Delete the endpoint when you're done.
-
-<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
-
-<hfoptions id="deploy">
-<hfoption id="AWS console">
-
-Delete the `gemma-4-e4b-it-g7e-2xlarge-default-ff0f4a4dc6` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
-
-</hfoption>
-<hfoption id="Hugging Face CLI">
-
-Delete the CLI deployment with:
-
-```bash
-hf aws deployments delete gemma-4-e4b-it-g7e-2xlarge-default-ff0f4a4dc6 --yes --wait --region us-east-1
 ```
 
 </hfoption>

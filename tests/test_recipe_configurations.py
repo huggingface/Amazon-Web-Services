@@ -12,14 +12,14 @@ GENERATOR = runpy.run_path(str(Path(__file__).resolve().parents[1] / "scripts/ge
 def configurations():
     rows = []
     for instance, scenario, throughput, latency, price in (
-        ("ml.g6e.xlarge", "balanced", 400, 800, 2.6),
-        ("ml.g6e.xlarge", "max-throughput", 800, 1600, 2.6),
-        ("ml.g6e.2xlarge", "balanced", 1000, 600, 2.8),
+        ("ml.g6e.xlarge", "general", 400, 800, 2.6),
+        ("ml.g6e.xlarge", "max_throughput", 800, 1600, 2.6),
+        ("ml.g6e.2xlarge", "general", 1000, 600, 2.8),
     ):
         name = f"{instance.removeprefix('ml.')}-{scenario}"
         rows.append({
             "id": f"example-model--{name}", "model_id": "Example/Model", "recipe_name": name,
-            "scenario": {"id": f"{scenario}-{instance}", "label": scenario.replace("-", " ").title()},
+            "scenario": {"id": scenario, "label": {"general": "General purpose", "max_throughput": "Maximum throughput"}[scenario]},
             "instance": {"type": instance, "price_per_hour_usd": price, "price_region": "us-east-1",
                          "accelerator": "NVIDIA L40S", "gpus": 1, "gpu_memory_gb": 48},
             "context_length": 32768, "engine": {"name": "vllm", "version": "0.34"},
@@ -31,6 +31,7 @@ def configurations():
             "measured": {"date": "2026-11-25", "region": "us-east-1"},
             "metrics": [{"suite": "concurrency", "concurrency": 64, "input_tokens": 1024, "output_tokens": 256,
                          "output_throughput": throughput, "median_ttft_ms": latency}],
+            "use_cases": [{"concurrency": 64, "output_throughput": throughput, "median_ttft_ms": latency}],
             "template_url": f"https://example.com/templates/{name}.json",
         })
     return rows
@@ -44,10 +45,10 @@ class ConfigurationTests(unittest.TestCase):
         other["deployment"]["environment"]["PYTORCH_CUDA_ALLOC_CONF"] = "expandable_segments:True"
         rows.append(other)
         selectors = "".join(GENERATOR["configuration_selectors"](rows))
-        self.assertIn("Balanced (vLLM 0.34 DLC, 32,768 tokens)", selectors)
-        self.assertIn('font-semibold">Instance type<select', selectors)
-        self.assertIn('font-semibold">Use case<select', selectors)
-        self.assertNotIn("Use case / scenario", selectors)
+        self.assertIn(">General purpose</option>", selectors)
+        self.assertIn(">Maximum throughput</option>", selectors)
+        self.assertIn("NVIDIA L40S (ml.g6e.xlarge) ($2.60/h)", selectors)
+        self.assertNotIn("vLLM", selectors)
         self.assertNotIn("PYTORCH_CUDA_ALLOC_CONF", selectors)
         self.assertNotIn("expandable_segments", selectors)
         self.assertIn("PYTORCH_CUDA_ALLOC_CONF", "".join(GENERATOR["settings_table"](other, "Configuration details")))
@@ -78,32 +79,23 @@ class ConfigurationTests(unittest.TestCase):
                 self.assertIn(f'endpoint_name = "{endpoint}"', "\n".join(GENERATOR["slim_usage"](row)))
                 self.assertIn(f"deployments delete {endpoint}", "\n".join(GENERATOR["slim_cleanup"](row)))
 
-    def test_model_page_retains_all_variants_in_each_action_section(self):
+    def test_model_page_keeps_measured_results_and_actions_with_their_recipe(self):
         rows = configurations()
         info = {"org_name": "Example", "org_avatar": None, "org": "Example", "license": "apache-2.0", "license_link": None, "gated": False}
         page = GENERATOR["model_page"]("Example/Model", rows, info, {"description": "A text model"}, {})
-        for heading, following in (("Choose a configuration", "Deploy"), ("Deploy", "Use the endpoint"), ("Use the endpoint", "Clean up")):
-            section = page.split(f"## {heading}\n", 1)[1].split(f"## {following}\n", 1)[0]
-            for row in rows:
-                self.assertIn(f'data-configuration-panel="{row["recipe_name"]}"', section)
+        deployment, rest = page.split("## Deploy\n", 1)[1].split("## Use the endpoint\n", 1)
+        usage, cleanup = rest.split("## Clean up\n", 1)
         for row in rows:
-            self.assertIn(f'<option value="{row["recipe_name"]}"', page)
-        comparison, deployment = page.split("## Deploy\n", 1)
-        self.assertNotIn("<div data-configuration-controls hidden>", comparison)
-        self.assertIn("<div data-configuration-controls hidden>", deployment.split("## Use the endpoint\n", 1)[0])
+            with self.subTest(recipe=row["recipe_name"]):
+                panel = f'data-configuration-panel="{row["recipe_name"]}"'
+                endpoint = GENERATOR["endpoint_name"](row)
+                benchmarks, deploy = deployment.split(panel)[1:]
+                self.assertIn(f'{row["use_cases"][0]["output_throughput"]:,} tokens/s', benchmarks.split("\n</div>", 1)[0])
+                self.assertIn(f"--recipe {row['recipe_name']}", deploy)
+                self.assertIn(f'endpoint_name = "{endpoint}"', usage.split(panel, 1)[1].split("\n</div>", 1)[0])
+                self.assertIn(f"deployments delete {endpoint}", cleanup.split(panel, 1)[1].split("\n</div>", 1)[0])
 
-    def test_chart_selection_applies_exact_choice_and_cleans_up_listener(self):
-        script = GENERATOR["CONFIGURATION_SCRIPT"]
-        self.assertIn("const choice = choices.find(item => item.value === event.detail);", script)
-        self.assertIn("if (choice) { apply(choice); }", script)
-        self.assertIn('root.addEventListener("selectconfiguration", selectConfiguration);', script)
-        self.assertIn('root.removeEventListener("selectconfiguration", selectConfiguration);', script)
-        self.assertIn(
-            "scenario.replaceChildren(...choices.filter(item => item.instance === choice.instance).map(item => item.option));",
-            script,
-        )
-
-    def test_legacy_rows_display_balanced_without_changing_identity(self):
+    def test_legacy_rows_display_standard_benchmark_without_changing_identity(self):
         recipe = configurations()[0]
         row = {
             "model_id": recipe["model_id"], "recipe": recipe["recipe_name"],
@@ -115,5 +107,5 @@ class ConfigurationTests(unittest.TestCase):
             "model_revision": recipe["model_revision"], "cloudformation_template_url": recipe["template_url"],
         }
         original = copy.deepcopy(row)
-        self.assertEqual(GENERATOR["recipe_from_row"](row)["scenario"], {"id": "default", "label": "Balanced"})
+        self.assertEqual(GENERATOR["recipe_from_row"](row)["scenario"], {"id": "default", "label": "Standard benchmark"})
         self.assertEqual(row, original)

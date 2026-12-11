@@ -21,18 +21,15 @@ import functools
 import hashlib
 import html
 import json
+import math
 import os
 import re
-import sys
 import urllib.error
 import urllib.parse
 import urllib.request
 from collections import defaultdict
 from datetime import datetime
 from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from recipe_performance import performance_plot
 
 ROOT = Path(__file__).resolve().parent.parent
 RECIPES_SNAPSHOT = ROOT / "recipes" / "recipes.jsonl"
@@ -93,11 +90,6 @@ DLC_REPOSITORY_PREFIX = "huggingface-"
 
 CHECKS = ["chat", "streaming", "tool_calling", "reasoning", "vision"]
 ENGINE_NAMES = {"vllm": "vLLM", "sglang": "SGLang", "llama.cpp": "llama.cpp", "vllm-omni": "vLLM-Omni", "tgi": "TGI", "tei": "TEI"}
-CAPABILITIES = [
-    ("tool_calling", "Tools", "bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-300"),
-    ("reasoning", "Reasoning", "bg-purple-50 text-purple-600 dark:bg-purple-500/10 dark:text-purple-300"),
-    ("vision", "Vision", "bg-orange-50 text-orange-600 dark:bg-orange-500/10 dark:text-orange-300"),
-]
 FAILED_CHECKS = {
     "chat": "chat",
     "streaming": "streaming",
@@ -113,12 +105,18 @@ LICENSES = {"apache-2.0": ("Apache 2.0", "https://www.apache.org/licenses/LICENS
 DETAILS_CLASS = "my-3 rounded-xl border border-gray-200 px-5 py-4 dark:border-gray-800"
 SUMMARY_CLASS = "cursor-pointer font-semibold text-gray-900 dark:text-white"
 IGNORED_CHECKS = {"responses"}
-NEUTRAL_CHIP = "bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-300"
 NA = "n/a"
 TRENDING_ON_OVERVIEW = 6
 LOGO_STYLE = 'style="background-color: #fff"'
 LOGO_CLASS = "shrink-0 rounded-md border border-gray-200 object-contain p-0.5 dark:border-gray-700"
 FORBIDDEN = ("\u2014", "\u00b7")
+USE_CASE_DESCRIPTIONS = {
+    "general": "For everyday traffic where both response time and the number of requests you can serve matter.",
+    "low_latency": "For live chat and copilots where users need a reply that starts quickly and streams smoothly.",
+    "max_throughput": "For bulk jobs or many simultaneous requests. Prioritizes total output tokens per second over how quickly each reply starts.",
+    "long_context": "For long prompts such as documents, transcripts, or extended chat histories.",
+    "default": "A single-request benchmark for deployments without workload-specific results.",
+}
 
 CATALOG_SCRIPT = " ".join(
     """
@@ -160,58 +158,42 @@ CONFIGURATION_SCRIPT = " ".join(
 const controls = root.querySelector("[data-configuration-controls]");
 const instance = controls.querySelector("select[name=instance]");
 const scenario = controls.querySelector("select[name=scenario]");
-const choices = Array.from(scenario.options).map(option => ({
-option, value: option.value, instance: option.dataset.instance, scenario: option.dataset.scenario, label: option.dataset.scenarioLabel
-}));
+const description = controls.querySelector("#use-case-description");
+const choices = Array.from(instance.options);
 const panels = Array.from(root.querySelectorAll("[data-configuration-panel]"));
 const apply = (choice) => {
-instance.value = choice.instance;
-scenario.replaceChildren(...choices.filter(item => item.instance === choice.instance).map(item => item.option));
-scenario.value = choice.value;
+instance.replaceChildren(...choices.filter(option => option.dataset.scenario === choice.dataset.scenario));
+scenario.value = choice.dataset.scenario;
+instance.value = choice.value;
+description.textContent = scenario.selectedOptions[0].dataset.description;
 for (const panel of panels) {
 panel.hidden = panel.dataset.configurationPanel !== choice.value;
 }
-for (const label of root.querySelectorAll("[data-configuration-label]")) { label.hidden = true; }
-root.dataset.recipe = choice.value;
 const url = new URL(window.location.href);
-url.searchParams.set("instance", choice.instance);
+url.searchParams.set("instance", choice.dataset.instance);
 url.searchParams.set("scenario", choice.value);
 history.replaceState(history.state, "", url.toString());
-root.dispatchEvent(new Event("configurationchange"));
 };
 const restore = () => {
 const params = new URLSearchParams(window.location.search);
-const requested = choices.find(choice => choice.value === params.get("scenario"));
-const type = choices.some(choice => choice.instance === params.get("instance"))
-? params.get("instance") : (requested ? requested.instance : choices[0].instance);
-const available = choices.filter(choice => choice.instance === type);
-apply(available.find(choice => choice === requested) || available[0]);
+const type = params.get("instance");
+const requested = choices.find(choice => choice.value === params.get("scenario") && (!type || choice.dataset.instance === type));
+apply(requested || choices.find(choice => choice.dataset.instance === type) || choices[0]);
 };
-const changeInstance = () => {
-const previous = choices.find(choice => choice.value === scenario.value);
-const available = choices.filter(choice => choice.instance === instance.value);
-apply(available.find(choice => choice === previous)
-|| available.find(choice => previous && choice.scenario === previous.scenario)
-|| available.find(choice => previous && choice.label === previous.label) || available[0]);
-};
+const changeInstance = () => apply(instance.selectedOptions[0]);
 const changeScenario = () => {
-const choice = choices.find(item => item.value === scenario.value && item.instance === instance.value);
-if (choice) { apply(choice); }
-};
-const selectConfiguration = (event) => {
-const choice = choices.find(item => item.value === event.detail);
-if (choice) { apply(choice); }
+const type = instance.selectedOptions[0].dataset.instance;
+const available = choices.filter(choice => choice.dataset.scenario === scenario.value);
+apply(available.find(choice => choice.dataset.instance === type) || available[0]);
 };
 instance.addEventListener("change", changeInstance);
 scenario.addEventListener("change", changeScenario);
-root.addEventListener("selectconfiguration", selectConfiguration);
 window.addEventListener("popstate", restore);
 restore();
 controls.hidden = false;
 return () => {
 instance.removeEventListener("change", changeInstance);
 scenario.removeEventListener("change", changeScenario);
-root.removeEventListener("selectconfiguration", selectConfiguration);
 window.removeEventListener("popstate", restore);
 };
 }
@@ -368,7 +350,7 @@ def recipe_from_row(row: dict) -> dict:
         raise SystemExit(f"{where}: malformed failed_checks {failed!r}")
     if not isinstance(row["instance"].get("price_per_hour_usd"), (int, float, type(None))):
         raise SystemExit(f"{where}: malformed price {row['instance'].get('price_per_hour_usd')!r}")
-    scenario = row.get("scenario", {"id": "default", "label": "Balanced"})
+    scenario = row.get("scenario", {"id": "default", "label": "Standard benchmark"})
     if not isinstance(scenario, dict) or any(
         not isinstance(scenario.get(field), str) or not scenario[field].strip() for field in ("id", "label")
     ):
@@ -390,7 +372,7 @@ def recipe_from_row(row: dict) -> dict:
         "failed_checks": failed,
         "template_url": row["cloudformation_template_url"],
         "recipe_name": row["recipe"],
-        "scenario": {"id": scenario["id"], "label": "Balanced" if scenario["label"] == "Default" else scenario["label"]},
+        "scenario": {"id": scenario["id"], "label": "Standard benchmark" if scenario["id"] == "default" else scenario["label"]},
     }
 
 
@@ -422,7 +404,7 @@ def choice_key(recipe: dict) -> str:
 
 
 def use_case_recipes(recipe: dict) -> list[dict]:
-    """One scenario per Kitchen use case measured on this configuration, charted at its operating point."""
+    """One scenario per Kitchen use case, with its published benchmark summary."""
     variants = []
     for use_case in recipe["use_cases"]:
         variants.append({
@@ -431,13 +413,7 @@ def use_case_recipes(recipe: dict) -> list[dict]:
             "choice": f"{recipe['recipe_name']}--{use_case['id']}",
             "scenario": {"id": use_case["id"], "label": use_case["label"]},
             "measured": {**recipe["measured"], **use_case["measured"]},
-            # Every measured concurrency; the operating point, the highest load that met the latency targets, carries the verdict.
-            "metrics": [{
-                "suite": "use-case", "concurrency": point["concurrency"], "input_tokens": None, "output_tokens": None,
-                "output_throughput": point["output_throughput"], "request_throughput": point["request_throughput"],
-                "median_ttft_ms": point["median_ttft_ms"],
-                **({"slo_met": use_case["slo_met"]} if point.get("operating_point") else {}),
-            } for point in use_case.get("load_points") or []],
+            "metrics": [],
             "use_cases": [use_case],
         })
     return variants
@@ -449,9 +425,8 @@ def load_recipes() -> list[dict]:
         recipe = recipe_from_row(row)
         reason = exclusion_reason(recipe)
         if reason is None:
-            recipes.setdefault(recipe["id"], {**recipe, "use_cases": []})
-            for variant in use_case_recipes(recipe):
-                recipes.setdefault(variant["id"], variant)
+            for choice in use_case_recipes(recipe) or [recipe]:
+                recipes.setdefault(choice["id"], choice)
         elif recipe["measured"] is None:
             skipped += 1
         else:
@@ -476,17 +451,6 @@ def logo(info: dict, size: str) -> str:
     if not info["org_avatar"]:
         return ""
     return f'<img src="{esc(info["org_avatar"])}" alt="{esc(info["org_name"])} logo" loading="lazy" {LOGO_STYLE} class="{size} {LOGO_CLASS}">'
-
-
-def chips(recipes: list[dict], parameters: str | None) -> str:
-    rendered = [
-        f'<span class="rounded-md px-1.5 py-0.5 {color}">{esc(label)}</span>'
-        for check, label, color in CAPABILITIES
-        if all(recipe["checks"][check] is True for recipe in recipes)
-    ]
-    if parameters:
-        rendered.append(f'<span class="rounded-md px-1.5 py-0.5 {NEUTRAL_CHIP}">{esc(parameters)}</span>')
-    return "".join(rendered)
 
 
 def instance_label(recipe: dict) -> str:
@@ -652,30 +616,29 @@ def index_page(models: dict[str, list[dict]], infos: dict[str, dict], metadata: 
 
 
 def configuration_selectors(recipes: list[dict]) -> list[str]:
-    instances = {}
+    scenarios = {}
     for recipe in recipes:
-        instance = recipe["instance"]
-        instances.setdefault(instance["type"], f"{instance['type']} ({usd(instance['price_per_hour_usd'])}/h)")
-    instance_options = "".join(
-        f'<option value="{esc(value)}">{esc(label)}</option>' for value, label in instances.items()
+        scenarios.setdefault(recipe["scenario"]["id"], recipe["scenario"]["label"])
+    scenario_options = "".join(
+        f'<option value="{esc(case)}" data-description="{esc(USE_CASE_DESCRIPTIONS.get(case, ""))}">{esc(label)}</option>'
+        for case, label in scenarios.items()
     )
-    scenario_options = []
-    for recipe in recipes:
-        details = [f"{engine_label(recipe)} DLC"]
-        details.append(f"{recipe['context_length']:,} tokens" if recipe["context_length"] else "context not recorded")
-        label = f"{recipe['scenario']['label']} ({', '.join(details)})"
-        scenario_options.append(
-            f'<option value="{esc(choice_key(recipe))}" data-instance="{esc(recipe["instance"]["type"])}" '
-            f'data-scenario="{esc(recipe["scenario"]["id"])}" data-scenario-label="{esc(recipe["scenario"]["label"])}">{esc(label)}</option>'
-        )
+    instance_options = "".join(
+        f'<option value="{esc(choice_key(recipe))}" data-instance="{esc(recipe["instance"]["type"])}" '
+        f'data-scenario="{esc(recipe["scenario"]["id"])}">'
+        f'{esc(instance_label(recipe))} ({usd(recipe["instance"]["price_per_hour_usd"])}/h)</option>'
+        for recipe in recipes
+    )
     select_class = "mt-1 w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm dark:border-gray-700 dark:bg-gray-900"
     return [
         '<div data-configuration-controls hidden>'
         '<div class="not-prose my-4 grid grid-cols-1 gap-3 sm:grid-cols-2">'
-        '<label class="text-sm font-semibold">Instance type'
-        f'<select name="instance" class="{select_class}">{instance_options}</select></label>'
-        '<label class="text-sm font-semibold">Use case'
-        f'<select name="scenario" class="{select_class}">{"".join(scenario_options)}</select></label>'
+        '<div><label class="text-sm font-semibold">Use case'
+        f'<select name="scenario" aria-describedby="use-case-description" class="{select_class}">{scenario_options}</select></label>'
+        '<p id="use-case-description" class="mt-2 text-sm text-gray-600 dark:text-gray-400"></p></div>'
+        '<div><label class="text-sm font-semibold">Instance'
+        f'<select name="instance" aria-describedby="instance-price-region" class="{select_class}">{instance_options}</select></label>'
+        f'<p id="instance-price-region" class="mt-2 text-sm text-gray-600 dark:text-gray-400">On-demand prices in {DEFAULT_REGION}.</p></div>'
         "</div></div>",
         "",
     ]
@@ -683,12 +646,9 @@ def configuration_selectors(recipes: list[dict]) -> list[str]:
 
 def configuration_panels(recipes: list[dict], body) -> list[str]:
     lines = []
-    for recipe in recipes:
+    for index, recipe in enumerate(recipes):
         lines += [
-            f'<div data-configuration-panel="{esc(choice_key(recipe))}">',
-            "",
-            f'<p data-configuration-label class="font-semibold">{esc(recipe["instance"]["type"])}: '
-            f'{esc(recipe["scenario"]["label"])}</p>',
+            f'<div data-configuration-panel="{esc(choice_key(recipe))}"{" hidden" if index else ""}>',
             "",
             *body(recipe),
             "",
@@ -706,10 +666,6 @@ def join(items: list[str]) -> str:
 
 def count(number: int, noun: str) -> str:
     return f"{NUMBER_WORDS.get(number, number)} {noun}{'' if number == 1 else 's'}"
-
-
-def engine_label(recipe: dict) -> str:
-    return f"{ENGINE_NAMES.get(recipe['engine']['name'], recipe['engine']['name'])} {recipe['engine']['version']}"
 
 
 def load_guide(model_id: str) -> dict[str, str]:
@@ -754,6 +710,7 @@ def settings_table(recipe: dict, summary: str) -> list[str]:
         f'<details class="{DETAILS_CLASS}">',
         f'<summary class="{SUMMARY_CLASS}">{summary}</summary>',
         "",
+        *([f"Configured context length: {recipe['context_length']:,} tokens.", ""] if recipe["context_length"] else []),
         f"Container image: `{image_reference(recipe)}`. The endpoint uses inference AMI "
         f"`{deployment['inference_ami_version']}` and allows "
         f"{deployment['startup_health_check_timeout_s']:,} seconds for the container to start.",
@@ -870,32 +827,6 @@ def hf_aws_deploy(recipe: dict, gated: bool) -> list[str]:
     ]
 
 
-def deploy_panel(recipe: dict) -> str:
-    instance = recipe["instance"]
-    gpus = f"{instance['gpus']}x " if instance["gpus"] and instance["gpus"] > 1 else ""
-    hardware = f"{gpus}{instance['accelerator']}" if instance["accelerator"] else instance["type"]
-    memory = f", {instance['gpu_memory_gb']} GB each" if instance["gpu_memory_gb"] and gpus else (f", {instance['gpu_memory_gb']} GB" if instance["gpu_memory_gb"] else "")
-    stats = [
-        ("Price", f"{usd(instance['price_per_hour_usd'])} per hour" if instance["price_per_hour_usd"] is not None else NA),
-        ("Context", f"{recipe['context_length']:,} tokens" if recipe["context_length"] else NA),
-        ("Engine", f"{engine_label(recipe)}, Hugging Face DLC"),
-    ]
-    label = "text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400"
-    cells = "".join(
-        f'<div><dt class="{label}">{name}</dt><dd class="mt-1 font-semibold text-gray-900 dark:text-white">{esc(value)}</dd></div>'
-        for name, value in stats
-    )
-    return (
-        '<div class="not-prose my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">'
-        f'<div class="{label}">Selected configuration: {esc(recipe["scenario"]["label"])}</div>'
-        f'<div class="mt-1 text-xl font-semibold text-gray-900 dark:text-white">{esc(hardware)}'
-        f'<span class="ml-2 text-sm font-normal text-gray-500 dark:text-gray-400">{esc(instance["type"])}{esc(memory)}</span></div>'
-        f'<span class="mt-2 flex flex-wrap gap-1.5 text-xs">{chips([recipe], None)}</span>'
-        f'<dl class="mt-3 grid grid-cols-1 gap-x-6 gap-y-2 sm:grid-cols-3">{cells}</dl>'
-        "</div>"
-    )
-
-
 def slim_cleanup(recipe: dict) -> list[str]:
     name = endpoint_name(recipe)
     console = [
@@ -928,20 +859,40 @@ def slim_cleanup(recipe: dict) -> list[str]:
     ]
 
 
+def benchmark_value(value: object, *, unit: str, digits: int, scale: int = 1) -> str:
+    if isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value) and value >= 0:
+        number = f"{value / scale:,.{digits}f}".rstrip("0").rstrip(".")
+        return f"{number} {unit}"
+    return "Not measured"
+
+
 def slim_results(recipe: dict) -> list[str]:
-    lines = []
-    if not (recipe["metrics"] or recipe["use_cases"]):
-        lines += ["Benchmark results are not available for this configuration.", ""]
+    use_case = next(iter(recipe["use_cases"]), None)
+    point = use_case if use_case is not None else next(
+        (metric for metric in recipe["metrics"] if metric["suite"] == "single-request"), None
+    )
+    if not point or not point.get("concurrency"):
+        return ["Benchmark results are not available for this configuration."]
+    concurrency = point["concurrency"]
+    requests = "request" if concurrency == 1 else "requests"
+    metrics = (
+        ("Median time to first token", benchmark_value(point.get("median_ttft_ms"), unit="s", digits=3, scale=1000)),
+        ("Total output", benchmark_value(point.get("output_throughput"), unit="tokens/s", digits=1)),
+    )
     measured = recipe["measured"]
-    if measured:
-        lines += [f"Measured on {day(measured['date'])} in `{measured['region']}`. "
-                  f"Instance pricing is for `{DEFAULT_REGION}`.", ""]
-    lines += [
-        "Measurements use the benchmark text workload, not the full configured context length. "
-        "Token cost assumes sustained load at the measured throughput. "
-        "See [How to read the metrics](./methodology#how-to-read-the-metrics) to interpret the results."
+    return [
+        '<div class="not-prose my-4 rounded-lg border border-gray-200 p-4 dark:border-gray-800">',
+        f'<p class="font-semibold">Measured at {concurrency:,} concurrent {requests}</p>',
+        '<dl class="my-3 grid grid-cols-2 gap-3">',
+        *[f'<div><dt class="text-sm text-gray-600 dark:text-gray-400">{label}</dt>'
+          f'<dd class="text-lg font-semibold">{value}</dd></div>' for label, value in metrics],
+        '</dl>',
+        *(['<p class="my-2 text-sm font-semibold">This run did not meet the benchmark latency targets.</p>']
+          if use_case and use_case.get("slo_met") is False else []),
+        f'<p class="text-sm text-gray-600 dark:text-gray-400">Measured on {day(measured["date"])} in {esc(measured["region"])}. '
+        '<a class="underline" href="./methodology#how-to-read-the-metrics">About these measurements</a></p>',
+        '</div>',
     ]
-    return lines
 
 
 def slim_usage(recipe: dict) -> list[str]:
@@ -975,6 +926,15 @@ def slim_usage(recipe: dict) -> list[str]:
 
 
 def model_page(model_id: str, recipes: list[dict], info: dict, model: dict, guide: dict[str, str]) -> str:
+    choices = {}
+    for recipe in sorted(recipes, key=lambda item: (
+        item["scenario"]["id"] != "general",
+        item["scenario"]["id"] == "default",
+        item["instance"]["price_per_hour_usd"],
+        default_order(item),
+    )):
+        choices.setdefault((recipe["scenario"]["id"], recipe["instance"]["type"]), recipe)
+    recipes = list(choices.values())
     header = (
         '<div class="not-prose my-4 flex items-center gap-3">'
         f"{logo(info, 'size-12')}"
@@ -995,18 +955,12 @@ def model_page(model_id: str, recipes: list[dict], info: dict, model: dict, guid
         *([guide["Overview"], ""] if "Overview" in guide else []),
         f'<div data-configuration-root {{@attach {CONFIGURATION_SCRIPT}}}>',
         "",
-        "## Choose a configuration",
-        "",
-        *performance_plot(recipes),
-        *configuration_panels(recipes, lambda recipe: [
-            deploy_panel(recipe), "", *slim_results(recipe),
-        ]),
-        "",
         "## Deploy",
         "",
-        "Choose the configuration to deploy below, or click a point in the chart to select it.",
+        "Choose a use case, then an instance that fits your budget.",
         "",
         *configuration_selectors(recipes),
+        *configuration_panels(recipes, slim_results),
     ]
     if info["gated"]:
         lines += [
