@@ -29,6 +29,9 @@ Choose a use case, then an instance that fits your budget.
 
 </div>
 
+
+[Explore all benchmark results](https://huggingface.co/spaces/huggingface/sagemaker-recipe-explorer?model=google%2Fgemma-3-12b-it) in the SageMaker Recipe Explorer (private Space).
+
 Accept the access terms on the [model page](https://huggingface.co/google/gemma-3-12b-it) before deploying. For the console, provide a read-only [access token](https://huggingface.co/settings/tokens) in **HuggingFaceToken**. For the CLI, sign in with `hf auth login`.
 
 <div data-configuration-panel="g5-12xlarge-vllm-tp4-cd0a420404">

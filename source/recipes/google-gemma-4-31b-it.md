@@ -74,6 +74,9 @@ Benchmark results are not available for this configuration.
 
 </div>
 
+
+[Explore all benchmark results](https://huggingface.co/spaces/huggingface/sagemaker-recipe-explorer?model=google%2Fgemma-4-31B-it) in the SageMaker Recipe Explorer (private Space).
+
 <div data-configuration-panel="g7e-2xlarge-vllm-tp1-730f89b06e--general">
 
 <div class="my-5 overflow-hidden rounded-xl border border-gray-300 dark:border-gray-700">

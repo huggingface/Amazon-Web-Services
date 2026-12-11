@@ -48,6 +48,9 @@ Benchmark results are not available for this configuration.
 
 </div>
 
+
+[Explore all benchmark results](https://huggingface.co/spaces/huggingface/sagemaker-recipe-explorer?model=zai-org%2FGLM-5.3-Flash) in the SageMaker Recipe Explorer (private Space).
+
 <div data-configuration-panel="g7e-24xlarge-vllm-tp4-7546b4abaf--general">
 
 <div class="my-5 overflow-hidden rounded-xl border border-gray-300 dark:border-gray-700">

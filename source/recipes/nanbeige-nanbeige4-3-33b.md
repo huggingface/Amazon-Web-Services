@@ -68,6 +68,9 @@ Choose a use case, then an instance that fits your budget.
 
 </div>
 
+
+[Explore all benchmark results](https://huggingface.co/spaces/huggingface/sagemaker-recipe-explorer?model=Nanbeige%2FNanbeige4.3-33B) in the SageMaker Recipe Explorer (private Space).
+
 <div data-configuration-panel="g7e-2xlarge-vllm-tp1-9bf032dae6--general">
 
 <div class="my-5 overflow-hidden rounded-xl border border-gray-300 dark:border-gray-700">

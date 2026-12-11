@@ -68,6 +68,9 @@ Choose a use case, then an instance that fits your budget.
 
 </div>
 
+
+[Explore all benchmark results](https://huggingface.co/spaces/huggingface/sagemaker-recipe-explorer?model=deepseek-ai%2FDeepSeek-V4.1-Flash) in the SageMaker Recipe Explorer (private Space).
+
 <div data-configuration-panel="g7e-24xlarge-vllm-tp4-87f16d3044--general">
 
 <div class="my-5 overflow-hidden rounded-xl border border-gray-300 dark:border-gray-700">

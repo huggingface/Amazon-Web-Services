@@ -74,6 +74,9 @@ Benchmark results are not available for this configuration.
 
 </div>
 
+
+[Explore all benchmark results](https://huggingface.co/spaces/huggingface/sagemaker-recipe-explorer?model=nvidia%2FNVIDIA-Nemotron-3.5-Lightning-30B-A3B-NVFP4) in the SageMaker Recipe Explorer (private Space).
+
 <div data-configuration-panel="g6e-2xlarge-vllm-tp1-abd9c6d156--general">
 
 <div class="my-5 overflow-hidden rounded-xl border border-gray-300 dark:border-gray-700">
