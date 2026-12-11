@@ -30,7 +30,7 @@ Choose a use case, then an instance that fits your budget.
 </div>
 
 
-[Explore all benchmark results](https://huggingface.co/spaces/huggingface/sagemaker-recipe-explorer?model=nvidia%2FCosmos3-Super) in the SageMaker Recipe Explorer (private Space).
+[Explore all benchmark results](https://huggingface.co/spaces/huggingface/sagemaker-recipe-explorer?model=nvidia%2FCosmos3-Super) in the SageMaker Recipe Explorer.
 
 <div data-configuration-panel="g6e-12xlarge-vllm-tp4-b3664b2593">
 

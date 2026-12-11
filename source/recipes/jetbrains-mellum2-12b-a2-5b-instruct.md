@@ -36,7 +36,7 @@ Choose a use case, then an instance that fits your budget.
 </div>
 
 
-[Explore all benchmark results](https://huggingface.co/spaces/huggingface/sagemaker-recipe-explorer?model=JetBrains%2FMellum2-12B-A2.5B-Instruct) in the SageMaker Recipe Explorer (private Space).
+[Explore all benchmark results](https://huggingface.co/spaces/huggingface/sagemaker-recipe-explorer?model=JetBrains%2FMellum2-12B-A2.5B-Instruct) in the SageMaker Recipe Explorer.
 
 <div data-configuration-panel="g6e-xlarge-vllm-tp1-897b1f93d3">
 

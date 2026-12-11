@@ -987,7 +987,7 @@ def model_page(model_id: str, recipes: list[dict], info: dict, model: dict, guid
         *configuration_panels(recipes, slim_results),
         "",
         f"[Explore all benchmark results]({HUB}/spaces/huggingface/sagemaker-recipe-explorer?"
-        f"{urllib.parse.urlencode({'model': model_id})}) in the SageMaker Recipe Explorer (private Space).",
+        f"{urllib.parse.urlencode({'model': model_id})}) in the SageMaker Recipe Explorer.",
         "",
     ]
     if info["gated"]:

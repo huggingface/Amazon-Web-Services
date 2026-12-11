@@ -49,7 +49,7 @@ Benchmark results are not available for this configuration.
 </div>
 
 
-[Explore all benchmark results](https://huggingface.co/spaces/huggingface/sagemaker-recipe-explorer?model=MiniMaxAI%2FMiniMax-M3.1-Flash) in the SageMaker Recipe Explorer (private Space).
+[Explore all benchmark results](https://huggingface.co/spaces/huggingface/sagemaker-recipe-explorer?model=MiniMaxAI%2FMiniMax-M3.1-Flash) in the SageMaker Recipe Explorer.
 
 <div data-configuration-panel="g6e-48xlarge-vllm-tp8-d11787a70b--low_latency">
 

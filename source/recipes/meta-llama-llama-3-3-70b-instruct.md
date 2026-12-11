@@ -81,7 +81,7 @@ Benchmark results are not available for this configuration.
 </div>
 
 
-[Explore all benchmark results](https://huggingface.co/spaces/huggingface/sagemaker-recipe-explorer?model=meta-llama%2FLlama-3.3-70B-Instruct) in the SageMaker Recipe Explorer (private Space).
+[Explore all benchmark results](https://huggingface.co/spaces/huggingface/sagemaker-recipe-explorer?model=meta-llama%2FLlama-3.3-70B-Instruct) in the SageMaker Recipe Explorer.
 
 Accept the access terms on the [model page](https://huggingface.co/meta-llama/Llama-3.3-70B-Instruct) before deploying. For the console, provide a read-only [access token](https://huggingface.co/settings/tokens) in **HuggingFaceToken**. For the CLI, sign in with `hf auth login`.
 

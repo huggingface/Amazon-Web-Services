@@ -225,7 +225,7 @@ Choose a use case, then an instance that fits your budget.
 </div>
 
 
-[Explore all benchmark results](https://huggingface.co/spaces/huggingface/sagemaker-recipe-explorer?model=google%2Fgemma-4-E2B-it) in the SageMaker Recipe Explorer (private Space).
+[Explore all benchmark results](https://huggingface.co/spaces/huggingface/sagemaker-recipe-explorer?model=google%2Fgemma-4-E2B-it) in the SageMaker Recipe Explorer.
 
 <div data-configuration-panel="g6-xlarge-vllm-tp1-ac33561dc9--general">
 

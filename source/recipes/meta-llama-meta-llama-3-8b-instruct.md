@@ -34,7 +34,7 @@ Choose a use case, then an instance that fits your budget.
 </div>
 
 
-[Explore all benchmark results](https://huggingface.co/spaces/huggingface/sagemaker-recipe-explorer?model=meta-llama%2FMeta-Llama-3-8B-Instruct) in the SageMaker Recipe Explorer (private Space).
+[Explore all benchmark results](https://huggingface.co/spaces/huggingface/sagemaker-recipe-explorer?model=meta-llama%2FMeta-Llama-3-8B-Instruct) in the SageMaker Recipe Explorer.
 
 Accept the access terms on the [model page](https://huggingface.co/meta-llama/Meta-Llama-3-8B-Instruct) before deploying. For the console, provide a read-only [access token](https://huggingface.co/settings/tokens) in **HuggingFaceToken**. For the CLI, sign in with `hf auth login`.
 

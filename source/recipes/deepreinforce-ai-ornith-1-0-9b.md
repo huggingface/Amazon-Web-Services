@@ -30,7 +30,7 @@ Choose a use case, then an instance that fits your budget.
 </div>
 
 
-[Explore all benchmark results](https://huggingface.co/spaces/huggingface/sagemaker-recipe-explorer?model=deepreinforce-ai%2FOrnith-1.0-9B) in the SageMaker Recipe Explorer (private Space).
+[Explore all benchmark results](https://huggingface.co/spaces/huggingface/sagemaker-recipe-explorer?model=deepreinforce-ai%2FOrnith-1.0-9B) in the SageMaker Recipe Explorer.
 
 <div data-configuration-panel="g6e-xlarge-vllm-tp1-dde5c8945d">
 

@@ -173,7 +173,7 @@ Choose a use case, then an instance that fits your budget.
 </div>
 
 
-[Explore all benchmark results](https://huggingface.co/spaces/huggingface/sagemaker-recipe-explorer?model=nvidia%2FNVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16) in the SageMaker Recipe Explorer (private Space).
+[Explore all benchmark results](https://huggingface.co/spaces/huggingface/sagemaker-recipe-explorer?model=nvidia%2FNVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16) in the SageMaker Recipe Explorer.
 
 <div data-configuration-panel="g7e-4xlarge-vllm-tp1-f57f8ecc4c--general">
 

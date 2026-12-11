@@ -173,7 +173,7 @@ Choose a use case, then an instance that fits your budget.
 </div>
 
 
-[Explore all benchmark results](https://huggingface.co/spaces/huggingface/sagemaker-recipe-explorer?model=Qwen%2FQwen3-Coder-Next) in the SageMaker Recipe Explorer (private Space).
+[Explore all benchmark results](https://huggingface.co/spaces/huggingface/sagemaker-recipe-explorer?model=Qwen%2FQwen3-Coder-Next) in the SageMaker Recipe Explorer.
 
 <div data-configuration-panel="g7e-12xlarge-vllm-tp2-3e45f07dec--general">
 

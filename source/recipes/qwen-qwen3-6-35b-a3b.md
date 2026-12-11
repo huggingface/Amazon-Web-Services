@@ -88,7 +88,7 @@ Benchmark results are not available for this configuration.
 </div>
 
 
-[Explore all benchmark results](https://huggingface.co/spaces/huggingface/sagemaker-recipe-explorer?model=Qwen%2FQwen3.6-35B-A3B) in the SageMaker Recipe Explorer (private Space).
+[Explore all benchmark results](https://huggingface.co/spaces/huggingface/sagemaker-recipe-explorer?model=Qwen%2FQwen3.6-35B-A3B) in the SageMaker Recipe Explorer.
 
 <div data-configuration-panel="g7e-2xlarge-vllm-tp1-2cc2ebfce3--general">
 

@@ -30,7 +30,7 @@ Choose a use case, then an instance that fits your budget.
 </div>
 
 
-[Explore all benchmark results](https://huggingface.co/spaces/huggingface/sagemaker-recipe-explorer?model=microsoft%2FFara-7B) in the SageMaker Recipe Explorer (private Space).
+[Explore all benchmark results](https://huggingface.co/spaces/huggingface/sagemaker-recipe-explorer?model=microsoft%2FFara-7B) in the SageMaker Recipe Explorer.
 
 <div data-configuration-panel="g6e-xlarge-vllm-tp1-6c8a20a70b">
 
