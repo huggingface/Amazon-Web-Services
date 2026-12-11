@@ -6,10 +6,23 @@ We check that the deployed model can answer requests, then run text-generation w
 
 ## Use cases
 
-- **General purpose**: mixed traffic where both response speed and the number of requests the endpoint can serve matter.
-- **Low latency**: interactive workloads such as chat and copilots. The benchmark prioritizes a short wait for the first token and smooth streaming, including for slower requests.
-- **Maximum throughput**: bulk jobs or many simultaneous requests. The benchmark prioritizes total output tokens per second across all requests, even if each reply takes longer to start.
-- **Long context**: long prompts such as documents, transcripts, or extended chat histories. The benchmark measures performance when the model has substantially more input to process before it can start answering.
+Choose the use case that best reflects what your application needs from the endpoint. The same model on the same instance can give different results depending on prompt length, how many requests arrive together, and how quickly users need a response.
+
+### General purpose
+
+Use this as a starting point for mixed traffic, such as an assistant that handles quick questions, summaries, and longer drafts. The benchmark balances response speed with the number of requests the endpoint can serve. Look at both time to first token and total output to see what the instance delivers at the tested load.
+
+### Low latency
+
+Choose this for live chat, copilots, or any application where someone is waiting for a reply. The benchmark emphasizes how quickly the first token arrives and how steadily the rest of the answer streams. A fast median can still hide occasional stalls, so this workload also considers slower requests and longer pauses between tokens.
+
+### Maximum throughput
+
+Choose this when finishing a batch or serving many simultaneous requests matters more than how fast any one reply starts. Examples include generating product descriptions or processing a queue of documents overnight. The key figure is total output tokens per second across all requests. An instance can produce more tokens overall while each request waits longer for its first token.
+
+### Long context
+
+Choose this when requests include long documents, transcripts, or conversation histories. The model has more input to process before it can start answering, so time to first token can be much higher than for short prompts. Use this result to size a workload with long inputs. The benchmark measures serving performance, not whether the model can recall a detail from the input or how well it answers.
 
 ## How to read the metrics
 
