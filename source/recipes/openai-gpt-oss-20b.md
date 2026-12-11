@@ -8,7 +8,7 @@
 
 [openai/gpt-oss-20b](https://huggingface.co/openai/gpt-oss-20b) is a 20B-total, 3.6B-active gpt-oss MoE model with configurable reasoning, tool calling, agentic tasks, and 131K context, released under the [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0) license.
 
-<div data-configuration-root {@attach (root) => { const controls = root.querySelector("[data-configuration-controls]"); const instance = controls.querySelector("select[name=instance]"); const scenario = controls.querySelector("select[name=scenario]"); const description = controls.querySelector("#use-case-description"); const choices = Array.from(instance.options); const panels = Array.from(root.querySelectorAll("[data-configuration-panel]")); const apply = (choice) => { instance.replaceChildren(...choices.filter(option => option.dataset.scenario === choice.dataset.scenario)); scenario.value = choice.dataset.scenario; instance.value = choice.value; description.textContent = scenario.selectedOptions[0].dataset.description; for (const panel of panels) { panel.hidden = panel.dataset.configurationPanel !== choice.value; } const url = new URL(window.location.href); url.searchParams.set("instance", choice.dataset.instance); url.searchParams.set("scenario", choice.value); history.replaceState(history.state, "", url.toString()); }; const restore = () => { const params = new URLSearchParams(window.location.search); const type = params.get("instance"); const requested = choices.find(choice => choice.value === params.get("scenario") && (!type || choice.dataset.instance === type)); apply(requested || choices.find(choice => choice.dataset.instance === type) || choices[0]); }; const changeInstance = () => apply(instance.selectedOptions[0]); const changeScenario = () => { const type = instance.selectedOptions[0].dataset.instance; const available = choices.filter(choice => choice.dataset.scenario === scenario.value); apply(available.find(choice => choice.dataset.instance === type) || available[0]); }; instance.addEventListener("change", changeInstance); scenario.addEventListener("change", changeScenario); window.addEventListener("popstate", restore); restore(); controls.hidden = false; return () => { instance.removeEventListener("change", changeInstance); scenario.removeEventListener("change", changeScenario); window.removeEventListener("popstate", restore); }; }}>
+<div data-configuration-root {@attach (root) => { const controls = root.querySelector("[data-configuration-controls]"); const instance = controls.querySelector("select[name=instance]"); const scenario = controls.querySelector("select[name=scenario]"); const description = controls.querySelector("#use-case-description"); const choices = Array.from(instance.options); const panels = Array.from(root.querySelectorAll("[data-configuration-panel]")); const methodButtons = Array.from(root.querySelectorAll("[data-deploy-method]")); const methodPanels = Array.from(root.querySelectorAll("[data-deploy-method-panel]")); const changeMethod = (event) => { const button = event.target.closest("[data-deploy-method]"); if (!button) return; const method = button.dataset.deployMethod; for (const control of methodButtons) { const selected = control.dataset.deployMethod === method; control.setAttribute("aria-pressed", String(selected)); control.className = selected ? button.dataset.activeClass : button.dataset.inactiveClass; } for (const panel of methodPanels) { panel.hidden = panel.dataset.deployMethodPanel !== method; } }; const apply = (choice) => { instance.replaceChildren(...choices.filter(option => option.dataset.scenario === choice.dataset.scenario)); scenario.value = choice.dataset.scenario; instance.value = choice.value; description.textContent = scenario.selectedOptions[0].dataset.description; for (const panel of panels) { panel.hidden = panel.dataset.configurationPanel !== choice.value; } const url = new URL(window.location.href); url.searchParams.set("instance", choice.dataset.instance); url.searchParams.set("scenario", choice.value); history.replaceState(history.state, "", url.toString()); }; const restore = () => { const params = new URLSearchParams(window.location.search); const type = params.get("instance"); const requested = choices.find(choice => choice.value === params.get("scenario") && (!type || choice.dataset.instance === type)); apply(requested || choices.find(choice => choice.dataset.instance === type) || choices[0]); }; const changeInstance = () => apply(instance.selectedOptions[0]); const changeScenario = () => { const type = instance.selectedOptions[0].dataset.instance; const available = choices.filter(choice => choice.dataset.scenario === scenario.value); apply(available.find(choice => choice.dataset.instance === type) || available[0]); }; instance.addEventListener("change", changeInstance); scenario.addEventListener("change", changeScenario); root.addEventListener("click", changeMethod); window.addEventListener("popstate", restore); restore(); controls.hidden = false; return () => { instance.removeEventListener("change", changeInstance); scenario.removeEventListener("change", changeScenario); root.removeEventListener("click", changeMethod); window.removeEventListener("popstate", restore); }; }}>
 
 ## Deploy
 
@@ -24,7 +24,7 @@ Choose a use case, then an instance that fits your budget.
 <div><dt class="text-sm text-gray-600 dark:text-gray-400">Median time to first token</dt><dd class="text-lg font-semibold">0.982 s</dd></div>
 <div><dt class="text-sm text-gray-600 dark:text-gray-400">Total output</dt><dd class="text-lg font-semibold">116.5 tokens/s</dd></div>
 </dl>
-<p class="text-sm text-gray-600 dark:text-gray-400">Measured on 1 Dec 2026 in eu-west-2. <a class="underline" href="./methodology#how-to-read-the-metrics">About these measurements</a></p>
+<p class="text-sm text-gray-600 dark:text-gray-400">Measured on 1 Dec 2026. <a class="underline" href="./methodology#how-to-read-the-metrics">About these measurements</a></p>
 </div>
 
 </div>
@@ -37,7 +37,7 @@ Choose a use case, then an instance that fits your budget.
 <div><dt class="text-sm text-gray-600 dark:text-gray-400">Median time to first token</dt><dd class="text-lg font-semibold">0.537 s</dd></div>
 <div><dt class="text-sm text-gray-600 dark:text-gray-400">Total output</dt><dd class="text-lg font-semibold">373.3 tokens/s</dd></div>
 </dl>
-<p class="text-sm text-gray-600 dark:text-gray-400">Measured on 1 Dec 2026 in us-east-1. <a class="underline" href="./methodology#how-to-read-the-metrics">About these measurements</a></p>
+<p class="text-sm text-gray-600 dark:text-gray-400">Measured on 1 Dec 2026. <a class="underline" href="./methodology#how-to-read-the-metrics">About these measurements</a></p>
 </div>
 
 </div>
@@ -50,7 +50,7 @@ Choose a use case, then an instance that fits your budget.
 <div><dt class="text-sm text-gray-600 dark:text-gray-400">Median time to first token</dt><dd class="text-lg font-semibold">0.291 s</dd></div>
 <div><dt class="text-sm text-gray-600 dark:text-gray-400">Total output</dt><dd class="text-lg font-semibold">1,022.7 tokens/s</dd></div>
 </dl>
-<p class="text-sm text-gray-600 dark:text-gray-400">Measured on 1 Dec 2026 in us-east-1. <a class="underline" href="./methodology#how-to-read-the-metrics">About these measurements</a></p>
+<p class="text-sm text-gray-600 dark:text-gray-400">Measured on 1 Dec 2026. <a class="underline" href="./methodology#how-to-read-the-metrics">About these measurements</a></p>
 </div>
 
 </div>
@@ -63,7 +63,7 @@ Choose a use case, then an instance that fits your budget.
 <div><dt class="text-sm text-gray-600 dark:text-gray-400">Median time to first token</dt><dd class="text-lg font-semibold">0.542 s</dd></div>
 <div><dt class="text-sm text-gray-600 dark:text-gray-400">Total output</dt><dd class="text-lg font-semibold">1,563.1 tokens/s</dd></div>
 </dl>
-<p class="text-sm text-gray-600 dark:text-gray-400">Measured on 2 Dec 2026 in eu-west-2. <a class="underline" href="./methodology#how-to-read-the-metrics">About these measurements</a></p>
+<p class="text-sm text-gray-600 dark:text-gray-400">Measured on 2 Dec 2026. <a class="underline" href="./methodology#how-to-read-the-metrics">About these measurements</a></p>
 </div>
 
 </div>
@@ -76,8 +76,7 @@ Choose a use case, then an instance that fits your budget.
 <div><dt class="text-sm text-gray-600 dark:text-gray-400">Median time to first token</dt><dd class="text-lg font-semibold">10.181 s</dd></div>
 <div><dt class="text-sm text-gray-600 dark:text-gray-400">Total output</dt><dd class="text-lg font-semibold">25.4 tokens/s</dd></div>
 </dl>
-<p class="my-2 text-sm font-semibold">This run did not meet the benchmark latency targets.</p>
-<p class="text-sm text-gray-600 dark:text-gray-400">Measured on 2 Dec 2026 in eu-west-2. <a class="underline" href="./methodology#how-to-read-the-metrics">About these measurements</a></p>
+<p class="text-sm text-gray-600 dark:text-gray-400">Measured on 2 Dec 2026. <a class="underline" href="./methodology#how-to-read-the-metrics">About these measurements</a></p>
 </div>
 
 </div>
@@ -90,8 +89,7 @@ Choose a use case, then an instance that fits your budget.
 <div><dt class="text-sm text-gray-600 dark:text-gray-400">Median time to first token</dt><dd class="text-lg font-semibold">0.526 s</dd></div>
 <div><dt class="text-sm text-gray-600 dark:text-gray-400">Total output</dt><dd class="text-lg font-semibold">80.6 tokens/s</dd></div>
 </dl>
-<p class="my-2 text-sm font-semibold">This run did not meet the benchmark latency targets.</p>
-<p class="text-sm text-gray-600 dark:text-gray-400">Measured on 1 Dec 2026 in eu-west-2. <a class="underline" href="./methodology#how-to-read-the-metrics">About these measurements</a></p>
+<p class="text-sm text-gray-600 dark:text-gray-400">Measured on 1 Dec 2026. <a class="underline" href="./methodology#how-to-read-the-metrics">About these measurements</a></p>
 </div>
 
 </div>
@@ -104,7 +102,7 @@ Choose a use case, then an instance that fits your budget.
 <div><dt class="text-sm text-gray-600 dark:text-gray-400">Median time to first token</dt><dd class="text-lg font-semibold">0.698 s</dd></div>
 <div><dt class="text-sm text-gray-600 dark:text-gray-400">Total output</dt><dd class="text-lg font-semibold">576.8 tokens/s</dd></div>
 </dl>
-<p class="text-sm text-gray-600 dark:text-gray-400">Measured on 1 Dec 2026 in eu-west-2. <a class="underline" href="./methodology#how-to-read-the-metrics">About these measurements</a></p>
+<p class="text-sm text-gray-600 dark:text-gray-400">Measured on 1 Dec 2026. <a class="underline" href="./methodology#how-to-read-the-metrics">About these measurements</a></p>
 </div>
 
 </div>
@@ -117,7 +115,7 @@ Choose a use case, then an instance that fits your budget.
 <div><dt class="text-sm text-gray-600 dark:text-gray-400">Median time to first token</dt><dd class="text-lg font-semibold">5.926 s</dd></div>
 <div><dt class="text-sm text-gray-600 dark:text-gray-400">Total output</dt><dd class="text-lg font-semibold">35.2 tokens/s</dd></div>
 </dl>
-<p class="text-sm text-gray-600 dark:text-gray-400">Measured on 1 Dec 2026 in us-east-1. <a class="underline" href="./methodology#how-to-read-the-metrics">About these measurements</a></p>
+<p class="text-sm text-gray-600 dark:text-gray-400">Measured on 1 Dec 2026. <a class="underline" href="./methodology#how-to-read-the-metrics">About these measurements</a></p>
 </div>
 
 </div>
@@ -130,7 +128,7 @@ Choose a use case, then an instance that fits your budget.
 <div><dt class="text-sm text-gray-600 dark:text-gray-400">Median time to first token</dt><dd class="text-lg font-semibold">0.226 s</dd></div>
 <div><dt class="text-sm text-gray-600 dark:text-gray-400">Total output</dt><dd class="text-lg font-semibold">342.9 tokens/s</dd></div>
 </dl>
-<p class="text-sm text-gray-600 dark:text-gray-400">Measured on 1 Dec 2026 in us-east-1. <a class="underline" href="./methodology#how-to-read-the-metrics">About these measurements</a></p>
+<p class="text-sm text-gray-600 dark:text-gray-400">Measured on 1 Dec 2026. <a class="underline" href="./methodology#how-to-read-the-metrics">About these measurements</a></p>
 </div>
 
 </div>
@@ -143,7 +141,7 @@ Choose a use case, then an instance that fits your budget.
 <div><dt class="text-sm text-gray-600 dark:text-gray-400">Median time to first token</dt><dd class="text-lg font-semibold">0.3 s</dd></div>
 <div><dt class="text-sm text-gray-600 dark:text-gray-400">Total output</dt><dd class="text-lg font-semibold">1,008.7 tokens/s</dd></div>
 </dl>
-<p class="text-sm text-gray-600 dark:text-gray-400">Measured on 1 Dec 2026 in us-east-1. <a class="underline" href="./methodology#how-to-read-the-metrics">About these measurements</a></p>
+<p class="text-sm text-gray-600 dark:text-gray-400">Measured on 1 Dec 2026. <a class="underline" href="./methodology#how-to-read-the-metrics">About these measurements</a></p>
 </div>
 
 </div>
@@ -156,7 +154,7 @@ Choose a use case, then an instance that fits your budget.
 <div><dt class="text-sm text-gray-600 dark:text-gray-400">Median time to first token</dt><dd class="text-lg font-semibold">2.908 s</dd></div>
 <div><dt class="text-sm text-gray-600 dark:text-gray-400">Total output</dt><dd class="text-lg font-semibold">99.7 tokens/s</dd></div>
 </dl>
-<p class="text-sm text-gray-600 dark:text-gray-400">Measured on 1 Dec 2026 in us-east-1. <a class="underline" href="./methodology#how-to-read-the-metrics">About these measurements</a></p>
+<p class="text-sm text-gray-600 dark:text-gray-400">Measured on 1 Dec 2026. <a class="underline" href="./methodology#how-to-read-the-metrics">About these measurements</a></p>
 </div>
 
 </div>
@@ -169,7 +167,7 @@ Choose a use case, then an instance that fits your budget.
 <div><dt class="text-sm text-gray-600 dark:text-gray-400">Median time to first token</dt><dd class="text-lg font-semibold">0.123 s</dd></div>
 <div><dt class="text-sm text-gray-600 dark:text-gray-400">Total output</dt><dd class="text-lg font-semibold">566.8 tokens/s</dd></div>
 </dl>
-<p class="text-sm text-gray-600 dark:text-gray-400">Measured on 1 Dec 2026 in us-east-1. <a class="underline" href="./methodology#how-to-read-the-metrics">About these measurements</a></p>
+<p class="text-sm text-gray-600 dark:text-gray-400">Measured on 1 Dec 2026. <a class="underline" href="./methodology#how-to-read-the-metrics">About these measurements</a></p>
 </div>
 
 </div>
@@ -182,7 +180,7 @@ Choose a use case, then an instance that fits your budget.
 <div><dt class="text-sm text-gray-600 dark:text-gray-400">Median time to first token</dt><dd class="text-lg font-semibold">2.049 s</dd></div>
 <div><dt class="text-sm text-gray-600 dark:text-gray-400">Total output</dt><dd class="text-lg font-semibold">5,115.2 tokens/s</dd></div>
 </dl>
-<p class="text-sm text-gray-600 dark:text-gray-400">Measured on 1 Dec 2026 in us-east-1. <a class="underline" href="./methodology#how-to-read-the-metrics">About these measurements</a></p>
+<p class="text-sm text-gray-600 dark:text-gray-400">Measured on 1 Dec 2026. <a class="underline" href="./methodology#how-to-read-the-metrics">About these measurements</a></p>
 </div>
 
 </div>
@@ -195,7 +193,7 @@ Choose a use case, then an instance that fits your budget.
 <div><dt class="text-sm text-gray-600 dark:text-gray-400">Median time to first token</dt><dd class="text-lg font-semibold">2.361 s</dd></div>
 <div><dt class="text-sm text-gray-600 dark:text-gray-400">Total output</dt><dd class="text-lg font-semibold">233.2 tokens/s</dd></div>
 </dl>
-<p class="text-sm text-gray-600 dark:text-gray-400">Measured on 2 Dec 2026 in eu-west-2. <a class="underline" href="./methodology#how-to-read-the-metrics">About these measurements</a></p>
+<p class="text-sm text-gray-600 dark:text-gray-400">Measured on 2 Dec 2026. <a class="underline" href="./methodology#how-to-read-the-metrics">About these measurements</a></p>
 </div>
 
 </div>
@@ -208,7 +206,7 @@ Choose a use case, then an instance that fits your budget.
 <div><dt class="text-sm text-gray-600 dark:text-gray-400">Median time to first token</dt><dd class="text-lg font-semibold">0.357 s</dd></div>
 <div><dt class="text-sm text-gray-600 dark:text-gray-400">Total output</dt><dd class="text-lg font-semibold">470.5 tokens/s</dd></div>
 </dl>
-<p class="text-sm text-gray-600 dark:text-gray-400">Measured on 2 Dec 2026 in eu-west-2. <a class="underline" href="./methodology#how-to-read-the-metrics">About these measurements</a></p>
+<p class="text-sm text-gray-600 dark:text-gray-400">Measured on 2 Dec 2026. <a class="underline" href="./methodology#how-to-read-the-metrics">About these measurements</a></p>
 </div>
 
 </div>
@@ -221,17 +219,18 @@ Choose a use case, then an instance that fits your budget.
 <div><dt class="text-sm text-gray-600 dark:text-gray-400">Median time to first token</dt><dd class="text-lg font-semibold">9.904 s</dd></div>
 <div><dt class="text-sm text-gray-600 dark:text-gray-400">Total output</dt><dd class="text-lg font-semibold">2,920 tokens/s</dd></div>
 </dl>
-<p class="text-sm text-gray-600 dark:text-gray-400">Measured on 2 Dec 2026 in eu-west-2. <a class="underline" href="./methodology#how-to-read-the-metrics">About these measurements</a></p>
+<p class="text-sm text-gray-600 dark:text-gray-400">Measured on 2 Dec 2026. <a class="underline" href="./methodology#how-to-read-the-metrics">About these measurements</a></p>
 </div>
 
 </div>
 
 <div data-configuration-panel="g6-xlarge-vllm-tp1-d0ec9adaa4--general">
 
-<div class="my-6 rounded-lg border border-blue-300 bg-blue-50 p-5 dark:border-blue-700 dark:bg-gray-900">
+<div class="my-5 overflow-hidden rounded-xl border border-gray-300 dark:border-gray-700">
 
-<hfoptions id="deploy">
-<hfoption id="Hugging Face CLI">
+<div role="group" aria-label="Deployment method" class="not-prose flex flex-wrap gap-1 border-b border-gray-300 bg-gray-100 px-3 py-2 dark:border-gray-700 dark:bg-gray-800"><button type="button" data-deploy-method="cli" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="true" class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900">Hugging Face CLI</button><button type="button" data-deploy-method="console" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="false" class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700">AWS console</button></div>
+
+<div data-deploy-method-panel="cli" class="px-4 py-2 sm:px-5">
 
 Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI. Preview the configuration with `--inspect`, then deploy it using your SageMaker execution role.
 
@@ -244,13 +243,14 @@ hf aws deploy openai/gpt-oss-20b \
     --role-name YOUR_SAGEMAKER_EXECUTION_ROLE
 ```
 
-</hfoption>
-<hfoption id="AWS console">
+</div>
 
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fopenai-gpt-oss-20b%2Fg6-xlarge-vllm-tp1-d0ec9adaa4.json&amp;stackName=gpt-oss-20b-g6-xlarge-general-3772e7e9e8&amp;param_EndpointName=gpt-oss-20b-g6-xlarge-general-3772e7e9e8">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/openai-gpt-oss-20b/g6-xlarge-vllm-tp1-d0ec9adaa4.json">copy the template URL</a>.</span></div>
+<div data-deploy-method-panel="console" class="px-4 py-2 sm:px-5" hidden>
 
-</hfoption>
-</hfoptions>
+<div class="my-3 flex flex-col items-start gap-3">
+<a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fopenai-gpt-oss-20b%2Fg6-xlarge-vllm-tp1-d0ec9adaa4.json&amp;stackName=gpt-oss-20b-g6-xlarge-general-3772e7e9e8&amp;param_EndpointName=gpt-oss-20b-g6-xlarge-general-3772e7e9e8">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/openai-gpt-oss-20b/g6-xlarge-vllm-tp1-d0ec9adaa4.json">copy the template URL</a>.</span></div>
+
+</div>
 
 </div>
 
@@ -284,10 +284,11 @@ Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e956374
 
 <div data-configuration-panel="g5-xlarge-vllm-tp1-7dac06439b--general" hidden>
 
-<div class="my-6 rounded-lg border border-blue-300 bg-blue-50 p-5 dark:border-blue-700 dark:bg-gray-900">
+<div class="my-5 overflow-hidden rounded-xl border border-gray-300 dark:border-gray-700">
 
-<hfoptions id="deploy">
-<hfoption id="Hugging Face CLI">
+<div role="group" aria-label="Deployment method" class="not-prose flex flex-wrap gap-1 border-b border-gray-300 bg-gray-100 px-3 py-2 dark:border-gray-700 dark:bg-gray-800"><button type="button" data-deploy-method="cli" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="true" class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900">Hugging Face CLI</button><button type="button" data-deploy-method="console" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="false" class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700">AWS console</button></div>
+
+<div data-deploy-method-panel="cli" class="px-4 py-2 sm:px-5">
 
 Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI. Preview the configuration with `--inspect`, then deploy it using your SageMaker execution role.
 
@@ -300,13 +301,14 @@ hf aws deploy openai/gpt-oss-20b \
     --role-name YOUR_SAGEMAKER_EXECUTION_ROLE
 ```
 
-</hfoption>
-<hfoption id="AWS console">
+</div>
 
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fopenai-gpt-oss-20b%2Fg5-xlarge-vllm-tp1-7dac06439b.json&amp;stackName=gpt-oss-20b-g5-xlarge-general-af668dc3ea&amp;param_EndpointName=gpt-oss-20b-g5-xlarge-general-af668dc3ea">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/openai-gpt-oss-20b/g5-xlarge-vllm-tp1-7dac06439b.json">copy the template URL</a>.</span></div>
+<div data-deploy-method-panel="console" class="px-4 py-2 sm:px-5" hidden>
 
-</hfoption>
-</hfoptions>
+<div class="my-3 flex flex-col items-start gap-3">
+<a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fopenai-gpt-oss-20b%2Fg5-xlarge-vllm-tp1-7dac06439b.json&amp;stackName=gpt-oss-20b-g5-xlarge-general-af668dc3ea&amp;param_EndpointName=gpt-oss-20b-g5-xlarge-general-af668dc3ea">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/openai-gpt-oss-20b/g5-xlarge-vllm-tp1-7dac06439b.json">copy the template URL</a>.</span></div>
+
+</div>
 
 </div>
 
@@ -340,10 +342,11 @@ Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e956374
 
 <div data-configuration-panel="g6e-2xlarge-vllm-tp1-cc6f52f72a--general" hidden>
 
-<div class="my-6 rounded-lg border border-blue-300 bg-blue-50 p-5 dark:border-blue-700 dark:bg-gray-900">
+<div class="my-5 overflow-hidden rounded-xl border border-gray-300 dark:border-gray-700">
 
-<hfoptions id="deploy">
-<hfoption id="Hugging Face CLI">
+<div role="group" aria-label="Deployment method" class="not-prose flex flex-wrap gap-1 border-b border-gray-300 bg-gray-100 px-3 py-2 dark:border-gray-700 dark:bg-gray-800"><button type="button" data-deploy-method="cli" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="true" class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900">Hugging Face CLI</button><button type="button" data-deploy-method="console" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="false" class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700">AWS console</button></div>
+
+<div data-deploy-method-panel="cli" class="px-4 py-2 sm:px-5">
 
 Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI. Preview the configuration with `--inspect`, then deploy it using your SageMaker execution role.
 
@@ -356,13 +359,14 @@ hf aws deploy openai/gpt-oss-20b \
     --role-name YOUR_SAGEMAKER_EXECUTION_ROLE
 ```
 
-</hfoption>
-<hfoption id="AWS console">
+</div>
 
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fopenai-gpt-oss-20b%2Fg6e-2xlarge-vllm-tp1-cc6f52f72a.json&amp;stackName=gpt-oss-20b-g6e-2xlarge-general-121e1e86aa&amp;param_EndpointName=gpt-oss-20b-g6e-2xlarge-general-121e1e86aa">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/openai-gpt-oss-20b/g6e-2xlarge-vllm-tp1-cc6f52f72a.json">copy the template URL</a>.</span></div>
+<div data-deploy-method-panel="console" class="px-4 py-2 sm:px-5" hidden>
 
-</hfoption>
-</hfoptions>
+<div class="my-3 flex flex-col items-start gap-3">
+<a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fopenai-gpt-oss-20b%2Fg6e-2xlarge-vllm-tp1-cc6f52f72a.json&amp;stackName=gpt-oss-20b-g6e-2xlarge-general-121e1e86aa&amp;param_EndpointName=gpt-oss-20b-g6e-2xlarge-general-121e1e86aa">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/openai-gpt-oss-20b/g6e-2xlarge-vllm-tp1-cc6f52f72a.json">copy the template URL</a>.</span></div>
+
+</div>
 
 </div>
 
@@ -395,10 +399,11 @@ Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e956374
 
 <div data-configuration-panel="g7e-2xlarge-vllm-tp1-e9b3899668--general" hidden>
 
-<div class="my-6 rounded-lg border border-blue-300 bg-blue-50 p-5 dark:border-blue-700 dark:bg-gray-900">
+<div class="my-5 overflow-hidden rounded-xl border border-gray-300 dark:border-gray-700">
 
-<hfoptions id="deploy">
-<hfoption id="Hugging Face CLI">
+<div role="group" aria-label="Deployment method" class="not-prose flex flex-wrap gap-1 border-b border-gray-300 bg-gray-100 px-3 py-2 dark:border-gray-700 dark:bg-gray-800"><button type="button" data-deploy-method="cli" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="true" class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900">Hugging Face CLI</button><button type="button" data-deploy-method="console" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="false" class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700">AWS console</button></div>
+
+<div data-deploy-method-panel="cli" class="px-4 py-2 sm:px-5">
 
 Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI. Preview the configuration with `--inspect`, then deploy it using your SageMaker execution role.
 
@@ -411,13 +416,14 @@ hf aws deploy openai/gpt-oss-20b \
     --role-name YOUR_SAGEMAKER_EXECUTION_ROLE
 ```
 
-</hfoption>
-<hfoption id="AWS console">
+</div>
 
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fopenai-gpt-oss-20b%2Fg7e-2xlarge-vllm-tp1-e9b3899668.json&amp;stackName=gpt-oss-20b-g7e-2xlarge-general-5017a458bc&amp;param_EndpointName=gpt-oss-20b-g7e-2xlarge-general-5017a458bc">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/openai-gpt-oss-20b/g7e-2xlarge-vllm-tp1-e9b3899668.json">copy the template URL</a>.</span></div>
+<div data-deploy-method-panel="console" class="px-4 py-2 sm:px-5" hidden>
 
-</hfoption>
-</hfoptions>
+<div class="my-3 flex flex-col items-start gap-3">
+<a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fopenai-gpt-oss-20b%2Fg7e-2xlarge-vllm-tp1-e9b3899668.json&amp;stackName=gpt-oss-20b-g7e-2xlarge-general-5017a458bc&amp;param_EndpointName=gpt-oss-20b-g7e-2xlarge-general-5017a458bc">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/openai-gpt-oss-20b/g7e-2xlarge-vllm-tp1-e9b3899668.json">copy the template URL</a>.</span></div>
+
+</div>
 
 </div>
 
@@ -451,10 +457,11 @@ Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e956374
 
 <div data-configuration-panel="g6-xlarge-vllm-tp1-d0ec9adaa4--long_context" hidden>
 
-<div class="my-6 rounded-lg border border-blue-300 bg-blue-50 p-5 dark:border-blue-700 dark:bg-gray-900">
+<div class="my-5 overflow-hidden rounded-xl border border-gray-300 dark:border-gray-700">
 
-<hfoptions id="deploy">
-<hfoption id="Hugging Face CLI">
+<div role="group" aria-label="Deployment method" class="not-prose flex flex-wrap gap-1 border-b border-gray-300 bg-gray-100 px-3 py-2 dark:border-gray-700 dark:bg-gray-800"><button type="button" data-deploy-method="cli" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="true" class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900">Hugging Face CLI</button><button type="button" data-deploy-method="console" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="false" class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700">AWS console</button></div>
+
+<div data-deploy-method-panel="cli" class="px-4 py-2 sm:px-5">
 
 Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI. Preview the configuration with `--inspect`, then deploy it using your SageMaker execution role.
 
@@ -467,13 +474,14 @@ hf aws deploy openai/gpt-oss-20b \
     --role-name YOUR_SAGEMAKER_EXECUTION_ROLE
 ```
 
-</hfoption>
-<hfoption id="AWS console">
+</div>
 
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fopenai-gpt-oss-20b%2Fg6-xlarge-vllm-tp1-d0ec9adaa4.json&amp;stackName=gpt-oss-20b-g6-xlarge-long-context-7d6fb56559&amp;param_EndpointName=gpt-oss-20b-g6-xlarge-long-context-7d6fb56559">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/openai-gpt-oss-20b/g6-xlarge-vllm-tp1-d0ec9adaa4.json">copy the template URL</a>.</span></div>
+<div data-deploy-method-panel="console" class="px-4 py-2 sm:px-5" hidden>
 
-</hfoption>
-</hfoptions>
+<div class="my-3 flex flex-col items-start gap-3">
+<a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fopenai-gpt-oss-20b%2Fg6-xlarge-vllm-tp1-d0ec9adaa4.json&amp;stackName=gpt-oss-20b-g6-xlarge-long-context-7d6fb56559&amp;param_EndpointName=gpt-oss-20b-g6-xlarge-long-context-7d6fb56559">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/openai-gpt-oss-20b/g6-xlarge-vllm-tp1-d0ec9adaa4.json">copy the template URL</a>.</span></div>
+
+</div>
 
 </div>
 
@@ -507,10 +515,11 @@ Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e956374
 
 <div data-configuration-panel="g6-xlarge-vllm-tp1-d0ec9adaa4--low_latency" hidden>
 
-<div class="my-6 rounded-lg border border-blue-300 bg-blue-50 p-5 dark:border-blue-700 dark:bg-gray-900">
+<div class="my-5 overflow-hidden rounded-xl border border-gray-300 dark:border-gray-700">
 
-<hfoptions id="deploy">
-<hfoption id="Hugging Face CLI">
+<div role="group" aria-label="Deployment method" class="not-prose flex flex-wrap gap-1 border-b border-gray-300 bg-gray-100 px-3 py-2 dark:border-gray-700 dark:bg-gray-800"><button type="button" data-deploy-method="cli" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="true" class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900">Hugging Face CLI</button><button type="button" data-deploy-method="console" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="false" class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700">AWS console</button></div>
+
+<div data-deploy-method-panel="cli" class="px-4 py-2 sm:px-5">
 
 Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI. Preview the configuration with `--inspect`, then deploy it using your SageMaker execution role.
 
@@ -523,13 +532,14 @@ hf aws deploy openai/gpt-oss-20b \
     --role-name YOUR_SAGEMAKER_EXECUTION_ROLE
 ```
 
-</hfoption>
-<hfoption id="AWS console">
+</div>
 
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fopenai-gpt-oss-20b%2Fg6-xlarge-vllm-tp1-d0ec9adaa4.json&amp;stackName=gpt-oss-20b-g6-xlarge-low-latency-a147c71a82&amp;param_EndpointName=gpt-oss-20b-g6-xlarge-low-latency-a147c71a82">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/openai-gpt-oss-20b/g6-xlarge-vllm-tp1-d0ec9adaa4.json">copy the template URL</a>.</span></div>
+<div data-deploy-method-panel="console" class="px-4 py-2 sm:px-5" hidden>
 
-</hfoption>
-</hfoptions>
+<div class="my-3 flex flex-col items-start gap-3">
+<a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fopenai-gpt-oss-20b%2Fg6-xlarge-vllm-tp1-d0ec9adaa4.json&amp;stackName=gpt-oss-20b-g6-xlarge-low-latency-a147c71a82&amp;param_EndpointName=gpt-oss-20b-g6-xlarge-low-latency-a147c71a82">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/openai-gpt-oss-20b/g6-xlarge-vllm-tp1-d0ec9adaa4.json">copy the template URL</a>.</span></div>
+
+</div>
 
 </div>
 
@@ -563,10 +573,11 @@ Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e956374
 
 <div data-configuration-panel="g6-xlarge-vllm-tp1-d0ec9adaa4--max_throughput" hidden>
 
-<div class="my-6 rounded-lg border border-blue-300 bg-blue-50 p-5 dark:border-blue-700 dark:bg-gray-900">
+<div class="my-5 overflow-hidden rounded-xl border border-gray-300 dark:border-gray-700">
 
-<hfoptions id="deploy">
-<hfoption id="Hugging Face CLI">
+<div role="group" aria-label="Deployment method" class="not-prose flex flex-wrap gap-1 border-b border-gray-300 bg-gray-100 px-3 py-2 dark:border-gray-700 dark:bg-gray-800"><button type="button" data-deploy-method="cli" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="true" class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900">Hugging Face CLI</button><button type="button" data-deploy-method="console" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="false" class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700">AWS console</button></div>
+
+<div data-deploy-method-panel="cli" class="px-4 py-2 sm:px-5">
 
 Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI. Preview the configuration with `--inspect`, then deploy it using your SageMaker execution role.
 
@@ -579,13 +590,14 @@ hf aws deploy openai/gpt-oss-20b \
     --role-name YOUR_SAGEMAKER_EXECUTION_ROLE
 ```
 
-</hfoption>
-<hfoption id="AWS console">
+</div>
 
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fopenai-gpt-oss-20b%2Fg6-xlarge-vllm-tp1-d0ec9adaa4.json&amp;stackName=gpt-oss-20b-g6-xlarge-max-throughput-06ebe4d8c0&amp;param_EndpointName=gpt-oss-20b-g6-xlarge-max-throughput-06ebe4d8c0">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/openai-gpt-oss-20b/g6-xlarge-vllm-tp1-d0ec9adaa4.json">copy the template URL</a>.</span></div>
+<div data-deploy-method-panel="console" class="px-4 py-2 sm:px-5" hidden>
 
-</hfoption>
-</hfoptions>
+<div class="my-3 flex flex-col items-start gap-3">
+<a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fopenai-gpt-oss-20b%2Fg6-xlarge-vllm-tp1-d0ec9adaa4.json&amp;stackName=gpt-oss-20b-g6-xlarge-max-throughput-06ebe4d8c0&amp;param_EndpointName=gpt-oss-20b-g6-xlarge-max-throughput-06ebe4d8c0">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/openai-gpt-oss-20b/g6-xlarge-vllm-tp1-d0ec9adaa4.json">copy the template URL</a>.</span></div>
+
+</div>
 
 </div>
 
@@ -619,10 +631,11 @@ Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e956374
 
 <div data-configuration-panel="g5-xlarge-vllm-tp1-7dac06439b--long_context" hidden>
 
-<div class="my-6 rounded-lg border border-blue-300 bg-blue-50 p-5 dark:border-blue-700 dark:bg-gray-900">
+<div class="my-5 overflow-hidden rounded-xl border border-gray-300 dark:border-gray-700">
 
-<hfoptions id="deploy">
-<hfoption id="Hugging Face CLI">
+<div role="group" aria-label="Deployment method" class="not-prose flex flex-wrap gap-1 border-b border-gray-300 bg-gray-100 px-3 py-2 dark:border-gray-700 dark:bg-gray-800"><button type="button" data-deploy-method="cli" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="true" class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900">Hugging Face CLI</button><button type="button" data-deploy-method="console" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="false" class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700">AWS console</button></div>
+
+<div data-deploy-method-panel="cli" class="px-4 py-2 sm:px-5">
 
 Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI. Preview the configuration with `--inspect`, then deploy it using your SageMaker execution role.
 
@@ -635,13 +648,14 @@ hf aws deploy openai/gpt-oss-20b \
     --role-name YOUR_SAGEMAKER_EXECUTION_ROLE
 ```
 
-</hfoption>
-<hfoption id="AWS console">
+</div>
 
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fopenai-gpt-oss-20b%2Fg5-xlarge-vllm-tp1-7dac06439b.json&amp;stackName=gpt-oss-20b-g5-xlarge-long-context-8b2644c532&amp;param_EndpointName=gpt-oss-20b-g5-xlarge-long-context-8b2644c532">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/openai-gpt-oss-20b/g5-xlarge-vllm-tp1-7dac06439b.json">copy the template URL</a>.</span></div>
+<div data-deploy-method-panel="console" class="px-4 py-2 sm:px-5" hidden>
 
-</hfoption>
-</hfoptions>
+<div class="my-3 flex flex-col items-start gap-3">
+<a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fopenai-gpt-oss-20b%2Fg5-xlarge-vllm-tp1-7dac06439b.json&amp;stackName=gpt-oss-20b-g5-xlarge-long-context-8b2644c532&amp;param_EndpointName=gpt-oss-20b-g5-xlarge-long-context-8b2644c532">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/openai-gpt-oss-20b/g5-xlarge-vllm-tp1-7dac06439b.json">copy the template URL</a>.</span></div>
+
+</div>
 
 </div>
 
@@ -675,10 +689,11 @@ Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e956374
 
 <div data-configuration-panel="g5-xlarge-vllm-tp1-7dac06439b--low_latency" hidden>
 
-<div class="my-6 rounded-lg border border-blue-300 bg-blue-50 p-5 dark:border-blue-700 dark:bg-gray-900">
+<div class="my-5 overflow-hidden rounded-xl border border-gray-300 dark:border-gray-700">
 
-<hfoptions id="deploy">
-<hfoption id="Hugging Face CLI">
+<div role="group" aria-label="Deployment method" class="not-prose flex flex-wrap gap-1 border-b border-gray-300 bg-gray-100 px-3 py-2 dark:border-gray-700 dark:bg-gray-800"><button type="button" data-deploy-method="cli" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="true" class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900">Hugging Face CLI</button><button type="button" data-deploy-method="console" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="false" class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700">AWS console</button></div>
+
+<div data-deploy-method-panel="cli" class="px-4 py-2 sm:px-5">
 
 Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI. Preview the configuration with `--inspect`, then deploy it using your SageMaker execution role.
 
@@ -691,13 +706,14 @@ hf aws deploy openai/gpt-oss-20b \
     --role-name YOUR_SAGEMAKER_EXECUTION_ROLE
 ```
 
-</hfoption>
-<hfoption id="AWS console">
+</div>
 
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fopenai-gpt-oss-20b%2Fg5-xlarge-vllm-tp1-7dac06439b.json&amp;stackName=gpt-oss-20b-g5-xlarge-low-latency-02540fcec2&amp;param_EndpointName=gpt-oss-20b-g5-xlarge-low-latency-02540fcec2">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/openai-gpt-oss-20b/g5-xlarge-vllm-tp1-7dac06439b.json">copy the template URL</a>.</span></div>
+<div data-deploy-method-panel="console" class="px-4 py-2 sm:px-5" hidden>
 
-</hfoption>
-</hfoptions>
+<div class="my-3 flex flex-col items-start gap-3">
+<a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fopenai-gpt-oss-20b%2Fg5-xlarge-vllm-tp1-7dac06439b.json&amp;stackName=gpt-oss-20b-g5-xlarge-low-latency-02540fcec2&amp;param_EndpointName=gpt-oss-20b-g5-xlarge-low-latency-02540fcec2">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/openai-gpt-oss-20b/g5-xlarge-vllm-tp1-7dac06439b.json">copy the template URL</a>.</span></div>
+
+</div>
 
 </div>
 
@@ -731,10 +747,11 @@ Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e956374
 
 <div data-configuration-panel="g5-xlarge-vllm-tp1-7dac06439b--max_throughput" hidden>
 
-<div class="my-6 rounded-lg border border-blue-300 bg-blue-50 p-5 dark:border-blue-700 dark:bg-gray-900">
+<div class="my-5 overflow-hidden rounded-xl border border-gray-300 dark:border-gray-700">
 
-<hfoptions id="deploy">
-<hfoption id="Hugging Face CLI">
+<div role="group" aria-label="Deployment method" class="not-prose flex flex-wrap gap-1 border-b border-gray-300 bg-gray-100 px-3 py-2 dark:border-gray-700 dark:bg-gray-800"><button type="button" data-deploy-method="cli" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="true" class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900">Hugging Face CLI</button><button type="button" data-deploy-method="console" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="false" class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700">AWS console</button></div>
+
+<div data-deploy-method-panel="cli" class="px-4 py-2 sm:px-5">
 
 Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI. Preview the configuration with `--inspect`, then deploy it using your SageMaker execution role.
 
@@ -747,13 +764,14 @@ hf aws deploy openai/gpt-oss-20b \
     --role-name YOUR_SAGEMAKER_EXECUTION_ROLE
 ```
 
-</hfoption>
-<hfoption id="AWS console">
+</div>
 
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fopenai-gpt-oss-20b%2Fg5-xlarge-vllm-tp1-7dac06439b.json&amp;stackName=gpt-oss-20b-g5-xlarge-max-throughput-efb06e4b19&amp;param_EndpointName=gpt-oss-20b-g5-xlarge-max-throughput-efb06e4b19">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/openai-gpt-oss-20b/g5-xlarge-vllm-tp1-7dac06439b.json">copy the template URL</a>.</span></div>
+<div data-deploy-method-panel="console" class="px-4 py-2 sm:px-5" hidden>
 
-</hfoption>
-</hfoptions>
+<div class="my-3 flex flex-col items-start gap-3">
+<a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fopenai-gpt-oss-20b%2Fg5-xlarge-vllm-tp1-7dac06439b.json&amp;stackName=gpt-oss-20b-g5-xlarge-max-throughput-efb06e4b19&amp;param_EndpointName=gpt-oss-20b-g5-xlarge-max-throughput-efb06e4b19">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/openai-gpt-oss-20b/g5-xlarge-vllm-tp1-7dac06439b.json">copy the template URL</a>.</span></div>
+
+</div>
 
 </div>
 
@@ -787,10 +805,11 @@ Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e956374
 
 <div data-configuration-panel="g6e-2xlarge-vllm-tp1-cc6f52f72a--long_context" hidden>
 
-<div class="my-6 rounded-lg border border-blue-300 bg-blue-50 p-5 dark:border-blue-700 dark:bg-gray-900">
+<div class="my-5 overflow-hidden rounded-xl border border-gray-300 dark:border-gray-700">
 
-<hfoptions id="deploy">
-<hfoption id="Hugging Face CLI">
+<div role="group" aria-label="Deployment method" class="not-prose flex flex-wrap gap-1 border-b border-gray-300 bg-gray-100 px-3 py-2 dark:border-gray-700 dark:bg-gray-800"><button type="button" data-deploy-method="cli" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="true" class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900">Hugging Face CLI</button><button type="button" data-deploy-method="console" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="false" class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700">AWS console</button></div>
+
+<div data-deploy-method-panel="cli" class="px-4 py-2 sm:px-5">
 
 Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI. Preview the configuration with `--inspect`, then deploy it using your SageMaker execution role.
 
@@ -803,13 +822,14 @@ hf aws deploy openai/gpt-oss-20b \
     --role-name YOUR_SAGEMAKER_EXECUTION_ROLE
 ```
 
-</hfoption>
-<hfoption id="AWS console">
+</div>
 
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fopenai-gpt-oss-20b%2Fg6e-2xlarge-vllm-tp1-cc6f52f72a.json&amp;stackName=gpt-oss-20b-g6e-2xlarge-long-context-0c0d7070b0&amp;param_EndpointName=gpt-oss-20b-g6e-2xlarge-long-context-0c0d7070b0">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/openai-gpt-oss-20b/g6e-2xlarge-vllm-tp1-cc6f52f72a.json">copy the template URL</a>.</span></div>
+<div data-deploy-method-panel="console" class="px-4 py-2 sm:px-5" hidden>
 
-</hfoption>
-</hfoptions>
+<div class="my-3 flex flex-col items-start gap-3">
+<a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fopenai-gpt-oss-20b%2Fg6e-2xlarge-vllm-tp1-cc6f52f72a.json&amp;stackName=gpt-oss-20b-g6e-2xlarge-long-context-0c0d7070b0&amp;param_EndpointName=gpt-oss-20b-g6e-2xlarge-long-context-0c0d7070b0">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/openai-gpt-oss-20b/g6e-2xlarge-vllm-tp1-cc6f52f72a.json">copy the template URL</a>.</span></div>
+
+</div>
 
 </div>
 
@@ -842,10 +862,11 @@ Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e956374
 
 <div data-configuration-panel="g6e-2xlarge-vllm-tp1-cc6f52f72a--low_latency" hidden>
 
-<div class="my-6 rounded-lg border border-blue-300 bg-blue-50 p-5 dark:border-blue-700 dark:bg-gray-900">
+<div class="my-5 overflow-hidden rounded-xl border border-gray-300 dark:border-gray-700">
 
-<hfoptions id="deploy">
-<hfoption id="Hugging Face CLI">
+<div role="group" aria-label="Deployment method" class="not-prose flex flex-wrap gap-1 border-b border-gray-300 bg-gray-100 px-3 py-2 dark:border-gray-700 dark:bg-gray-800"><button type="button" data-deploy-method="cli" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="true" class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900">Hugging Face CLI</button><button type="button" data-deploy-method="console" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="false" class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700">AWS console</button></div>
+
+<div data-deploy-method-panel="cli" class="px-4 py-2 sm:px-5">
 
 Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI. Preview the configuration with `--inspect`, then deploy it using your SageMaker execution role.
 
@@ -858,13 +879,14 @@ hf aws deploy openai/gpt-oss-20b \
     --role-name YOUR_SAGEMAKER_EXECUTION_ROLE
 ```
 
-</hfoption>
-<hfoption id="AWS console">
+</div>
 
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fopenai-gpt-oss-20b%2Fg6e-2xlarge-vllm-tp1-cc6f52f72a.json&amp;stackName=gpt-oss-20b-g6e-2xlarge-low-latency-4cb62c6fce&amp;param_EndpointName=gpt-oss-20b-g6e-2xlarge-low-latency-4cb62c6fce">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/openai-gpt-oss-20b/g6e-2xlarge-vllm-tp1-cc6f52f72a.json">copy the template URL</a>.</span></div>
+<div data-deploy-method-panel="console" class="px-4 py-2 sm:px-5" hidden>
 
-</hfoption>
-</hfoptions>
+<div class="my-3 flex flex-col items-start gap-3">
+<a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fopenai-gpt-oss-20b%2Fg6e-2xlarge-vllm-tp1-cc6f52f72a.json&amp;stackName=gpt-oss-20b-g6e-2xlarge-low-latency-4cb62c6fce&amp;param_EndpointName=gpt-oss-20b-g6e-2xlarge-low-latency-4cb62c6fce">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/openai-gpt-oss-20b/g6e-2xlarge-vllm-tp1-cc6f52f72a.json">copy the template URL</a>.</span></div>
+
+</div>
 
 </div>
 
@@ -897,10 +919,11 @@ Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e956374
 
 <div data-configuration-panel="g6e-2xlarge-vllm-tp1-cc6f52f72a--max_throughput" hidden>
 
-<div class="my-6 rounded-lg border border-blue-300 bg-blue-50 p-5 dark:border-blue-700 dark:bg-gray-900">
+<div class="my-5 overflow-hidden rounded-xl border border-gray-300 dark:border-gray-700">
 
-<hfoptions id="deploy">
-<hfoption id="Hugging Face CLI">
+<div role="group" aria-label="Deployment method" class="not-prose flex flex-wrap gap-1 border-b border-gray-300 bg-gray-100 px-3 py-2 dark:border-gray-700 dark:bg-gray-800"><button type="button" data-deploy-method="cli" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="true" class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900">Hugging Face CLI</button><button type="button" data-deploy-method="console" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="false" class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700">AWS console</button></div>
+
+<div data-deploy-method-panel="cli" class="px-4 py-2 sm:px-5">
 
 Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI. Preview the configuration with `--inspect`, then deploy it using your SageMaker execution role.
 
@@ -913,13 +936,14 @@ hf aws deploy openai/gpt-oss-20b \
     --role-name YOUR_SAGEMAKER_EXECUTION_ROLE
 ```
 
-</hfoption>
-<hfoption id="AWS console">
+</div>
 
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fopenai-gpt-oss-20b%2Fg6e-2xlarge-vllm-tp1-cc6f52f72a.json&amp;stackName=gpt-oss-20b-g6e-2xlarge-max-throughput-de6facf3a5&amp;param_EndpointName=gpt-oss-20b-g6e-2xlarge-max-throughput-de6facf3a5">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/openai-gpt-oss-20b/g6e-2xlarge-vllm-tp1-cc6f52f72a.json">copy the template URL</a>.</span></div>
+<div data-deploy-method-panel="console" class="px-4 py-2 sm:px-5" hidden>
 
-</hfoption>
-</hfoptions>
+<div class="my-3 flex flex-col items-start gap-3">
+<a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fopenai-gpt-oss-20b%2Fg6e-2xlarge-vllm-tp1-cc6f52f72a.json&amp;stackName=gpt-oss-20b-g6e-2xlarge-max-throughput-de6facf3a5&amp;param_EndpointName=gpt-oss-20b-g6e-2xlarge-max-throughput-de6facf3a5">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/openai-gpt-oss-20b/g6e-2xlarge-vllm-tp1-cc6f52f72a.json">copy the template URL</a>.</span></div>
+
+</div>
 
 </div>
 
@@ -952,10 +976,11 @@ Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e956374
 
 <div data-configuration-panel="g7e-2xlarge-vllm-tp1-e9b3899668--long_context" hidden>
 
-<div class="my-6 rounded-lg border border-blue-300 bg-blue-50 p-5 dark:border-blue-700 dark:bg-gray-900">
+<div class="my-5 overflow-hidden rounded-xl border border-gray-300 dark:border-gray-700">
 
-<hfoptions id="deploy">
-<hfoption id="Hugging Face CLI">
+<div role="group" aria-label="Deployment method" class="not-prose flex flex-wrap gap-1 border-b border-gray-300 bg-gray-100 px-3 py-2 dark:border-gray-700 dark:bg-gray-800"><button type="button" data-deploy-method="cli" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="true" class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900">Hugging Face CLI</button><button type="button" data-deploy-method="console" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="false" class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700">AWS console</button></div>
+
+<div data-deploy-method-panel="cli" class="px-4 py-2 sm:px-5">
 
 Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI. Preview the configuration with `--inspect`, then deploy it using your SageMaker execution role.
 
@@ -968,13 +993,14 @@ hf aws deploy openai/gpt-oss-20b \
     --role-name YOUR_SAGEMAKER_EXECUTION_ROLE
 ```
 
-</hfoption>
-<hfoption id="AWS console">
+</div>
 
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fopenai-gpt-oss-20b%2Fg7e-2xlarge-vllm-tp1-e9b3899668.json&amp;stackName=gpt-oss-20b-g7e-2xlarge-long-context-78bf19d59f&amp;param_EndpointName=gpt-oss-20b-g7e-2xlarge-long-context-78bf19d59f">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/openai-gpt-oss-20b/g7e-2xlarge-vllm-tp1-e9b3899668.json">copy the template URL</a>.</span></div>
+<div data-deploy-method-panel="console" class="px-4 py-2 sm:px-5" hidden>
 
-</hfoption>
-</hfoptions>
+<div class="my-3 flex flex-col items-start gap-3">
+<a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fopenai-gpt-oss-20b%2Fg7e-2xlarge-vllm-tp1-e9b3899668.json&amp;stackName=gpt-oss-20b-g7e-2xlarge-long-context-78bf19d59f&amp;param_EndpointName=gpt-oss-20b-g7e-2xlarge-long-context-78bf19d59f">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/openai-gpt-oss-20b/g7e-2xlarge-vllm-tp1-e9b3899668.json">copy the template URL</a>.</span></div>
+
+</div>
 
 </div>
 
@@ -1008,10 +1034,11 @@ Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e956374
 
 <div data-configuration-panel="g7e-2xlarge-vllm-tp1-e9b3899668--low_latency" hidden>
 
-<div class="my-6 rounded-lg border border-blue-300 bg-blue-50 p-5 dark:border-blue-700 dark:bg-gray-900">
+<div class="my-5 overflow-hidden rounded-xl border border-gray-300 dark:border-gray-700">
 
-<hfoptions id="deploy">
-<hfoption id="Hugging Face CLI">
+<div role="group" aria-label="Deployment method" class="not-prose flex flex-wrap gap-1 border-b border-gray-300 bg-gray-100 px-3 py-2 dark:border-gray-700 dark:bg-gray-800"><button type="button" data-deploy-method="cli" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="true" class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900">Hugging Face CLI</button><button type="button" data-deploy-method="console" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="false" class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700">AWS console</button></div>
+
+<div data-deploy-method-panel="cli" class="px-4 py-2 sm:px-5">
 
 Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI. Preview the configuration with `--inspect`, then deploy it using your SageMaker execution role.
 
@@ -1024,13 +1051,14 @@ hf aws deploy openai/gpt-oss-20b \
     --role-name YOUR_SAGEMAKER_EXECUTION_ROLE
 ```
 
-</hfoption>
-<hfoption id="AWS console">
+</div>
 
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fopenai-gpt-oss-20b%2Fg7e-2xlarge-vllm-tp1-e9b3899668.json&amp;stackName=gpt-oss-20b-g7e-2xlarge-low-latency-853401d582&amp;param_EndpointName=gpt-oss-20b-g7e-2xlarge-low-latency-853401d582">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/openai-gpt-oss-20b/g7e-2xlarge-vllm-tp1-e9b3899668.json">copy the template URL</a>.</span></div>
+<div data-deploy-method-panel="console" class="px-4 py-2 sm:px-5" hidden>
 
-</hfoption>
-</hfoptions>
+<div class="my-3 flex flex-col items-start gap-3">
+<a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fopenai-gpt-oss-20b%2Fg7e-2xlarge-vllm-tp1-e9b3899668.json&amp;stackName=gpt-oss-20b-g7e-2xlarge-low-latency-853401d582&amp;param_EndpointName=gpt-oss-20b-g7e-2xlarge-low-latency-853401d582">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/openai-gpt-oss-20b/g7e-2xlarge-vllm-tp1-e9b3899668.json">copy the template URL</a>.</span></div>
+
+</div>
 
 </div>
 
@@ -1064,10 +1092,11 @@ Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e956374
 
 <div data-configuration-panel="g7e-2xlarge-vllm-tp1-e9b3899668--max_throughput" hidden>
 
-<div class="my-6 rounded-lg border border-blue-300 bg-blue-50 p-5 dark:border-blue-700 dark:bg-gray-900">
+<div class="my-5 overflow-hidden rounded-xl border border-gray-300 dark:border-gray-700">
 
-<hfoptions id="deploy">
-<hfoption id="Hugging Face CLI">
+<div role="group" aria-label="Deployment method" class="not-prose flex flex-wrap gap-1 border-b border-gray-300 bg-gray-100 px-3 py-2 dark:border-gray-700 dark:bg-gray-800"><button type="button" data-deploy-method="cli" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="true" class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900">Hugging Face CLI</button><button type="button" data-deploy-method="console" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="false" class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700">AWS console</button></div>
+
+<div data-deploy-method-panel="cli" class="px-4 py-2 sm:px-5">
 
 Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI. Preview the configuration with `--inspect`, then deploy it using your SageMaker execution role.
 
@@ -1080,13 +1109,14 @@ hf aws deploy openai/gpt-oss-20b \
     --role-name YOUR_SAGEMAKER_EXECUTION_ROLE
 ```
 
-</hfoption>
-<hfoption id="AWS console">
+</div>
 
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fopenai-gpt-oss-20b%2Fg7e-2xlarge-vllm-tp1-e9b3899668.json&amp;stackName=gpt-oss-20b-g7e-2xlarge-max-throughput-f77851637f&amp;param_EndpointName=gpt-oss-20b-g7e-2xlarge-max-throughput-f77851637f">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/openai-gpt-oss-20b/g7e-2xlarge-vllm-tp1-e9b3899668.json">copy the template URL</a>.</span></div>
+<div data-deploy-method-panel="console" class="px-4 py-2 sm:px-5" hidden>
 
-</hfoption>
-</hfoptions>
+<div class="my-3 flex flex-col items-start gap-3">
+<a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fopenai-gpt-oss-20b%2Fg7e-2xlarge-vllm-tp1-e9b3899668.json&amp;stackName=gpt-oss-20b-g7e-2xlarge-max-throughput-f77851637f&amp;param_EndpointName=gpt-oss-20b-g7e-2xlarge-max-throughput-f77851637f">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/openai-gpt-oss-20b/g7e-2xlarge-vllm-tp1-e9b3899668.json">copy the template URL</a>.</span></div>
+
+</div>
 
 </div>
 
@@ -1665,10 +1695,11 @@ See [Connect an agent harness](../agents/agent-harnesses) for prerequisites, con
 
 Endpoints incur charges while running, even without traffic. Delete the endpoint when you're done.
 
-<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<div class="my-5 overflow-hidden rounded-xl border border-gray-300 dark:border-gray-700">
 
-<hfoptions id="deploy">
-<hfoption id="Hugging Face CLI">
+<div role="group" aria-label="Deployment method" class="not-prose flex flex-wrap gap-1 border-b border-gray-300 bg-gray-100 px-3 py-2 dark:border-gray-700 dark:bg-gray-800"><button type="button" data-deploy-method="cli" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="true" class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900">Hugging Face CLI</button><button type="button" data-deploy-method="console" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="false" class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700">AWS console</button></div>
+
+<div data-deploy-method-panel="cli" class="px-4 py-2 sm:px-5">
 
 Delete the CLI deployment with:
 
@@ -1676,13 +1707,13 @@ Delete the CLI deployment with:
 hf aws deployments delete gpt-oss-20b-g6-xlarge-general-3772e7e9e8 --yes --wait --region us-east-1
 ```
 
-</hfoption>
-<hfoption id="AWS console">
+</div>
+
+<div data-deploy-method-panel="console" class="px-4 py-2 sm:px-5" hidden>
 
 Delete the `gpt-oss-20b-g6-xlarge-general-3772e7e9e8` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
 
-</hfoption>
-</hfoptions>
+</div>
 
 </div>
 
@@ -1692,10 +1723,11 @@ Delete the `gpt-oss-20b-g6-xlarge-general-3772e7e9e8` stack in the [CloudFormati
 
 Endpoints incur charges while running, even without traffic. Delete the endpoint when you're done.
 
-<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<div class="my-5 overflow-hidden rounded-xl border border-gray-300 dark:border-gray-700">
 
-<hfoptions id="deploy">
-<hfoption id="Hugging Face CLI">
+<div role="group" aria-label="Deployment method" class="not-prose flex flex-wrap gap-1 border-b border-gray-300 bg-gray-100 px-3 py-2 dark:border-gray-700 dark:bg-gray-800"><button type="button" data-deploy-method="cli" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="true" class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900">Hugging Face CLI</button><button type="button" data-deploy-method="console" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="false" class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700">AWS console</button></div>
+
+<div data-deploy-method-panel="cli" class="px-4 py-2 sm:px-5">
 
 Delete the CLI deployment with:
 
@@ -1703,13 +1735,13 @@ Delete the CLI deployment with:
 hf aws deployments delete gpt-oss-20b-g5-xlarge-general-af668dc3ea --yes --wait --region us-east-1
 ```
 
-</hfoption>
-<hfoption id="AWS console">
+</div>
+
+<div data-deploy-method-panel="console" class="px-4 py-2 sm:px-5" hidden>
 
 Delete the `gpt-oss-20b-g5-xlarge-general-af668dc3ea` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
 
-</hfoption>
-</hfoptions>
+</div>
 
 </div>
 
@@ -1719,10 +1751,11 @@ Delete the `gpt-oss-20b-g5-xlarge-general-af668dc3ea` stack in the [CloudFormati
 
 Endpoints incur charges while running, even without traffic. Delete the endpoint when you're done.
 
-<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<div class="my-5 overflow-hidden rounded-xl border border-gray-300 dark:border-gray-700">
 
-<hfoptions id="deploy">
-<hfoption id="Hugging Face CLI">
+<div role="group" aria-label="Deployment method" class="not-prose flex flex-wrap gap-1 border-b border-gray-300 bg-gray-100 px-3 py-2 dark:border-gray-700 dark:bg-gray-800"><button type="button" data-deploy-method="cli" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="true" class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900">Hugging Face CLI</button><button type="button" data-deploy-method="console" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="false" class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700">AWS console</button></div>
+
+<div data-deploy-method-panel="cli" class="px-4 py-2 sm:px-5">
 
 Delete the CLI deployment with:
 
@@ -1730,13 +1763,13 @@ Delete the CLI deployment with:
 hf aws deployments delete gpt-oss-20b-g6e-2xlarge-general-121e1e86aa --yes --wait --region us-east-1
 ```
 
-</hfoption>
-<hfoption id="AWS console">
+</div>
+
+<div data-deploy-method-panel="console" class="px-4 py-2 sm:px-5" hidden>
 
 Delete the `gpt-oss-20b-g6e-2xlarge-general-121e1e86aa` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
 
-</hfoption>
-</hfoptions>
+</div>
 
 </div>
 
@@ -1746,10 +1779,11 @@ Delete the `gpt-oss-20b-g6e-2xlarge-general-121e1e86aa` stack in the [CloudForma
 
 Endpoints incur charges while running, even without traffic. Delete the endpoint when you're done.
 
-<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<div class="my-5 overflow-hidden rounded-xl border border-gray-300 dark:border-gray-700">
 
-<hfoptions id="deploy">
-<hfoption id="Hugging Face CLI">
+<div role="group" aria-label="Deployment method" class="not-prose flex flex-wrap gap-1 border-b border-gray-300 bg-gray-100 px-3 py-2 dark:border-gray-700 dark:bg-gray-800"><button type="button" data-deploy-method="cli" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="true" class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900">Hugging Face CLI</button><button type="button" data-deploy-method="console" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="false" class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700">AWS console</button></div>
+
+<div data-deploy-method-panel="cli" class="px-4 py-2 sm:px-5">
 
 Delete the CLI deployment with:
 
@@ -1757,13 +1791,13 @@ Delete the CLI deployment with:
 hf aws deployments delete gpt-oss-20b-g7e-2xlarge-general-5017a458bc --yes --wait --region us-east-1
 ```
 
-</hfoption>
-<hfoption id="AWS console">
+</div>
+
+<div data-deploy-method-panel="console" class="px-4 py-2 sm:px-5" hidden>
 
 Delete the `gpt-oss-20b-g7e-2xlarge-general-5017a458bc` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
 
-</hfoption>
-</hfoptions>
+</div>
 
 </div>
 
@@ -1773,10 +1807,11 @@ Delete the `gpt-oss-20b-g7e-2xlarge-general-5017a458bc` stack in the [CloudForma
 
 Endpoints incur charges while running, even without traffic. Delete the endpoint when you're done.
 
-<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<div class="my-5 overflow-hidden rounded-xl border border-gray-300 dark:border-gray-700">
 
-<hfoptions id="deploy">
-<hfoption id="Hugging Face CLI">
+<div role="group" aria-label="Deployment method" class="not-prose flex flex-wrap gap-1 border-b border-gray-300 bg-gray-100 px-3 py-2 dark:border-gray-700 dark:bg-gray-800"><button type="button" data-deploy-method="cli" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="true" class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900">Hugging Face CLI</button><button type="button" data-deploy-method="console" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="false" class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700">AWS console</button></div>
+
+<div data-deploy-method-panel="cli" class="px-4 py-2 sm:px-5">
 
 Delete the CLI deployment with:
 
@@ -1784,13 +1819,13 @@ Delete the CLI deployment with:
 hf aws deployments delete gpt-oss-20b-g6-xlarge-long-context-7d6fb56559 --yes --wait --region us-east-1
 ```
 
-</hfoption>
-<hfoption id="AWS console">
+</div>
+
+<div data-deploy-method-panel="console" class="px-4 py-2 sm:px-5" hidden>
 
 Delete the `gpt-oss-20b-g6-xlarge-long-context-7d6fb56559` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
 
-</hfoption>
-</hfoptions>
+</div>
 
 </div>
 
@@ -1800,10 +1835,11 @@ Delete the `gpt-oss-20b-g6-xlarge-long-context-7d6fb56559` stack in the [CloudFo
 
 Endpoints incur charges while running, even without traffic. Delete the endpoint when you're done.
 
-<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<div class="my-5 overflow-hidden rounded-xl border border-gray-300 dark:border-gray-700">
 
-<hfoptions id="deploy">
-<hfoption id="Hugging Face CLI">
+<div role="group" aria-label="Deployment method" class="not-prose flex flex-wrap gap-1 border-b border-gray-300 bg-gray-100 px-3 py-2 dark:border-gray-700 dark:bg-gray-800"><button type="button" data-deploy-method="cli" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="true" class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900">Hugging Face CLI</button><button type="button" data-deploy-method="console" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="false" class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700">AWS console</button></div>
+
+<div data-deploy-method-panel="cli" class="px-4 py-2 sm:px-5">
 
 Delete the CLI deployment with:
 
@@ -1811,13 +1847,13 @@ Delete the CLI deployment with:
 hf aws deployments delete gpt-oss-20b-g6-xlarge-low-latency-a147c71a82 --yes --wait --region us-east-1
 ```
 
-</hfoption>
-<hfoption id="AWS console">
+</div>
+
+<div data-deploy-method-panel="console" class="px-4 py-2 sm:px-5" hidden>
 
 Delete the `gpt-oss-20b-g6-xlarge-low-latency-a147c71a82` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
 
-</hfoption>
-</hfoptions>
+</div>
 
 </div>
 
@@ -1827,10 +1863,11 @@ Delete the `gpt-oss-20b-g6-xlarge-low-latency-a147c71a82` stack in the [CloudFor
 
 Endpoints incur charges while running, even without traffic. Delete the endpoint when you're done.
 
-<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<div class="my-5 overflow-hidden rounded-xl border border-gray-300 dark:border-gray-700">
 
-<hfoptions id="deploy">
-<hfoption id="Hugging Face CLI">
+<div role="group" aria-label="Deployment method" class="not-prose flex flex-wrap gap-1 border-b border-gray-300 bg-gray-100 px-3 py-2 dark:border-gray-700 dark:bg-gray-800"><button type="button" data-deploy-method="cli" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="true" class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900">Hugging Face CLI</button><button type="button" data-deploy-method="console" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="false" class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700">AWS console</button></div>
+
+<div data-deploy-method-panel="cli" class="px-4 py-2 sm:px-5">
 
 Delete the CLI deployment with:
 
@@ -1838,13 +1875,13 @@ Delete the CLI deployment with:
 hf aws deployments delete gpt-oss-20b-g6-xlarge-max-throughput-06ebe4d8c0 --yes --wait --region us-east-1
 ```
 
-</hfoption>
-<hfoption id="AWS console">
+</div>
+
+<div data-deploy-method-panel="console" class="px-4 py-2 sm:px-5" hidden>
 
 Delete the `gpt-oss-20b-g6-xlarge-max-throughput-06ebe4d8c0` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
 
-</hfoption>
-</hfoptions>
+</div>
 
 </div>
 
@@ -1854,10 +1891,11 @@ Delete the `gpt-oss-20b-g6-xlarge-max-throughput-06ebe4d8c0` stack in the [Cloud
 
 Endpoints incur charges while running, even without traffic. Delete the endpoint when you're done.
 
-<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<div class="my-5 overflow-hidden rounded-xl border border-gray-300 dark:border-gray-700">
 
-<hfoptions id="deploy">
-<hfoption id="Hugging Face CLI">
+<div role="group" aria-label="Deployment method" class="not-prose flex flex-wrap gap-1 border-b border-gray-300 bg-gray-100 px-3 py-2 dark:border-gray-700 dark:bg-gray-800"><button type="button" data-deploy-method="cli" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="true" class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900">Hugging Face CLI</button><button type="button" data-deploy-method="console" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="false" class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700">AWS console</button></div>
+
+<div data-deploy-method-panel="cli" class="px-4 py-2 sm:px-5">
 
 Delete the CLI deployment with:
 
@@ -1865,13 +1903,13 @@ Delete the CLI deployment with:
 hf aws deployments delete gpt-oss-20b-g5-xlarge-long-context-8b2644c532 --yes --wait --region us-east-1
 ```
 
-</hfoption>
-<hfoption id="AWS console">
+</div>
+
+<div data-deploy-method-panel="console" class="px-4 py-2 sm:px-5" hidden>
 
 Delete the `gpt-oss-20b-g5-xlarge-long-context-8b2644c532` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
 
-</hfoption>
-</hfoptions>
+</div>
 
 </div>
 
@@ -1881,10 +1919,11 @@ Delete the `gpt-oss-20b-g5-xlarge-long-context-8b2644c532` stack in the [CloudFo
 
 Endpoints incur charges while running, even without traffic. Delete the endpoint when you're done.
 
-<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<div class="my-5 overflow-hidden rounded-xl border border-gray-300 dark:border-gray-700">
 
-<hfoptions id="deploy">
-<hfoption id="Hugging Face CLI">
+<div role="group" aria-label="Deployment method" class="not-prose flex flex-wrap gap-1 border-b border-gray-300 bg-gray-100 px-3 py-2 dark:border-gray-700 dark:bg-gray-800"><button type="button" data-deploy-method="cli" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="true" class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900">Hugging Face CLI</button><button type="button" data-deploy-method="console" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="false" class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700">AWS console</button></div>
+
+<div data-deploy-method-panel="cli" class="px-4 py-2 sm:px-5">
 
 Delete the CLI deployment with:
 
@@ -1892,13 +1931,13 @@ Delete the CLI deployment with:
 hf aws deployments delete gpt-oss-20b-g5-xlarge-low-latency-02540fcec2 --yes --wait --region us-east-1
 ```
 
-</hfoption>
-<hfoption id="AWS console">
+</div>
+
+<div data-deploy-method-panel="console" class="px-4 py-2 sm:px-5" hidden>
 
 Delete the `gpt-oss-20b-g5-xlarge-low-latency-02540fcec2` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
 
-</hfoption>
-</hfoptions>
+</div>
 
 </div>
 
@@ -1908,10 +1947,11 @@ Delete the `gpt-oss-20b-g5-xlarge-low-latency-02540fcec2` stack in the [CloudFor
 
 Endpoints incur charges while running, even without traffic. Delete the endpoint when you're done.
 
-<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<div class="my-5 overflow-hidden rounded-xl border border-gray-300 dark:border-gray-700">
 
-<hfoptions id="deploy">
-<hfoption id="Hugging Face CLI">
+<div role="group" aria-label="Deployment method" class="not-prose flex flex-wrap gap-1 border-b border-gray-300 bg-gray-100 px-3 py-2 dark:border-gray-700 dark:bg-gray-800"><button type="button" data-deploy-method="cli" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="true" class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900">Hugging Face CLI</button><button type="button" data-deploy-method="console" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="false" class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700">AWS console</button></div>
+
+<div data-deploy-method-panel="cli" class="px-4 py-2 sm:px-5">
 
 Delete the CLI deployment with:
 
@@ -1919,13 +1959,13 @@ Delete the CLI deployment with:
 hf aws deployments delete gpt-oss-20b-g5-xlarge-max-throughput-efb06e4b19 --yes --wait --region us-east-1
 ```
 
-</hfoption>
-<hfoption id="AWS console">
+</div>
+
+<div data-deploy-method-panel="console" class="px-4 py-2 sm:px-5" hidden>
 
 Delete the `gpt-oss-20b-g5-xlarge-max-throughput-efb06e4b19` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
 
-</hfoption>
-</hfoptions>
+</div>
 
 </div>
 
@@ -1935,10 +1975,11 @@ Delete the `gpt-oss-20b-g5-xlarge-max-throughput-efb06e4b19` stack in the [Cloud
 
 Endpoints incur charges while running, even without traffic. Delete the endpoint when you're done.
 
-<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<div class="my-5 overflow-hidden rounded-xl border border-gray-300 dark:border-gray-700">
 
-<hfoptions id="deploy">
-<hfoption id="Hugging Face CLI">
+<div role="group" aria-label="Deployment method" class="not-prose flex flex-wrap gap-1 border-b border-gray-300 bg-gray-100 px-3 py-2 dark:border-gray-700 dark:bg-gray-800"><button type="button" data-deploy-method="cli" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="true" class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900">Hugging Face CLI</button><button type="button" data-deploy-method="console" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="false" class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700">AWS console</button></div>
+
+<div data-deploy-method-panel="cli" class="px-4 py-2 sm:px-5">
 
 Delete the CLI deployment with:
 
@@ -1946,13 +1987,13 @@ Delete the CLI deployment with:
 hf aws deployments delete gpt-oss-20b-g6e-2xlarge-long-context-0c0d7070b0 --yes --wait --region us-east-1
 ```
 
-</hfoption>
-<hfoption id="AWS console">
+</div>
+
+<div data-deploy-method-panel="console" class="px-4 py-2 sm:px-5" hidden>
 
 Delete the `gpt-oss-20b-g6e-2xlarge-long-context-0c0d7070b0` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
 
-</hfoption>
-</hfoptions>
+</div>
 
 </div>
 
@@ -1962,10 +2003,11 @@ Delete the `gpt-oss-20b-g6e-2xlarge-long-context-0c0d7070b0` stack in the [Cloud
 
 Endpoints incur charges while running, even without traffic. Delete the endpoint when you're done.
 
-<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<div class="my-5 overflow-hidden rounded-xl border border-gray-300 dark:border-gray-700">
 
-<hfoptions id="deploy">
-<hfoption id="Hugging Face CLI">
+<div role="group" aria-label="Deployment method" class="not-prose flex flex-wrap gap-1 border-b border-gray-300 bg-gray-100 px-3 py-2 dark:border-gray-700 dark:bg-gray-800"><button type="button" data-deploy-method="cli" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="true" class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900">Hugging Face CLI</button><button type="button" data-deploy-method="console" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="false" class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700">AWS console</button></div>
+
+<div data-deploy-method-panel="cli" class="px-4 py-2 sm:px-5">
 
 Delete the CLI deployment with:
 
@@ -1973,13 +2015,13 @@ Delete the CLI deployment with:
 hf aws deployments delete gpt-oss-20b-g6e-2xlarge-low-latency-4cb62c6fce --yes --wait --region us-east-1
 ```
 
-</hfoption>
-<hfoption id="AWS console">
+</div>
+
+<div data-deploy-method-panel="console" class="px-4 py-2 sm:px-5" hidden>
 
 Delete the `gpt-oss-20b-g6e-2xlarge-low-latency-4cb62c6fce` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
 
-</hfoption>
-</hfoptions>
+</div>
 
 </div>
 
@@ -1989,10 +2031,11 @@ Delete the `gpt-oss-20b-g6e-2xlarge-low-latency-4cb62c6fce` stack in the [CloudF
 
 Endpoints incur charges while running, even without traffic. Delete the endpoint when you're done.
 
-<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<div class="my-5 overflow-hidden rounded-xl border border-gray-300 dark:border-gray-700">
 
-<hfoptions id="deploy">
-<hfoption id="Hugging Face CLI">
+<div role="group" aria-label="Deployment method" class="not-prose flex flex-wrap gap-1 border-b border-gray-300 bg-gray-100 px-3 py-2 dark:border-gray-700 dark:bg-gray-800"><button type="button" data-deploy-method="cli" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="true" class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900">Hugging Face CLI</button><button type="button" data-deploy-method="console" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="false" class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700">AWS console</button></div>
+
+<div data-deploy-method-panel="cli" class="px-4 py-2 sm:px-5">
 
 Delete the CLI deployment with:
 
@@ -2000,13 +2043,13 @@ Delete the CLI deployment with:
 hf aws deployments delete gpt-oss-20b-g6e-2xlarge-max-throughput-de6facf3a5 --yes --wait --region us-east-1
 ```
 
-</hfoption>
-<hfoption id="AWS console">
+</div>
+
+<div data-deploy-method-panel="console" class="px-4 py-2 sm:px-5" hidden>
 
 Delete the `gpt-oss-20b-g6e-2xlarge-max-throughput-de6facf3a5` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
 
-</hfoption>
-</hfoptions>
+</div>
 
 </div>
 
@@ -2016,10 +2059,11 @@ Delete the `gpt-oss-20b-g6e-2xlarge-max-throughput-de6facf3a5` stack in the [Clo
 
 Endpoints incur charges while running, even without traffic. Delete the endpoint when you're done.
 
-<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<div class="my-5 overflow-hidden rounded-xl border border-gray-300 dark:border-gray-700">
 
-<hfoptions id="deploy">
-<hfoption id="Hugging Face CLI">
+<div role="group" aria-label="Deployment method" class="not-prose flex flex-wrap gap-1 border-b border-gray-300 bg-gray-100 px-3 py-2 dark:border-gray-700 dark:bg-gray-800"><button type="button" data-deploy-method="cli" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="true" class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900">Hugging Face CLI</button><button type="button" data-deploy-method="console" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="false" class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700">AWS console</button></div>
+
+<div data-deploy-method-panel="cli" class="px-4 py-2 sm:px-5">
 
 Delete the CLI deployment with:
 
@@ -2027,13 +2071,13 @@ Delete the CLI deployment with:
 hf aws deployments delete gpt-oss-20b-g7e-2xlarge-long-context-78bf19d59f --yes --wait --region us-east-1
 ```
 
-</hfoption>
-<hfoption id="AWS console">
+</div>
+
+<div data-deploy-method-panel="console" class="px-4 py-2 sm:px-5" hidden>
 
 Delete the `gpt-oss-20b-g7e-2xlarge-long-context-78bf19d59f` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
 
-</hfoption>
-</hfoptions>
+</div>
 
 </div>
 
@@ -2043,10 +2087,11 @@ Delete the `gpt-oss-20b-g7e-2xlarge-long-context-78bf19d59f` stack in the [Cloud
 
 Endpoints incur charges while running, even without traffic. Delete the endpoint when you're done.
 
-<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<div class="my-5 overflow-hidden rounded-xl border border-gray-300 dark:border-gray-700">
 
-<hfoptions id="deploy">
-<hfoption id="Hugging Face CLI">
+<div role="group" aria-label="Deployment method" class="not-prose flex flex-wrap gap-1 border-b border-gray-300 bg-gray-100 px-3 py-2 dark:border-gray-700 dark:bg-gray-800"><button type="button" data-deploy-method="cli" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="true" class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900">Hugging Face CLI</button><button type="button" data-deploy-method="console" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="false" class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700">AWS console</button></div>
+
+<div data-deploy-method-panel="cli" class="px-4 py-2 sm:px-5">
 
 Delete the CLI deployment with:
 
@@ -2054,13 +2099,13 @@ Delete the CLI deployment with:
 hf aws deployments delete gpt-oss-20b-g7e-2xlarge-low-latency-853401d582 --yes --wait --region us-east-1
 ```
 
-</hfoption>
-<hfoption id="AWS console">
+</div>
+
+<div data-deploy-method-panel="console" class="px-4 py-2 sm:px-5" hidden>
 
 Delete the `gpt-oss-20b-g7e-2xlarge-low-latency-853401d582` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
 
-</hfoption>
-</hfoptions>
+</div>
 
 </div>
 
@@ -2070,10 +2115,11 @@ Delete the `gpt-oss-20b-g7e-2xlarge-low-latency-853401d582` stack in the [CloudF
 
 Endpoints incur charges while running, even without traffic. Delete the endpoint when you're done.
 
-<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<div class="my-5 overflow-hidden rounded-xl border border-gray-300 dark:border-gray-700">
 
-<hfoptions id="deploy">
-<hfoption id="Hugging Face CLI">
+<div role="group" aria-label="Deployment method" class="not-prose flex flex-wrap gap-1 border-b border-gray-300 bg-gray-100 px-3 py-2 dark:border-gray-700 dark:bg-gray-800"><button type="button" data-deploy-method="cli" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="true" class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900">Hugging Face CLI</button><button type="button" data-deploy-method="console" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="false" class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700">AWS console</button></div>
+
+<div data-deploy-method-panel="cli" class="px-4 py-2 sm:px-5">
 
 Delete the CLI deployment with:
 
@@ -2081,13 +2127,13 @@ Delete the CLI deployment with:
 hf aws deployments delete gpt-oss-20b-g7e-2xlarge-max-throughput-f77851637f --yes --wait --region us-east-1
 ```
 
-</hfoption>
-<hfoption id="AWS console">
+</div>
+
+<div data-deploy-method-panel="console" class="px-4 py-2 sm:px-5" hidden>
 
 Delete the `gpt-oss-20b-g7e-2xlarge-max-throughput-f77851637f` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
 
-</hfoption>
-</hfoptions>
+</div>
 
 </div>
 

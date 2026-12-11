@@ -93,7 +93,7 @@ class ConfigurationTests(unittest.TestCase):
                 self.assertIn(f'{row["use_cases"][0]["output_throughput"]:,} tokens/s', benchmarks.split("\n</div>", 1)[0])
                 self.assertIn(f"--recipe {row['recipe_name']}", deploy)
                 self.assertIn(f'endpoint_name = "{endpoint}"', usage.split(panel, 1)[1].split("\n</div>", 1)[0])
-                self.assertIn(f"deployments delete {endpoint}", cleanup.split(panel, 1)[1].split("\n</div>", 1)[0])
+                self.assertIn(f"deployments delete {endpoint}", cleanup.split(panel, 1)[1].split("data-configuration-panel=", 1)[0])
 
     def test_legacy_rows_display_standard_benchmark_without_changing_identity(self):
         recipe = configurations()[0]

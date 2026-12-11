@@ -28,8 +28,9 @@ class RecipePerformanceTests(unittest.TestCase):
         self.assertIn("32 concurrent requests", output)
         self.assertIn("0.8 s", output)
         self.assertIn("1,234.5 tokens/s", output)
-        self.assertIn("did not meet the benchmark latency targets", output)
-        self.assertIn("25 Nov 2026 in us-east-2", output)
+        self.assertNotIn("benchmark latency targets", output)
+        self.assertIn("Measured on 25 Nov 2026.", output)
+        self.assertNotIn("us-east-2", output)
         self.assertNotIn("64 concurrent requests", output)
         self.assertNotIn("1,500 tokens/s", output)
 

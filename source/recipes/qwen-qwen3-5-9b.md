@@ -8,7 +8,7 @@
 
 [Qwen/Qwen3.5-9B](https://huggingface.co/Qwen/Qwen3.5-9B) is a 9B Qwen3.5 vision-language model for reasoning, coding, tool use, and native 262K context, released under the [Apache 2.0](https://huggingface.co/Qwen/Qwen3.5-9B/blob/main/LICENSE) license.
 
-<div data-configuration-root {@attach (root) => { const controls = root.querySelector("[data-configuration-controls]"); const instance = controls.querySelector("select[name=instance]"); const scenario = controls.querySelector("select[name=scenario]"); const description = controls.querySelector("#use-case-description"); const choices = Array.from(instance.options); const panels = Array.from(root.querySelectorAll("[data-configuration-panel]")); const apply = (choice) => { instance.replaceChildren(...choices.filter(option => option.dataset.scenario === choice.dataset.scenario)); scenario.value = choice.dataset.scenario; instance.value = choice.value; description.textContent = scenario.selectedOptions[0].dataset.description; for (const panel of panels) { panel.hidden = panel.dataset.configurationPanel !== choice.value; } const url = new URL(window.location.href); url.searchParams.set("instance", choice.dataset.instance); url.searchParams.set("scenario", choice.value); history.replaceState(history.state, "", url.toString()); }; const restore = () => { const params = new URLSearchParams(window.location.search); const type = params.get("instance"); const requested = choices.find(choice => choice.value === params.get("scenario") && (!type || choice.dataset.instance === type)); apply(requested || choices.find(choice => choice.dataset.instance === type) || choices[0]); }; const changeInstance = () => apply(instance.selectedOptions[0]); const changeScenario = () => { const type = instance.selectedOptions[0].dataset.instance; const available = choices.filter(choice => choice.dataset.scenario === scenario.value); apply(available.find(choice => choice.dataset.instance === type) || available[0]); }; instance.addEventListener("change", changeInstance); scenario.addEventListener("change", changeScenario); window.addEventListener("popstate", restore); restore(); controls.hidden = false; return () => { instance.removeEventListener("change", changeInstance); scenario.removeEventListener("change", changeScenario); window.removeEventListener("popstate", restore); }; }}>
+<div data-configuration-root {@attach (root) => { const controls = root.querySelector("[data-configuration-controls]"); const instance = controls.querySelector("select[name=instance]"); const scenario = controls.querySelector("select[name=scenario]"); const description = controls.querySelector("#use-case-description"); const choices = Array.from(instance.options); const panels = Array.from(root.querySelectorAll("[data-configuration-panel]")); const methodButtons = Array.from(root.querySelectorAll("[data-deploy-method]")); const methodPanels = Array.from(root.querySelectorAll("[data-deploy-method-panel]")); const changeMethod = (event) => { const button = event.target.closest("[data-deploy-method]"); if (!button) return; const method = button.dataset.deployMethod; for (const control of methodButtons) { const selected = control.dataset.deployMethod === method; control.setAttribute("aria-pressed", String(selected)); control.className = selected ? button.dataset.activeClass : button.dataset.inactiveClass; } for (const panel of methodPanels) { panel.hidden = panel.dataset.deployMethodPanel !== method; } }; const apply = (choice) => { instance.replaceChildren(...choices.filter(option => option.dataset.scenario === choice.dataset.scenario)); scenario.value = choice.dataset.scenario; instance.value = choice.value; description.textContent = scenario.selectedOptions[0].dataset.description; for (const panel of panels) { panel.hidden = panel.dataset.configurationPanel !== choice.value; } const url = new URL(window.location.href); url.searchParams.set("instance", choice.dataset.instance); url.searchParams.set("scenario", choice.value); history.replaceState(history.state, "", url.toString()); }; const restore = () => { const params = new URLSearchParams(window.location.search); const type = params.get("instance"); const requested = choices.find(choice => choice.value === params.get("scenario") && (!type || choice.dataset.instance === type)); apply(requested || choices.find(choice => choice.dataset.instance === type) || choices[0]); }; const changeInstance = () => apply(instance.selectedOptions[0]); const changeScenario = () => { const type = instance.selectedOptions[0].dataset.instance; const available = choices.filter(choice => choice.dataset.scenario === scenario.value); apply(available.find(choice => choice.dataset.instance === type) || available[0]); }; instance.addEventListener("change", changeInstance); scenario.addEventListener("change", changeScenario); root.addEventListener("click", changeMethod); window.addEventListener("popstate", restore); restore(); controls.hidden = false; return () => { instance.removeEventListener("change", changeInstance); scenario.removeEventListener("change", changeScenario); root.removeEventListener("click", changeMethod); window.removeEventListener("popstate", restore); }; }}>
 
 ## Deploy
 
@@ -24,7 +24,7 @@ Choose a use case, then an instance that fits your budget.
 <div><dt class="text-sm text-gray-600 dark:text-gray-400">Median time to first token</dt><dd class="text-lg font-semibold">0.249 s</dd></div>
 <div><dt class="text-sm text-gray-600 dark:text-gray-400">Total output</dt><dd class="text-lg font-semibold">1,060.1 tokens/s</dd></div>
 </dl>
-<p class="text-sm text-gray-600 dark:text-gray-400">Measured on 1 Dec 2026 in us-east-2. <a class="underline" href="./methodology#how-to-read-the-metrics">About these measurements</a></p>
+<p class="text-sm text-gray-600 dark:text-gray-400">Measured on 1 Dec 2026. <a class="underline" href="./methodology#how-to-read-the-metrics">About these measurements</a></p>
 </div>
 
 </div>
@@ -37,7 +37,7 @@ Choose a use case, then an instance that fits your budget.
 <div><dt class="text-sm text-gray-600 dark:text-gray-400">Median time to first token</dt><dd class="text-lg font-semibold">0.699 s</dd></div>
 <div><dt class="text-sm text-gray-600 dark:text-gray-400">Total output</dt><dd class="text-lg font-semibold">235.6 tokens/s</dd></div>
 </dl>
-<p class="text-sm text-gray-600 dark:text-gray-400">Measured on 1 Dec 2026 in us-east-1. <a class="underline" href="./methodology#how-to-read-the-metrics">About these measurements</a></p>
+<p class="text-sm text-gray-600 dark:text-gray-400">Measured on 1 Dec 2026. <a class="underline" href="./methodology#how-to-read-the-metrics">About these measurements</a></p>
 </div>
 
 </div>
@@ -50,7 +50,7 @@ Choose a use case, then an instance that fits your budget.
 <div><dt class="text-sm text-gray-600 dark:text-gray-400">Median time to first token</dt><dd class="text-lg font-semibold">2.28 s</dd></div>
 <div><dt class="text-sm text-gray-600 dark:text-gray-400">Total output</dt><dd class="text-lg font-semibold">149.4 tokens/s</dd></div>
 </dl>
-<p class="text-sm text-gray-600 dark:text-gray-400">Measured on 2 Dec 2026 in eu-west-2. <a class="underline" href="./methodology#how-to-read-the-metrics">About these measurements</a></p>
+<p class="text-sm text-gray-600 dark:text-gray-400">Measured on 2 Dec 2026. <a class="underline" href="./methodology#how-to-read-the-metrics">About these measurements</a></p>
 </div>
 
 </div>
@@ -63,7 +63,7 @@ Choose a use case, then an instance that fits your budget.
 <div><dt class="text-sm text-gray-600 dark:text-gray-400">Median time to first token</dt><dd class="text-lg font-semibold">0.133 s</dd></div>
 <div><dt class="text-sm text-gray-600 dark:text-gray-400">Total output</dt><dd class="text-lg font-semibold">517.3 tokens/s</dd></div>
 </dl>
-<p class="text-sm text-gray-600 dark:text-gray-400">Measured on 1 Dec 2026 in us-east-2. <a class="underline" href="./methodology#how-to-read-the-metrics">About these measurements</a></p>
+<p class="text-sm text-gray-600 dark:text-gray-400">Measured on 1 Dec 2026. <a class="underline" href="./methodology#how-to-read-the-metrics">About these measurements</a></p>
 </div>
 
 </div>
@@ -76,7 +76,7 @@ Choose a use case, then an instance that fits your budget.
 <div><dt class="text-sm text-gray-600 dark:text-gray-400">Median time to first token</dt><dd class="text-lg font-semibold">0.382 s</dd></div>
 <div><dt class="text-sm text-gray-600 dark:text-gray-400">Total output</dt><dd class="text-lg font-semibold">1,751.6 tokens/s</dd></div>
 </dl>
-<p class="text-sm text-gray-600 dark:text-gray-400">Measured on 1 Dec 2026 in eu-west-2. <a class="underline" href="./methodology#how-to-read-the-metrics">About these measurements</a></p>
+<p class="text-sm text-gray-600 dark:text-gray-400">Measured on 1 Dec 2026. <a class="underline" href="./methodology#how-to-read-the-metrics">About these measurements</a></p>
 </div>
 
 </div>
@@ -89,7 +89,7 @@ Choose a use case, then an instance that fits your budget.
 <div><dt class="text-sm text-gray-600 dark:text-gray-400">Median time to first token</dt><dd class="text-lg font-semibold">6.942 s</dd></div>
 <div><dt class="text-sm text-gray-600 dark:text-gray-400">Total output</dt><dd class="text-lg font-semibold">27.3 tokens/s</dd></div>
 </dl>
-<p class="text-sm text-gray-600 dark:text-gray-400">Measured on 1 Dec 2026 in us-east-1. <a class="underline" href="./methodology#how-to-read-the-metrics">About these measurements</a></p>
+<p class="text-sm text-gray-600 dark:text-gray-400">Measured on 1 Dec 2026. <a class="underline" href="./methodology#how-to-read-the-metrics">About these measurements</a></p>
 </div>
 
 </div>
@@ -102,7 +102,7 @@ Choose a use case, then an instance that fits your budget.
 <div><dt class="text-sm text-gray-600 dark:text-gray-400">Median time to first token</dt><dd class="text-lg font-semibold">0.242 s</dd></div>
 <div><dt class="text-sm text-gray-600 dark:text-gray-400">Total output</dt><dd class="text-lg font-semibold">131.1 tokens/s</dd></div>
 </dl>
-<p class="text-sm text-gray-600 dark:text-gray-400">Measured on 1 Dec 2026 in us-east-1. <a class="underline" href="./methodology#how-to-read-the-metrics">About these measurements</a></p>
+<p class="text-sm text-gray-600 dark:text-gray-400">Measured on 1 Dec 2026. <a class="underline" href="./methodology#how-to-read-the-metrics">About these measurements</a></p>
 </div>
 
 </div>
@@ -115,7 +115,7 @@ Choose a use case, then an instance that fits your budget.
 <div><dt class="text-sm text-gray-600 dark:text-gray-400">Median time to first token</dt><dd class="text-lg font-semibold">0.333 s</dd></div>
 <div><dt class="text-sm text-gray-600 dark:text-gray-400">Total output</dt><dd class="text-lg font-semibold">950 tokens/s</dd></div>
 </dl>
-<p class="text-sm text-gray-600 dark:text-gray-400">Measured on 1 Dec 2026 in us-east-1. <a class="underline" href="./methodology#how-to-read-the-metrics">About these measurements</a></p>
+<p class="text-sm text-gray-600 dark:text-gray-400">Measured on 1 Dec 2026. <a class="underline" href="./methodology#how-to-read-the-metrics">About these measurements</a></p>
 </div>
 
 </div>
@@ -128,17 +128,18 @@ Choose a use case, then an instance that fits your budget.
 <div><dt class="text-sm text-gray-600 dark:text-gray-400">Median time to first token</dt><dd class="text-lg font-semibold">0.137 s</dd></div>
 <div><dt class="text-sm text-gray-600 dark:text-gray-400">Total output</dt><dd class="text-lg font-semibold">43.9 tokens/s</dd></div>
 </dl>
-<p class="text-sm text-gray-600 dark:text-gray-400">Measured on 25 Nov 2026 in us-east-2. <a class="underline" href="./methodology#how-to-read-the-metrics">About these measurements</a></p>
+<p class="text-sm text-gray-600 dark:text-gray-400">Measured on 25 Nov 2026. <a class="underline" href="./methodology#how-to-read-the-metrics">About these measurements</a></p>
 </div>
 
 </div>
 
 <div data-configuration-panel="g7e-2xlarge-vllm-tp1-9dd38955ba--general">
 
-<div class="my-6 rounded-lg border border-blue-300 bg-blue-50 p-5 dark:border-blue-700 dark:bg-gray-900">
+<div class="my-5 overflow-hidden rounded-xl border border-gray-300 dark:border-gray-700">
 
-<hfoptions id="deploy">
-<hfoption id="Hugging Face CLI">
+<div role="group" aria-label="Deployment method" class="not-prose flex flex-wrap gap-1 border-b border-gray-300 bg-gray-100 px-3 py-2 dark:border-gray-700 dark:bg-gray-800"><button type="button" data-deploy-method="cli" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="true" class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900">Hugging Face CLI</button><button type="button" data-deploy-method="console" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="false" class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700">AWS console</button></div>
+
+<div data-deploy-method-panel="cli" class="px-4 py-2 sm:px-5">
 
 Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI. Preview the configuration with `--inspect`, then deploy it using your SageMaker execution role.
 
@@ -151,13 +152,14 @@ hf aws deploy Qwen/Qwen3.5-9B \
     --role-name YOUR_SAGEMAKER_EXECUTION_ROLE
 ```
 
-</hfoption>
-<hfoption id="AWS console">
+</div>
 
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fqwen-qwen3-5-9b%2Fg7e-2xlarge-vllm-tp1-9dd38955ba.json&amp;stackName=qwen3-5-9b-g7e-2xlarge-general-083e16f54f&amp;param_EndpointName=qwen3-5-9b-g7e-2xlarge-general-083e16f54f">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/qwen-qwen3-5-9b/g7e-2xlarge-vllm-tp1-9dd38955ba.json">copy the template URL</a>.</span></div>
+<div data-deploy-method-panel="console" class="px-4 py-2 sm:px-5" hidden>
 
-</hfoption>
-</hfoptions>
+<div class="my-3 flex flex-col items-start gap-3">
+<a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fqwen-qwen3-5-9b%2Fg7e-2xlarge-vllm-tp1-9dd38955ba.json&amp;stackName=qwen3-5-9b-g7e-2xlarge-general-083e16f54f&amp;param_EndpointName=qwen3-5-9b-g7e-2xlarge-general-083e16f54f">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/qwen-qwen3-5-9b/g7e-2xlarge-vllm-tp1-9dd38955ba.json">copy the template URL</a>.</span></div>
+
+</div>
 
 </div>
 
@@ -192,10 +194,11 @@ Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e956374
 
 <div data-configuration-panel="g5-12xlarge-vllm-tp4-69d6fa12ba--general" hidden>
 
-<div class="my-6 rounded-lg border border-blue-300 bg-blue-50 p-5 dark:border-blue-700 dark:bg-gray-900">
+<div class="my-5 overflow-hidden rounded-xl border border-gray-300 dark:border-gray-700">
 
-<hfoptions id="deploy">
-<hfoption id="Hugging Face CLI">
+<div role="group" aria-label="Deployment method" class="not-prose flex flex-wrap gap-1 border-b border-gray-300 bg-gray-100 px-3 py-2 dark:border-gray-700 dark:bg-gray-800"><button type="button" data-deploy-method="cli" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="true" class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900">Hugging Face CLI</button><button type="button" data-deploy-method="console" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="false" class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700">AWS console</button></div>
+
+<div data-deploy-method-panel="cli" class="px-4 py-2 sm:px-5">
 
 Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI. Preview the configuration with `--inspect`, then deploy it using your SageMaker execution role.
 
@@ -208,13 +211,14 @@ hf aws deploy Qwen/Qwen3.5-9B \
     --role-name YOUR_SAGEMAKER_EXECUTION_ROLE
 ```
 
-</hfoption>
-<hfoption id="AWS console">
+</div>
 
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fqwen-qwen3-5-9b%2Fg5-12xlarge-vllm-tp4-69d6fa12ba.json&amp;stackName=qwen3-5-9b-g5-12xlarge-general-01142270b1&amp;param_EndpointName=qwen3-5-9b-g5-12xlarge-general-01142270b1">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/qwen-qwen3-5-9b/g5-12xlarge-vllm-tp4-69d6fa12ba.json">copy the template URL</a>.</span></div>
+<div data-deploy-method-panel="console" class="px-4 py-2 sm:px-5" hidden>
 
-</hfoption>
-</hfoptions>
+<div class="my-3 flex flex-col items-start gap-3">
+<a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fqwen-qwen3-5-9b%2Fg5-12xlarge-vllm-tp4-69d6fa12ba.json&amp;stackName=qwen3-5-9b-g5-12xlarge-general-01142270b1&amp;param_EndpointName=qwen3-5-9b-g5-12xlarge-general-01142270b1">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/qwen-qwen3-5-9b/g5-12xlarge-vllm-tp4-69d6fa12ba.json">copy the template URL</a>.</span></div>
+
+</div>
 
 </div>
 
@@ -249,10 +253,11 @@ Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e956374
 
 <div data-configuration-panel="g7e-2xlarge-vllm-tp1-9dd38955ba--long_context" hidden>
 
-<div class="my-6 rounded-lg border border-blue-300 bg-blue-50 p-5 dark:border-blue-700 dark:bg-gray-900">
+<div class="my-5 overflow-hidden rounded-xl border border-gray-300 dark:border-gray-700">
 
-<hfoptions id="deploy">
-<hfoption id="Hugging Face CLI">
+<div role="group" aria-label="Deployment method" class="not-prose flex flex-wrap gap-1 border-b border-gray-300 bg-gray-100 px-3 py-2 dark:border-gray-700 dark:bg-gray-800"><button type="button" data-deploy-method="cli" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="true" class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900">Hugging Face CLI</button><button type="button" data-deploy-method="console" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="false" class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700">AWS console</button></div>
+
+<div data-deploy-method-panel="cli" class="px-4 py-2 sm:px-5">
 
 Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI. Preview the configuration with `--inspect`, then deploy it using your SageMaker execution role.
 
@@ -265,13 +270,14 @@ hf aws deploy Qwen/Qwen3.5-9B \
     --role-name YOUR_SAGEMAKER_EXECUTION_ROLE
 ```
 
-</hfoption>
-<hfoption id="AWS console">
+</div>
 
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fqwen-qwen3-5-9b%2Fg7e-2xlarge-vllm-tp1-9dd38955ba.json&amp;stackName=qwen3-5-9b-g7e-2xlarge-long-context-565d1dbd5f&amp;param_EndpointName=qwen3-5-9b-g7e-2xlarge-long-context-565d1dbd5f">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/qwen-qwen3-5-9b/g7e-2xlarge-vllm-tp1-9dd38955ba.json">copy the template URL</a>.</span></div>
+<div data-deploy-method-panel="console" class="px-4 py-2 sm:px-5" hidden>
 
-</hfoption>
-</hfoptions>
+<div class="my-3 flex flex-col items-start gap-3">
+<a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fqwen-qwen3-5-9b%2Fg7e-2xlarge-vllm-tp1-9dd38955ba.json&amp;stackName=qwen3-5-9b-g7e-2xlarge-long-context-565d1dbd5f&amp;param_EndpointName=qwen3-5-9b-g7e-2xlarge-long-context-565d1dbd5f">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/qwen-qwen3-5-9b/g7e-2xlarge-vllm-tp1-9dd38955ba.json">copy the template URL</a>.</span></div>
+
+</div>
 
 </div>
 
@@ -306,10 +312,11 @@ Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e956374
 
 <div data-configuration-panel="g7e-2xlarge-vllm-tp1-9dd38955ba--low_latency" hidden>
 
-<div class="my-6 rounded-lg border border-blue-300 bg-blue-50 p-5 dark:border-blue-700 dark:bg-gray-900">
+<div class="my-5 overflow-hidden rounded-xl border border-gray-300 dark:border-gray-700">
 
-<hfoptions id="deploy">
-<hfoption id="Hugging Face CLI">
+<div role="group" aria-label="Deployment method" class="not-prose flex flex-wrap gap-1 border-b border-gray-300 bg-gray-100 px-3 py-2 dark:border-gray-700 dark:bg-gray-800"><button type="button" data-deploy-method="cli" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="true" class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900">Hugging Face CLI</button><button type="button" data-deploy-method="console" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="false" class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700">AWS console</button></div>
+
+<div data-deploy-method-panel="cli" class="px-4 py-2 sm:px-5">
 
 Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI. Preview the configuration with `--inspect`, then deploy it using your SageMaker execution role.
 
@@ -322,13 +329,14 @@ hf aws deploy Qwen/Qwen3.5-9B \
     --role-name YOUR_SAGEMAKER_EXECUTION_ROLE
 ```
 
-</hfoption>
-<hfoption id="AWS console">
+</div>
 
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fqwen-qwen3-5-9b%2Fg7e-2xlarge-vllm-tp1-9dd38955ba.json&amp;stackName=qwen3-5-9b-g7e-2xlarge-low-latency-ef0222e4bc&amp;param_EndpointName=qwen3-5-9b-g7e-2xlarge-low-latency-ef0222e4bc">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/qwen-qwen3-5-9b/g7e-2xlarge-vllm-tp1-9dd38955ba.json">copy the template URL</a>.</span></div>
+<div data-deploy-method-panel="console" class="px-4 py-2 sm:px-5" hidden>
 
-</hfoption>
-</hfoptions>
+<div class="my-3 flex flex-col items-start gap-3">
+<a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fqwen-qwen3-5-9b%2Fg7e-2xlarge-vllm-tp1-9dd38955ba.json&amp;stackName=qwen3-5-9b-g7e-2xlarge-low-latency-ef0222e4bc&amp;param_EndpointName=qwen3-5-9b-g7e-2xlarge-low-latency-ef0222e4bc">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/qwen-qwen3-5-9b/g7e-2xlarge-vllm-tp1-9dd38955ba.json">copy the template URL</a>.</span></div>
+
+</div>
 
 </div>
 
@@ -363,10 +371,11 @@ Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e956374
 
 <div data-configuration-panel="g7e-2xlarge-vllm-tp1-9dd38955ba--max_throughput" hidden>
 
-<div class="my-6 rounded-lg border border-blue-300 bg-blue-50 p-5 dark:border-blue-700 dark:bg-gray-900">
+<div class="my-5 overflow-hidden rounded-xl border border-gray-300 dark:border-gray-700">
 
-<hfoptions id="deploy">
-<hfoption id="Hugging Face CLI">
+<div role="group" aria-label="Deployment method" class="not-prose flex flex-wrap gap-1 border-b border-gray-300 bg-gray-100 px-3 py-2 dark:border-gray-700 dark:bg-gray-800"><button type="button" data-deploy-method="cli" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="true" class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900">Hugging Face CLI</button><button type="button" data-deploy-method="console" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="false" class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700">AWS console</button></div>
+
+<div data-deploy-method-panel="cli" class="px-4 py-2 sm:px-5">
 
 Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI. Preview the configuration with `--inspect`, then deploy it using your SageMaker execution role.
 
@@ -379,13 +388,14 @@ hf aws deploy Qwen/Qwen3.5-9B \
     --role-name YOUR_SAGEMAKER_EXECUTION_ROLE
 ```
 
-</hfoption>
-<hfoption id="AWS console">
+</div>
 
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fqwen-qwen3-5-9b%2Fg7e-2xlarge-vllm-tp1-9dd38955ba.json&amp;stackName=qwen3-5-9b-g7e-2xlarge-max-throughput-ac893d2d94&amp;param_EndpointName=qwen3-5-9b-g7e-2xlarge-max-throughput-ac893d2d94">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/qwen-qwen3-5-9b/g7e-2xlarge-vllm-tp1-9dd38955ba.json">copy the template URL</a>.</span></div>
+<div data-deploy-method-panel="console" class="px-4 py-2 sm:px-5" hidden>
 
-</hfoption>
-</hfoptions>
+<div class="my-3 flex flex-col items-start gap-3">
+<a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fqwen-qwen3-5-9b%2Fg7e-2xlarge-vllm-tp1-9dd38955ba.json&amp;stackName=qwen3-5-9b-g7e-2xlarge-max-throughput-ac893d2d94&amp;param_EndpointName=qwen3-5-9b-g7e-2xlarge-max-throughput-ac893d2d94">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/qwen-qwen3-5-9b/g7e-2xlarge-vllm-tp1-9dd38955ba.json">copy the template URL</a>.</span></div>
+
+</div>
 
 </div>
 
@@ -420,10 +430,11 @@ Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e956374
 
 <div data-configuration-panel="g5-12xlarge-vllm-tp4-69d6fa12ba--long_context" hidden>
 
-<div class="my-6 rounded-lg border border-blue-300 bg-blue-50 p-5 dark:border-blue-700 dark:bg-gray-900">
+<div class="my-5 overflow-hidden rounded-xl border border-gray-300 dark:border-gray-700">
 
-<hfoptions id="deploy">
-<hfoption id="Hugging Face CLI">
+<div role="group" aria-label="Deployment method" class="not-prose flex flex-wrap gap-1 border-b border-gray-300 bg-gray-100 px-3 py-2 dark:border-gray-700 dark:bg-gray-800"><button type="button" data-deploy-method="cli" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="true" class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900">Hugging Face CLI</button><button type="button" data-deploy-method="console" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="false" class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700">AWS console</button></div>
+
+<div data-deploy-method-panel="cli" class="px-4 py-2 sm:px-5">
 
 Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI. Preview the configuration with `--inspect`, then deploy it using your SageMaker execution role.
 
@@ -436,13 +447,14 @@ hf aws deploy Qwen/Qwen3.5-9B \
     --role-name YOUR_SAGEMAKER_EXECUTION_ROLE
 ```
 
-</hfoption>
-<hfoption id="AWS console">
+</div>
 
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fqwen-qwen3-5-9b%2Fg5-12xlarge-vllm-tp4-69d6fa12ba.json&amp;stackName=qwen3-5-9b-g5-12xlarge-long-context-6b23337df8&amp;param_EndpointName=qwen3-5-9b-g5-12xlarge-long-context-6b23337df8">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/qwen-qwen3-5-9b/g5-12xlarge-vllm-tp4-69d6fa12ba.json">copy the template URL</a>.</span></div>
+<div data-deploy-method-panel="console" class="px-4 py-2 sm:px-5" hidden>
 
-</hfoption>
-</hfoptions>
+<div class="my-3 flex flex-col items-start gap-3">
+<a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fqwen-qwen3-5-9b%2Fg5-12xlarge-vllm-tp4-69d6fa12ba.json&amp;stackName=qwen3-5-9b-g5-12xlarge-long-context-6b23337df8&amp;param_EndpointName=qwen3-5-9b-g5-12xlarge-long-context-6b23337df8">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/qwen-qwen3-5-9b/g5-12xlarge-vllm-tp4-69d6fa12ba.json">copy the template URL</a>.</span></div>
+
+</div>
 
 </div>
 
@@ -477,10 +489,11 @@ Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e956374
 
 <div data-configuration-panel="g5-12xlarge-vllm-tp4-69d6fa12ba--low_latency" hidden>
 
-<div class="my-6 rounded-lg border border-blue-300 bg-blue-50 p-5 dark:border-blue-700 dark:bg-gray-900">
+<div class="my-5 overflow-hidden rounded-xl border border-gray-300 dark:border-gray-700">
 
-<hfoptions id="deploy">
-<hfoption id="Hugging Face CLI">
+<div role="group" aria-label="Deployment method" class="not-prose flex flex-wrap gap-1 border-b border-gray-300 bg-gray-100 px-3 py-2 dark:border-gray-700 dark:bg-gray-800"><button type="button" data-deploy-method="cli" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="true" class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900">Hugging Face CLI</button><button type="button" data-deploy-method="console" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="false" class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700">AWS console</button></div>
+
+<div data-deploy-method-panel="cli" class="px-4 py-2 sm:px-5">
 
 Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI. Preview the configuration with `--inspect`, then deploy it using your SageMaker execution role.
 
@@ -493,13 +506,14 @@ hf aws deploy Qwen/Qwen3.5-9B \
     --role-name YOUR_SAGEMAKER_EXECUTION_ROLE
 ```
 
-</hfoption>
-<hfoption id="AWS console">
+</div>
 
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fqwen-qwen3-5-9b%2Fg5-12xlarge-vllm-tp4-69d6fa12ba.json&amp;stackName=qwen3-5-9b-g5-12xlarge-low-latency-ce594cd8da&amp;param_EndpointName=qwen3-5-9b-g5-12xlarge-low-latency-ce594cd8da">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/qwen-qwen3-5-9b/g5-12xlarge-vllm-tp4-69d6fa12ba.json">copy the template URL</a>.</span></div>
+<div data-deploy-method-panel="console" class="px-4 py-2 sm:px-5" hidden>
 
-</hfoption>
-</hfoptions>
+<div class="my-3 flex flex-col items-start gap-3">
+<a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fqwen-qwen3-5-9b%2Fg5-12xlarge-vllm-tp4-69d6fa12ba.json&amp;stackName=qwen3-5-9b-g5-12xlarge-low-latency-ce594cd8da&amp;param_EndpointName=qwen3-5-9b-g5-12xlarge-low-latency-ce594cd8da">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/qwen-qwen3-5-9b/g5-12xlarge-vllm-tp4-69d6fa12ba.json">copy the template URL</a>.</span></div>
+
+</div>
 
 </div>
 
@@ -534,10 +548,11 @@ Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e956374
 
 <div data-configuration-panel="g5-12xlarge-vllm-tp4-69d6fa12ba--max_throughput" hidden>
 
-<div class="my-6 rounded-lg border border-blue-300 bg-blue-50 p-5 dark:border-blue-700 dark:bg-gray-900">
+<div class="my-5 overflow-hidden rounded-xl border border-gray-300 dark:border-gray-700">
 
-<hfoptions id="deploy">
-<hfoption id="Hugging Face CLI">
+<div role="group" aria-label="Deployment method" class="not-prose flex flex-wrap gap-1 border-b border-gray-300 bg-gray-100 px-3 py-2 dark:border-gray-700 dark:bg-gray-800"><button type="button" data-deploy-method="cli" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="true" class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900">Hugging Face CLI</button><button type="button" data-deploy-method="console" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="false" class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700">AWS console</button></div>
+
+<div data-deploy-method-panel="cli" class="px-4 py-2 sm:px-5">
 
 Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI. Preview the configuration with `--inspect`, then deploy it using your SageMaker execution role.
 
@@ -550,13 +565,14 @@ hf aws deploy Qwen/Qwen3.5-9B \
     --role-name YOUR_SAGEMAKER_EXECUTION_ROLE
 ```
 
-</hfoption>
-<hfoption id="AWS console">
+</div>
 
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fqwen-qwen3-5-9b%2Fg5-12xlarge-vllm-tp4-69d6fa12ba.json&amp;stackName=qwen3-5-9b-g5-12xlarge-max-throughput-01d4b59103&amp;param_EndpointName=qwen3-5-9b-g5-12xlarge-max-throughput-01d4b59103">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/qwen-qwen3-5-9b/g5-12xlarge-vllm-tp4-69d6fa12ba.json">copy the template URL</a>.</span></div>
+<div data-deploy-method-panel="console" class="px-4 py-2 sm:px-5" hidden>
 
-</hfoption>
-</hfoptions>
+<div class="my-3 flex flex-col items-start gap-3">
+<a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fqwen-qwen3-5-9b%2Fg5-12xlarge-vllm-tp4-69d6fa12ba.json&amp;stackName=qwen3-5-9b-g5-12xlarge-max-throughput-01d4b59103&amp;param_EndpointName=qwen3-5-9b-g5-12xlarge-max-throughput-01d4b59103">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/qwen-qwen3-5-9b/g5-12xlarge-vllm-tp4-69d6fa12ba.json">copy the template URL</a>.</span></div>
+
+</div>
 
 </div>
 
@@ -591,10 +607,11 @@ Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e956374
 
 <div data-configuration-panel="g6e-xlarge-vllm-tp1-d4a55847f6" hidden>
 
-<div class="my-6 rounded-lg border border-blue-300 bg-blue-50 p-5 dark:border-blue-700 dark:bg-gray-900">
+<div class="my-5 overflow-hidden rounded-xl border border-gray-300 dark:border-gray-700">
 
-<hfoptions id="deploy">
-<hfoption id="Hugging Face CLI">
+<div role="group" aria-label="Deployment method" class="not-prose flex flex-wrap gap-1 border-b border-gray-300 bg-gray-100 px-3 py-2 dark:border-gray-700 dark:bg-gray-800"><button type="button" data-deploy-method="cli" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="true" class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900">Hugging Face CLI</button><button type="button" data-deploy-method="console" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="false" class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700">AWS console</button></div>
+
+<div data-deploy-method-panel="cli" class="px-4 py-2 sm:px-5">
 
 Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI. Preview the configuration with `--inspect`, then deploy it using your SageMaker execution role.
 
@@ -607,13 +624,14 @@ hf aws deploy Qwen/Qwen3.5-9B \
     --role-name YOUR_SAGEMAKER_EXECUTION_ROLE
 ```
 
-</hfoption>
-<hfoption id="AWS console">
+</div>
 
-<div class="mt-4 flex flex-col items-start gap-2"><a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fqwen-qwen3-5-9b%2Fg6e-xlarge-vllm-tp1-d4a55847f6.json&amp;stackName=qwen3-5-9b-g6e-xlarge-default-8abf2c31f9&amp;param_EndpointName=qwen3-5-9b-g6e-xlarge-default-8abf2c31f9">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/qwen-qwen3-5-9b/g6e-xlarge-vllm-tp1-d4a55847f6.json">copy the template URL</a>.</span></div>
+<div data-deploy-method-panel="console" class="px-4 py-2 sm:px-5" hidden>
 
-</hfoption>
-</hfoptions>
+<div class="my-3 flex flex-col items-start gap-3">
+<a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fqwen-qwen3-5-9b%2Fg6e-xlarge-vllm-tp1-d4a55847f6.json&amp;stackName=qwen3-5-9b-g6e-xlarge-default-8abf2c31f9&amp;param_EndpointName=qwen3-5-9b-g6e-xlarge-default-8abf2c31f9">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/qwen-qwen3-5-9b/g6e-xlarge-vllm-tp1-d4a55847f6.json">copy the template URL</a>.</span></div>
+
+</div>
 
 </div>
 
@@ -960,10 +978,11 @@ See [Connect an agent harness](../agents/agent-harnesses) for prerequisites, con
 
 Endpoints incur charges while running, even without traffic. Delete the endpoint when you're done.
 
-<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<div class="my-5 overflow-hidden rounded-xl border border-gray-300 dark:border-gray-700">
 
-<hfoptions id="deploy">
-<hfoption id="Hugging Face CLI">
+<div role="group" aria-label="Deployment method" class="not-prose flex flex-wrap gap-1 border-b border-gray-300 bg-gray-100 px-3 py-2 dark:border-gray-700 dark:bg-gray-800"><button type="button" data-deploy-method="cli" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="true" class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900">Hugging Face CLI</button><button type="button" data-deploy-method="console" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="false" class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700">AWS console</button></div>
+
+<div data-deploy-method-panel="cli" class="px-4 py-2 sm:px-5">
 
 Delete the CLI deployment with:
 
@@ -971,13 +990,13 @@ Delete the CLI deployment with:
 hf aws deployments delete qwen3-5-9b-g7e-2xlarge-general-083e16f54f --yes --wait --region us-east-1
 ```
 
-</hfoption>
-<hfoption id="AWS console">
+</div>
+
+<div data-deploy-method-panel="console" class="px-4 py-2 sm:px-5" hidden>
 
 Delete the `qwen3-5-9b-g7e-2xlarge-general-083e16f54f` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
 
-</hfoption>
-</hfoptions>
+</div>
 
 </div>
 
@@ -987,10 +1006,11 @@ Delete the `qwen3-5-9b-g7e-2xlarge-general-083e16f54f` stack in the [CloudFormat
 
 Endpoints incur charges while running, even without traffic. Delete the endpoint when you're done.
 
-<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<div class="my-5 overflow-hidden rounded-xl border border-gray-300 dark:border-gray-700">
 
-<hfoptions id="deploy">
-<hfoption id="Hugging Face CLI">
+<div role="group" aria-label="Deployment method" class="not-prose flex flex-wrap gap-1 border-b border-gray-300 bg-gray-100 px-3 py-2 dark:border-gray-700 dark:bg-gray-800"><button type="button" data-deploy-method="cli" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="true" class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900">Hugging Face CLI</button><button type="button" data-deploy-method="console" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="false" class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700">AWS console</button></div>
+
+<div data-deploy-method-panel="cli" class="px-4 py-2 sm:px-5">
 
 Delete the CLI deployment with:
 
@@ -998,13 +1018,13 @@ Delete the CLI deployment with:
 hf aws deployments delete qwen3-5-9b-g5-12xlarge-general-01142270b1 --yes --wait --region us-east-1
 ```
 
-</hfoption>
-<hfoption id="AWS console">
+</div>
+
+<div data-deploy-method-panel="console" class="px-4 py-2 sm:px-5" hidden>
 
 Delete the `qwen3-5-9b-g5-12xlarge-general-01142270b1` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
 
-</hfoption>
-</hfoptions>
+</div>
 
 </div>
 
@@ -1014,10 +1034,11 @@ Delete the `qwen3-5-9b-g5-12xlarge-general-01142270b1` stack in the [CloudFormat
 
 Endpoints incur charges while running, even without traffic. Delete the endpoint when you're done.
 
-<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<div class="my-5 overflow-hidden rounded-xl border border-gray-300 dark:border-gray-700">
 
-<hfoptions id="deploy">
-<hfoption id="Hugging Face CLI">
+<div role="group" aria-label="Deployment method" class="not-prose flex flex-wrap gap-1 border-b border-gray-300 bg-gray-100 px-3 py-2 dark:border-gray-700 dark:bg-gray-800"><button type="button" data-deploy-method="cli" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="true" class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900">Hugging Face CLI</button><button type="button" data-deploy-method="console" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="false" class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700">AWS console</button></div>
+
+<div data-deploy-method-panel="cli" class="px-4 py-2 sm:px-5">
 
 Delete the CLI deployment with:
 
@@ -1025,13 +1046,13 @@ Delete the CLI deployment with:
 hf aws deployments delete qwen3-5-9b-g7e-2xlarge-long-context-565d1dbd5f --yes --wait --region us-east-1
 ```
 
-</hfoption>
-<hfoption id="AWS console">
+</div>
+
+<div data-deploy-method-panel="console" class="px-4 py-2 sm:px-5" hidden>
 
 Delete the `qwen3-5-9b-g7e-2xlarge-long-context-565d1dbd5f` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
 
-</hfoption>
-</hfoptions>
+</div>
 
 </div>
 
@@ -1041,10 +1062,11 @@ Delete the `qwen3-5-9b-g7e-2xlarge-long-context-565d1dbd5f` stack in the [CloudF
 
 Endpoints incur charges while running, even without traffic. Delete the endpoint when you're done.
 
-<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<div class="my-5 overflow-hidden rounded-xl border border-gray-300 dark:border-gray-700">
 
-<hfoptions id="deploy">
-<hfoption id="Hugging Face CLI">
+<div role="group" aria-label="Deployment method" class="not-prose flex flex-wrap gap-1 border-b border-gray-300 bg-gray-100 px-3 py-2 dark:border-gray-700 dark:bg-gray-800"><button type="button" data-deploy-method="cli" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="true" class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900">Hugging Face CLI</button><button type="button" data-deploy-method="console" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="false" class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700">AWS console</button></div>
+
+<div data-deploy-method-panel="cli" class="px-4 py-2 sm:px-5">
 
 Delete the CLI deployment with:
 
@@ -1052,13 +1074,13 @@ Delete the CLI deployment with:
 hf aws deployments delete qwen3-5-9b-g7e-2xlarge-low-latency-ef0222e4bc --yes --wait --region us-east-1
 ```
 
-</hfoption>
-<hfoption id="AWS console">
+</div>
+
+<div data-deploy-method-panel="console" class="px-4 py-2 sm:px-5" hidden>
 
 Delete the `qwen3-5-9b-g7e-2xlarge-low-latency-ef0222e4bc` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
 
-</hfoption>
-</hfoptions>
+</div>
 
 </div>
 
@@ -1068,10 +1090,11 @@ Delete the `qwen3-5-9b-g7e-2xlarge-low-latency-ef0222e4bc` stack in the [CloudFo
 
 Endpoints incur charges while running, even without traffic. Delete the endpoint when you're done.
 
-<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<div class="my-5 overflow-hidden rounded-xl border border-gray-300 dark:border-gray-700">
 
-<hfoptions id="deploy">
-<hfoption id="Hugging Face CLI">
+<div role="group" aria-label="Deployment method" class="not-prose flex flex-wrap gap-1 border-b border-gray-300 bg-gray-100 px-3 py-2 dark:border-gray-700 dark:bg-gray-800"><button type="button" data-deploy-method="cli" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="true" class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900">Hugging Face CLI</button><button type="button" data-deploy-method="console" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="false" class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700">AWS console</button></div>
+
+<div data-deploy-method-panel="cli" class="px-4 py-2 sm:px-5">
 
 Delete the CLI deployment with:
 
@@ -1079,13 +1102,13 @@ Delete the CLI deployment with:
 hf aws deployments delete qwen3-5-9b-g7e-2xlarge-max-throughput-ac893d2d94 --yes --wait --region us-east-1
 ```
 
-</hfoption>
-<hfoption id="AWS console">
+</div>
+
+<div data-deploy-method-panel="console" class="px-4 py-2 sm:px-5" hidden>
 
 Delete the `qwen3-5-9b-g7e-2xlarge-max-throughput-ac893d2d94` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
 
-</hfoption>
-</hfoptions>
+</div>
 
 </div>
 
@@ -1095,10 +1118,11 @@ Delete the `qwen3-5-9b-g7e-2xlarge-max-throughput-ac893d2d94` stack in the [Clou
 
 Endpoints incur charges while running, even without traffic. Delete the endpoint when you're done.
 
-<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<div class="my-5 overflow-hidden rounded-xl border border-gray-300 dark:border-gray-700">
 
-<hfoptions id="deploy">
-<hfoption id="Hugging Face CLI">
+<div role="group" aria-label="Deployment method" class="not-prose flex flex-wrap gap-1 border-b border-gray-300 bg-gray-100 px-3 py-2 dark:border-gray-700 dark:bg-gray-800"><button type="button" data-deploy-method="cli" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="true" class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900">Hugging Face CLI</button><button type="button" data-deploy-method="console" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="false" class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700">AWS console</button></div>
+
+<div data-deploy-method-panel="cli" class="px-4 py-2 sm:px-5">
 
 Delete the CLI deployment with:
 
@@ -1106,13 +1130,13 @@ Delete the CLI deployment with:
 hf aws deployments delete qwen3-5-9b-g5-12xlarge-long-context-6b23337df8 --yes --wait --region us-east-1
 ```
 
-</hfoption>
-<hfoption id="AWS console">
+</div>
+
+<div data-deploy-method-panel="console" class="px-4 py-2 sm:px-5" hidden>
 
 Delete the `qwen3-5-9b-g5-12xlarge-long-context-6b23337df8` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
 
-</hfoption>
-</hfoptions>
+</div>
 
 </div>
 
@@ -1122,10 +1146,11 @@ Delete the `qwen3-5-9b-g5-12xlarge-long-context-6b23337df8` stack in the [CloudF
 
 Endpoints incur charges while running, even without traffic. Delete the endpoint when you're done.
 
-<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<div class="my-5 overflow-hidden rounded-xl border border-gray-300 dark:border-gray-700">
 
-<hfoptions id="deploy">
-<hfoption id="Hugging Face CLI">
+<div role="group" aria-label="Deployment method" class="not-prose flex flex-wrap gap-1 border-b border-gray-300 bg-gray-100 px-3 py-2 dark:border-gray-700 dark:bg-gray-800"><button type="button" data-deploy-method="cli" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="true" class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900">Hugging Face CLI</button><button type="button" data-deploy-method="console" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="false" class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700">AWS console</button></div>
+
+<div data-deploy-method-panel="cli" class="px-4 py-2 sm:px-5">
 
 Delete the CLI deployment with:
 
@@ -1133,13 +1158,13 @@ Delete the CLI deployment with:
 hf aws deployments delete qwen3-5-9b-g5-12xlarge-low-latency-ce594cd8da --yes --wait --region us-east-1
 ```
 
-</hfoption>
-<hfoption id="AWS console">
+</div>
+
+<div data-deploy-method-panel="console" class="px-4 py-2 sm:px-5" hidden>
 
 Delete the `qwen3-5-9b-g5-12xlarge-low-latency-ce594cd8da` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
 
-</hfoption>
-</hfoptions>
+</div>
 
 </div>
 
@@ -1149,10 +1174,11 @@ Delete the `qwen3-5-9b-g5-12xlarge-low-latency-ce594cd8da` stack in the [CloudFo
 
 Endpoints incur charges while running, even without traffic. Delete the endpoint when you're done.
 
-<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<div class="my-5 overflow-hidden rounded-xl border border-gray-300 dark:border-gray-700">
 
-<hfoptions id="deploy">
-<hfoption id="Hugging Face CLI">
+<div role="group" aria-label="Deployment method" class="not-prose flex flex-wrap gap-1 border-b border-gray-300 bg-gray-100 px-3 py-2 dark:border-gray-700 dark:bg-gray-800"><button type="button" data-deploy-method="cli" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="true" class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900">Hugging Face CLI</button><button type="button" data-deploy-method="console" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="false" class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700">AWS console</button></div>
+
+<div data-deploy-method-panel="cli" class="px-4 py-2 sm:px-5">
 
 Delete the CLI deployment with:
 
@@ -1160,13 +1186,13 @@ Delete the CLI deployment with:
 hf aws deployments delete qwen3-5-9b-g5-12xlarge-max-throughput-01d4b59103 --yes --wait --region us-east-1
 ```
 
-</hfoption>
-<hfoption id="AWS console">
+</div>
+
+<div data-deploy-method-panel="console" class="px-4 py-2 sm:px-5" hidden>
 
 Delete the `qwen3-5-9b-g5-12xlarge-max-throughput-01d4b59103` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
 
-</hfoption>
-</hfoptions>
+</div>
 
 </div>
 
@@ -1176,10 +1202,11 @@ Delete the `qwen3-5-9b-g5-12xlarge-max-throughput-01d4b59103` stack in the [Clou
 
 Endpoints incur charges while running, even without traffic. Delete the endpoint when you're done.
 
-<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<div class="my-5 overflow-hidden rounded-xl border border-gray-300 dark:border-gray-700">
 
-<hfoptions id="deploy">
-<hfoption id="Hugging Face CLI">
+<div role="group" aria-label="Deployment method" class="not-prose flex flex-wrap gap-1 border-b border-gray-300 bg-gray-100 px-3 py-2 dark:border-gray-700 dark:bg-gray-800"><button type="button" data-deploy-method="cli" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="true" class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900">Hugging Face CLI</button><button type="button" data-deploy-method="console" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="false" class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700">AWS console</button></div>
+
+<div data-deploy-method-panel="cli" class="px-4 py-2 sm:px-5">
 
 Delete the CLI deployment with:
 
@@ -1187,13 +1214,13 @@ Delete the CLI deployment with:
 hf aws deployments delete qwen3-5-9b-g6e-xlarge-default-8abf2c31f9 --yes --wait --region us-east-1
 ```
 
-</hfoption>
-<hfoption id="AWS console">
+</div>
+
+<div data-deploy-method-panel="console" class="px-4 py-2 sm:px-5" hidden>
 
 Delete the `qwen3-5-9b-g6e-xlarge-default-8abf2c31f9` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
 
-</hfoption>
-</hfoptions>
+</div>
 
 </div>
 

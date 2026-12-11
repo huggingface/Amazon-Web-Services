@@ -161,6 +161,21 @@ const scenario = controls.querySelector("select[name=scenario]");
 const description = controls.querySelector("#use-case-description");
 const choices = Array.from(instance.options);
 const panels = Array.from(root.querySelectorAll("[data-configuration-panel]"));
+const methodButtons = Array.from(root.querySelectorAll("[data-deploy-method]"));
+const methodPanels = Array.from(root.querySelectorAll("[data-deploy-method-panel]"));
+const changeMethod = (event) => {
+const button = event.target.closest("[data-deploy-method]");
+if (!button) return;
+const method = button.dataset.deployMethod;
+for (const control of methodButtons) {
+const selected = control.dataset.deployMethod === method;
+control.setAttribute("aria-pressed", String(selected));
+control.className = selected ? button.dataset.activeClass : button.dataset.inactiveClass;
+}
+for (const panel of methodPanels) {
+panel.hidden = panel.dataset.deployMethodPanel !== method;
+}
+};
 const apply = (choice) => {
 instance.replaceChildren(...choices.filter(option => option.dataset.scenario === choice.dataset.scenario));
 scenario.value = choice.dataset.scenario;
@@ -188,12 +203,14 @@ apply(available.find(choice => choice.dataset.instance === type) || available[0]
 };
 instance.addEventListener("change", changeInstance);
 scenario.addEventListener("change", changeScenario);
+root.addEventListener("click", changeMethod);
 window.addEventListener("popstate", restore);
 restore();
 controls.hidden = false;
 return () => {
 instance.removeEventListener("change", changeInstance);
 scenario.removeEventListener("change", changeScenario);
+root.removeEventListener("click", changeMethod);
 window.removeEventListener("popstate", restore);
 };
 }
@@ -764,6 +781,43 @@ def slim_introduction(model_id: str, info: dict, model: dict) -> str:
     return f"{link} is a model from [{info['org_name']}]({HUB}/{info['org']}){released}."
 
 
+def deployment_methods(cli: list[str], console: list[str]) -> list[str]:
+    frame = '<div class="my-5 overflow-hidden rounded-xl border border-gray-300 dark:border-gray-700">'
+    body = "px-4 py-2 sm:px-5"
+    if not console:
+        return [frame, "", f'<div class="{body}">', "", *cli, "", "</div>", "", "</div>"]
+    base = "rounded-md px-4 py-2 text-sm font-semibold"
+    active = f"{base} bg-gray-900 text-white dark:bg-white dark:text-gray-900"
+    inactive = f"{base} text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700"
+    buttons = "".join(
+        f'<button type="button" data-deploy-method="{method}" data-active-class="{active}" '
+        f'data-inactive-class="{inactive}" aria-pressed="{str(method == "cli").lower()}" '
+        f'class="{active if method == "cli" else inactive}">{label}</button>'
+        for method, label in (("cli", "Hugging Face CLI"), ("console", "AWS console"))
+    )
+    return [
+        frame,
+        "",
+        '<div role="group" aria-label="Deployment method" '
+        'class="not-prose flex flex-wrap gap-1 border-b border-gray-300 bg-gray-100 px-3 py-2 dark:border-gray-700 dark:bg-gray-800">'
+        f'{buttons}</div>',
+        "",
+        f'<div data-deploy-method-panel="cli" class="{body}">',
+        "",
+        *cli,
+        "",
+        "</div>",
+        "",
+        f'<div data-deploy-method-panel="console" class="{body}" hidden>',
+        "",
+        *console,
+        "",
+        "</div>",
+        "",
+        "</div>",
+    ]
+
+
 def slim_deploy(recipe: dict, gated: bool) -> list[str]:
     instance = recipe["instance"]
     quotas = f"https://{DEFAULT_REGION}.console.aws.amazon.com/servicequotas/home/services/sagemaker/quotas"
@@ -775,9 +829,7 @@ def slim_deploy(recipe: dict, gated: bool) -> list[str]:
             "with these settings. See [How deployments are benchmarked](./methodology) before relying on them."
         )
     console = [
-        '<hfoption id="AWS console">',
-        "",
-        '<div class="mt-4 flex flex-col items-start gap-2">'
+        '<div class="my-3 flex flex-col items-start gap-3">',
         f'<a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" '
         f'style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" '
         f'href="{esc(console_url(recipe, DEFAULT_REGION))}">Deploy on SageMaker ↗</a>'
@@ -785,22 +837,9 @@ def slim_deploy(recipe: dict, gated: bool) -> list[str]:
         'with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> '
         f'for the steps, or <a class="underline" href="{esc(recipe["template_url"])}">copy the template URL</a>.</span>'
         "</div>",
-        "",
-        "</hfoption>",
     ] if recipe["template_url"] else []
     return [
-        '<div class="my-6 rounded-lg border border-blue-300 bg-blue-50 p-5 dark:border-blue-700 dark:bg-gray-900">',
-        "",
-        '<hfoptions id="deploy">',
-        '<hfoption id="Hugging Face CLI">',
-        "",
-        *hf_aws_deploy(recipe, gated),
-        "",
-        "</hfoption>",
-        *console,
-        "</hfoptions>",
-        "",
-        "</div>",
+        *deployment_methods(hf_aws_deploy(recipe, gated), console),
         "",
         " ".join(notes),
         "",
@@ -829,32 +868,20 @@ def hf_aws_deploy(recipe: dict, gated: bool) -> list[str]:
 def slim_cleanup(recipe: dict) -> list[str]:
     name = endpoint_name(recipe)
     console = [
-        '<hfoption id="AWS console">',
-        "",
         f"Delete the `{name}` stack in the "
         f"[CloudFormation console](https://{DEFAULT_REGION}.console.aws.amazon.com/cloudformation/home) to remove its resources.",
-        "",
-        "</hfoption>",
     ] if recipe["template_url"] else []
-    return [
-        "Endpoints incur charges while running, even without traffic. Delete the endpoint when you're done.",
-        "",
-        '<div class="my-6 rounded-lg border border-gray-200 p-4 dark:border-gray-800">',
-        "",
-        '<hfoptions id="deploy">',
-        '<hfoption id="Hugging Face CLI">',
-        "",
+    cli = [
         "Delete the CLI deployment with:",
         "",
         "```bash",
         f"hf aws deployments delete {name} --yes --wait --region {DEFAULT_REGION}",
         "```",
+    ]
+    return [
+        "Endpoints incur charges while running, even without traffic. Delete the endpoint when you're done.",
         "",
-        "</hfoption>",
-        *console,
-        "</hfoptions>",
-        "",
-        "</div>",
+        *deployment_methods(cli, console),
     ]
 
 
@@ -886,9 +913,7 @@ def slim_results(recipe: dict) -> list[str]:
         *[f'<div><dt class="text-sm text-gray-600 dark:text-gray-400">{label}</dt>'
           f'<dd class="text-lg font-semibold">{value}</dd></div>' for label, value in metrics],
         '</dl>',
-        *(['<p class="my-2 text-sm font-semibold">This run did not meet the benchmark latency targets.</p>']
-          if use_case and use_case.get("slo_met") is False else []),
-        f'<p class="text-sm text-gray-600 dark:text-gray-400">Measured on {day(measured["date"])} in {esc(measured["region"])}. '
+        f'<p class="text-sm text-gray-600 dark:text-gray-400">Measured on {day(measured["date"])}. '
         '<a class="underline" href="./methodology#how-to-read-the-metrics">About these measurements</a></p>',
         '</div>',
     ]
