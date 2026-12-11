@@ -8,14 +8,14 @@
 
 [ornith-ai/Ornith-1.5-35B-A3B](https://huggingface.co/ornith-ai/Ornith-1.5-35B-A3B) is a chirp Chirp! 🐦 We are introducing Ornith-1.5, a major step toward building foundation models through end-to-end, released under the [MIT](https://huggingface.co/ornith-ai/Ornith-1.5-35B-A3B/blob/main/LICENSE) license.
 
-<div data-configuration-root {@attach (root) => { const controls = root.querySelector("[data-configuration-controls]"); const scenarios = Array.from(controls.querySelectorAll("[data-scenario-choice]")); const choices = Array.from(controls.querySelectorAll("[data-instance-choice]")); const tooltip = controls.querySelector("[data-configuration-tooltip]"); let tooltipChoice; let hoverDismissed = false; const hideTooltip = () => { tooltip.hidden = true; tooltipChoice = undefined; }; const showTooltip = (event) => { const button = event.target.closest("button[aria-description]"); if (!button || button === tooltipChoice || event.pointerType === "touch") return; if (event.type === "focusin" && !button.matches(":focus-visible")) return; if (event.type === "pointerover" && hoverDismissed) return; tooltipChoice = button; tooltip.textContent = button.getAttribute("aria-description"); tooltip.style.left = "8px"; tooltip.style.top = "0px"; tooltip.hidden = false; const rect = button.getBoundingClientRect(); const width = tooltip.offsetWidth; const height = tooltip.offsetHeight; const left = Math.max(8, Math.min(rect.left, document.documentElement.clientWidth - width - 8)); tooltip.style.left = left + "px"; tooltip.style.top = (rect.bottom + height <= window.innerHeight - 8 ? rect.bottom : rect.top - height) + "px"; }; const leaveTooltip = (event) => { const next = event.relatedTarget; if (next && (tooltipChoice?.contains(next) || (event.type === "pointerout" && tooltip.contains(next)))) return; hideTooltip(); }; const dismissTooltip = (event) => { if (event.key !== "Escape" || !tooltipChoice) return; hoverDismissed = true; hideTooltip(); }; const resumeTooltip = (event) => { if (!hoverDismissed) return; hoverDismissed = false; showTooltip(event); }; let selected; const press = (button, active) => { button.setAttribute("aria-pressed", String(active)); for (const name of ["bg-gray-900", "text-white", "dark:bg-white", "dark:text-gray-900"]) button.classList.toggle(name, active); }; const panels = Array.from(root.querySelectorAll("[data-configuration-panel]")); const methodButtons = Array.from(root.querySelectorAll("[data-deploy-method]")); const methodPanels = Array.from(root.querySelectorAll("[data-deploy-method-panel]")); const changeMethod = (event) => { const button = event.target.closest("[data-deploy-method]"); if (!button) return; const method = button.dataset.deployMethod; for (const control of methodButtons) { const selected = control.dataset.deployMethod === method; control.setAttribute("aria-pressed", String(selected)); control.className = selected ? button.dataset.activeClass : button.dataset.inactiveClass; } for (const panel of methodPanels) { panel.hidden = panel.dataset.deployMethodPanel !== method; } }; const apply = (choice) => { selected = choice; for (const button of scenarios) press(button, button.dataset.scenarioChoice === choice.dataset.scenario); for (const button of choices) { button.parentElement.hidden = button.dataset.scenario !== choice.dataset.scenario; press(button, button === choice); } for (const panel of panels) panel.hidden = panel.dataset.configurationPanel !== choice.dataset.instanceChoice; const url = new URL(window.location.href); url.searchParams.set("instance", choice.dataset.instance); url.searchParams.set("scenario", choice.dataset.instanceChoice); history.replaceState(history.state, "", url.toString()); }; const restore = () => { const params = new URLSearchParams(window.location.search); const type = params.get("instance"); const requested = choices.find(choice => choice.dataset.instanceChoice === params.get("scenario") && (!type || choice.dataset.instance === type)); apply(requested || choices.find(choice => choice.dataset.instance === type) || choices[0]); }; const changeChoice = (event) => { const instance = event.target.closest("[data-instance-choice]"); if (instance) { apply(instance); return; } const scenario = event.target.closest("[data-scenario-choice]"); if (!scenario) return; const available = choices.filter(choice => choice.dataset.scenario === scenario.dataset.scenarioChoice); apply(available.find(choice => choice.dataset.instance === selected.dataset.instance) || available[0]); }; controls.addEventListener("click", changeChoice); root.addEventListener("click", changeMethod); window.addEventListener("popstate", restore); controls.addEventListener("pointerover", showTooltip); controls.addEventListener("pointermove", resumeTooltip); controls.addEventListener("pointerout", leaveTooltip); controls.addEventListener("focusin", showTooltip); controls.addEventListener("focusout", leaveTooltip); window.addEventListener("keydown", dismissTooltip); window.addEventListener("scroll", hideTooltip, true); window.addEventListener("resize", hideTooltip); restore(); controls.hidden = false; return () => { controls.removeEventListener("click", changeChoice); root.removeEventListener("click", changeMethod); window.removeEventListener("popstate", restore); controls.removeEventListener("pointerover", showTooltip); controls.removeEventListener("pointermove", resumeTooltip); controls.removeEventListener("pointerout", leaveTooltip); controls.removeEventListener("focusin", showTooltip); controls.removeEventListener("focusout", leaveTooltip); window.removeEventListener("keydown", dismissTooltip); window.removeEventListener("scroll", hideTooltip, true); window.removeEventListener("resize", hideTooltip); }; }}>
+<div data-configuration-root {@attach (root) => { const controls = root.querySelector("[data-configuration-controls]"); const scenarios = Array.from(controls.querySelectorAll("[data-scenario-choice]")); const choices = Array.from(controls.querySelectorAll("[data-instance-choice]")); const tooltip = controls.querySelector("[data-configuration-tooltip]"); let tooltipChoice; let hoverDismissed = false; const hideTooltip = () => { tooltip.hidden = true; tooltipChoice = undefined; }; const showTooltip = (event) => { const keyboard = event.type === "focusin"; const trigger = keyboard ? event.target.querySelector("[data-choice-info]") : event.target.closest("[data-choice-info]"); if (!trigger || trigger === tooltipChoice || event.pointerType === "touch") return; const button = trigger.parentElement; if (keyboard && !button.matches(":focus-visible")) return; if (event.type === "pointerover" && hoverDismissed) return; tooltipChoice = trigger; tooltip.textContent = button.getAttribute("aria-description"); tooltip.style.left = "8px"; tooltip.style.top = "0px"; tooltip.hidden = false; const rect = trigger.getBoundingClientRect(); const width = tooltip.offsetWidth; const height = tooltip.offsetHeight; const left = Math.max(8, Math.min(rect.left, document.documentElement.clientWidth - width - 8)); tooltip.style.left = left + "px"; tooltip.style.top = (rect.bottom + height <= window.innerHeight - 8 ? rect.bottom : rect.top - height) + "px"; }; const leaveTooltip = (event) => { const next = event.relatedTarget; if (next && (tooltipChoice?.contains(next) || (event.type === "pointerout" && tooltip.contains(next)))) return; hideTooltip(); }; const dismissTooltip = (event) => { if (event.key !== "Escape" || !tooltipChoice) return; hoverDismissed = true; hideTooltip(); }; const resumeTooltip = (event) => { if (!hoverDismissed) return; hoverDismissed = false; showTooltip(event); }; const press = (button, active) => { button.setAttribute("aria-pressed", String(active)); for (const name of ["bg-gray-900", "text-white", "dark:bg-white", "dark:text-gray-900"]) button.classList.toggle(name, active); }; const panels = Array.from(root.querySelectorAll("[data-configuration-panel]")); const methodButtons = Array.from(root.querySelectorAll("[data-deploy-method]")); const methodPanels = Array.from(root.querySelectorAll("[data-deploy-method-panel]")); const changeMethod = (event) => { const button = event.target.closest("[data-deploy-method]"); if (!button) return; const method = button.dataset.deployMethod; for (const control of methodButtons) { const selected = control.dataset.deployMethod === method; control.setAttribute("aria-pressed", String(selected)); control.className = selected ? button.dataset.activeClass : button.dataset.inactiveClass; } for (const panel of methodPanels) { panel.hidden = panel.dataset.deployMethodPanel !== method; } }; const apply = (choice) => { for (const button of scenarios) press(button, button.dataset.scenarioChoice === choice.dataset.scenario); for (const button of choices) { button.parentElement.hidden = button.dataset.scenario !== choice.dataset.scenario; press(button, button === choice); } for (const panel of panels) panel.hidden = panel.dataset.configurationPanel !== choice.dataset.instanceChoice; const url = new URL(window.location.href); url.searchParams.set("instance", choice.dataset.instance); url.searchParams.set("scenario", choice.dataset.instanceChoice); history.replaceState(history.state, "", url.toString()); }; const restore = () => { const params = new URLSearchParams(window.location.search); const type = params.get("instance"); const requested = choices.find(choice => choice.dataset.instanceChoice === params.get("scenario") && (!type || choice.dataset.instance === type)); apply(requested || choices.find(choice => choice.dataset.instance === type) || choices[0]); }; const changeChoice = (event) => { const instance = event.target.closest("[data-instance-choice]"); if (instance) { apply(instance); return; } const scenario = event.target.closest("[data-scenario-choice]"); if (!scenario) return; if (scenario.getAttribute("aria-pressed") === "true") return; apply(choices.find(choice => choice.dataset.scenario === scenario.dataset.scenarioChoice)); }; controls.addEventListener("click", changeChoice); root.addEventListener("click", changeMethod); window.addEventListener("popstate", restore); controls.addEventListener("pointerover", showTooltip); controls.addEventListener("pointermove", resumeTooltip); controls.addEventListener("pointerout", leaveTooltip); controls.addEventListener("focusin", showTooltip); controls.addEventListener("focusout", leaveTooltip); window.addEventListener("keydown", dismissTooltip); window.addEventListener("scroll", hideTooltip, true); window.addEventListener("resize", hideTooltip); restore(); controls.hidden = false; return () => { controls.removeEventListener("click", changeChoice); root.removeEventListener("click", changeMethod); window.removeEventListener("popstate", restore); controls.removeEventListener("pointerover", showTooltip); controls.removeEventListener("pointermove", resumeTooltip); controls.removeEventListener("pointerout", leaveTooltip); controls.removeEventListener("focusin", showTooltip); controls.removeEventListener("focusout", leaveTooltip); window.removeEventListener("keydown", dismissTooltip); window.removeEventListener("scroll", hideTooltip, true); window.removeEventListener("resize", hideTooltip); }; }}>
 
 ## Deploy
 
-Choose a use case, then an instance that fits your budget.
+Choose a use case to see the instance with the highest measured output tokens per second. You can select another instance to compare cost and performance.
 
 <div data-configuration-controls hidden>
-<div class="not-prose my-4 space-y-3"><fieldset><legend class="mb-2 text-sm font-semibold">Use case</legend><div class="flex flex-wrap gap-2"><div><button type="button" data-scenario-choice="general" aria-pressed="false" aria-description="For everyday traffic where both response time and the number of requests you can serve matter." class="cursor-pointer rounded-md border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm font-semibold hover:border-gray-500 focus-visible:outline">General purpose <span aria-hidden="true" class="ml-1 opacity-60">ⓘ</span></button></div><div><button type="button" data-scenario-choice="long_context" aria-pressed="false" aria-description="For long prompts such as documents, transcripts, or extended chat histories." class="cursor-pointer rounded-md border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm font-semibold hover:border-gray-500 focus-visible:outline">Long context <span aria-hidden="true" class="ml-1 opacity-60">ⓘ</span></button></div><div><button type="button" data-scenario-choice="low_latency" aria-pressed="false" aria-description="For live chat and copilots where users need a reply that starts quickly and streams smoothly." class="cursor-pointer rounded-md border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm font-semibold hover:border-gray-500 focus-visible:outline">Low latency <span aria-hidden="true" class="ml-1 opacity-60">ⓘ</span></button></div><div><button type="button" data-scenario-choice="max_throughput" aria-pressed="false" aria-description="For bulk jobs or many simultaneous requests. Prioritizes total output tokens per second over how quickly each reply starts." class="cursor-pointer rounded-md border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm font-semibold hover:border-gray-500 focus-visible:outline">Maximum throughput <span aria-hidden="true" class="ml-1 opacity-60">ⓘ</span></button></div></div></fieldset><fieldset><legend class="mb-2 text-sm font-semibold">Instance</legend><div class="flex flex-wrap gap-2"><div><button type="button" data-instance-choice="g7e-2xlarge-vllm-tp1-e3449c648f--general" data-instance="ml.g7e.2xlarge" data-scenario="general" aria-pressed="false" aria-description="ml.g7e.2xlarge" class="cursor-pointer rounded-md border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm font-semibold hover:border-gray-500 focus-visible:outline">NVIDIA RTX PRO 6000 - $4.20/h <span aria-hidden="true" class="ml-1 opacity-60">ⓘ</span></button></div><div><button type="button" data-instance-choice="g6-48xlarge-vllm-tp8-67d5f10743--general" data-instance="ml.g6.48xlarge" data-scenario="general" aria-pressed="false" aria-description="ml.g6.48xlarge" class="cursor-pointer rounded-md border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm font-semibold hover:border-gray-500 focus-visible:outline">8x NVIDIA L4 - $16.69/h <span aria-hidden="true" class="ml-1 opacity-60">ⓘ</span></button></div><div><button type="button" data-instance-choice="g5-48xlarge-vllm-tp8-6d2b4ba599--general" data-instance="ml.g5.48xlarge" data-scenario="general" aria-pressed="false" aria-description="ml.g5.48xlarge" class="cursor-pointer rounded-md border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm font-semibold hover:border-gray-500 focus-visible:outline">8x NVIDIA A10G - $20.36/h <span aria-hidden="true" class="ml-1 opacity-60">ⓘ</span></button></div><div><button type="button" data-instance-choice="g7e-2xlarge-vllm-tp1-e3449c648f--long_context" data-instance="ml.g7e.2xlarge" data-scenario="long_context" aria-pressed="false" aria-description="ml.g7e.2xlarge" class="cursor-pointer rounded-md border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm font-semibold hover:border-gray-500 focus-visible:outline">NVIDIA RTX PRO 6000 - $4.20/h <span aria-hidden="true" class="ml-1 opacity-60">ⓘ</span></button></div><div><button type="button" data-instance-choice="g7e-2xlarge-vllm-tp1-e3449c648f--low_latency" data-instance="ml.g7e.2xlarge" data-scenario="low_latency" aria-pressed="false" aria-description="ml.g7e.2xlarge" class="cursor-pointer rounded-md border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm font-semibold hover:border-gray-500 focus-visible:outline">NVIDIA RTX PRO 6000 - $4.20/h <span aria-hidden="true" class="ml-1 opacity-60">ⓘ</span></button></div><div><button type="button" data-instance-choice="g7e-2xlarge-vllm-tp1-e3449c648f--max_throughput" data-instance="ml.g7e.2xlarge" data-scenario="max_throughput" aria-pressed="false" aria-description="ml.g7e.2xlarge" class="cursor-pointer rounded-md border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm font-semibold hover:border-gray-500 focus-visible:outline">NVIDIA RTX PRO 6000 - $4.20/h <span aria-hidden="true" class="ml-1 opacity-60">ⓘ</span></button></div><div><button type="button" data-instance-choice="g6-48xlarge-vllm-tp8-67d5f10743--low_latency" data-instance="ml.g6.48xlarge" data-scenario="low_latency" aria-pressed="false" aria-description="ml.g6.48xlarge" class="cursor-pointer rounded-md border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm font-semibold hover:border-gray-500 focus-visible:outline">8x NVIDIA L4 - $16.69/h <span aria-hidden="true" class="ml-1 opacity-60">ⓘ</span></button></div><div><button type="button" data-instance-choice="g5-48xlarge-vllm-tp8-6d2b4ba599--low_latency" data-instance="ml.g5.48xlarge" data-scenario="low_latency" aria-pressed="false" aria-description="ml.g5.48xlarge" class="cursor-pointer rounded-md border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm font-semibold hover:border-gray-500 focus-visible:outline">8x NVIDIA A10G - $20.36/h <span aria-hidden="true" class="ml-1 opacity-60">ⓘ</span></button></div><div><button type="button" data-instance-choice="g5-48xlarge-vllm-tp8-6d2b4ba599--max_throughput" data-instance="ml.g5.48xlarge" data-scenario="max_throughput" aria-pressed="false" aria-description="ml.g5.48xlarge" class="cursor-pointer rounded-md border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm font-semibold hover:border-gray-500 focus-visible:outline">8x NVIDIA A10G - $20.36/h <span aria-hidden="true" class="ml-1 opacity-60">ⓘ</span></button></div></div></fieldset></div><div data-configuration-tooltip hidden aria-hidden="true" class="rounded-md border border-gray-300 bg-white px-3 py-2 text-sm dark:border-gray-700 dark:bg-gray-900" style="position:fixed;z-index:50;max-width:min(18rem,calc(100vw - 16px))"></div></div>
+<div class="not-prose my-4 space-y-3"><fieldset><legend class="mb-2 text-sm font-semibold">Use case</legend><div class="flex flex-wrap gap-2"><div><button type="button" data-scenario-choice="general" aria-pressed="false" aria-description="For everyday traffic where both response time and the number of requests you can serve matter. Typical benchmark request: 2,048 input tokens and 256 output tokens." class="cursor-pointer rounded-md border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm font-semibold hover:border-gray-500 focus-visible:outline">General purpose <span data-choice-info aria-hidden="true" class="inline-flex items-center justify-center" style="width:1.75rem;height:1.75rem;font-size:1rem;vertical-align:middle">ⓘ</span></button></div><div><button type="button" data-scenario-choice="long_context" aria-pressed="false" aria-description="For long prompts such as documents, transcripts, or extended chat histories. Typical benchmark request: 24,576 input tokens and 256 output tokens." class="cursor-pointer rounded-md border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm font-semibold hover:border-gray-500 focus-visible:outline">Long context <span data-choice-info aria-hidden="true" class="inline-flex items-center justify-center" style="width:1.75rem;height:1.75rem;font-size:1rem;vertical-align:middle">ⓘ</span></button></div><div><button type="button" data-scenario-choice="low_latency" aria-pressed="false" aria-description="For live chat and copilots where users need a reply that starts quickly and streams smoothly. Typical benchmark request: 512 input tokens and 128 output tokens." class="cursor-pointer rounded-md border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm font-semibold hover:border-gray-500 focus-visible:outline">Low latency <span data-choice-info aria-hidden="true" class="inline-flex items-center justify-center" style="width:1.75rem;height:1.75rem;font-size:1rem;vertical-align:middle">ⓘ</span></button></div><div><button type="button" data-scenario-choice="max_throughput" aria-pressed="false" aria-description="For bulk jobs or many simultaneous requests. Prioritizes total output tokens per second over how quickly each reply starts. Typical benchmark request: 512 input tokens and 1,024 output tokens." class="cursor-pointer rounded-md border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm font-semibold hover:border-gray-500 focus-visible:outline">Maximum throughput <span data-choice-info aria-hidden="true" class="inline-flex items-center justify-center" style="width:1.75rem;height:1.75rem;font-size:1rem;vertical-align:middle">ⓘ</span></button></div></div></fieldset><fieldset><legend class="mb-2 text-sm font-semibold">Instance</legend><div class="flex flex-wrap gap-2"><div><button type="button" data-instance-choice="g7e-2xlarge-vllm-tp1-e3449c648f--general" data-instance="ml.g7e.2xlarge" data-scenario="general" aria-pressed="false" aria-description="ml.g7e.2xlarge" class="cursor-pointer rounded-md border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm font-semibold hover:border-gray-500 focus-visible:outline">NVIDIA RTX PRO 6000 - $4.20/h <span data-choice-info aria-hidden="true" class="inline-flex items-center justify-center" style="width:1.75rem;height:1.75rem;font-size:1rem;vertical-align:middle">ⓘ</span></button></div><div><button type="button" data-instance-choice="g6-48xlarge-vllm-tp8-67d5f10743--general" data-instance="ml.g6.48xlarge" data-scenario="general" aria-pressed="false" aria-description="ml.g6.48xlarge" class="cursor-pointer rounded-md border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm font-semibold hover:border-gray-500 focus-visible:outline">8x NVIDIA L4 - $16.69/h <span data-choice-info aria-hidden="true" class="inline-flex items-center justify-center" style="width:1.75rem;height:1.75rem;font-size:1rem;vertical-align:middle">ⓘ</span></button></div><div><button type="button" data-instance-choice="g5-48xlarge-vllm-tp8-6d2b4ba599--general" data-instance="ml.g5.48xlarge" data-scenario="general" aria-pressed="false" aria-description="ml.g5.48xlarge" class="cursor-pointer rounded-md border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm font-semibold hover:border-gray-500 focus-visible:outline">8x NVIDIA A10G - $20.36/h <span data-choice-info aria-hidden="true" class="inline-flex items-center justify-center" style="width:1.75rem;height:1.75rem;font-size:1rem;vertical-align:middle">ⓘ</span></button></div><div><button type="button" data-instance-choice="g7e-2xlarge-vllm-tp1-e3449c648f--long_context" data-instance="ml.g7e.2xlarge" data-scenario="long_context" aria-pressed="false" aria-description="ml.g7e.2xlarge" class="cursor-pointer rounded-md border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm font-semibold hover:border-gray-500 focus-visible:outline">NVIDIA RTX PRO 6000 - $4.20/h <span data-choice-info aria-hidden="true" class="inline-flex items-center justify-center" style="width:1.75rem;height:1.75rem;font-size:1rem;vertical-align:middle">ⓘ</span></button></div><div><button type="button" data-instance-choice="g7e-2xlarge-vllm-tp1-e3449c648f--low_latency" data-instance="ml.g7e.2xlarge" data-scenario="low_latency" aria-pressed="false" aria-description="ml.g7e.2xlarge" class="cursor-pointer rounded-md border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm font-semibold hover:border-gray-500 focus-visible:outline">NVIDIA RTX PRO 6000 - $4.20/h <span data-choice-info aria-hidden="true" class="inline-flex items-center justify-center" style="width:1.75rem;height:1.75rem;font-size:1rem;vertical-align:middle">ⓘ</span></button></div><div><button type="button" data-instance-choice="g5-48xlarge-vllm-tp8-6d2b4ba599--low_latency" data-instance="ml.g5.48xlarge" data-scenario="low_latency" aria-pressed="false" aria-description="ml.g5.48xlarge" class="cursor-pointer rounded-md border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm font-semibold hover:border-gray-500 focus-visible:outline">8x NVIDIA A10G - $20.36/h <span data-choice-info aria-hidden="true" class="inline-flex items-center justify-center" style="width:1.75rem;height:1.75rem;font-size:1rem;vertical-align:middle">ⓘ</span></button></div><div><button type="button" data-instance-choice="g6-48xlarge-vllm-tp8-67d5f10743--low_latency" data-instance="ml.g6.48xlarge" data-scenario="low_latency" aria-pressed="false" aria-description="ml.g6.48xlarge" class="cursor-pointer rounded-md border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm font-semibold hover:border-gray-500 focus-visible:outline">8x NVIDIA L4 - $16.69/h <span data-choice-info aria-hidden="true" class="inline-flex items-center justify-center" style="width:1.75rem;height:1.75rem;font-size:1rem;vertical-align:middle">ⓘ</span></button></div><div><button type="button" data-instance-choice="g7e-2xlarge-vllm-tp1-e3449c648f--max_throughput" data-instance="ml.g7e.2xlarge" data-scenario="max_throughput" aria-pressed="false" aria-description="ml.g7e.2xlarge" class="cursor-pointer rounded-md border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm font-semibold hover:border-gray-500 focus-visible:outline">NVIDIA RTX PRO 6000 - $4.20/h <span data-choice-info aria-hidden="true" class="inline-flex items-center justify-center" style="width:1.75rem;height:1.75rem;font-size:1rem;vertical-align:middle">ⓘ</span></button></div><div><button type="button" data-instance-choice="g5-48xlarge-vllm-tp8-6d2b4ba599--max_throughput" data-instance="ml.g5.48xlarge" data-scenario="max_throughput" aria-pressed="false" aria-description="ml.g5.48xlarge" class="cursor-pointer rounded-md border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm font-semibold hover:border-gray-500 focus-visible:outline">8x NVIDIA A10G - $20.36/h <span data-choice-info aria-hidden="true" class="inline-flex items-center justify-center" style="width:1.75rem;height:1.75rem;font-size:1rem;vertical-align:middle">ⓘ</span></button></div></div></fieldset></div><div data-configuration-tooltip hidden aria-hidden="true" class="rounded-md border border-gray-300 bg-white px-3 py-2 text-sm dark:border-gray-700 dark:bg-gray-900" style="position:fixed;z-index:50;max-width:min(18rem,calc(100vw - 16px))"></div></div>
 
 <div data-configuration-panel="g7e-2xlarge-vllm-tp1-e3449c648f--general">
 
@@ -82,15 +82,15 @@ Choose a use case, then an instance that fits your budget.
 
 </div>
 
-<div data-configuration-panel="g7e-2xlarge-vllm-tp1-e3449c648f--max_throughput" hidden>
+<div data-configuration-panel="g5-48xlarge-vllm-tp8-6d2b4ba599--low_latency" hidden>
 
 <div class="not-prose my-4 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
-<p class="font-semibold">Measured at 32 concurrent requests</p>
+<p class="font-semibold">Measured at 1 concurrent request</p>
 <dl class="my-3 grid grid-cols-2 gap-3">
-<div><dt class="text-sm text-gray-600 dark:text-gray-400">Median time to first token</dt><dd class="text-lg font-semibold">0.441 s</dd></div>
-<div><dt class="text-sm text-gray-600 dark:text-gray-400">Total output</dt><dd class="text-lg font-semibold">1,094.6 tokens/s</dd></div>
+<div><dt class="text-sm text-gray-600 dark:text-gray-400">Median time to first token</dt><dd class="text-lg font-semibold">0.231 s</dd></div>
+<div><dt class="text-sm text-gray-600 dark:text-gray-400">Total output</dt><dd class="text-lg font-semibold">110.3 tokens/s</dd></div>
 </dl>
-<p class="text-sm text-gray-600 dark:text-gray-400">Measured on 1 Dec 2026. <a class="underline" href="./methodology#how-to-read-the-metrics">About these measurements</a></p>
+<p class="text-sm text-gray-600 dark:text-gray-400">Measured on 2 Dec 2026. <a class="underline" href="./methodology#how-to-read-the-metrics">About these measurements</a></p>
 </div>
 
 </div>
@@ -108,15 +108,15 @@ Choose a use case, then an instance that fits your budget.
 
 </div>
 
-<div data-configuration-panel="g5-48xlarge-vllm-tp8-6d2b4ba599--low_latency" hidden>
+<div data-configuration-panel="g7e-2xlarge-vllm-tp1-e3449c648f--max_throughput" hidden>
 
 <div class="not-prose my-4 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
-<p class="font-semibold">Measured at 1 concurrent request</p>
+<p class="font-semibold">Measured at 32 concurrent requests</p>
 <dl class="my-3 grid grid-cols-2 gap-3">
-<div><dt class="text-sm text-gray-600 dark:text-gray-400">Median time to first token</dt><dd class="text-lg font-semibold">0.231 s</dd></div>
-<div><dt class="text-sm text-gray-600 dark:text-gray-400">Total output</dt><dd class="text-lg font-semibold">110.3 tokens/s</dd></div>
+<div><dt class="text-sm text-gray-600 dark:text-gray-400">Median time to first token</dt><dd class="text-lg font-semibold">0.441 s</dd></div>
+<div><dt class="text-sm text-gray-600 dark:text-gray-400">Total output</dt><dd class="text-lg font-semibold">1,094.6 tokens/s</dd></div>
 </dl>
-<p class="text-sm text-gray-600 dark:text-gray-400">Measured on 2 Dec 2026. <a class="underline" href="./methodology#how-to-read-the-metrics">About these measurements</a></p>
+<p class="text-sm text-gray-600 dark:text-gray-400">Measured on 1 Dec 2026. <a class="underline" href="./methodology#how-to-read-the-metrics">About these measurements</a></p>
 </div>
 
 </div>
@@ -422,7 +422,7 @@ Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e956374
 
 </div>
 
-<div data-configuration-panel="g7e-2xlarge-vllm-tp1-e3449c648f--max_throughput" hidden>
+<div data-configuration-panel="g5-48xlarge-vllm-tp8-6d2b4ba599--low_latency" hidden>
 
 <div class="my-5 overflow-hidden rounded-xl border border-gray-300 dark:border-gray-700">
 
@@ -434,10 +434,10 @@ Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the
 
 ```bash
 hf extensions install huggingface/hf-aws
-hf aws deploy ornith-ai/Ornith-1.5-35B-A3B --recipe g7e-2xlarge-vllm-tp1-e3449c648f --inspect
+hf aws deploy ornith-ai/Ornith-1.5-35B-A3B --recipe g5-48xlarge-vllm-tp8-6d2b4ba599 --inspect
 hf aws deploy ornith-ai/Ornith-1.5-35B-A3B \
-    --recipe g7e-2xlarge-vllm-tp1-e3449c648f \
-    --name ornith-1-5-35b-a3b-g7e-2xlarge-max-throughput-cd2db644d0 --region us-east-1 \
+    --recipe g5-48xlarge-vllm-tp8-6d2b4ba599 \
+    --name ornith-1-5-35b-a3b-g5-48xlarge-low-latency-30c18dbce6 --region us-east-1 \
     --role-name YOUR_SAGEMAKER_EXECUTION_ROLE
 ```
 
@@ -446,13 +446,13 @@ hf aws deploy ornith-ai/Ornith-1.5-35B-A3B \
 <div data-deploy-method-panel="console" class="px-4 py-2 sm:px-5" hidden>
 
 <div class="my-3 flex flex-col items-start gap-3">
-<a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fornith-ai-ornith-1-5-35b-a3b%2Fg7e-2xlarge-vllm-tp1-e3449c648f.json&amp;stackName=ornith-1-5-35b-a3b-g7e-2xlarge-max-throughput-cd2db644d0&amp;param_EndpointName=ornith-1-5-35b-a3b-g7e-2xlarge-max-throughput-cd2db644d0">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/ornith-ai-ornith-1-5-35b-a3b/g7e-2xlarge-vllm-tp1-e3449c648f.json">copy the template URL</a>.</span></div>
+<a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fornith-ai-ornith-1-5-35b-a3b%2Fg5-48xlarge-vllm-tp8-6d2b4ba599.json&amp;stackName=ornith-1-5-35b-a3b-g5-48xlarge-low-latency-30c18dbce6&amp;param_EndpointName=ornith-1-5-35b-a3b-g5-48xlarge-low-latency-30c18dbce6">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/ornith-ai-ornith-1-5-35b-a3b/g5-48xlarge-vllm-tp8-6d2b4ba599.json">copy the template URL</a>.</span></div>
 
 </div>
 
 </div>
 
-Before deploying, make sure your [SageMaker quota](https://us-east-1.console.aws.amazon.com/servicequotas/home/services/sagemaker/quotas) allows at least one `ml.g7e.2xlarge` endpoint instance in `us-east-1`.
+Before deploying, make sure your [SageMaker quota](https://us-east-1.console.aws.amazon.com/servicequotas/home/services/sagemaker/quotas) allows at least one `ml.g5.48xlarge` endpoint instance in `us-east-1`.
 
 <details class="my-3 rounded-xl border border-gray-200 px-5 py-4 dark:border-gray-800">
 <summary class="cursor-pointer font-semibold text-gray-900 dark:text-white">Configuration details</summary>
@@ -471,7 +471,7 @@ Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e956374
 | `SM_VLLM_REASONING_PARSER` | `--reasoning-parser` | `qwen3` |
 | `SM_VLLM_REVISION` | `--revision` | `10fbf86fed7ecee4a061f8b499a618f46001cac1` |
 | `SM_VLLM_SERVED_MODEL_NAME` | `--served-model-name` | `ornith-ai/Ornith-1.5-35B-A3B` |
-| `SM_VLLM_TENSOR_PARALLEL_SIZE` | `--tensor-parallel-size` | `1` |
+| `SM_VLLM_TENSOR_PARALLEL_SIZE` | `--tensor-parallel-size` | `8` |
 | `SM_VLLM_TOOL_CALL_PARSER` | `--tool-call-parser` | `qwen3_xml` |
 | `VLLM_ENGINE_READY_TIMEOUT_S` |  | `3600` |
 
@@ -536,7 +536,7 @@ Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e956374
 
 </div>
 
-<div data-configuration-panel="g5-48xlarge-vllm-tp8-6d2b4ba599--low_latency" hidden>
+<div data-configuration-panel="g7e-2xlarge-vllm-tp1-e3449c648f--max_throughput" hidden>
 
 <div class="my-5 overflow-hidden rounded-xl border border-gray-300 dark:border-gray-700">
 
@@ -548,10 +548,10 @@ Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the
 
 ```bash
 hf extensions install huggingface/hf-aws
-hf aws deploy ornith-ai/Ornith-1.5-35B-A3B --recipe g5-48xlarge-vllm-tp8-6d2b4ba599 --inspect
+hf aws deploy ornith-ai/Ornith-1.5-35B-A3B --recipe g7e-2xlarge-vllm-tp1-e3449c648f --inspect
 hf aws deploy ornith-ai/Ornith-1.5-35B-A3B \
-    --recipe g5-48xlarge-vllm-tp8-6d2b4ba599 \
-    --name ornith-1-5-35b-a3b-g5-48xlarge-low-latency-30c18dbce6 --region us-east-1 \
+    --recipe g7e-2xlarge-vllm-tp1-e3449c648f \
+    --name ornith-1-5-35b-a3b-g7e-2xlarge-max-throughput-cd2db644d0 --region us-east-1 \
     --role-name YOUR_SAGEMAKER_EXECUTION_ROLE
 ```
 
@@ -560,13 +560,13 @@ hf aws deploy ornith-ai/Ornith-1.5-35B-A3B \
 <div data-deploy-method-panel="console" class="px-4 py-2 sm:px-5" hidden>
 
 <div class="my-3 flex flex-col items-start gap-3">
-<a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fornith-ai-ornith-1-5-35b-a3b%2Fg5-48xlarge-vllm-tp8-6d2b4ba599.json&amp;stackName=ornith-1-5-35b-a3b-g5-48xlarge-low-latency-30c18dbce6&amp;param_EndpointName=ornith-1-5-35b-a3b-g5-48xlarge-low-latency-30c18dbce6">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/ornith-ai-ornith-1-5-35b-a3b/g5-48xlarge-vllm-tp8-6d2b4ba599.json">copy the template URL</a>.</span></div>
+<a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fornith-ai-ornith-1-5-35b-a3b%2Fg7e-2xlarge-vllm-tp1-e3449c648f.json&amp;stackName=ornith-1-5-35b-a3b-g7e-2xlarge-max-throughput-cd2db644d0&amp;param_EndpointName=ornith-1-5-35b-a3b-g7e-2xlarge-max-throughput-cd2db644d0">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/ornith-ai-ornith-1-5-35b-a3b/g7e-2xlarge-vllm-tp1-e3449c648f.json">copy the template URL</a>.</span></div>
 
 </div>
 
 </div>
 
-Before deploying, make sure your [SageMaker quota](https://us-east-1.console.aws.amazon.com/servicequotas/home/services/sagemaker/quotas) allows at least one `ml.g5.48xlarge` endpoint instance in `us-east-1`.
+Before deploying, make sure your [SageMaker quota](https://us-east-1.console.aws.amazon.com/servicequotas/home/services/sagemaker/quotas) allows at least one `ml.g7e.2xlarge` endpoint instance in `us-east-1`.
 
 <details class="my-3 rounded-xl border border-gray-200 px-5 py-4 dark:border-gray-800">
 <summary class="cursor-pointer font-semibold text-gray-900 dark:text-white">Configuration details</summary>
@@ -585,7 +585,7 @@ Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e956374
 | `SM_VLLM_REASONING_PARSER` | `--reasoning-parser` | `qwen3` |
 | `SM_VLLM_REVISION` | `--revision` | `10fbf86fed7ecee4a061f8b499a618f46001cac1` |
 | `SM_VLLM_SERVED_MODEL_NAME` | `--served-model-name` | `ornith-ai/Ornith-1.5-35B-A3B` |
-| `SM_VLLM_TENSOR_PARALLEL_SIZE` | `--tensor-parallel-size` | `8` |
+| `SM_VLLM_TENSOR_PARALLEL_SIZE` | `--tensor-parallel-size` | `1` |
 | `SM_VLLM_TOOL_CALL_PARSER` | `--tool-call-parser` | `qwen3_xml` |
 | `VLLM_ENGINE_READY_TIMEOUT_S` |  | `3600` |
 
@@ -775,14 +775,14 @@ print(message.content)  # the answer
 
 </div>
 
-<div data-configuration-panel="g7e-2xlarge-vllm-tp1-e3449c648f--max_throughput" hidden>
+<div data-configuration-panel="g5-48xlarge-vllm-tp8-6d2b4ba599--low_latency" hidden>
 
 ```python
 from openai import OpenAI
 from sagemaker.core.token_generator import generate_token
 
 region = "us-east-1"
-endpoint_name = "ornith-1-5-35b-a3b-g7e-2xlarge-max-throughput-cd2db644d0"
+endpoint_name = "ornith-1-5-35b-a3b-g5-48xlarge-low-latency-30c18dbce6"
 client = OpenAI(
     base_url=f"https://runtime.sagemaker.{region}.amazonaws.com/endpoints/{endpoint_name}/openai/v1",
     api_key=generate_token(region=region),  # valid for up to 12 hours
@@ -823,14 +823,14 @@ print(message.content)  # the answer
 
 </div>
 
-<div data-configuration-panel="g5-48xlarge-vllm-tp8-6d2b4ba599--low_latency" hidden>
+<div data-configuration-panel="g7e-2xlarge-vllm-tp1-e3449c648f--max_throughput" hidden>
 
 ```python
 from openai import OpenAI
 from sagemaker.core.token_generator import generate_token
 
 region = "us-east-1"
-endpoint_name = "ornith-1-5-35b-a3b-g5-48xlarge-low-latency-30c18dbce6"
+endpoint_name = "ornith-1-5-35b-a3b-g7e-2xlarge-max-throughput-cd2db644d0"
 client = OpenAI(
     base_url=f"https://runtime.sagemaker.{region}.amazonaws.com/endpoints/{endpoint_name}/openai/v1",
     api_key=generate_token(region=region),  # valid for up to 12 hours
@@ -921,11 +921,11 @@ hf aws opencode ornith-1-5-35b-a3b-g7e-2xlarge-low-latency-c1283bb775 --region u
 
 </div>
 
-<div data-configuration-panel="g7e-2xlarge-vllm-tp1-e3449c648f--max_throughput" hidden>
+<div data-configuration-panel="g5-48xlarge-vllm-tp8-6d2b4ba599--low_latency" hidden>
 
 ```bash
-hf aws pi ornith-1-5-35b-a3b-g7e-2xlarge-max-throughput-cd2db644d0 --region us-east-1
-hf aws opencode ornith-1-5-35b-a3b-g7e-2xlarge-max-throughput-cd2db644d0 --region us-east-1
+hf aws pi ornith-1-5-35b-a3b-g5-48xlarge-low-latency-30c18dbce6 --region us-east-1
+hf aws opencode ornith-1-5-35b-a3b-g5-48xlarge-low-latency-30c18dbce6 --region us-east-1
 ```
 
 </div>
@@ -939,11 +939,11 @@ hf aws opencode ornith-1-5-35b-a3b-g6-48xlarge-low-latency-0f7115312a --region u
 
 </div>
 
-<div data-configuration-panel="g5-48xlarge-vllm-tp8-6d2b4ba599--low_latency" hidden>
+<div data-configuration-panel="g7e-2xlarge-vllm-tp1-e3449c648f--max_throughput" hidden>
 
 ```bash
-hf aws pi ornith-1-5-35b-a3b-g5-48xlarge-low-latency-30c18dbce6 --region us-east-1
-hf aws opencode ornith-1-5-35b-a3b-g5-48xlarge-low-latency-30c18dbce6 --region us-east-1
+hf aws pi ornith-1-5-35b-a3b-g7e-2xlarge-max-throughput-cd2db644d0 --region us-east-1
+hf aws opencode ornith-1-5-35b-a3b-g7e-2xlarge-max-throughput-cd2db644d0 --region us-east-1
 ```
 
 </div>
@@ -1102,7 +1102,7 @@ Delete the `ornith-1-5-35b-a3b-g7e-2xlarge-low-latency-c1283bb775` stack in the 
 
 </div>
 
-<div data-configuration-panel="g7e-2xlarge-vllm-tp1-e3449c648f--max_throughput" hidden>
+<div data-configuration-panel="g5-48xlarge-vllm-tp8-6d2b4ba599--low_latency" hidden>
 
 Endpoints incur charges while running, even without traffic. Delete the endpoint when you're done.
 
@@ -1115,14 +1115,14 @@ Endpoints incur charges while running, even without traffic. Delete the endpoint
 Delete the CLI deployment with:
 
 ```bash
-hf aws deployments delete ornith-1-5-35b-a3b-g7e-2xlarge-max-throughput-cd2db644d0 --yes --wait --region us-east-1
+hf aws deployments delete ornith-1-5-35b-a3b-g5-48xlarge-low-latency-30c18dbce6 --yes --wait --region us-east-1
 ```
 
 </div>
 
 <div data-deploy-method-panel="console" class="px-4 py-2 sm:px-5" hidden>
 
-Delete the `ornith-1-5-35b-a3b-g7e-2xlarge-max-throughput-cd2db644d0` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
+Delete the `ornith-1-5-35b-a3b-g5-48xlarge-low-latency-30c18dbce6` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
 
 </div>
 
@@ -1158,7 +1158,7 @@ Delete the `ornith-1-5-35b-a3b-g6-48xlarge-low-latency-0f7115312a` stack in the 
 
 </div>
 
-<div data-configuration-panel="g5-48xlarge-vllm-tp8-6d2b4ba599--low_latency" hidden>
+<div data-configuration-panel="g7e-2xlarge-vllm-tp1-e3449c648f--max_throughput" hidden>
 
 Endpoints incur charges while running, even without traffic. Delete the endpoint when you're done.
 
@@ -1171,14 +1171,14 @@ Endpoints incur charges while running, even without traffic. Delete the endpoint
 Delete the CLI deployment with:
 
 ```bash
-hf aws deployments delete ornith-1-5-35b-a3b-g5-48xlarge-low-latency-30c18dbce6 --yes --wait --region us-east-1
+hf aws deployments delete ornith-1-5-35b-a3b-g7e-2xlarge-max-throughput-cd2db644d0 --yes --wait --region us-east-1
 ```
 
 </div>
 
 <div data-deploy-method-panel="console" class="px-4 py-2 sm:px-5" hidden>
 
-Delete the `ornith-1-5-35b-a3b-g5-48xlarge-low-latency-30c18dbce6` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
+Delete the `ornith-1-5-35b-a3b-g7e-2xlarge-max-throughput-cd2db644d0` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
 
 </div>
 

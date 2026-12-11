@@ -8,22 +8,35 @@
 
 [openai/gpt-oss-20b](https://huggingface.co/openai/gpt-oss-20b) is a 20B-total, 3.6B-active gpt-oss MoE model with configurable reasoning, tool calling, agentic tasks, and 131K context, released under the [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0) license.
 
-<div data-configuration-root {@attach (root) => { const controls = root.querySelector("[data-configuration-controls]"); const scenarios = Array.from(controls.querySelectorAll("[data-scenario-choice]")); const choices = Array.from(controls.querySelectorAll("[data-instance-choice]")); const tooltip = controls.querySelector("[data-configuration-tooltip]"); let tooltipChoice; let hoverDismissed = false; const hideTooltip = () => { tooltip.hidden = true; tooltipChoice = undefined; }; const showTooltip = (event) => { const button = event.target.closest("button[aria-description]"); if (!button || button === tooltipChoice || event.pointerType === "touch") return; if (event.type === "focusin" && !button.matches(":focus-visible")) return; if (event.type === "pointerover" && hoverDismissed) return; tooltipChoice = button; tooltip.textContent = button.getAttribute("aria-description"); tooltip.style.left = "8px"; tooltip.style.top = "0px"; tooltip.hidden = false; const rect = button.getBoundingClientRect(); const width = tooltip.offsetWidth; const height = tooltip.offsetHeight; const left = Math.max(8, Math.min(rect.left, document.documentElement.clientWidth - width - 8)); tooltip.style.left = left + "px"; tooltip.style.top = (rect.bottom + height <= window.innerHeight - 8 ? rect.bottom : rect.top - height) + "px"; }; const leaveTooltip = (event) => { const next = event.relatedTarget; if (next && (tooltipChoice?.contains(next) || (event.type === "pointerout" && tooltip.contains(next)))) return; hideTooltip(); }; const dismissTooltip = (event) => { if (event.key !== "Escape" || !tooltipChoice) return; hoverDismissed = true; hideTooltip(); }; const resumeTooltip = (event) => { if (!hoverDismissed) return; hoverDismissed = false; showTooltip(event); }; let selected; const press = (button, active) => { button.setAttribute("aria-pressed", String(active)); for (const name of ["bg-gray-900", "text-white", "dark:bg-white", "dark:text-gray-900"]) button.classList.toggle(name, active); }; const panels = Array.from(root.querySelectorAll("[data-configuration-panel]")); const methodButtons = Array.from(root.querySelectorAll("[data-deploy-method]")); const methodPanels = Array.from(root.querySelectorAll("[data-deploy-method-panel]")); const changeMethod = (event) => { const button = event.target.closest("[data-deploy-method]"); if (!button) return; const method = button.dataset.deployMethod; for (const control of methodButtons) { const selected = control.dataset.deployMethod === method; control.setAttribute("aria-pressed", String(selected)); control.className = selected ? button.dataset.activeClass : button.dataset.inactiveClass; } for (const panel of methodPanels) { panel.hidden = panel.dataset.deployMethodPanel !== method; } }; const apply = (choice) => { selected = choice; for (const button of scenarios) press(button, button.dataset.scenarioChoice === choice.dataset.scenario); for (const button of choices) { button.parentElement.hidden = button.dataset.scenario !== choice.dataset.scenario; press(button, button === choice); } for (const panel of panels) panel.hidden = panel.dataset.configurationPanel !== choice.dataset.instanceChoice; const url = new URL(window.location.href); url.searchParams.set("instance", choice.dataset.instance); url.searchParams.set("scenario", choice.dataset.instanceChoice); history.replaceState(history.state, "", url.toString()); }; const restore = () => { const params = new URLSearchParams(window.location.search); const type = params.get("instance"); const requested = choices.find(choice => choice.dataset.instanceChoice === params.get("scenario") && (!type || choice.dataset.instance === type)); apply(requested || choices.find(choice => choice.dataset.instance === type) || choices[0]); }; const changeChoice = (event) => { const instance = event.target.closest("[data-instance-choice]"); if (instance) { apply(instance); return; } const scenario = event.target.closest("[data-scenario-choice]"); if (!scenario) return; const available = choices.filter(choice => choice.dataset.scenario === scenario.dataset.scenarioChoice); apply(available.find(choice => choice.dataset.instance === selected.dataset.instance) || available[0]); }; controls.addEventListener("click", changeChoice); root.addEventListener("click", changeMethod); window.addEventListener("popstate", restore); controls.addEventListener("pointerover", showTooltip); controls.addEventListener("pointermove", resumeTooltip); controls.addEventListener("pointerout", leaveTooltip); controls.addEventListener("focusin", showTooltip); controls.addEventListener("focusout", leaveTooltip); window.addEventListener("keydown", dismissTooltip); window.addEventListener("scroll", hideTooltip, true); window.addEventListener("resize", hideTooltip); restore(); controls.hidden = false; return () => { controls.removeEventListener("click", changeChoice); root.removeEventListener("click", changeMethod); window.removeEventListener("popstate", restore); controls.removeEventListener("pointerover", showTooltip); controls.removeEventListener("pointermove", resumeTooltip); controls.removeEventListener("pointerout", leaveTooltip); controls.removeEventListener("focusin", showTooltip); controls.removeEventListener("focusout", leaveTooltip); window.removeEventListener("keydown", dismissTooltip); window.removeEventListener("scroll", hideTooltip, true); window.removeEventListener("resize", hideTooltip); }; }}>
+<div data-configuration-root {@attach (root) => { const controls = root.querySelector("[data-configuration-controls]"); const scenarios = Array.from(controls.querySelectorAll("[data-scenario-choice]")); const choices = Array.from(controls.querySelectorAll("[data-instance-choice]")); const tooltip = controls.querySelector("[data-configuration-tooltip]"); let tooltipChoice; let hoverDismissed = false; const hideTooltip = () => { tooltip.hidden = true; tooltipChoice = undefined; }; const showTooltip = (event) => { const keyboard = event.type === "focusin"; const trigger = keyboard ? event.target.querySelector("[data-choice-info]") : event.target.closest("[data-choice-info]"); if (!trigger || trigger === tooltipChoice || event.pointerType === "touch") return; const button = trigger.parentElement; if (keyboard && !button.matches(":focus-visible")) return; if (event.type === "pointerover" && hoverDismissed) return; tooltipChoice = trigger; tooltip.textContent = button.getAttribute("aria-description"); tooltip.style.left = "8px"; tooltip.style.top = "0px"; tooltip.hidden = false; const rect = trigger.getBoundingClientRect(); const width = tooltip.offsetWidth; const height = tooltip.offsetHeight; const left = Math.max(8, Math.min(rect.left, document.documentElement.clientWidth - width - 8)); tooltip.style.left = left + "px"; tooltip.style.top = (rect.bottom + height <= window.innerHeight - 8 ? rect.bottom : rect.top - height) + "px"; }; const leaveTooltip = (event) => { const next = event.relatedTarget; if (next && (tooltipChoice?.contains(next) || (event.type === "pointerout" && tooltip.contains(next)))) return; hideTooltip(); }; const dismissTooltip = (event) => { if (event.key !== "Escape" || !tooltipChoice) return; hoverDismissed = true; hideTooltip(); }; const resumeTooltip = (event) => { if (!hoverDismissed) return; hoverDismissed = false; showTooltip(event); }; const press = (button, active) => { button.setAttribute("aria-pressed", String(active)); for (const name of ["bg-gray-900", "text-white", "dark:bg-white", "dark:text-gray-900"]) button.classList.toggle(name, active); }; const panels = Array.from(root.querySelectorAll("[data-configuration-panel]")); const methodButtons = Array.from(root.querySelectorAll("[data-deploy-method]")); const methodPanels = Array.from(root.querySelectorAll("[data-deploy-method-panel]")); const changeMethod = (event) => { const button = event.target.closest("[data-deploy-method]"); if (!button) return; const method = button.dataset.deployMethod; for (const control of methodButtons) { const selected = control.dataset.deployMethod === method; control.setAttribute("aria-pressed", String(selected)); control.className = selected ? button.dataset.activeClass : button.dataset.inactiveClass; } for (const panel of methodPanels) { panel.hidden = panel.dataset.deployMethodPanel !== method; } }; const apply = (choice) => { for (const button of scenarios) press(button, button.dataset.scenarioChoice === choice.dataset.scenario); for (const button of choices) { button.parentElement.hidden = button.dataset.scenario !== choice.dataset.scenario; press(button, button === choice); } for (const panel of panels) panel.hidden = panel.dataset.configurationPanel !== choice.dataset.instanceChoice; const url = new URL(window.location.href); url.searchParams.set("instance", choice.dataset.instance); url.searchParams.set("scenario", choice.dataset.instanceChoice); history.replaceState(history.state, "", url.toString()); }; const restore = () => { const params = new URLSearchParams(window.location.search); const type = params.get("instance"); const requested = choices.find(choice => choice.dataset.instanceChoice === params.get("scenario") && (!type || choice.dataset.instance === type)); apply(requested || choices.find(choice => choice.dataset.instance === type) || choices[0]); }; const changeChoice = (event) => { const instance = event.target.closest("[data-instance-choice]"); if (instance) { apply(instance); return; } const scenario = event.target.closest("[data-scenario-choice]"); if (!scenario) return; if (scenario.getAttribute("aria-pressed") === "true") return; apply(choices.find(choice => choice.dataset.scenario === scenario.dataset.scenarioChoice)); }; controls.addEventListener("click", changeChoice); root.addEventListener("click", changeMethod); window.addEventListener("popstate", restore); controls.addEventListener("pointerover", showTooltip); controls.addEventListener("pointermove", resumeTooltip); controls.addEventListener("pointerout", leaveTooltip); controls.addEventListener("focusin", showTooltip); controls.addEventListener("focusout", leaveTooltip); window.addEventListener("keydown", dismissTooltip); window.addEventListener("scroll", hideTooltip, true); window.addEventListener("resize", hideTooltip); restore(); controls.hidden = false; return () => { controls.removeEventListener("click", changeChoice); root.removeEventListener("click", changeMethod); window.removeEventListener("popstate", restore); controls.removeEventListener("pointerover", showTooltip); controls.removeEventListener("pointermove", resumeTooltip); controls.removeEventListener("pointerout", leaveTooltip); controls.removeEventListener("focusin", showTooltip); controls.removeEventListener("focusout", leaveTooltip); window.removeEventListener("keydown", dismissTooltip); window.removeEventListener("scroll", hideTooltip, true); window.removeEventListener("resize", hideTooltip); }; }}>
 
 ## Deploy
 
-Choose a use case, then an instance that fits your budget.
+Choose a use case to see the instance with the highest measured output tokens per second. You can select another instance to compare cost and performance.
 
 <div data-configuration-controls hidden>
-<div class="not-prose my-4 space-y-3"><fieldset><legend class="mb-2 text-sm font-semibold">Use case</legend><div class="flex flex-wrap gap-2"><div><button type="button" data-scenario-choice="general" aria-pressed="false" aria-description="For everyday traffic where both response time and the number of requests you can serve matter." class="cursor-pointer rounded-md border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm font-semibold hover:border-gray-500 focus-visible:outline">General purpose <span aria-hidden="true" class="ml-1 opacity-60">ⓘ</span></button></div><div><button type="button" data-scenario-choice="long_context" aria-pressed="false" aria-description="For long prompts such as documents, transcripts, or extended chat histories." class="cursor-pointer rounded-md border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm font-semibold hover:border-gray-500 focus-visible:outline">Long context <span aria-hidden="true" class="ml-1 opacity-60">ⓘ</span></button></div><div><button type="button" data-scenario-choice="low_latency" aria-pressed="false" aria-description="For live chat and copilots where users need a reply that starts quickly and streams smoothly." class="cursor-pointer rounded-md border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm font-semibold hover:border-gray-500 focus-visible:outline">Low latency <span aria-hidden="true" class="ml-1 opacity-60">ⓘ</span></button></div><div><button type="button" data-scenario-choice="max_throughput" aria-pressed="false" aria-description="For bulk jobs or many simultaneous requests. Prioritizes total output tokens per second over how quickly each reply starts." class="cursor-pointer rounded-md border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm font-semibold hover:border-gray-500 focus-visible:outline">Maximum throughput <span aria-hidden="true" class="ml-1 opacity-60">ⓘ</span></button></div></div></fieldset><fieldset><legend class="mb-2 text-sm font-semibold">Instance</legend><div class="flex flex-wrap gap-2"><div><button type="button" data-instance-choice="g6-xlarge-vllm-tp1-d0ec9adaa4--general" data-instance="ml.g6.xlarge" data-scenario="general" aria-pressed="false" aria-description="ml.g6.xlarge" class="cursor-pointer rounded-md border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm font-semibold hover:border-gray-500 focus-visible:outline">NVIDIA L4 - $1.13/h <span aria-hidden="true" class="ml-1 opacity-60">ⓘ</span></button></div><div><button type="button" data-instance-choice="g5-xlarge-vllm-tp1-7dac06439b--general" data-instance="ml.g5.xlarge" data-scenario="general" aria-pressed="false" aria-description="ml.g5.xlarge" class="cursor-pointer rounded-md border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm font-semibold hover:border-gray-500 focus-visible:outline">NVIDIA A10G - $1.41/h <span aria-hidden="true" class="ml-1 opacity-60">ⓘ</span></button></div><div><button type="button" data-instance-choice="g6e-2xlarge-vllm-tp1-cc6f52f72a--general" data-instance="ml.g6e.2xlarge" data-scenario="general" aria-pressed="false" aria-description="ml.g6e.2xlarge" class="cursor-pointer rounded-md border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm font-semibold hover:border-gray-500 focus-visible:outline">NVIDIA L40S - $2.80/h <span aria-hidden="true" class="ml-1 opacity-60">ⓘ</span></button></div><div><button type="button" data-instance-choice="g7e-2xlarge-vllm-tp1-e9b3899668--general" data-instance="ml.g7e.2xlarge" data-scenario="general" aria-pressed="false" aria-description="ml.g7e.2xlarge" class="cursor-pointer rounded-md border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm font-semibold hover:border-gray-500 focus-visible:outline">NVIDIA RTX PRO 6000 - $4.20/h <span aria-hidden="true" class="ml-1 opacity-60">ⓘ</span></button></div><div><button type="button" data-instance-choice="g6-xlarge-vllm-tp1-d0ec9adaa4--long_context" data-instance="ml.g6.xlarge" data-scenario="long_context" aria-pressed="false" aria-description="ml.g6.xlarge" class="cursor-pointer rounded-md border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm font-semibold hover:border-gray-500 focus-visible:outline">NVIDIA L4 - $1.13/h <span aria-hidden="true" class="ml-1 opacity-60">ⓘ</span></button></div><div><button type="button" data-instance-choice="g6-xlarge-vllm-tp1-d0ec9adaa4--low_latency" data-instance="ml.g6.xlarge" data-scenario="low_latency" aria-pressed="false" aria-description="ml.g6.xlarge" class="cursor-pointer rounded-md border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm font-semibold hover:border-gray-500 focus-visible:outline">NVIDIA L4 - $1.13/h <span aria-hidden="true" class="ml-1 opacity-60">ⓘ</span></button></div><div><button type="button" data-instance-choice="g6-xlarge-vllm-tp1-d0ec9adaa4--max_throughput" data-instance="ml.g6.xlarge" data-scenario="max_throughput" aria-pressed="false" aria-description="ml.g6.xlarge" class="cursor-pointer rounded-md border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm font-semibold hover:border-gray-500 focus-visible:outline">NVIDIA L4 - $1.13/h <span aria-hidden="true" class="ml-1 opacity-60">ⓘ</span></button></div><div><button type="button" data-instance-choice="g5-xlarge-vllm-tp1-7dac06439b--long_context" data-instance="ml.g5.xlarge" data-scenario="long_context" aria-pressed="false" aria-description="ml.g5.xlarge" class="cursor-pointer rounded-md border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm font-semibold hover:border-gray-500 focus-visible:outline">NVIDIA A10G - $1.41/h <span aria-hidden="true" class="ml-1 opacity-60">ⓘ</span></button></div><div><button type="button" data-instance-choice="g5-xlarge-vllm-tp1-7dac06439b--low_latency" data-instance="ml.g5.xlarge" data-scenario="low_latency" aria-pressed="false" aria-description="ml.g5.xlarge" class="cursor-pointer rounded-md border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm font-semibold hover:border-gray-500 focus-visible:outline">NVIDIA A10G - $1.41/h <span aria-hidden="true" class="ml-1 opacity-60">ⓘ</span></button></div><div><button type="button" data-instance-choice="g5-xlarge-vllm-tp1-7dac06439b--max_throughput" data-instance="ml.g5.xlarge" data-scenario="max_throughput" aria-pressed="false" aria-description="ml.g5.xlarge" class="cursor-pointer rounded-md border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm font-semibold hover:border-gray-500 focus-visible:outline">NVIDIA A10G - $1.41/h <span aria-hidden="true" class="ml-1 opacity-60">ⓘ</span></button></div><div><button type="button" data-instance-choice="g6e-2xlarge-vllm-tp1-cc6f52f72a--long_context" data-instance="ml.g6e.2xlarge" data-scenario="long_context" aria-pressed="false" aria-description="ml.g6e.2xlarge" class="cursor-pointer rounded-md border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm font-semibold hover:border-gray-500 focus-visible:outline">NVIDIA L40S - $2.80/h <span aria-hidden="true" class="ml-1 opacity-60">ⓘ</span></button></div><div><button type="button" data-instance-choice="g6e-2xlarge-vllm-tp1-cc6f52f72a--low_latency" data-instance="ml.g6e.2xlarge" data-scenario="low_latency" aria-pressed="false" aria-description="ml.g6e.2xlarge" class="cursor-pointer rounded-md border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm font-semibold hover:border-gray-500 focus-visible:outline">NVIDIA L40S - $2.80/h <span aria-hidden="true" class="ml-1 opacity-60">ⓘ</span></button></div><div><button type="button" data-instance-choice="g6e-2xlarge-vllm-tp1-cc6f52f72a--max_throughput" data-instance="ml.g6e.2xlarge" data-scenario="max_throughput" aria-pressed="false" aria-description="ml.g6e.2xlarge" class="cursor-pointer rounded-md border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm font-semibold hover:border-gray-500 focus-visible:outline">NVIDIA L40S - $2.80/h <span aria-hidden="true" class="ml-1 opacity-60">ⓘ</span></button></div><div><button type="button" data-instance-choice="g7e-2xlarge-vllm-tp1-e9b3899668--long_context" data-instance="ml.g7e.2xlarge" data-scenario="long_context" aria-pressed="false" aria-description="ml.g7e.2xlarge" class="cursor-pointer rounded-md border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm font-semibold hover:border-gray-500 focus-visible:outline">NVIDIA RTX PRO 6000 - $4.20/h <span aria-hidden="true" class="ml-1 opacity-60">ⓘ</span></button></div><div><button type="button" data-instance-choice="g7e-2xlarge-vllm-tp1-e9b3899668--low_latency" data-instance="ml.g7e.2xlarge" data-scenario="low_latency" aria-pressed="false" aria-description="ml.g7e.2xlarge" class="cursor-pointer rounded-md border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm font-semibold hover:border-gray-500 focus-visible:outline">NVIDIA RTX PRO 6000 - $4.20/h <span aria-hidden="true" class="ml-1 opacity-60">ⓘ</span></button></div><div><button type="button" data-instance-choice="g7e-2xlarge-vllm-tp1-e9b3899668--max_throughput" data-instance="ml.g7e.2xlarge" data-scenario="max_throughput" aria-pressed="false" aria-description="ml.g7e.2xlarge" class="cursor-pointer rounded-md border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm font-semibold hover:border-gray-500 focus-visible:outline">NVIDIA RTX PRO 6000 - $4.20/h <span aria-hidden="true" class="ml-1 opacity-60">ⓘ</span></button></div></div></fieldset></div><div data-configuration-tooltip hidden aria-hidden="true" class="rounded-md border border-gray-300 bg-white px-3 py-2 text-sm dark:border-gray-700 dark:bg-gray-900" style="position:fixed;z-index:50;max-width:min(18rem,calc(100vw - 16px))"></div></div>
+<div class="not-prose my-4 space-y-3"><fieldset><legend class="mb-2 text-sm font-semibold">Use case</legend><div class="flex flex-wrap gap-2"><div><button type="button" data-scenario-choice="general" aria-pressed="false" aria-description="For everyday traffic where both response time and the number of requests you can serve matter. Typical benchmark request: 2,048 input tokens and 256 output tokens." class="cursor-pointer rounded-md border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm font-semibold hover:border-gray-500 focus-visible:outline">General purpose <span data-choice-info aria-hidden="true" class="inline-flex items-center justify-center" style="width:1.75rem;height:1.75rem;font-size:1rem;vertical-align:middle">ⓘ</span></button></div><div><button type="button" data-scenario-choice="long_context" aria-pressed="false" aria-description="For long prompts such as documents, transcripts, or extended chat histories. Typical benchmark request: 24,576 input tokens and 256 output tokens." class="cursor-pointer rounded-md border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm font-semibold hover:border-gray-500 focus-visible:outline">Long context <span data-choice-info aria-hidden="true" class="inline-flex items-center justify-center" style="width:1.75rem;height:1.75rem;font-size:1rem;vertical-align:middle">ⓘ</span></button></div><div><button type="button" data-scenario-choice="low_latency" aria-pressed="false" aria-description="For live chat and copilots where users need a reply that starts quickly and streams smoothly. Typical benchmark request: 512 input tokens and 128 output tokens." class="cursor-pointer rounded-md border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm font-semibold hover:border-gray-500 focus-visible:outline">Low latency <span data-choice-info aria-hidden="true" class="inline-flex items-center justify-center" style="width:1.75rem;height:1.75rem;font-size:1rem;vertical-align:middle">ⓘ</span></button></div><div><button type="button" data-scenario-choice="max_throughput" aria-pressed="false" aria-description="For bulk jobs or many simultaneous requests. Prioritizes total output tokens per second over how quickly each reply starts. Typical benchmark request: 512 input tokens and 1,024 output tokens." class="cursor-pointer rounded-md border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm font-semibold hover:border-gray-500 focus-visible:outline">Maximum throughput <span data-choice-info aria-hidden="true" class="inline-flex items-center justify-center" style="width:1.75rem;height:1.75rem;font-size:1rem;vertical-align:middle">ⓘ</span></button></div></div></fieldset><fieldset><legend class="mb-2 text-sm font-semibold">Instance</legend><div class="flex flex-wrap gap-2"><div><button type="button" data-instance-choice="g7e-2xlarge-vllm-tp1-e9b3899668--general" data-instance="ml.g7e.2xlarge" data-scenario="general" aria-pressed="false" aria-description="ml.g7e.2xlarge" class="cursor-pointer rounded-md border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm font-semibold hover:border-gray-500 focus-visible:outline">NVIDIA RTX PRO 6000 - $4.20/h <span data-choice-info aria-hidden="true" class="inline-flex items-center justify-center" style="width:1.75rem;height:1.75rem;font-size:1rem;vertical-align:middle">ⓘ</span></button></div><div><button type="button" data-instance-choice="g6e-2xlarge-vllm-tp1-cc6f52f72a--general" data-instance="ml.g6e.2xlarge" data-scenario="general" aria-pressed="false" aria-description="ml.g6e.2xlarge" class="cursor-pointer rounded-md border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm font-semibold hover:border-gray-500 focus-visible:outline">NVIDIA L40S - $2.80/h <span data-choice-info aria-hidden="true" class="inline-flex items-center justify-center" style="width:1.75rem;height:1.75rem;font-size:1rem;vertical-align:middle">ⓘ</span></button></div><div><button type="button" data-instance-choice="g5-xlarge-vllm-tp1-7dac06439b--general" data-instance="ml.g5.xlarge" data-scenario="general" aria-pressed="false" aria-description="ml.g5.xlarge" class="cursor-pointer rounded-md border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm font-semibold hover:border-gray-500 focus-visible:outline">NVIDIA A10G - $1.41/h <span data-choice-info aria-hidden="true" class="inline-flex items-center justify-center" style="width:1.75rem;height:1.75rem;font-size:1rem;vertical-align:middle">ⓘ</span></button></div><div><button type="button" data-instance-choice="g6-xlarge-vllm-tp1-d0ec9adaa4--general" data-instance="ml.g6.xlarge" data-scenario="general" aria-pressed="false" aria-description="ml.g6.xlarge" class="cursor-pointer rounded-md border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm font-semibold hover:border-gray-500 focus-visible:outline">NVIDIA L4 - $1.13/h <span data-choice-info aria-hidden="true" class="inline-flex items-center justify-center" style="width:1.75rem;height:1.75rem;font-size:1rem;vertical-align:middle">ⓘ</span></button></div><div><button type="button" data-instance-choice="g7e-2xlarge-vllm-tp1-e9b3899668--long_context" data-instance="ml.g7e.2xlarge" data-scenario="long_context" aria-pressed="false" aria-description="ml.g7e.2xlarge" class="cursor-pointer rounded-md border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm font-semibold hover:border-gray-500 focus-visible:outline">NVIDIA RTX PRO 6000 - $4.20/h <span data-choice-info aria-hidden="true" class="inline-flex items-center justify-center" style="width:1.75rem;height:1.75rem;font-size:1rem;vertical-align:middle">ⓘ</span></button></div><div><button type="button" data-instance-choice="g6e-2xlarge-vllm-tp1-cc6f52f72a--long_context" data-instance="ml.g6e.2xlarge" data-scenario="long_context" aria-pressed="false" aria-description="ml.g6e.2xlarge" class="cursor-pointer rounded-md border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm font-semibold hover:border-gray-500 focus-visible:outline">NVIDIA L40S - $2.80/h <span data-choice-info aria-hidden="true" class="inline-flex items-center justify-center" style="width:1.75rem;height:1.75rem;font-size:1rem;vertical-align:middle">ⓘ</span></button></div><div><button type="button" data-instance-choice="g5-xlarge-vllm-tp1-7dac06439b--long_context" data-instance="ml.g5.xlarge" data-scenario="long_context" aria-pressed="false" aria-description="ml.g5.xlarge" class="cursor-pointer rounded-md border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm font-semibold hover:border-gray-500 focus-visible:outline">NVIDIA A10G - $1.41/h <span data-choice-info aria-hidden="true" class="inline-flex items-center justify-center" style="width:1.75rem;height:1.75rem;font-size:1rem;vertical-align:middle">ⓘ</span></button></div><div><button type="button" data-instance-choice="g6-xlarge-vllm-tp1-d0ec9adaa4--long_context" data-instance="ml.g6.xlarge" data-scenario="long_context" aria-pressed="false" aria-description="ml.g6.xlarge" class="cursor-pointer rounded-md border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm font-semibold hover:border-gray-500 focus-visible:outline">NVIDIA L4 - $1.13/h <span data-choice-info aria-hidden="true" class="inline-flex items-center justify-center" style="width:1.75rem;height:1.75rem;font-size:1rem;vertical-align:middle">ⓘ</span></button></div><div><button type="button" data-instance-choice="g6e-2xlarge-vllm-tp1-cc6f52f72a--low_latency" data-instance="ml.g6e.2xlarge" data-scenario="low_latency" aria-pressed="false" aria-description="ml.g6e.2xlarge" class="cursor-pointer rounded-md border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm font-semibold hover:border-gray-500 focus-visible:outline">NVIDIA L40S - $2.80/h <span data-choice-info aria-hidden="true" class="inline-flex items-center justify-center" style="width:1.75rem;height:1.75rem;font-size:1rem;vertical-align:middle">ⓘ</span></button></div><div><button type="button" data-instance-choice="g7e-2xlarge-vllm-tp1-e9b3899668--low_latency" data-instance="ml.g7e.2xlarge" data-scenario="low_latency" aria-pressed="false" aria-description="ml.g7e.2xlarge" class="cursor-pointer rounded-md border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm font-semibold hover:border-gray-500 focus-visible:outline">NVIDIA RTX PRO 6000 - $4.20/h <span data-choice-info aria-hidden="true" class="inline-flex items-center justify-center" style="width:1.75rem;height:1.75rem;font-size:1rem;vertical-align:middle">ⓘ</span></button></div><div><button type="button" data-instance-choice="g5-xlarge-vllm-tp1-7dac06439b--low_latency" data-instance="ml.g5.xlarge" data-scenario="low_latency" aria-pressed="false" aria-description="ml.g5.xlarge" class="cursor-pointer rounded-md border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm font-semibold hover:border-gray-500 focus-visible:outline">NVIDIA A10G - $1.41/h <span data-choice-info aria-hidden="true" class="inline-flex items-center justify-center" style="width:1.75rem;height:1.75rem;font-size:1rem;vertical-align:middle">ⓘ</span></button></div><div><button type="button" data-instance-choice="g6-xlarge-vllm-tp1-d0ec9adaa4--low_latency" data-instance="ml.g6.xlarge" data-scenario="low_latency" aria-pressed="false" aria-description="ml.g6.xlarge" class="cursor-pointer rounded-md border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm font-semibold hover:border-gray-500 focus-visible:outline">NVIDIA L4 - $1.13/h <span data-choice-info aria-hidden="true" class="inline-flex items-center justify-center" style="width:1.75rem;height:1.75rem;font-size:1rem;vertical-align:middle">ⓘ</span></button></div><div><button type="button" data-instance-choice="g6e-2xlarge-vllm-tp1-cc6f52f72a--max_throughput" data-instance="ml.g6e.2xlarge" data-scenario="max_throughput" aria-pressed="false" aria-description="ml.g6e.2xlarge" class="cursor-pointer rounded-md border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm font-semibold hover:border-gray-500 focus-visible:outline">NVIDIA L40S - $2.80/h <span data-choice-info aria-hidden="true" class="inline-flex items-center justify-center" style="width:1.75rem;height:1.75rem;font-size:1rem;vertical-align:middle">ⓘ</span></button></div><div><button type="button" data-instance-choice="g7e-2xlarge-vllm-tp1-e9b3899668--max_throughput" data-instance="ml.g7e.2xlarge" data-scenario="max_throughput" aria-pressed="false" aria-description="ml.g7e.2xlarge" class="cursor-pointer rounded-md border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm font-semibold hover:border-gray-500 focus-visible:outline">NVIDIA RTX PRO 6000 - $4.20/h <span data-choice-info aria-hidden="true" class="inline-flex items-center justify-center" style="width:1.75rem;height:1.75rem;font-size:1rem;vertical-align:middle">ⓘ</span></button></div><div><button type="button" data-instance-choice="g5-xlarge-vllm-tp1-7dac06439b--max_throughput" data-instance="ml.g5.xlarge" data-scenario="max_throughput" aria-pressed="false" aria-description="ml.g5.xlarge" class="cursor-pointer rounded-md border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm font-semibold hover:border-gray-500 focus-visible:outline">NVIDIA A10G - $1.41/h <span data-choice-info aria-hidden="true" class="inline-flex items-center justify-center" style="width:1.75rem;height:1.75rem;font-size:1rem;vertical-align:middle">ⓘ</span></button></div><div><button type="button" data-instance-choice="g6-xlarge-vllm-tp1-d0ec9adaa4--max_throughput" data-instance="ml.g6.xlarge" data-scenario="max_throughput" aria-pressed="false" aria-description="ml.g6.xlarge" class="cursor-pointer rounded-md border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm font-semibold hover:border-gray-500 focus-visible:outline">NVIDIA L4 - $1.13/h <span data-choice-info aria-hidden="true" class="inline-flex items-center justify-center" style="width:1.75rem;height:1.75rem;font-size:1rem;vertical-align:middle">ⓘ</span></button></div></div></fieldset></div><div data-configuration-tooltip hidden aria-hidden="true" class="rounded-md border border-gray-300 bg-white px-3 py-2 text-sm dark:border-gray-700 dark:bg-gray-900" style="position:fixed;z-index:50;max-width:min(18rem,calc(100vw - 16px))"></div></div>
 
-<div data-configuration-panel="g6-xlarge-vllm-tp1-d0ec9adaa4--general">
+<div data-configuration-panel="g7e-2xlarge-vllm-tp1-e9b3899668--general">
 
 <div class="not-prose my-4 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
-<p class="font-semibold">Measured at 4 concurrent requests</p>
+<p class="font-semibold">Measured at 32 concurrent requests</p>
 <dl class="my-3 grid grid-cols-2 gap-3">
-<div><dt class="text-sm text-gray-600 dark:text-gray-400">Median time to first token</dt><dd class="text-lg font-semibold">0.982 s</dd></div>
-<div><dt class="text-sm text-gray-600 dark:text-gray-400">Total output</dt><dd class="text-lg font-semibold">116.5 tokens/s</dd></div>
+<div><dt class="text-sm text-gray-600 dark:text-gray-400">Median time to first token</dt><dd class="text-lg font-semibold">0.542 s</dd></div>
+<div><dt class="text-sm text-gray-600 dark:text-gray-400">Total output</dt><dd class="text-lg font-semibold">1,563.1 tokens/s</dd></div>
+</dl>
+<p class="text-sm text-gray-600 dark:text-gray-400">Measured on 2 Dec 2026. <a class="underline" href="./methodology#how-to-read-the-metrics">About these measurements</a></p>
+</div>
+
+</div>
+
+<div data-configuration-panel="g6e-2xlarge-vllm-tp1-cc6f52f72a--general" hidden>
+
+<div class="not-prose my-4 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<p class="font-semibold">Measured at 32 concurrent requests</p>
+<dl class="my-3 grid grid-cols-2 gap-3">
+<div><dt class="text-sm text-gray-600 dark:text-gray-400">Median time to first token</dt><dd class="text-lg font-semibold">0.291 s</dd></div>
+<div><dt class="text-sm text-gray-600 dark:text-gray-400">Total output</dt><dd class="text-lg font-semibold">1,022.7 tokens/s</dd></div>
 </dl>
 <p class="text-sm text-gray-600 dark:text-gray-400">Measured on 1 Dec 2026. <a class="underline" href="./methodology#how-to-read-the-metrics">About these measurements</a></p>
 </div>
@@ -43,143 +56,13 @@ Choose a use case, then an instance that fits your budget.
 
 </div>
 
-<div data-configuration-panel="g6e-2xlarge-vllm-tp1-cc6f52f72a--general" hidden>
-
-<div class="not-prose my-4 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
-<p class="font-semibold">Measured at 32 concurrent requests</p>
-<dl class="my-3 grid grid-cols-2 gap-3">
-<div><dt class="text-sm text-gray-600 dark:text-gray-400">Median time to first token</dt><dd class="text-lg font-semibold">0.291 s</dd></div>
-<div><dt class="text-sm text-gray-600 dark:text-gray-400">Total output</dt><dd class="text-lg font-semibold">1,022.7 tokens/s</dd></div>
-</dl>
-<p class="text-sm text-gray-600 dark:text-gray-400">Measured on 1 Dec 2026. <a class="underline" href="./methodology#how-to-read-the-metrics">About these measurements</a></p>
-</div>
-
-</div>
-
-<div data-configuration-panel="g7e-2xlarge-vllm-tp1-e9b3899668--general" hidden>
-
-<div class="not-prose my-4 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
-<p class="font-semibold">Measured at 32 concurrent requests</p>
-<dl class="my-3 grid grid-cols-2 gap-3">
-<div><dt class="text-sm text-gray-600 dark:text-gray-400">Median time to first token</dt><dd class="text-lg font-semibold">0.542 s</dd></div>
-<div><dt class="text-sm text-gray-600 dark:text-gray-400">Total output</dt><dd class="text-lg font-semibold">1,563.1 tokens/s</dd></div>
-</dl>
-<p class="text-sm text-gray-600 dark:text-gray-400">Measured on 2 Dec 2026. <a class="underline" href="./methodology#how-to-read-the-metrics">About these measurements</a></p>
-</div>
-
-</div>
-
-<div data-configuration-panel="g6-xlarge-vllm-tp1-d0ec9adaa4--long_context" hidden>
+<div data-configuration-panel="g6-xlarge-vllm-tp1-d0ec9adaa4--general" hidden>
 
 <div class="not-prose my-4 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
 <p class="font-semibold">Measured at 4 concurrent requests</p>
 <dl class="my-3 grid grid-cols-2 gap-3">
-<div><dt class="text-sm text-gray-600 dark:text-gray-400">Median time to first token</dt><dd class="text-lg font-semibold">10.181 s</dd></div>
-<div><dt class="text-sm text-gray-600 dark:text-gray-400">Total output</dt><dd class="text-lg font-semibold">25.4 tokens/s</dd></div>
-</dl>
-<p class="text-sm text-gray-600 dark:text-gray-400">Measured on 2 Dec 2026. <a class="underline" href="./methodology#how-to-read-the-metrics">About these measurements</a></p>
-</div>
-
-</div>
-
-<div data-configuration-panel="g6-xlarge-vllm-tp1-d0ec9adaa4--low_latency" hidden>
-
-<div class="not-prose my-4 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
-<p class="font-semibold">Measured at 2 concurrent requests</p>
-<dl class="my-3 grid grid-cols-2 gap-3">
-<div><dt class="text-sm text-gray-600 dark:text-gray-400">Median time to first token</dt><dd class="text-lg font-semibold">0.526 s</dd></div>
-<div><dt class="text-sm text-gray-600 dark:text-gray-400">Total output</dt><dd class="text-lg font-semibold">80.6 tokens/s</dd></div>
-</dl>
-<p class="text-sm text-gray-600 dark:text-gray-400">Measured on 1 Dec 2026. <a class="underline" href="./methodology#how-to-read-the-metrics">About these measurements</a></p>
-</div>
-
-</div>
-
-<div data-configuration-panel="g6-xlarge-vllm-tp1-d0ec9adaa4--max_throughput" hidden>
-
-<div class="not-prose my-4 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
-<p class="font-semibold">Measured at 32 concurrent requests</p>
-<dl class="my-3 grid grid-cols-2 gap-3">
-<div><dt class="text-sm text-gray-600 dark:text-gray-400">Median time to first token</dt><dd class="text-lg font-semibold">0.698 s</dd></div>
-<div><dt class="text-sm text-gray-600 dark:text-gray-400">Total output</dt><dd class="text-lg font-semibold">576.8 tokens/s</dd></div>
-</dl>
-<p class="text-sm text-gray-600 dark:text-gray-400">Measured on 1 Dec 2026. <a class="underline" href="./methodology#how-to-read-the-metrics">About these measurements</a></p>
-</div>
-
-</div>
-
-<div data-configuration-panel="g5-xlarge-vllm-tp1-7dac06439b--long_context" hidden>
-
-<div class="not-prose my-4 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
-<p class="font-semibold">Measured at 2 concurrent requests</p>
-<dl class="my-3 grid grid-cols-2 gap-3">
-<div><dt class="text-sm text-gray-600 dark:text-gray-400">Median time to first token</dt><dd class="text-lg font-semibold">5.926 s</dd></div>
-<div><dt class="text-sm text-gray-600 dark:text-gray-400">Total output</dt><dd class="text-lg font-semibold">35.2 tokens/s</dd></div>
-</dl>
-<p class="text-sm text-gray-600 dark:text-gray-400">Measured on 1 Dec 2026. <a class="underline" href="./methodology#how-to-read-the-metrics">About these measurements</a></p>
-</div>
-
-</div>
-
-<div data-configuration-panel="g5-xlarge-vllm-tp1-7dac06439b--low_latency" hidden>
-
-<div class="not-prose my-4 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
-<p class="font-semibold">Measured at 8 concurrent requests</p>
-<dl class="my-3 grid grid-cols-2 gap-3">
-<div><dt class="text-sm text-gray-600 dark:text-gray-400">Median time to first token</dt><dd class="text-lg font-semibold">0.226 s</dd></div>
-<div><dt class="text-sm text-gray-600 dark:text-gray-400">Total output</dt><dd class="text-lg font-semibold">342.9 tokens/s</dd></div>
-</dl>
-<p class="text-sm text-gray-600 dark:text-gray-400">Measured on 1 Dec 2026. <a class="underline" href="./methodology#how-to-read-the-metrics">About these measurements</a></p>
-</div>
-
-</div>
-
-<div data-configuration-panel="g5-xlarge-vllm-tp1-7dac06439b--max_throughput" hidden>
-
-<div class="not-prose my-4 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
-<p class="font-semibold">Measured at 32 concurrent requests</p>
-<dl class="my-3 grid grid-cols-2 gap-3">
-<div><dt class="text-sm text-gray-600 dark:text-gray-400">Median time to first token</dt><dd class="text-lg font-semibold">0.3 s</dd></div>
-<div><dt class="text-sm text-gray-600 dark:text-gray-400">Total output</dt><dd class="text-lg font-semibold">1,008.7 tokens/s</dd></div>
-</dl>
-<p class="text-sm text-gray-600 dark:text-gray-400">Measured on 1 Dec 2026. <a class="underline" href="./methodology#how-to-read-the-metrics">About these measurements</a></p>
-</div>
-
-</div>
-
-<div data-configuration-panel="g6e-2xlarge-vllm-tp1-cc6f52f72a--long_context" hidden>
-
-<div class="not-prose my-4 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
-<p class="font-semibold">Measured at 8 concurrent requests</p>
-<dl class="my-3 grid grid-cols-2 gap-3">
-<div><dt class="text-sm text-gray-600 dark:text-gray-400">Median time to first token</dt><dd class="text-lg font-semibold">2.908 s</dd></div>
-<div><dt class="text-sm text-gray-600 dark:text-gray-400">Total output</dt><dd class="text-lg font-semibold">99.7 tokens/s</dd></div>
-</dl>
-<p class="text-sm text-gray-600 dark:text-gray-400">Measured on 1 Dec 2026. <a class="underline" href="./methodology#how-to-read-the-metrics">About these measurements</a></p>
-</div>
-
-</div>
-
-<div data-configuration-panel="g6e-2xlarge-vllm-tp1-cc6f52f72a--low_latency" hidden>
-
-<div class="not-prose my-4 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
-<p class="font-semibold">Measured at 8 concurrent requests</p>
-<dl class="my-3 grid grid-cols-2 gap-3">
-<div><dt class="text-sm text-gray-600 dark:text-gray-400">Median time to first token</dt><dd class="text-lg font-semibold">0.123 s</dd></div>
-<div><dt class="text-sm text-gray-600 dark:text-gray-400">Total output</dt><dd class="text-lg font-semibold">566.8 tokens/s</dd></div>
-</dl>
-<p class="text-sm text-gray-600 dark:text-gray-400">Measured on 1 Dec 2026. <a class="underline" href="./methodology#how-to-read-the-metrics">About these measurements</a></p>
-</div>
-
-</div>
-
-<div data-configuration-panel="g6e-2xlarge-vllm-tp1-cc6f52f72a--max_throughput" hidden>
-
-<div class="not-prose my-4 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
-<p class="font-semibold">Measured at 256 concurrent requests</p>
-<dl class="my-3 grid grid-cols-2 gap-3">
-<div><dt class="text-sm text-gray-600 dark:text-gray-400">Median time to first token</dt><dd class="text-lg font-semibold">2.049 s</dd></div>
-<div><dt class="text-sm text-gray-600 dark:text-gray-400">Total output</dt><dd class="text-lg font-semibold">5,115.2 tokens/s</dd></div>
+<div><dt class="text-sm text-gray-600 dark:text-gray-400">Median time to first token</dt><dd class="text-lg font-semibold">0.982 s</dd></div>
+<div><dt class="text-sm text-gray-600 dark:text-gray-400">Total output</dt><dd class="text-lg font-semibold">116.5 tokens/s</dd></div>
 </dl>
 <p class="text-sm text-gray-600 dark:text-gray-400">Measured on 1 Dec 2026. <a class="underline" href="./methodology#how-to-read-the-metrics">About these measurements</a></p>
 </div>
@@ -199,6 +82,58 @@ Choose a use case, then an instance that fits your budget.
 
 </div>
 
+<div data-configuration-panel="g6e-2xlarge-vllm-tp1-cc6f52f72a--long_context" hidden>
+
+<div class="not-prose my-4 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<p class="font-semibold">Measured at 8 concurrent requests</p>
+<dl class="my-3 grid grid-cols-2 gap-3">
+<div><dt class="text-sm text-gray-600 dark:text-gray-400">Median time to first token</dt><dd class="text-lg font-semibold">2.908 s</dd></div>
+<div><dt class="text-sm text-gray-600 dark:text-gray-400">Total output</dt><dd class="text-lg font-semibold">99.7 tokens/s</dd></div>
+</dl>
+<p class="text-sm text-gray-600 dark:text-gray-400">Measured on 1 Dec 2026. <a class="underline" href="./methodology#how-to-read-the-metrics">About these measurements</a></p>
+</div>
+
+</div>
+
+<div data-configuration-panel="g5-xlarge-vllm-tp1-7dac06439b--long_context" hidden>
+
+<div class="not-prose my-4 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<p class="font-semibold">Measured at 2 concurrent requests</p>
+<dl class="my-3 grid grid-cols-2 gap-3">
+<div><dt class="text-sm text-gray-600 dark:text-gray-400">Median time to first token</dt><dd class="text-lg font-semibold">5.926 s</dd></div>
+<div><dt class="text-sm text-gray-600 dark:text-gray-400">Total output</dt><dd class="text-lg font-semibold">35.2 tokens/s</dd></div>
+</dl>
+<p class="text-sm text-gray-600 dark:text-gray-400">Measured on 1 Dec 2026. <a class="underline" href="./methodology#how-to-read-the-metrics">About these measurements</a></p>
+</div>
+
+</div>
+
+<div data-configuration-panel="g6-xlarge-vllm-tp1-d0ec9adaa4--long_context" hidden>
+
+<div class="not-prose my-4 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<p class="font-semibold">Measured at 4 concurrent requests</p>
+<dl class="my-3 grid grid-cols-2 gap-3">
+<div><dt class="text-sm text-gray-600 dark:text-gray-400">Median time to first token</dt><dd class="text-lg font-semibold">10.181 s</dd></div>
+<div><dt class="text-sm text-gray-600 dark:text-gray-400">Total output</dt><dd class="text-lg font-semibold">25.4 tokens/s</dd></div>
+</dl>
+<p class="text-sm text-gray-600 dark:text-gray-400">Measured on 2 Dec 2026. <a class="underline" href="./methodology#how-to-read-the-metrics">About these measurements</a></p>
+</div>
+
+</div>
+
+<div data-configuration-panel="g6e-2xlarge-vllm-tp1-cc6f52f72a--low_latency" hidden>
+
+<div class="not-prose my-4 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<p class="font-semibold">Measured at 8 concurrent requests</p>
+<dl class="my-3 grid grid-cols-2 gap-3">
+<div><dt class="text-sm text-gray-600 dark:text-gray-400">Median time to first token</dt><dd class="text-lg font-semibold">0.123 s</dd></div>
+<div><dt class="text-sm text-gray-600 dark:text-gray-400">Total output</dt><dd class="text-lg font-semibold">566.8 tokens/s</dd></div>
+</dl>
+<p class="text-sm text-gray-600 dark:text-gray-400">Measured on 1 Dec 2026. <a class="underline" href="./methodology#how-to-read-the-metrics">About these measurements</a></p>
+</div>
+
+</div>
+
 <div data-configuration-panel="g7e-2xlarge-vllm-tp1-e9b3899668--low_latency" hidden>
 
 <div class="not-prose my-4 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
@@ -208,6 +143,45 @@ Choose a use case, then an instance that fits your budget.
 <div><dt class="text-sm text-gray-600 dark:text-gray-400">Total output</dt><dd class="text-lg font-semibold">470.5 tokens/s</dd></div>
 </dl>
 <p class="text-sm text-gray-600 dark:text-gray-400">Measured on 2 Dec 2026. <a class="underline" href="./methodology#how-to-read-the-metrics">About these measurements</a></p>
+</div>
+
+</div>
+
+<div data-configuration-panel="g5-xlarge-vllm-tp1-7dac06439b--low_latency" hidden>
+
+<div class="not-prose my-4 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<p class="font-semibold">Measured at 8 concurrent requests</p>
+<dl class="my-3 grid grid-cols-2 gap-3">
+<div><dt class="text-sm text-gray-600 dark:text-gray-400">Median time to first token</dt><dd class="text-lg font-semibold">0.226 s</dd></div>
+<div><dt class="text-sm text-gray-600 dark:text-gray-400">Total output</dt><dd class="text-lg font-semibold">342.9 tokens/s</dd></div>
+</dl>
+<p class="text-sm text-gray-600 dark:text-gray-400">Measured on 1 Dec 2026. <a class="underline" href="./methodology#how-to-read-the-metrics">About these measurements</a></p>
+</div>
+
+</div>
+
+<div data-configuration-panel="g6-xlarge-vllm-tp1-d0ec9adaa4--low_latency" hidden>
+
+<div class="not-prose my-4 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<p class="font-semibold">Measured at 2 concurrent requests</p>
+<dl class="my-3 grid grid-cols-2 gap-3">
+<div><dt class="text-sm text-gray-600 dark:text-gray-400">Median time to first token</dt><dd class="text-lg font-semibold">0.526 s</dd></div>
+<div><dt class="text-sm text-gray-600 dark:text-gray-400">Total output</dt><dd class="text-lg font-semibold">80.6 tokens/s</dd></div>
+</dl>
+<p class="text-sm text-gray-600 dark:text-gray-400">Measured on 1 Dec 2026. <a class="underline" href="./methodology#how-to-read-the-metrics">About these measurements</a></p>
+</div>
+
+</div>
+
+<div data-configuration-panel="g6e-2xlarge-vllm-tp1-cc6f52f72a--max_throughput" hidden>
+
+<div class="not-prose my-4 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<p class="font-semibold">Measured at 256 concurrent requests</p>
+<dl class="my-3 grid grid-cols-2 gap-3">
+<div><dt class="text-sm text-gray-600 dark:text-gray-400">Median time to first token</dt><dd class="text-lg font-semibold">2.049 s</dd></div>
+<div><dt class="text-sm text-gray-600 dark:text-gray-400">Total output</dt><dd class="text-lg font-semibold">5,115.2 tokens/s</dd></div>
+</dl>
+<p class="text-sm text-gray-600 dark:text-gray-400">Measured on 1 Dec 2026. <a class="underline" href="./methodology#how-to-read-the-metrics">About these measurements</a></p>
 </div>
 
 </div>
@@ -225,10 +199,36 @@ Choose a use case, then an instance that fits your budget.
 
 </div>
 
+<div data-configuration-panel="g5-xlarge-vllm-tp1-7dac06439b--max_throughput" hidden>
+
+<div class="not-prose my-4 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<p class="font-semibold">Measured at 32 concurrent requests</p>
+<dl class="my-3 grid grid-cols-2 gap-3">
+<div><dt class="text-sm text-gray-600 dark:text-gray-400">Median time to first token</dt><dd class="text-lg font-semibold">0.3 s</dd></div>
+<div><dt class="text-sm text-gray-600 dark:text-gray-400">Total output</dt><dd class="text-lg font-semibold">1,008.7 tokens/s</dd></div>
+</dl>
+<p class="text-sm text-gray-600 dark:text-gray-400">Measured on 1 Dec 2026. <a class="underline" href="./methodology#how-to-read-the-metrics">About these measurements</a></p>
+</div>
+
+</div>
+
+<div data-configuration-panel="g6-xlarge-vllm-tp1-d0ec9adaa4--max_throughput" hidden>
+
+<div class="not-prose my-4 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<p class="font-semibold">Measured at 32 concurrent requests</p>
+<dl class="my-3 grid grid-cols-2 gap-3">
+<div><dt class="text-sm text-gray-600 dark:text-gray-400">Median time to first token</dt><dd class="text-lg font-semibold">0.698 s</dd></div>
+<div><dt class="text-sm text-gray-600 dark:text-gray-400">Total output</dt><dd class="text-lg font-semibold">576.8 tokens/s</dd></div>
+</dl>
+<p class="text-sm text-gray-600 dark:text-gray-400">Measured on 1 Dec 2026. <a class="underline" href="./methodology#how-to-read-the-metrics">About these measurements</a></p>
+</div>
+
+</div>
+
 
 [Explore all benchmark results](https://huggingface.co/spaces/huggingface/sagemaker-recipe-explorer?model=openai%2Fgpt-oss-20b) in the SageMaker Recipe Explorer.
 
-<div data-configuration-panel="g6-xlarge-vllm-tp1-d0ec9adaa4--general">
+<div data-configuration-panel="g7e-2xlarge-vllm-tp1-e9b3899668--general">
 
 <div class="my-5 overflow-hidden rounded-xl border border-gray-300 dark:border-gray-700">
 
@@ -240,10 +240,10 @@ Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the
 
 ```bash
 hf extensions install huggingface/hf-aws
-hf aws deploy openai/gpt-oss-20b --recipe g6-xlarge-vllm-tp1-d0ec9adaa4 --inspect
+hf aws deploy openai/gpt-oss-20b --recipe g7e-2xlarge-vllm-tp1-e9b3899668 --inspect
 hf aws deploy openai/gpt-oss-20b \
-    --recipe g6-xlarge-vllm-tp1-d0ec9adaa4 \
-    --name gpt-oss-20b-g6-xlarge-general-3772e7e9e8 --region us-east-1 \
+    --recipe g7e-2xlarge-vllm-tp1-e9b3899668 \
+    --name gpt-oss-20b-g7e-2xlarge-general-5017a458bc --region us-east-1 \
     --role-name YOUR_SAGEMAKER_EXECUTION_ROLE
 ```
 
@@ -252,71 +252,13 @@ hf aws deploy openai/gpt-oss-20b \
 <div data-deploy-method-panel="console" class="px-4 py-2 sm:px-5" hidden>
 
 <div class="my-3 flex flex-col items-start gap-3">
-<a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fopenai-gpt-oss-20b%2Fg6-xlarge-vllm-tp1-d0ec9adaa4.json&amp;stackName=gpt-oss-20b-g6-xlarge-general-3772e7e9e8&amp;param_EndpointName=gpt-oss-20b-g6-xlarge-general-3772e7e9e8">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/openai-gpt-oss-20b/g6-xlarge-vllm-tp1-d0ec9adaa4.json">copy the template URL</a>.</span></div>
+<a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fopenai-gpt-oss-20b%2Fg7e-2xlarge-vllm-tp1-e9b3899668.json&amp;stackName=gpt-oss-20b-g7e-2xlarge-general-5017a458bc&amp;param_EndpointName=gpt-oss-20b-g7e-2xlarge-general-5017a458bc">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/openai-gpt-oss-20b/g7e-2xlarge-vllm-tp1-e9b3899668.json">copy the template URL</a>.</span></div>
 
 </div>
 
 </div>
 
-Before deploying, make sure your [SageMaker quota](https://us-east-1.console.aws.amazon.com/servicequotas/home/services/sagemaker/quotas) allows at least one `ml.g6.xlarge` endpoint instance in `us-east-1`. The turning reasoning off capability was not validated successfully with these settings. See [How deployments are benchmarked](./methodology) before relying on them.
-
-<details class="my-3 rounded-xl border border-gray-200 px-5 py-4 dark:border-gray-800">
-<summary class="cursor-pointer font-semibold text-gray-900 dark:text-white">Configuration details</summary>
-
-Configured context length: 32,768 tokens.
-
-Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e9563743fd763d2934c110191568cfe39`. The endpoint uses inference AMI `al2023-ami-sagemaker-inference-gpu-4-1` and allows 3,600 seconds for the container to start.
-
-| Environment variable | vLLM flag | Value |
-|---|---|---|
-| `SM_VLLM_ENABLE_AUTO_TOOL_CHOICE` | `--enable-auto-tool-choice` | `true` |
-| `SM_VLLM_ENABLE_PROMPT_TOKENS_DETAILS` | `--enable-prompt-tokens-details` | `true` |
-| `SM_VLLM_GPU_MEMORY_UTILIZATION` | `--gpu-memory-utilization` | `0.95` |
-| `SM_VLLM_MAX_CUDAGRAPH_CAPTURE_SIZE` | `--max-cudagraph-capture-size` | `2048` |
-| `SM_VLLM_MAX_MODEL_LEN` | `--max-model-len` | `32768` |
-| `SM_VLLM_MAX_NUM_SEQS` | `--max-num-seqs` | `32` |
-| `SM_VLLM_MODEL` | `--model` | `openai/gpt-oss-20b` |
-| `SM_VLLM_REASONING_PARSER` | `--reasoning-parser` | `openai_gptoss` |
-| `SM_VLLM_REVISION` | `--revision` | `6cee5e81ee83917806bbde320786a8fb61efebee` |
-| `SM_VLLM_SERVED_MODEL_NAME` | `--served-model-name` | `openai/gpt-oss-20b` |
-| `SM_VLLM_TENSOR_PARALLEL_SIZE` | `--tensor-parallel-size` | `1` |
-| `SM_VLLM_TOOL_CALL_PARSER` | `--tool-call-parser` | `openai` |
-
-</details>
-
-</div>
-
-<div data-configuration-panel="g5-xlarge-vllm-tp1-7dac06439b--general" hidden>
-
-<div class="my-5 overflow-hidden rounded-xl border border-gray-300 dark:border-gray-700">
-
-<div role="group" aria-label="Deployment method" class="not-prose flex flex-wrap gap-1 border-b border-gray-300 bg-gray-100 px-3 py-2 dark:border-gray-700 dark:bg-gray-800"><button type="button" data-deploy-method="cli" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="true" class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900">Hugging Face CLI</button><button type="button" data-deploy-method="console" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="false" class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700">AWS console</button></div>
-
-<div data-deploy-method-panel="cli" class="px-4 py-2 sm:px-5">
-
-Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI. Preview the configuration with `--inspect`, then deploy it using your SageMaker execution role.
-
-```bash
-hf extensions install huggingface/hf-aws
-hf aws deploy openai/gpt-oss-20b --recipe g5-xlarge-vllm-tp1-7dac06439b --inspect
-hf aws deploy openai/gpt-oss-20b \
-    --recipe g5-xlarge-vllm-tp1-7dac06439b \
-    --name gpt-oss-20b-g5-xlarge-general-af668dc3ea --region us-east-1 \
-    --role-name YOUR_SAGEMAKER_EXECUTION_ROLE
-```
-
-</div>
-
-<div data-deploy-method-panel="console" class="px-4 py-2 sm:px-5" hidden>
-
-<div class="my-3 flex flex-col items-start gap-3">
-<a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fopenai-gpt-oss-20b%2Fg5-xlarge-vllm-tp1-7dac06439b.json&amp;stackName=gpt-oss-20b-g5-xlarge-general-af668dc3ea&amp;param_EndpointName=gpt-oss-20b-g5-xlarge-general-af668dc3ea">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/openai-gpt-oss-20b/g5-xlarge-vllm-tp1-7dac06439b.json">copy the template URL</a>.</span></div>
-
-</div>
-
-</div>
-
-Before deploying, make sure your [SageMaker quota](https://us-east-1.console.aws.amazon.com/servicequotas/home/services/sagemaker/quotas) allows at least one `ml.g5.xlarge` endpoint instance in `us-east-1`. The turning reasoning off capability was not validated successfully with these settings. See [How deployments are benchmarked](./methodology) before relying on them.
+Before deploying, make sure your [SageMaker quota](https://us-east-1.console.aws.amazon.com/servicequotas/home/services/sagemaker/quotas) allows at least one `ml.g7e.2xlarge` endpoint instance in `us-east-1`. The turning reasoning off capability was not validated successfully with these settings. See [How deployments are benchmarked](./methodology) before relying on them.
 
 <details class="my-3 rounded-xl border border-gray-200 px-5 py-4 dark:border-gray-800">
 <summary class="cursor-pointer font-semibold text-gray-900 dark:text-white">Configuration details</summary>
@@ -401,7 +343,123 @@ Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e956374
 
 </div>
 
-<div data-configuration-panel="g7e-2xlarge-vllm-tp1-e9b3899668--general" hidden>
+<div data-configuration-panel="g5-xlarge-vllm-tp1-7dac06439b--general" hidden>
+
+<div class="my-5 overflow-hidden rounded-xl border border-gray-300 dark:border-gray-700">
+
+<div role="group" aria-label="Deployment method" class="not-prose flex flex-wrap gap-1 border-b border-gray-300 bg-gray-100 px-3 py-2 dark:border-gray-700 dark:bg-gray-800"><button type="button" data-deploy-method="cli" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="true" class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900">Hugging Face CLI</button><button type="button" data-deploy-method="console" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="false" class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700">AWS console</button></div>
+
+<div data-deploy-method-panel="cli" class="px-4 py-2 sm:px-5">
+
+Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI. Preview the configuration with `--inspect`, then deploy it using your SageMaker execution role.
+
+```bash
+hf extensions install huggingface/hf-aws
+hf aws deploy openai/gpt-oss-20b --recipe g5-xlarge-vllm-tp1-7dac06439b --inspect
+hf aws deploy openai/gpt-oss-20b \
+    --recipe g5-xlarge-vllm-tp1-7dac06439b \
+    --name gpt-oss-20b-g5-xlarge-general-af668dc3ea --region us-east-1 \
+    --role-name YOUR_SAGEMAKER_EXECUTION_ROLE
+```
+
+</div>
+
+<div data-deploy-method-panel="console" class="px-4 py-2 sm:px-5" hidden>
+
+<div class="my-3 flex flex-col items-start gap-3">
+<a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fopenai-gpt-oss-20b%2Fg5-xlarge-vllm-tp1-7dac06439b.json&amp;stackName=gpt-oss-20b-g5-xlarge-general-af668dc3ea&amp;param_EndpointName=gpt-oss-20b-g5-xlarge-general-af668dc3ea">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/openai-gpt-oss-20b/g5-xlarge-vllm-tp1-7dac06439b.json">copy the template URL</a>.</span></div>
+
+</div>
+
+</div>
+
+Before deploying, make sure your [SageMaker quota](https://us-east-1.console.aws.amazon.com/servicequotas/home/services/sagemaker/quotas) allows at least one `ml.g5.xlarge` endpoint instance in `us-east-1`. The turning reasoning off capability was not validated successfully with these settings. See [How deployments are benchmarked](./methodology) before relying on them.
+
+<details class="my-3 rounded-xl border border-gray-200 px-5 py-4 dark:border-gray-800">
+<summary class="cursor-pointer font-semibold text-gray-900 dark:text-white">Configuration details</summary>
+
+Configured context length: 32,768 tokens.
+
+Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e9563743fd763d2934c110191568cfe39`. The endpoint uses inference AMI `al2023-ami-sagemaker-inference-gpu-4-1` and allows 3,600 seconds for the container to start.
+
+| Environment variable | vLLM flag | Value |
+|---|---|---|
+| `SM_VLLM_ENABLE_AUTO_TOOL_CHOICE` | `--enable-auto-tool-choice` | `true` |
+| `SM_VLLM_ENABLE_PROMPT_TOKENS_DETAILS` | `--enable-prompt-tokens-details` | `true` |
+| `SM_VLLM_GPU_MEMORY_UTILIZATION` | `--gpu-memory-utilization` | `0.95` |
+| `SM_VLLM_MAX_CUDAGRAPH_CAPTURE_SIZE` | `--max-cudagraph-capture-size` | `2048` |
+| `SM_VLLM_MAX_MODEL_LEN` | `--max-model-len` | `32768` |
+| `SM_VLLM_MAX_NUM_SEQS` | `--max-num-seqs` | `32` |
+| `SM_VLLM_MODEL` | `--model` | `openai/gpt-oss-20b` |
+| `SM_VLLM_REASONING_PARSER` | `--reasoning-parser` | `openai_gptoss` |
+| `SM_VLLM_REVISION` | `--revision` | `6cee5e81ee83917806bbde320786a8fb61efebee` |
+| `SM_VLLM_SERVED_MODEL_NAME` | `--served-model-name` | `openai/gpt-oss-20b` |
+| `SM_VLLM_TENSOR_PARALLEL_SIZE` | `--tensor-parallel-size` | `1` |
+| `SM_VLLM_TOOL_CALL_PARSER` | `--tool-call-parser` | `openai` |
+
+</details>
+
+</div>
+
+<div data-configuration-panel="g6-xlarge-vllm-tp1-d0ec9adaa4--general" hidden>
+
+<div class="my-5 overflow-hidden rounded-xl border border-gray-300 dark:border-gray-700">
+
+<div role="group" aria-label="Deployment method" class="not-prose flex flex-wrap gap-1 border-b border-gray-300 bg-gray-100 px-3 py-2 dark:border-gray-700 dark:bg-gray-800"><button type="button" data-deploy-method="cli" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="true" class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900">Hugging Face CLI</button><button type="button" data-deploy-method="console" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="false" class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700">AWS console</button></div>
+
+<div data-deploy-method-panel="cli" class="px-4 py-2 sm:px-5">
+
+Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI. Preview the configuration with `--inspect`, then deploy it using your SageMaker execution role.
+
+```bash
+hf extensions install huggingface/hf-aws
+hf aws deploy openai/gpt-oss-20b --recipe g6-xlarge-vllm-tp1-d0ec9adaa4 --inspect
+hf aws deploy openai/gpt-oss-20b \
+    --recipe g6-xlarge-vllm-tp1-d0ec9adaa4 \
+    --name gpt-oss-20b-g6-xlarge-general-3772e7e9e8 --region us-east-1 \
+    --role-name YOUR_SAGEMAKER_EXECUTION_ROLE
+```
+
+</div>
+
+<div data-deploy-method-panel="console" class="px-4 py-2 sm:px-5" hidden>
+
+<div class="my-3 flex flex-col items-start gap-3">
+<a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fopenai-gpt-oss-20b%2Fg6-xlarge-vllm-tp1-d0ec9adaa4.json&amp;stackName=gpt-oss-20b-g6-xlarge-general-3772e7e9e8&amp;param_EndpointName=gpt-oss-20b-g6-xlarge-general-3772e7e9e8">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/openai-gpt-oss-20b/g6-xlarge-vllm-tp1-d0ec9adaa4.json">copy the template URL</a>.</span></div>
+
+</div>
+
+</div>
+
+Before deploying, make sure your [SageMaker quota](https://us-east-1.console.aws.amazon.com/servicequotas/home/services/sagemaker/quotas) allows at least one `ml.g6.xlarge` endpoint instance in `us-east-1`. The turning reasoning off capability was not validated successfully with these settings. See [How deployments are benchmarked](./methodology) before relying on them.
+
+<details class="my-3 rounded-xl border border-gray-200 px-5 py-4 dark:border-gray-800">
+<summary class="cursor-pointer font-semibold text-gray-900 dark:text-white">Configuration details</summary>
+
+Configured context length: 32,768 tokens.
+
+Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e9563743fd763d2934c110191568cfe39`. The endpoint uses inference AMI `al2023-ami-sagemaker-inference-gpu-4-1` and allows 3,600 seconds for the container to start.
+
+| Environment variable | vLLM flag | Value |
+|---|---|---|
+| `SM_VLLM_ENABLE_AUTO_TOOL_CHOICE` | `--enable-auto-tool-choice` | `true` |
+| `SM_VLLM_ENABLE_PROMPT_TOKENS_DETAILS` | `--enable-prompt-tokens-details` | `true` |
+| `SM_VLLM_GPU_MEMORY_UTILIZATION` | `--gpu-memory-utilization` | `0.95` |
+| `SM_VLLM_MAX_CUDAGRAPH_CAPTURE_SIZE` | `--max-cudagraph-capture-size` | `2048` |
+| `SM_VLLM_MAX_MODEL_LEN` | `--max-model-len` | `32768` |
+| `SM_VLLM_MAX_NUM_SEQS` | `--max-num-seqs` | `32` |
+| `SM_VLLM_MODEL` | `--model` | `openai/gpt-oss-20b` |
+| `SM_VLLM_REASONING_PARSER` | `--reasoning-parser` | `openai_gptoss` |
+| `SM_VLLM_REVISION` | `--revision` | `6cee5e81ee83917806bbde320786a8fb61efebee` |
+| `SM_VLLM_SERVED_MODEL_NAME` | `--served-model-name` | `openai/gpt-oss-20b` |
+| `SM_VLLM_TENSOR_PARALLEL_SIZE` | `--tensor-parallel-size` | `1` |
+| `SM_VLLM_TOOL_CALL_PARSER` | `--tool-call-parser` | `openai` |
+
+</details>
+
+</div>
+
+<div data-configuration-panel="g7e-2xlarge-vllm-tp1-e9b3899668--long_context" hidden>
 
 <div class="my-5 overflow-hidden rounded-xl border border-gray-300 dark:border-gray-700">
 
@@ -416,7 +474,7 @@ hf extensions install huggingface/hf-aws
 hf aws deploy openai/gpt-oss-20b --recipe g7e-2xlarge-vllm-tp1-e9b3899668 --inspect
 hf aws deploy openai/gpt-oss-20b \
     --recipe g7e-2xlarge-vllm-tp1-e9b3899668 \
-    --name gpt-oss-20b-g7e-2xlarge-general-5017a458bc --region us-east-1 \
+    --name gpt-oss-20b-g7e-2xlarge-long-context-78bf19d59f --region us-east-1 \
     --role-name YOUR_SAGEMAKER_EXECUTION_ROLE
 ```
 
@@ -425,13 +483,128 @@ hf aws deploy openai/gpt-oss-20b \
 <div data-deploy-method-panel="console" class="px-4 py-2 sm:px-5" hidden>
 
 <div class="my-3 flex flex-col items-start gap-3">
-<a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fopenai-gpt-oss-20b%2Fg7e-2xlarge-vllm-tp1-e9b3899668.json&amp;stackName=gpt-oss-20b-g7e-2xlarge-general-5017a458bc&amp;param_EndpointName=gpt-oss-20b-g7e-2xlarge-general-5017a458bc">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/openai-gpt-oss-20b/g7e-2xlarge-vllm-tp1-e9b3899668.json">copy the template URL</a>.</span></div>
+<a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fopenai-gpt-oss-20b%2Fg7e-2xlarge-vllm-tp1-e9b3899668.json&amp;stackName=gpt-oss-20b-g7e-2xlarge-long-context-78bf19d59f&amp;param_EndpointName=gpt-oss-20b-g7e-2xlarge-long-context-78bf19d59f">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/openai-gpt-oss-20b/g7e-2xlarge-vllm-tp1-e9b3899668.json">copy the template URL</a>.</span></div>
 
 </div>
 
 </div>
 
 Before deploying, make sure your [SageMaker quota](https://us-east-1.console.aws.amazon.com/servicequotas/home/services/sagemaker/quotas) allows at least one `ml.g7e.2xlarge` endpoint instance in `us-east-1`. The turning reasoning off capability was not validated successfully with these settings. See [How deployments are benchmarked](./methodology) before relying on them.
+
+<details class="my-3 rounded-xl border border-gray-200 px-5 py-4 dark:border-gray-800">
+<summary class="cursor-pointer font-semibold text-gray-900 dark:text-white">Configuration details</summary>
+
+Configured context length: 32,768 tokens.
+
+Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e9563743fd763d2934c110191568cfe39`. The endpoint uses inference AMI `al2023-ami-sagemaker-inference-gpu-4-1` and allows 3,600 seconds for the container to start.
+
+| Environment variable | vLLM flag | Value |
+|---|---|---|
+| `SM_VLLM_ENABLE_AUTO_TOOL_CHOICE` | `--enable-auto-tool-choice` | `true` |
+| `SM_VLLM_ENABLE_PROMPT_TOKENS_DETAILS` | `--enable-prompt-tokens-details` | `true` |
+| `SM_VLLM_GPU_MEMORY_UTILIZATION` | `--gpu-memory-utilization` | `0.95` |
+| `SM_VLLM_MAX_CUDAGRAPH_CAPTURE_SIZE` | `--max-cudagraph-capture-size` | `2048` |
+| `SM_VLLM_MAX_MODEL_LEN` | `--max-model-len` | `32768` |
+| `SM_VLLM_MAX_NUM_SEQS` | `--max-num-seqs` | `32` |
+| `SM_VLLM_MODEL` | `--model` | `openai/gpt-oss-20b` |
+| `SM_VLLM_REASONING_PARSER` | `--reasoning-parser` | `openai_gptoss` |
+| `SM_VLLM_REVISION` | `--revision` | `6cee5e81ee83917806bbde320786a8fb61efebee` |
+| `SM_VLLM_SERVED_MODEL_NAME` | `--served-model-name` | `openai/gpt-oss-20b` |
+| `SM_VLLM_TENSOR_PARALLEL_SIZE` | `--tensor-parallel-size` | `1` |
+| `SM_VLLM_TOOL_CALL_PARSER` | `--tool-call-parser` | `openai` |
+
+</details>
+
+</div>
+
+<div data-configuration-panel="g6e-2xlarge-vllm-tp1-cc6f52f72a--long_context" hidden>
+
+<div class="my-5 overflow-hidden rounded-xl border border-gray-300 dark:border-gray-700">
+
+<div role="group" aria-label="Deployment method" class="not-prose flex flex-wrap gap-1 border-b border-gray-300 bg-gray-100 px-3 py-2 dark:border-gray-700 dark:bg-gray-800"><button type="button" data-deploy-method="cli" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="true" class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900">Hugging Face CLI</button><button type="button" data-deploy-method="console" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="false" class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700">AWS console</button></div>
+
+<div data-deploy-method-panel="cli" class="px-4 py-2 sm:px-5">
+
+Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI. Preview the configuration with `--inspect`, then deploy it using your SageMaker execution role.
+
+```bash
+hf extensions install huggingface/hf-aws
+hf aws deploy openai/gpt-oss-20b --recipe g6e-2xlarge-vllm-tp1-cc6f52f72a --inspect
+hf aws deploy openai/gpt-oss-20b \
+    --recipe g6e-2xlarge-vllm-tp1-cc6f52f72a \
+    --name gpt-oss-20b-g6e-2xlarge-long-context-0c0d7070b0 --region us-east-1 \
+    --role-name YOUR_SAGEMAKER_EXECUTION_ROLE
+```
+
+</div>
+
+<div data-deploy-method-panel="console" class="px-4 py-2 sm:px-5" hidden>
+
+<div class="my-3 flex flex-col items-start gap-3">
+<a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fopenai-gpt-oss-20b%2Fg6e-2xlarge-vllm-tp1-cc6f52f72a.json&amp;stackName=gpt-oss-20b-g6e-2xlarge-long-context-0c0d7070b0&amp;param_EndpointName=gpt-oss-20b-g6e-2xlarge-long-context-0c0d7070b0">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/openai-gpt-oss-20b/g6e-2xlarge-vllm-tp1-cc6f52f72a.json">copy the template URL</a>.</span></div>
+
+</div>
+
+</div>
+
+Before deploying, make sure your [SageMaker quota](https://us-east-1.console.aws.amazon.com/servicequotas/home/services/sagemaker/quotas) allows at least one `ml.g6e.2xlarge` endpoint instance in `us-east-1`. The turning reasoning off capability was not validated successfully with these settings. See [How deployments are benchmarked](./methodology) before relying on them.
+
+<details class="my-3 rounded-xl border border-gray-200 px-5 py-4 dark:border-gray-800">
+<summary class="cursor-pointer font-semibold text-gray-900 dark:text-white">Configuration details</summary>
+
+Configured context length: 131,072 tokens.
+
+Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e9563743fd763d2934c110191568cfe39`. The endpoint uses inference AMI `al2023-ami-sagemaker-inference-gpu-4-1` and allows 3,600 seconds for the container to start.
+
+| Environment variable | vLLM flag | Value |
+|---|---|---|
+| `SM_VLLM_ENABLE_AUTO_TOOL_CHOICE` | `--enable-auto-tool-choice` | `true` |
+| `SM_VLLM_ENABLE_PROMPT_TOKENS_DETAILS` | `--enable-prompt-tokens-details` | `true` |
+| `SM_VLLM_GPU_MEMORY_UTILIZATION` | `--gpu-memory-utilization` | `0.95` |
+| `SM_VLLM_MAX_CUDAGRAPH_CAPTURE_SIZE` | `--max-cudagraph-capture-size` | `2048` |
+| `SM_VLLM_MAX_MODEL_LEN` | `--max-model-len` | `131072` |
+| `SM_VLLM_MODEL` | `--model` | `openai/gpt-oss-20b` |
+| `SM_VLLM_REASONING_PARSER` | `--reasoning-parser` | `openai_gptoss` |
+| `SM_VLLM_REVISION` | `--revision` | `6cee5e81ee83917806bbde320786a8fb61efebee` |
+| `SM_VLLM_SERVED_MODEL_NAME` | `--served-model-name` | `openai/gpt-oss-20b` |
+| `SM_VLLM_TENSOR_PARALLEL_SIZE` | `--tensor-parallel-size` | `1` |
+| `SM_VLLM_TOOL_CALL_PARSER` | `--tool-call-parser` | `openai` |
+
+</details>
+
+</div>
+
+<div data-configuration-panel="g5-xlarge-vllm-tp1-7dac06439b--long_context" hidden>
+
+<div class="my-5 overflow-hidden rounded-xl border border-gray-300 dark:border-gray-700">
+
+<div role="group" aria-label="Deployment method" class="not-prose flex flex-wrap gap-1 border-b border-gray-300 bg-gray-100 px-3 py-2 dark:border-gray-700 dark:bg-gray-800"><button type="button" data-deploy-method="cli" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="true" class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900">Hugging Face CLI</button><button type="button" data-deploy-method="console" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="false" class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700">AWS console</button></div>
+
+<div data-deploy-method-panel="cli" class="px-4 py-2 sm:px-5">
+
+Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI. Preview the configuration with `--inspect`, then deploy it using your SageMaker execution role.
+
+```bash
+hf extensions install huggingface/hf-aws
+hf aws deploy openai/gpt-oss-20b --recipe g5-xlarge-vllm-tp1-7dac06439b --inspect
+hf aws deploy openai/gpt-oss-20b \
+    --recipe g5-xlarge-vllm-tp1-7dac06439b \
+    --name gpt-oss-20b-g5-xlarge-long-context-8b2644c532 --region us-east-1 \
+    --role-name YOUR_SAGEMAKER_EXECUTION_ROLE
+```
+
+</div>
+
+<div data-deploy-method-panel="console" class="px-4 py-2 sm:px-5" hidden>
+
+<div class="my-3 flex flex-col items-start gap-3">
+<a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fopenai-gpt-oss-20b%2Fg5-xlarge-vllm-tp1-7dac06439b.json&amp;stackName=gpt-oss-20b-g5-xlarge-long-context-8b2644c532&amp;param_EndpointName=gpt-oss-20b-g5-xlarge-long-context-8b2644c532">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/openai-gpt-oss-20b/g5-xlarge-vllm-tp1-7dac06439b.json">copy the template URL</a>.</span></div>
+
+</div>
+
+</div>
+
+Before deploying, make sure your [SageMaker quota](https://us-east-1.console.aws.amazon.com/servicequotas/home/services/sagemaker/quotas) allows at least one `ml.g5.xlarge` endpoint instance in `us-east-1`. The turning reasoning off capability was not validated successfully with these settings. See [How deployments are benchmarked](./methodology) before relying on them.
 
 <details class="my-3 rounded-xl border border-gray-200 px-5 py-4 dark:border-gray-800">
 <summary class="cursor-pointer font-semibold text-gray-900 dark:text-white">Configuration details</summary>
@@ -517,7 +690,7 @@ Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e956374
 
 </div>
 
-<div data-configuration-panel="g6-xlarge-vllm-tp1-d0ec9adaa4--low_latency" hidden>
+<div data-configuration-panel="g6e-2xlarge-vllm-tp1-cc6f52f72a--low_latency" hidden>
 
 <div class="my-5 overflow-hidden rounded-xl border border-gray-300 dark:border-gray-700">
 
@@ -529,10 +702,10 @@ Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the
 
 ```bash
 hf extensions install huggingface/hf-aws
-hf aws deploy openai/gpt-oss-20b --recipe g6-xlarge-vllm-tp1-d0ec9adaa4 --inspect
+hf aws deploy openai/gpt-oss-20b --recipe g6e-2xlarge-vllm-tp1-cc6f52f72a --inspect
 hf aws deploy openai/gpt-oss-20b \
-    --recipe g6-xlarge-vllm-tp1-d0ec9adaa4 \
-    --name gpt-oss-20b-g6-xlarge-low-latency-a147c71a82 --region us-east-1 \
+    --recipe g6e-2xlarge-vllm-tp1-cc6f52f72a \
+    --name gpt-oss-20b-g6e-2xlarge-low-latency-4cb62c6fce --region us-east-1 \
     --role-name YOUR_SAGEMAKER_EXECUTION_ROLE
 ```
 
@@ -541,18 +714,18 @@ hf aws deploy openai/gpt-oss-20b \
 <div data-deploy-method-panel="console" class="px-4 py-2 sm:px-5" hidden>
 
 <div class="my-3 flex flex-col items-start gap-3">
-<a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fopenai-gpt-oss-20b%2Fg6-xlarge-vllm-tp1-d0ec9adaa4.json&amp;stackName=gpt-oss-20b-g6-xlarge-low-latency-a147c71a82&amp;param_EndpointName=gpt-oss-20b-g6-xlarge-low-latency-a147c71a82">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/openai-gpt-oss-20b/g6-xlarge-vllm-tp1-d0ec9adaa4.json">copy the template URL</a>.</span></div>
+<a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fopenai-gpt-oss-20b%2Fg6e-2xlarge-vllm-tp1-cc6f52f72a.json&amp;stackName=gpt-oss-20b-g6e-2xlarge-low-latency-4cb62c6fce&amp;param_EndpointName=gpt-oss-20b-g6e-2xlarge-low-latency-4cb62c6fce">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/openai-gpt-oss-20b/g6e-2xlarge-vllm-tp1-cc6f52f72a.json">copy the template URL</a>.</span></div>
 
 </div>
 
 </div>
 
-Before deploying, make sure your [SageMaker quota](https://us-east-1.console.aws.amazon.com/servicequotas/home/services/sagemaker/quotas) allows at least one `ml.g6.xlarge` endpoint instance in `us-east-1`. The turning reasoning off capability was not validated successfully with these settings. See [How deployments are benchmarked](./methodology) before relying on them.
+Before deploying, make sure your [SageMaker quota](https://us-east-1.console.aws.amazon.com/servicequotas/home/services/sagemaker/quotas) allows at least one `ml.g6e.2xlarge` endpoint instance in `us-east-1`. The turning reasoning off capability was not validated successfully with these settings. See [How deployments are benchmarked](./methodology) before relying on them.
 
 <details class="my-3 rounded-xl border border-gray-200 px-5 py-4 dark:border-gray-800">
 <summary class="cursor-pointer font-semibold text-gray-900 dark:text-white">Configuration details</summary>
 
-Configured context length: 32,768 tokens.
+Configured context length: 131,072 tokens.
 
 Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e9563743fd763d2934c110191568cfe39`. The endpoint uses inference AMI `al2023-ami-sagemaker-inference-gpu-4-1` and allows 3,600 seconds for the container to start.
 
@@ -562,8 +735,7 @@ Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e956374
 | `SM_VLLM_ENABLE_PROMPT_TOKENS_DETAILS` | `--enable-prompt-tokens-details` | `true` |
 | `SM_VLLM_GPU_MEMORY_UTILIZATION` | `--gpu-memory-utilization` | `0.95` |
 | `SM_VLLM_MAX_CUDAGRAPH_CAPTURE_SIZE` | `--max-cudagraph-capture-size` | `2048` |
-| `SM_VLLM_MAX_MODEL_LEN` | `--max-model-len` | `32768` |
-| `SM_VLLM_MAX_NUM_SEQS` | `--max-num-seqs` | `32` |
+| `SM_VLLM_MAX_MODEL_LEN` | `--max-model-len` | `131072` |
 | `SM_VLLM_MODEL` | `--model` | `openai/gpt-oss-20b` |
 | `SM_VLLM_REASONING_PARSER` | `--reasoning-parser` | `openai_gptoss` |
 | `SM_VLLM_REVISION` | `--revision` | `6cee5e81ee83917806bbde320786a8fb61efebee` |
@@ -575,7 +747,7 @@ Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e956374
 
 </div>
 
-<div data-configuration-panel="g6-xlarge-vllm-tp1-d0ec9adaa4--max_throughput" hidden>
+<div data-configuration-panel="g7e-2xlarge-vllm-tp1-e9b3899668--low_latency" hidden>
 
 <div class="my-5 overflow-hidden rounded-xl border border-gray-300 dark:border-gray-700">
 
@@ -587,10 +759,10 @@ Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the
 
 ```bash
 hf extensions install huggingface/hf-aws
-hf aws deploy openai/gpt-oss-20b --recipe g6-xlarge-vllm-tp1-d0ec9adaa4 --inspect
+hf aws deploy openai/gpt-oss-20b --recipe g7e-2xlarge-vllm-tp1-e9b3899668 --inspect
 hf aws deploy openai/gpt-oss-20b \
-    --recipe g6-xlarge-vllm-tp1-d0ec9adaa4 \
-    --name gpt-oss-20b-g6-xlarge-max-throughput-06ebe4d8c0 --region us-east-1 \
+    --recipe g7e-2xlarge-vllm-tp1-e9b3899668 \
+    --name gpt-oss-20b-g7e-2xlarge-low-latency-853401d582 --region us-east-1 \
     --role-name YOUR_SAGEMAKER_EXECUTION_ROLE
 ```
 
@@ -599,71 +771,13 @@ hf aws deploy openai/gpt-oss-20b \
 <div data-deploy-method-panel="console" class="px-4 py-2 sm:px-5" hidden>
 
 <div class="my-3 flex flex-col items-start gap-3">
-<a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fopenai-gpt-oss-20b%2Fg6-xlarge-vllm-tp1-d0ec9adaa4.json&amp;stackName=gpt-oss-20b-g6-xlarge-max-throughput-06ebe4d8c0&amp;param_EndpointName=gpt-oss-20b-g6-xlarge-max-throughput-06ebe4d8c0">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/openai-gpt-oss-20b/g6-xlarge-vllm-tp1-d0ec9adaa4.json">copy the template URL</a>.</span></div>
+<a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fopenai-gpt-oss-20b%2Fg7e-2xlarge-vllm-tp1-e9b3899668.json&amp;stackName=gpt-oss-20b-g7e-2xlarge-low-latency-853401d582&amp;param_EndpointName=gpt-oss-20b-g7e-2xlarge-low-latency-853401d582">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/openai-gpt-oss-20b/g7e-2xlarge-vllm-tp1-e9b3899668.json">copy the template URL</a>.</span></div>
 
 </div>
 
 </div>
 
-Before deploying, make sure your [SageMaker quota](https://us-east-1.console.aws.amazon.com/servicequotas/home/services/sagemaker/quotas) allows at least one `ml.g6.xlarge` endpoint instance in `us-east-1`. The turning reasoning off capability was not validated successfully with these settings. See [How deployments are benchmarked](./methodology) before relying on them.
-
-<details class="my-3 rounded-xl border border-gray-200 px-5 py-4 dark:border-gray-800">
-<summary class="cursor-pointer font-semibold text-gray-900 dark:text-white">Configuration details</summary>
-
-Configured context length: 32,768 tokens.
-
-Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e9563743fd763d2934c110191568cfe39`. The endpoint uses inference AMI `al2023-ami-sagemaker-inference-gpu-4-1` and allows 3,600 seconds for the container to start.
-
-| Environment variable | vLLM flag | Value |
-|---|---|---|
-| `SM_VLLM_ENABLE_AUTO_TOOL_CHOICE` | `--enable-auto-tool-choice` | `true` |
-| `SM_VLLM_ENABLE_PROMPT_TOKENS_DETAILS` | `--enable-prompt-tokens-details` | `true` |
-| `SM_VLLM_GPU_MEMORY_UTILIZATION` | `--gpu-memory-utilization` | `0.95` |
-| `SM_VLLM_MAX_CUDAGRAPH_CAPTURE_SIZE` | `--max-cudagraph-capture-size` | `2048` |
-| `SM_VLLM_MAX_MODEL_LEN` | `--max-model-len` | `32768` |
-| `SM_VLLM_MAX_NUM_SEQS` | `--max-num-seqs` | `32` |
-| `SM_VLLM_MODEL` | `--model` | `openai/gpt-oss-20b` |
-| `SM_VLLM_REASONING_PARSER` | `--reasoning-parser` | `openai_gptoss` |
-| `SM_VLLM_REVISION` | `--revision` | `6cee5e81ee83917806bbde320786a8fb61efebee` |
-| `SM_VLLM_SERVED_MODEL_NAME` | `--served-model-name` | `openai/gpt-oss-20b` |
-| `SM_VLLM_TENSOR_PARALLEL_SIZE` | `--tensor-parallel-size` | `1` |
-| `SM_VLLM_TOOL_CALL_PARSER` | `--tool-call-parser` | `openai` |
-
-</details>
-
-</div>
-
-<div data-configuration-panel="g5-xlarge-vllm-tp1-7dac06439b--long_context" hidden>
-
-<div class="my-5 overflow-hidden rounded-xl border border-gray-300 dark:border-gray-700">
-
-<div role="group" aria-label="Deployment method" class="not-prose flex flex-wrap gap-1 border-b border-gray-300 bg-gray-100 px-3 py-2 dark:border-gray-700 dark:bg-gray-800"><button type="button" data-deploy-method="cli" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="true" class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900">Hugging Face CLI</button><button type="button" data-deploy-method="console" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="false" class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700">AWS console</button></div>
-
-<div data-deploy-method-panel="cli" class="px-4 py-2 sm:px-5">
-
-Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI. Preview the configuration with `--inspect`, then deploy it using your SageMaker execution role.
-
-```bash
-hf extensions install huggingface/hf-aws
-hf aws deploy openai/gpt-oss-20b --recipe g5-xlarge-vllm-tp1-7dac06439b --inspect
-hf aws deploy openai/gpt-oss-20b \
-    --recipe g5-xlarge-vllm-tp1-7dac06439b \
-    --name gpt-oss-20b-g5-xlarge-long-context-8b2644c532 --region us-east-1 \
-    --role-name YOUR_SAGEMAKER_EXECUTION_ROLE
-```
-
-</div>
-
-<div data-deploy-method-panel="console" class="px-4 py-2 sm:px-5" hidden>
-
-<div class="my-3 flex flex-col items-start gap-3">
-<a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fopenai-gpt-oss-20b%2Fg5-xlarge-vllm-tp1-7dac06439b.json&amp;stackName=gpt-oss-20b-g5-xlarge-long-context-8b2644c532&amp;param_EndpointName=gpt-oss-20b-g5-xlarge-long-context-8b2644c532">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/openai-gpt-oss-20b/g5-xlarge-vllm-tp1-7dac06439b.json">copy the template URL</a>.</span></div>
-
-</div>
-
-</div>
-
-Before deploying, make sure your [SageMaker quota](https://us-east-1.console.aws.amazon.com/servicequotas/home/services/sagemaker/quotas) allows at least one `ml.g5.xlarge` endpoint instance in `us-east-1`. The turning reasoning off capability was not validated successfully with these settings. See [How deployments are benchmarked](./methodology) before relying on them.
+Before deploying, make sure your [SageMaker quota](https://us-east-1.console.aws.amazon.com/servicequotas/home/services/sagemaker/quotas) allows at least one `ml.g7e.2xlarge` endpoint instance in `us-east-1`. The turning reasoning off capability was not validated successfully with these settings. See [How deployments are benchmarked](./methodology) before relying on them.
 
 <details class="my-3 rounded-xl border border-gray-200 px-5 py-4 dark:border-gray-800">
 <summary class="cursor-pointer font-semibold text-gray-900 dark:text-white">Configuration details</summary>
@@ -749,7 +863,7 @@ Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e956374
 
 </div>
 
-<div data-configuration-panel="g5-xlarge-vllm-tp1-7dac06439b--max_throughput" hidden>
+<div data-configuration-panel="g6-xlarge-vllm-tp1-d0ec9adaa4--low_latency" hidden>
 
 <div class="my-5 overflow-hidden rounded-xl border border-gray-300 dark:border-gray-700">
 
@@ -761,10 +875,10 @@ Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the
 
 ```bash
 hf extensions install huggingface/hf-aws
-hf aws deploy openai/gpt-oss-20b --recipe g5-xlarge-vllm-tp1-7dac06439b --inspect
+hf aws deploy openai/gpt-oss-20b --recipe g6-xlarge-vllm-tp1-d0ec9adaa4 --inspect
 hf aws deploy openai/gpt-oss-20b \
-    --recipe g5-xlarge-vllm-tp1-7dac06439b \
-    --name gpt-oss-20b-g5-xlarge-max-throughput-efb06e4b19 --region us-east-1 \
+    --recipe g6-xlarge-vllm-tp1-d0ec9adaa4 \
+    --name gpt-oss-20b-g6-xlarge-low-latency-a147c71a82 --region us-east-1 \
     --role-name YOUR_SAGEMAKER_EXECUTION_ROLE
 ```
 
@@ -773,13 +887,13 @@ hf aws deploy openai/gpt-oss-20b \
 <div data-deploy-method-panel="console" class="px-4 py-2 sm:px-5" hidden>
 
 <div class="my-3 flex flex-col items-start gap-3">
-<a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fopenai-gpt-oss-20b%2Fg5-xlarge-vllm-tp1-7dac06439b.json&amp;stackName=gpt-oss-20b-g5-xlarge-max-throughput-efb06e4b19&amp;param_EndpointName=gpt-oss-20b-g5-xlarge-max-throughput-efb06e4b19">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/openai-gpt-oss-20b/g5-xlarge-vllm-tp1-7dac06439b.json">copy the template URL</a>.</span></div>
+<a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fopenai-gpt-oss-20b%2Fg6-xlarge-vllm-tp1-d0ec9adaa4.json&amp;stackName=gpt-oss-20b-g6-xlarge-low-latency-a147c71a82&amp;param_EndpointName=gpt-oss-20b-g6-xlarge-low-latency-a147c71a82">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/openai-gpt-oss-20b/g6-xlarge-vllm-tp1-d0ec9adaa4.json">copy the template URL</a>.</span></div>
 
 </div>
 
 </div>
 
-Before deploying, make sure your [SageMaker quota](https://us-east-1.console.aws.amazon.com/servicequotas/home/services/sagemaker/quotas) allows at least one `ml.g5.xlarge` endpoint instance in `us-east-1`. The turning reasoning off capability was not validated successfully with these settings. See [How deployments are benchmarked](./methodology) before relying on them.
+Before deploying, make sure your [SageMaker quota](https://us-east-1.console.aws.amazon.com/servicequotas/home/services/sagemaker/quotas) allows at least one `ml.g6.xlarge` endpoint instance in `us-east-1`. The turning reasoning off capability was not validated successfully with these settings. See [How deployments are benchmarked](./methodology) before relying on them.
 
 <details class="my-3 rounded-xl border border-gray-200 px-5 py-4 dark:border-gray-800">
 <summary class="cursor-pointer font-semibold text-gray-900 dark:text-white">Configuration details</summary>
@@ -796,120 +910,6 @@ Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e956374
 | `SM_VLLM_MAX_CUDAGRAPH_CAPTURE_SIZE` | `--max-cudagraph-capture-size` | `2048` |
 | `SM_VLLM_MAX_MODEL_LEN` | `--max-model-len` | `32768` |
 | `SM_VLLM_MAX_NUM_SEQS` | `--max-num-seqs` | `32` |
-| `SM_VLLM_MODEL` | `--model` | `openai/gpt-oss-20b` |
-| `SM_VLLM_REASONING_PARSER` | `--reasoning-parser` | `openai_gptoss` |
-| `SM_VLLM_REVISION` | `--revision` | `6cee5e81ee83917806bbde320786a8fb61efebee` |
-| `SM_VLLM_SERVED_MODEL_NAME` | `--served-model-name` | `openai/gpt-oss-20b` |
-| `SM_VLLM_TENSOR_PARALLEL_SIZE` | `--tensor-parallel-size` | `1` |
-| `SM_VLLM_TOOL_CALL_PARSER` | `--tool-call-parser` | `openai` |
-
-</details>
-
-</div>
-
-<div data-configuration-panel="g6e-2xlarge-vllm-tp1-cc6f52f72a--long_context" hidden>
-
-<div class="my-5 overflow-hidden rounded-xl border border-gray-300 dark:border-gray-700">
-
-<div role="group" aria-label="Deployment method" class="not-prose flex flex-wrap gap-1 border-b border-gray-300 bg-gray-100 px-3 py-2 dark:border-gray-700 dark:bg-gray-800"><button type="button" data-deploy-method="cli" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="true" class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900">Hugging Face CLI</button><button type="button" data-deploy-method="console" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="false" class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700">AWS console</button></div>
-
-<div data-deploy-method-panel="cli" class="px-4 py-2 sm:px-5">
-
-Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI. Preview the configuration with `--inspect`, then deploy it using your SageMaker execution role.
-
-```bash
-hf extensions install huggingface/hf-aws
-hf aws deploy openai/gpt-oss-20b --recipe g6e-2xlarge-vllm-tp1-cc6f52f72a --inspect
-hf aws deploy openai/gpt-oss-20b \
-    --recipe g6e-2xlarge-vllm-tp1-cc6f52f72a \
-    --name gpt-oss-20b-g6e-2xlarge-long-context-0c0d7070b0 --region us-east-1 \
-    --role-name YOUR_SAGEMAKER_EXECUTION_ROLE
-```
-
-</div>
-
-<div data-deploy-method-panel="console" class="px-4 py-2 sm:px-5" hidden>
-
-<div class="my-3 flex flex-col items-start gap-3">
-<a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fopenai-gpt-oss-20b%2Fg6e-2xlarge-vllm-tp1-cc6f52f72a.json&amp;stackName=gpt-oss-20b-g6e-2xlarge-long-context-0c0d7070b0&amp;param_EndpointName=gpt-oss-20b-g6e-2xlarge-long-context-0c0d7070b0">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/openai-gpt-oss-20b/g6e-2xlarge-vllm-tp1-cc6f52f72a.json">copy the template URL</a>.</span></div>
-
-</div>
-
-</div>
-
-Before deploying, make sure your [SageMaker quota](https://us-east-1.console.aws.amazon.com/servicequotas/home/services/sagemaker/quotas) allows at least one `ml.g6e.2xlarge` endpoint instance in `us-east-1`. The turning reasoning off capability was not validated successfully with these settings. See [How deployments are benchmarked](./methodology) before relying on them.
-
-<details class="my-3 rounded-xl border border-gray-200 px-5 py-4 dark:border-gray-800">
-<summary class="cursor-pointer font-semibold text-gray-900 dark:text-white">Configuration details</summary>
-
-Configured context length: 131,072 tokens.
-
-Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e9563743fd763d2934c110191568cfe39`. The endpoint uses inference AMI `al2023-ami-sagemaker-inference-gpu-4-1` and allows 3,600 seconds for the container to start.
-
-| Environment variable | vLLM flag | Value |
-|---|---|---|
-| `SM_VLLM_ENABLE_AUTO_TOOL_CHOICE` | `--enable-auto-tool-choice` | `true` |
-| `SM_VLLM_ENABLE_PROMPT_TOKENS_DETAILS` | `--enable-prompt-tokens-details` | `true` |
-| `SM_VLLM_GPU_MEMORY_UTILIZATION` | `--gpu-memory-utilization` | `0.95` |
-| `SM_VLLM_MAX_CUDAGRAPH_CAPTURE_SIZE` | `--max-cudagraph-capture-size` | `2048` |
-| `SM_VLLM_MAX_MODEL_LEN` | `--max-model-len` | `131072` |
-| `SM_VLLM_MODEL` | `--model` | `openai/gpt-oss-20b` |
-| `SM_VLLM_REASONING_PARSER` | `--reasoning-parser` | `openai_gptoss` |
-| `SM_VLLM_REVISION` | `--revision` | `6cee5e81ee83917806bbde320786a8fb61efebee` |
-| `SM_VLLM_SERVED_MODEL_NAME` | `--served-model-name` | `openai/gpt-oss-20b` |
-| `SM_VLLM_TENSOR_PARALLEL_SIZE` | `--tensor-parallel-size` | `1` |
-| `SM_VLLM_TOOL_CALL_PARSER` | `--tool-call-parser` | `openai` |
-
-</details>
-
-</div>
-
-<div data-configuration-panel="g6e-2xlarge-vllm-tp1-cc6f52f72a--low_latency" hidden>
-
-<div class="my-5 overflow-hidden rounded-xl border border-gray-300 dark:border-gray-700">
-
-<div role="group" aria-label="Deployment method" class="not-prose flex flex-wrap gap-1 border-b border-gray-300 bg-gray-100 px-3 py-2 dark:border-gray-700 dark:bg-gray-800"><button type="button" data-deploy-method="cli" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="true" class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900">Hugging Face CLI</button><button type="button" data-deploy-method="console" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="false" class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700">AWS console</button></div>
-
-<div data-deploy-method-panel="cli" class="px-4 py-2 sm:px-5">
-
-Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI. Preview the configuration with `--inspect`, then deploy it using your SageMaker execution role.
-
-```bash
-hf extensions install huggingface/hf-aws
-hf aws deploy openai/gpt-oss-20b --recipe g6e-2xlarge-vllm-tp1-cc6f52f72a --inspect
-hf aws deploy openai/gpt-oss-20b \
-    --recipe g6e-2xlarge-vllm-tp1-cc6f52f72a \
-    --name gpt-oss-20b-g6e-2xlarge-low-latency-4cb62c6fce --region us-east-1 \
-    --role-name YOUR_SAGEMAKER_EXECUTION_ROLE
-```
-
-</div>
-
-<div data-deploy-method-panel="console" class="px-4 py-2 sm:px-5" hidden>
-
-<div class="my-3 flex flex-col items-start gap-3">
-<a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fopenai-gpt-oss-20b%2Fg6e-2xlarge-vllm-tp1-cc6f52f72a.json&amp;stackName=gpt-oss-20b-g6e-2xlarge-low-latency-4cb62c6fce&amp;param_EndpointName=gpt-oss-20b-g6e-2xlarge-low-latency-4cb62c6fce">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/openai-gpt-oss-20b/g6e-2xlarge-vllm-tp1-cc6f52f72a.json">copy the template URL</a>.</span></div>
-
-</div>
-
-</div>
-
-Before deploying, make sure your [SageMaker quota](https://us-east-1.console.aws.amazon.com/servicequotas/home/services/sagemaker/quotas) allows at least one `ml.g6e.2xlarge` endpoint instance in `us-east-1`. The turning reasoning off capability was not validated successfully with these settings. See [How deployments are benchmarked](./methodology) before relying on them.
-
-<details class="my-3 rounded-xl border border-gray-200 px-5 py-4 dark:border-gray-800">
-<summary class="cursor-pointer font-semibold text-gray-900 dark:text-white">Configuration details</summary>
-
-Configured context length: 131,072 tokens.
-
-Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e9563743fd763d2934c110191568cfe39`. The endpoint uses inference AMI `al2023-ami-sagemaker-inference-gpu-4-1` and allows 3,600 seconds for the container to start.
-
-| Environment variable | vLLM flag | Value |
-|---|---|---|
-| `SM_VLLM_ENABLE_AUTO_TOOL_CHOICE` | `--enable-auto-tool-choice` | `true` |
-| `SM_VLLM_ENABLE_PROMPT_TOKENS_DETAILS` | `--enable-prompt-tokens-details` | `true` |
-| `SM_VLLM_GPU_MEMORY_UTILIZATION` | `--gpu-memory-utilization` | `0.95` |
-| `SM_VLLM_MAX_CUDAGRAPH_CAPTURE_SIZE` | `--max-cudagraph-capture-size` | `2048` |
-| `SM_VLLM_MAX_MODEL_LEN` | `--max-model-len` | `131072` |
 | `SM_VLLM_MODEL` | `--model` | `openai/gpt-oss-20b` |
 | `SM_VLLM_REASONING_PARSER` | `--reasoning-parser` | `openai_gptoss` |
 | `SM_VLLM_REVISION` | `--revision` | `6cee5e81ee83917806bbde320786a8fb61efebee` |
@@ -967,122 +967,6 @@ Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e956374
 | `SM_VLLM_GPU_MEMORY_UTILIZATION` | `--gpu-memory-utilization` | `0.95` |
 | `SM_VLLM_MAX_CUDAGRAPH_CAPTURE_SIZE` | `--max-cudagraph-capture-size` | `2048` |
 | `SM_VLLM_MAX_MODEL_LEN` | `--max-model-len` | `131072` |
-| `SM_VLLM_MODEL` | `--model` | `openai/gpt-oss-20b` |
-| `SM_VLLM_REASONING_PARSER` | `--reasoning-parser` | `openai_gptoss` |
-| `SM_VLLM_REVISION` | `--revision` | `6cee5e81ee83917806bbde320786a8fb61efebee` |
-| `SM_VLLM_SERVED_MODEL_NAME` | `--served-model-name` | `openai/gpt-oss-20b` |
-| `SM_VLLM_TENSOR_PARALLEL_SIZE` | `--tensor-parallel-size` | `1` |
-| `SM_VLLM_TOOL_CALL_PARSER` | `--tool-call-parser` | `openai` |
-
-</details>
-
-</div>
-
-<div data-configuration-panel="g7e-2xlarge-vllm-tp1-e9b3899668--long_context" hidden>
-
-<div class="my-5 overflow-hidden rounded-xl border border-gray-300 dark:border-gray-700">
-
-<div role="group" aria-label="Deployment method" class="not-prose flex flex-wrap gap-1 border-b border-gray-300 bg-gray-100 px-3 py-2 dark:border-gray-700 dark:bg-gray-800"><button type="button" data-deploy-method="cli" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="true" class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900">Hugging Face CLI</button><button type="button" data-deploy-method="console" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="false" class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700">AWS console</button></div>
-
-<div data-deploy-method-panel="cli" class="px-4 py-2 sm:px-5">
-
-Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI. Preview the configuration with `--inspect`, then deploy it using your SageMaker execution role.
-
-```bash
-hf extensions install huggingface/hf-aws
-hf aws deploy openai/gpt-oss-20b --recipe g7e-2xlarge-vllm-tp1-e9b3899668 --inspect
-hf aws deploy openai/gpt-oss-20b \
-    --recipe g7e-2xlarge-vllm-tp1-e9b3899668 \
-    --name gpt-oss-20b-g7e-2xlarge-long-context-78bf19d59f --region us-east-1 \
-    --role-name YOUR_SAGEMAKER_EXECUTION_ROLE
-```
-
-</div>
-
-<div data-deploy-method-panel="console" class="px-4 py-2 sm:px-5" hidden>
-
-<div class="my-3 flex flex-col items-start gap-3">
-<a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fopenai-gpt-oss-20b%2Fg7e-2xlarge-vllm-tp1-e9b3899668.json&amp;stackName=gpt-oss-20b-g7e-2xlarge-long-context-78bf19d59f&amp;param_EndpointName=gpt-oss-20b-g7e-2xlarge-long-context-78bf19d59f">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/openai-gpt-oss-20b/g7e-2xlarge-vllm-tp1-e9b3899668.json">copy the template URL</a>.</span></div>
-
-</div>
-
-</div>
-
-Before deploying, make sure your [SageMaker quota](https://us-east-1.console.aws.amazon.com/servicequotas/home/services/sagemaker/quotas) allows at least one `ml.g7e.2xlarge` endpoint instance in `us-east-1`. The turning reasoning off capability was not validated successfully with these settings. See [How deployments are benchmarked](./methodology) before relying on them.
-
-<details class="my-3 rounded-xl border border-gray-200 px-5 py-4 dark:border-gray-800">
-<summary class="cursor-pointer font-semibold text-gray-900 dark:text-white">Configuration details</summary>
-
-Configured context length: 32,768 tokens.
-
-Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e9563743fd763d2934c110191568cfe39`. The endpoint uses inference AMI `al2023-ami-sagemaker-inference-gpu-4-1` and allows 3,600 seconds for the container to start.
-
-| Environment variable | vLLM flag | Value |
-|---|---|---|
-| `SM_VLLM_ENABLE_AUTO_TOOL_CHOICE` | `--enable-auto-tool-choice` | `true` |
-| `SM_VLLM_ENABLE_PROMPT_TOKENS_DETAILS` | `--enable-prompt-tokens-details` | `true` |
-| `SM_VLLM_GPU_MEMORY_UTILIZATION` | `--gpu-memory-utilization` | `0.95` |
-| `SM_VLLM_MAX_CUDAGRAPH_CAPTURE_SIZE` | `--max-cudagraph-capture-size` | `2048` |
-| `SM_VLLM_MAX_MODEL_LEN` | `--max-model-len` | `32768` |
-| `SM_VLLM_MAX_NUM_SEQS` | `--max-num-seqs` | `32` |
-| `SM_VLLM_MODEL` | `--model` | `openai/gpt-oss-20b` |
-| `SM_VLLM_REASONING_PARSER` | `--reasoning-parser` | `openai_gptoss` |
-| `SM_VLLM_REVISION` | `--revision` | `6cee5e81ee83917806bbde320786a8fb61efebee` |
-| `SM_VLLM_SERVED_MODEL_NAME` | `--served-model-name` | `openai/gpt-oss-20b` |
-| `SM_VLLM_TENSOR_PARALLEL_SIZE` | `--tensor-parallel-size` | `1` |
-| `SM_VLLM_TOOL_CALL_PARSER` | `--tool-call-parser` | `openai` |
-
-</details>
-
-</div>
-
-<div data-configuration-panel="g7e-2xlarge-vllm-tp1-e9b3899668--low_latency" hidden>
-
-<div class="my-5 overflow-hidden rounded-xl border border-gray-300 dark:border-gray-700">
-
-<div role="group" aria-label="Deployment method" class="not-prose flex flex-wrap gap-1 border-b border-gray-300 bg-gray-100 px-3 py-2 dark:border-gray-700 dark:bg-gray-800"><button type="button" data-deploy-method="cli" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="true" class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900">Hugging Face CLI</button><button type="button" data-deploy-method="console" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="false" class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700">AWS console</button></div>
-
-<div data-deploy-method-panel="cli" class="px-4 py-2 sm:px-5">
-
-Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI. Preview the configuration with `--inspect`, then deploy it using your SageMaker execution role.
-
-```bash
-hf extensions install huggingface/hf-aws
-hf aws deploy openai/gpt-oss-20b --recipe g7e-2xlarge-vllm-tp1-e9b3899668 --inspect
-hf aws deploy openai/gpt-oss-20b \
-    --recipe g7e-2xlarge-vllm-tp1-e9b3899668 \
-    --name gpt-oss-20b-g7e-2xlarge-low-latency-853401d582 --region us-east-1 \
-    --role-name YOUR_SAGEMAKER_EXECUTION_ROLE
-```
-
-</div>
-
-<div data-deploy-method-panel="console" class="px-4 py-2 sm:px-5" hidden>
-
-<div class="my-3 flex flex-col items-start gap-3">
-<a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fopenai-gpt-oss-20b%2Fg7e-2xlarge-vllm-tp1-e9b3899668.json&amp;stackName=gpt-oss-20b-g7e-2xlarge-low-latency-853401d582&amp;param_EndpointName=gpt-oss-20b-g7e-2xlarge-low-latency-853401d582">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/openai-gpt-oss-20b/g7e-2xlarge-vllm-tp1-e9b3899668.json">copy the template URL</a>.</span></div>
-
-</div>
-
-</div>
-
-Before deploying, make sure your [SageMaker quota](https://us-east-1.console.aws.amazon.com/servicequotas/home/services/sagemaker/quotas) allows at least one `ml.g7e.2xlarge` endpoint instance in `us-east-1`. The turning reasoning off capability was not validated successfully with these settings. See [How deployments are benchmarked](./methodology) before relying on them.
-
-<details class="my-3 rounded-xl border border-gray-200 px-5 py-4 dark:border-gray-800">
-<summary class="cursor-pointer font-semibold text-gray-900 dark:text-white">Configuration details</summary>
-
-Configured context length: 32,768 tokens.
-
-Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e9563743fd763d2934c110191568cfe39`. The endpoint uses inference AMI `al2023-ami-sagemaker-inference-gpu-4-1` and allows 3,600 seconds for the container to start.
-
-| Environment variable | vLLM flag | Value |
-|---|---|---|
-| `SM_VLLM_ENABLE_AUTO_TOOL_CHOICE` | `--enable-auto-tool-choice` | `true` |
-| `SM_VLLM_ENABLE_PROMPT_TOKENS_DETAILS` | `--enable-prompt-tokens-details` | `true` |
-| `SM_VLLM_GPU_MEMORY_UTILIZATION` | `--gpu-memory-utilization` | `0.95` |
-| `SM_VLLM_MAX_CUDAGRAPH_CAPTURE_SIZE` | `--max-cudagraph-capture-size` | `2048` |
-| `SM_VLLM_MAX_MODEL_LEN` | `--max-model-len` | `32768` |
-| `SM_VLLM_MAX_NUM_SEQS` | `--max-num-seqs` | `32` |
 | `SM_VLLM_MODEL` | `--model` | `openai/gpt-oss-20b` |
 | `SM_VLLM_REASONING_PARSER` | `--reasoning-parser` | `openai_gptoss` |
 | `SM_VLLM_REVISION` | `--revision` | `6cee5e81ee83917806bbde320786a8fb61efebee` |
@@ -1152,43 +1036,135 @@ Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e956374
 
 </div>
 
+<div data-configuration-panel="g5-xlarge-vllm-tp1-7dac06439b--max_throughput" hidden>
+
+<div class="my-5 overflow-hidden rounded-xl border border-gray-300 dark:border-gray-700">
+
+<div role="group" aria-label="Deployment method" class="not-prose flex flex-wrap gap-1 border-b border-gray-300 bg-gray-100 px-3 py-2 dark:border-gray-700 dark:bg-gray-800"><button type="button" data-deploy-method="cli" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="true" class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900">Hugging Face CLI</button><button type="button" data-deploy-method="console" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="false" class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700">AWS console</button></div>
+
+<div data-deploy-method-panel="cli" class="px-4 py-2 sm:px-5">
+
+Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI. Preview the configuration with `--inspect`, then deploy it using your SageMaker execution role.
+
+```bash
+hf extensions install huggingface/hf-aws
+hf aws deploy openai/gpt-oss-20b --recipe g5-xlarge-vllm-tp1-7dac06439b --inspect
+hf aws deploy openai/gpt-oss-20b \
+    --recipe g5-xlarge-vllm-tp1-7dac06439b \
+    --name gpt-oss-20b-g5-xlarge-max-throughput-efb06e4b19 --region us-east-1 \
+    --role-name YOUR_SAGEMAKER_EXECUTION_ROLE
+```
+
+</div>
+
+<div data-deploy-method-panel="console" class="px-4 py-2 sm:px-5" hidden>
+
+<div class="my-3 flex flex-col items-start gap-3">
+<a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fopenai-gpt-oss-20b%2Fg5-xlarge-vllm-tp1-7dac06439b.json&amp;stackName=gpt-oss-20b-g5-xlarge-max-throughput-efb06e4b19&amp;param_EndpointName=gpt-oss-20b-g5-xlarge-max-throughput-efb06e4b19">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/openai-gpt-oss-20b/g5-xlarge-vllm-tp1-7dac06439b.json">copy the template URL</a>.</span></div>
+
+</div>
+
+</div>
+
+Before deploying, make sure your [SageMaker quota](https://us-east-1.console.aws.amazon.com/servicequotas/home/services/sagemaker/quotas) allows at least one `ml.g5.xlarge` endpoint instance in `us-east-1`. The turning reasoning off capability was not validated successfully with these settings. See [How deployments are benchmarked](./methodology) before relying on them.
+
+<details class="my-3 rounded-xl border border-gray-200 px-5 py-4 dark:border-gray-800">
+<summary class="cursor-pointer font-semibold text-gray-900 dark:text-white">Configuration details</summary>
+
+Configured context length: 32,768 tokens.
+
+Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e9563743fd763d2934c110191568cfe39`. The endpoint uses inference AMI `al2023-ami-sagemaker-inference-gpu-4-1` and allows 3,600 seconds for the container to start.
+
+| Environment variable | vLLM flag | Value |
+|---|---|---|
+| `SM_VLLM_ENABLE_AUTO_TOOL_CHOICE` | `--enable-auto-tool-choice` | `true` |
+| `SM_VLLM_ENABLE_PROMPT_TOKENS_DETAILS` | `--enable-prompt-tokens-details` | `true` |
+| `SM_VLLM_GPU_MEMORY_UTILIZATION` | `--gpu-memory-utilization` | `0.95` |
+| `SM_VLLM_MAX_CUDAGRAPH_CAPTURE_SIZE` | `--max-cudagraph-capture-size` | `2048` |
+| `SM_VLLM_MAX_MODEL_LEN` | `--max-model-len` | `32768` |
+| `SM_VLLM_MAX_NUM_SEQS` | `--max-num-seqs` | `32` |
+| `SM_VLLM_MODEL` | `--model` | `openai/gpt-oss-20b` |
+| `SM_VLLM_REASONING_PARSER` | `--reasoning-parser` | `openai_gptoss` |
+| `SM_VLLM_REVISION` | `--revision` | `6cee5e81ee83917806bbde320786a8fb61efebee` |
+| `SM_VLLM_SERVED_MODEL_NAME` | `--served-model-name` | `openai/gpt-oss-20b` |
+| `SM_VLLM_TENSOR_PARALLEL_SIZE` | `--tensor-parallel-size` | `1` |
+| `SM_VLLM_TOOL_CALL_PARSER` | `--tool-call-parser` | `openai` |
+
+</details>
+
+</div>
+
+<div data-configuration-panel="g6-xlarge-vllm-tp1-d0ec9adaa4--max_throughput" hidden>
+
+<div class="my-5 overflow-hidden rounded-xl border border-gray-300 dark:border-gray-700">
+
+<div role="group" aria-label="Deployment method" class="not-prose flex flex-wrap gap-1 border-b border-gray-300 bg-gray-100 px-3 py-2 dark:border-gray-700 dark:bg-gray-800"><button type="button" data-deploy-method="cli" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="true" class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900">Hugging Face CLI</button><button type="button" data-deploy-method="console" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="false" class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700">AWS console</button></div>
+
+<div data-deploy-method-panel="cli" class="px-4 py-2 sm:px-5">
+
+Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI. Preview the configuration with `--inspect`, then deploy it using your SageMaker execution role.
+
+```bash
+hf extensions install huggingface/hf-aws
+hf aws deploy openai/gpt-oss-20b --recipe g6-xlarge-vllm-tp1-d0ec9adaa4 --inspect
+hf aws deploy openai/gpt-oss-20b \
+    --recipe g6-xlarge-vllm-tp1-d0ec9adaa4 \
+    --name gpt-oss-20b-g6-xlarge-max-throughput-06ebe4d8c0 --region us-east-1 \
+    --role-name YOUR_SAGEMAKER_EXECUTION_ROLE
+```
+
+</div>
+
+<div data-deploy-method-panel="console" class="px-4 py-2 sm:px-5" hidden>
+
+<div class="my-3 flex flex-col items-start gap-3">
+<a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fopenai-gpt-oss-20b%2Fg6-xlarge-vllm-tp1-d0ec9adaa4.json&amp;stackName=gpt-oss-20b-g6-xlarge-max-throughput-06ebe4d8c0&amp;param_EndpointName=gpt-oss-20b-g6-xlarge-max-throughput-06ebe4d8c0">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/openai-gpt-oss-20b/g6-xlarge-vllm-tp1-d0ec9adaa4.json">copy the template URL</a>.</span></div>
+
+</div>
+
+</div>
+
+Before deploying, make sure your [SageMaker quota](https://us-east-1.console.aws.amazon.com/servicequotas/home/services/sagemaker/quotas) allows at least one `ml.g6.xlarge` endpoint instance in `us-east-1`. The turning reasoning off capability was not validated successfully with these settings. See [How deployments are benchmarked](./methodology) before relying on them.
+
+<details class="my-3 rounded-xl border border-gray-200 px-5 py-4 dark:border-gray-800">
+<summary class="cursor-pointer font-semibold text-gray-900 dark:text-white">Configuration details</summary>
+
+Configured context length: 32,768 tokens.
+
+Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e9563743fd763d2934c110191568cfe39`. The endpoint uses inference AMI `al2023-ami-sagemaker-inference-gpu-4-1` and allows 3,600 seconds for the container to start.
+
+| Environment variable | vLLM flag | Value |
+|---|---|---|
+| `SM_VLLM_ENABLE_AUTO_TOOL_CHOICE` | `--enable-auto-tool-choice` | `true` |
+| `SM_VLLM_ENABLE_PROMPT_TOKENS_DETAILS` | `--enable-prompt-tokens-details` | `true` |
+| `SM_VLLM_GPU_MEMORY_UTILIZATION` | `--gpu-memory-utilization` | `0.95` |
+| `SM_VLLM_MAX_CUDAGRAPH_CAPTURE_SIZE` | `--max-cudagraph-capture-size` | `2048` |
+| `SM_VLLM_MAX_MODEL_LEN` | `--max-model-len` | `32768` |
+| `SM_VLLM_MAX_NUM_SEQS` | `--max-num-seqs` | `32` |
+| `SM_VLLM_MODEL` | `--model` | `openai/gpt-oss-20b` |
+| `SM_VLLM_REASONING_PARSER` | `--reasoning-parser` | `openai_gptoss` |
+| `SM_VLLM_REVISION` | `--revision` | `6cee5e81ee83917806bbde320786a8fb61efebee` |
+| `SM_VLLM_SERVED_MODEL_NAME` | `--served-model-name` | `openai/gpt-oss-20b` |
+| `SM_VLLM_TENSOR_PARALLEL_SIZE` | `--tensor-parallel-size` | `1` |
+| `SM_VLLM_TOOL_CALL_PARSER` | `--tool-call-parser` | `openai` |
+
+</details>
+
+</div>
+
 
 ## Use the endpoint
 
 Use the OpenAI client to send chat requests to compatible endpoints. The SageMaker SDK authenticates requests with a short-lived token generated from your AWS credentials:
 
-<div data-configuration-panel="g6-xlarge-vllm-tp1-d0ec9adaa4--general">
+<div data-configuration-panel="g7e-2xlarge-vllm-tp1-e9b3899668--general">
 
 ```python
 from openai import OpenAI
 from sagemaker.core.token_generator import generate_token
 
 region = "us-east-1"
-endpoint_name = "gpt-oss-20b-g6-xlarge-general-3772e7e9e8"
-client = OpenAI(
-    base_url=f"https://runtime.sagemaker.{region}.amazonaws.com/endpoints/{endpoint_name}/openai/v1",
-    api_key=generate_token(region=region),  # valid for up to 12 hours
-)
-
-response = client.chat.completions.create(
-    model="openai/gpt-oss-20b",
-    messages=[{"role": "user", "content": "Explain what a hash table is in two sentences."}],
-)
-message = response.choices[0].message
-print(message.reasoning)  # the reasoning
-print(message.content)  # the answer
-```
-
-</div>
-
-<div data-configuration-panel="g5-xlarge-vllm-tp1-7dac06439b--general" hidden>
-
-```python
-from openai import OpenAI
-from sagemaker.core.token_generator import generate_token
-
-region = "us-east-1"
-endpoint_name = "gpt-oss-20b-g5-xlarge-general-af668dc3ea"
+endpoint_name = "gpt-oss-20b-g7e-2xlarge-general-5017a458bc"
 client = OpenAI(
     base_url=f"https://runtime.sagemaker.{region}.amazonaws.com/endpoints/{endpoint_name}/openai/v1",
     api_key=generate_token(region=region),  # valid for up to 12 hours
@@ -1229,14 +1205,14 @@ print(message.content)  # the answer
 
 </div>
 
-<div data-configuration-panel="g7e-2xlarge-vllm-tp1-e9b3899668--general" hidden>
+<div data-configuration-panel="g5-xlarge-vllm-tp1-7dac06439b--general" hidden>
 
 ```python
 from openai import OpenAI
 from sagemaker.core.token_generator import generate_token
 
 region = "us-east-1"
-endpoint_name = "gpt-oss-20b-g7e-2xlarge-general-5017a458bc"
+endpoint_name = "gpt-oss-20b-g5-xlarge-general-af668dc3ea"
 client = OpenAI(
     base_url=f"https://runtime.sagemaker.{region}.amazonaws.com/endpoints/{endpoint_name}/openai/v1",
     api_key=generate_token(region=region),  # valid for up to 12 hours
@@ -1253,206 +1229,14 @@ print(message.content)  # the answer
 
 </div>
 
-<div data-configuration-panel="g6-xlarge-vllm-tp1-d0ec9adaa4--long_context" hidden>
+<div data-configuration-panel="g6-xlarge-vllm-tp1-d0ec9adaa4--general" hidden>
 
 ```python
 from openai import OpenAI
 from sagemaker.core.token_generator import generate_token
 
 region = "us-east-1"
-endpoint_name = "gpt-oss-20b-g6-xlarge-long-context-7d6fb56559"
-client = OpenAI(
-    base_url=f"https://runtime.sagemaker.{region}.amazonaws.com/endpoints/{endpoint_name}/openai/v1",
-    api_key=generate_token(region=region),  # valid for up to 12 hours
-)
-
-response = client.chat.completions.create(
-    model="openai/gpt-oss-20b",
-    messages=[{"role": "user", "content": "Explain what a hash table is in two sentences."}],
-)
-message = response.choices[0].message
-print(message.reasoning)  # the reasoning
-print(message.content)  # the answer
-```
-
-</div>
-
-<div data-configuration-panel="g6-xlarge-vllm-tp1-d0ec9adaa4--low_latency" hidden>
-
-```python
-from openai import OpenAI
-from sagemaker.core.token_generator import generate_token
-
-region = "us-east-1"
-endpoint_name = "gpt-oss-20b-g6-xlarge-low-latency-a147c71a82"
-client = OpenAI(
-    base_url=f"https://runtime.sagemaker.{region}.amazonaws.com/endpoints/{endpoint_name}/openai/v1",
-    api_key=generate_token(region=region),  # valid for up to 12 hours
-)
-
-response = client.chat.completions.create(
-    model="openai/gpt-oss-20b",
-    messages=[{"role": "user", "content": "Explain what a hash table is in two sentences."}],
-)
-message = response.choices[0].message
-print(message.reasoning)  # the reasoning
-print(message.content)  # the answer
-```
-
-</div>
-
-<div data-configuration-panel="g6-xlarge-vllm-tp1-d0ec9adaa4--max_throughput" hidden>
-
-```python
-from openai import OpenAI
-from sagemaker.core.token_generator import generate_token
-
-region = "us-east-1"
-endpoint_name = "gpt-oss-20b-g6-xlarge-max-throughput-06ebe4d8c0"
-client = OpenAI(
-    base_url=f"https://runtime.sagemaker.{region}.amazonaws.com/endpoints/{endpoint_name}/openai/v1",
-    api_key=generate_token(region=region),  # valid for up to 12 hours
-)
-
-response = client.chat.completions.create(
-    model="openai/gpt-oss-20b",
-    messages=[{"role": "user", "content": "Explain what a hash table is in two sentences."}],
-)
-message = response.choices[0].message
-print(message.reasoning)  # the reasoning
-print(message.content)  # the answer
-```
-
-</div>
-
-<div data-configuration-panel="g5-xlarge-vllm-tp1-7dac06439b--long_context" hidden>
-
-```python
-from openai import OpenAI
-from sagemaker.core.token_generator import generate_token
-
-region = "us-east-1"
-endpoint_name = "gpt-oss-20b-g5-xlarge-long-context-8b2644c532"
-client = OpenAI(
-    base_url=f"https://runtime.sagemaker.{region}.amazonaws.com/endpoints/{endpoint_name}/openai/v1",
-    api_key=generate_token(region=region),  # valid for up to 12 hours
-)
-
-response = client.chat.completions.create(
-    model="openai/gpt-oss-20b",
-    messages=[{"role": "user", "content": "Explain what a hash table is in two sentences."}],
-)
-message = response.choices[0].message
-print(message.reasoning)  # the reasoning
-print(message.content)  # the answer
-```
-
-</div>
-
-<div data-configuration-panel="g5-xlarge-vllm-tp1-7dac06439b--low_latency" hidden>
-
-```python
-from openai import OpenAI
-from sagemaker.core.token_generator import generate_token
-
-region = "us-east-1"
-endpoint_name = "gpt-oss-20b-g5-xlarge-low-latency-02540fcec2"
-client = OpenAI(
-    base_url=f"https://runtime.sagemaker.{region}.amazonaws.com/endpoints/{endpoint_name}/openai/v1",
-    api_key=generate_token(region=region),  # valid for up to 12 hours
-)
-
-response = client.chat.completions.create(
-    model="openai/gpt-oss-20b",
-    messages=[{"role": "user", "content": "Explain what a hash table is in two sentences."}],
-)
-message = response.choices[0].message
-print(message.reasoning)  # the reasoning
-print(message.content)  # the answer
-```
-
-</div>
-
-<div data-configuration-panel="g5-xlarge-vllm-tp1-7dac06439b--max_throughput" hidden>
-
-```python
-from openai import OpenAI
-from sagemaker.core.token_generator import generate_token
-
-region = "us-east-1"
-endpoint_name = "gpt-oss-20b-g5-xlarge-max-throughput-efb06e4b19"
-client = OpenAI(
-    base_url=f"https://runtime.sagemaker.{region}.amazonaws.com/endpoints/{endpoint_name}/openai/v1",
-    api_key=generate_token(region=region),  # valid for up to 12 hours
-)
-
-response = client.chat.completions.create(
-    model="openai/gpt-oss-20b",
-    messages=[{"role": "user", "content": "Explain what a hash table is in two sentences."}],
-)
-message = response.choices[0].message
-print(message.reasoning)  # the reasoning
-print(message.content)  # the answer
-```
-
-</div>
-
-<div data-configuration-panel="g6e-2xlarge-vllm-tp1-cc6f52f72a--long_context" hidden>
-
-```python
-from openai import OpenAI
-from sagemaker.core.token_generator import generate_token
-
-region = "us-east-1"
-endpoint_name = "gpt-oss-20b-g6e-2xlarge-long-context-0c0d7070b0"
-client = OpenAI(
-    base_url=f"https://runtime.sagemaker.{region}.amazonaws.com/endpoints/{endpoint_name}/openai/v1",
-    api_key=generate_token(region=region),  # valid for up to 12 hours
-)
-
-response = client.chat.completions.create(
-    model="openai/gpt-oss-20b",
-    messages=[{"role": "user", "content": "Explain what a hash table is in two sentences."}],
-)
-message = response.choices[0].message
-print(message.reasoning)  # the reasoning
-print(message.content)  # the answer
-```
-
-</div>
-
-<div data-configuration-panel="g6e-2xlarge-vllm-tp1-cc6f52f72a--low_latency" hidden>
-
-```python
-from openai import OpenAI
-from sagemaker.core.token_generator import generate_token
-
-region = "us-east-1"
-endpoint_name = "gpt-oss-20b-g6e-2xlarge-low-latency-4cb62c6fce"
-client = OpenAI(
-    base_url=f"https://runtime.sagemaker.{region}.amazonaws.com/endpoints/{endpoint_name}/openai/v1",
-    api_key=generate_token(region=region),  # valid for up to 12 hours
-)
-
-response = client.chat.completions.create(
-    model="openai/gpt-oss-20b",
-    messages=[{"role": "user", "content": "Explain what a hash table is in two sentences."}],
-)
-message = response.choices[0].message
-print(message.reasoning)  # the reasoning
-print(message.content)  # the answer
-```
-
-</div>
-
-<div data-configuration-panel="g6e-2xlarge-vllm-tp1-cc6f52f72a--max_throughput" hidden>
-
-```python
-from openai import OpenAI
-from sagemaker.core.token_generator import generate_token
-
-region = "us-east-1"
-endpoint_name = "gpt-oss-20b-g6e-2xlarge-max-throughput-de6facf3a5"
+endpoint_name = "gpt-oss-20b-g6-xlarge-general-3772e7e9e8"
 client = OpenAI(
     base_url=f"https://runtime.sagemaker.{region}.amazonaws.com/endpoints/{endpoint_name}/openai/v1",
     api_key=generate_token(region=region),  # valid for up to 12 hours
@@ -1493,6 +1277,102 @@ print(message.content)  # the answer
 
 </div>
 
+<div data-configuration-panel="g6e-2xlarge-vllm-tp1-cc6f52f72a--long_context" hidden>
+
+```python
+from openai import OpenAI
+from sagemaker.core.token_generator import generate_token
+
+region = "us-east-1"
+endpoint_name = "gpt-oss-20b-g6e-2xlarge-long-context-0c0d7070b0"
+client = OpenAI(
+    base_url=f"https://runtime.sagemaker.{region}.amazonaws.com/endpoints/{endpoint_name}/openai/v1",
+    api_key=generate_token(region=region),  # valid for up to 12 hours
+)
+
+response = client.chat.completions.create(
+    model="openai/gpt-oss-20b",
+    messages=[{"role": "user", "content": "Explain what a hash table is in two sentences."}],
+)
+message = response.choices[0].message
+print(message.reasoning)  # the reasoning
+print(message.content)  # the answer
+```
+
+</div>
+
+<div data-configuration-panel="g5-xlarge-vllm-tp1-7dac06439b--long_context" hidden>
+
+```python
+from openai import OpenAI
+from sagemaker.core.token_generator import generate_token
+
+region = "us-east-1"
+endpoint_name = "gpt-oss-20b-g5-xlarge-long-context-8b2644c532"
+client = OpenAI(
+    base_url=f"https://runtime.sagemaker.{region}.amazonaws.com/endpoints/{endpoint_name}/openai/v1",
+    api_key=generate_token(region=region),  # valid for up to 12 hours
+)
+
+response = client.chat.completions.create(
+    model="openai/gpt-oss-20b",
+    messages=[{"role": "user", "content": "Explain what a hash table is in two sentences."}],
+)
+message = response.choices[0].message
+print(message.reasoning)  # the reasoning
+print(message.content)  # the answer
+```
+
+</div>
+
+<div data-configuration-panel="g6-xlarge-vllm-tp1-d0ec9adaa4--long_context" hidden>
+
+```python
+from openai import OpenAI
+from sagemaker.core.token_generator import generate_token
+
+region = "us-east-1"
+endpoint_name = "gpt-oss-20b-g6-xlarge-long-context-7d6fb56559"
+client = OpenAI(
+    base_url=f"https://runtime.sagemaker.{region}.amazonaws.com/endpoints/{endpoint_name}/openai/v1",
+    api_key=generate_token(region=region),  # valid for up to 12 hours
+)
+
+response = client.chat.completions.create(
+    model="openai/gpt-oss-20b",
+    messages=[{"role": "user", "content": "Explain what a hash table is in two sentences."}],
+)
+message = response.choices[0].message
+print(message.reasoning)  # the reasoning
+print(message.content)  # the answer
+```
+
+</div>
+
+<div data-configuration-panel="g6e-2xlarge-vllm-tp1-cc6f52f72a--low_latency" hidden>
+
+```python
+from openai import OpenAI
+from sagemaker.core.token_generator import generate_token
+
+region = "us-east-1"
+endpoint_name = "gpt-oss-20b-g6e-2xlarge-low-latency-4cb62c6fce"
+client = OpenAI(
+    base_url=f"https://runtime.sagemaker.{region}.amazonaws.com/endpoints/{endpoint_name}/openai/v1",
+    api_key=generate_token(region=region),  # valid for up to 12 hours
+)
+
+response = client.chat.completions.create(
+    model="openai/gpt-oss-20b",
+    messages=[{"role": "user", "content": "Explain what a hash table is in two sentences."}],
+)
+message = response.choices[0].message
+print(message.reasoning)  # the reasoning
+print(message.content)  # the answer
+```
+
+</div>
+
 <div data-configuration-panel="g7e-2xlarge-vllm-tp1-e9b3899668--low_latency" hidden>
 
 ```python
@@ -1501,6 +1381,78 @@ from sagemaker.core.token_generator import generate_token
 
 region = "us-east-1"
 endpoint_name = "gpt-oss-20b-g7e-2xlarge-low-latency-853401d582"
+client = OpenAI(
+    base_url=f"https://runtime.sagemaker.{region}.amazonaws.com/endpoints/{endpoint_name}/openai/v1",
+    api_key=generate_token(region=region),  # valid for up to 12 hours
+)
+
+response = client.chat.completions.create(
+    model="openai/gpt-oss-20b",
+    messages=[{"role": "user", "content": "Explain what a hash table is in two sentences."}],
+)
+message = response.choices[0].message
+print(message.reasoning)  # the reasoning
+print(message.content)  # the answer
+```
+
+</div>
+
+<div data-configuration-panel="g5-xlarge-vllm-tp1-7dac06439b--low_latency" hidden>
+
+```python
+from openai import OpenAI
+from sagemaker.core.token_generator import generate_token
+
+region = "us-east-1"
+endpoint_name = "gpt-oss-20b-g5-xlarge-low-latency-02540fcec2"
+client = OpenAI(
+    base_url=f"https://runtime.sagemaker.{region}.amazonaws.com/endpoints/{endpoint_name}/openai/v1",
+    api_key=generate_token(region=region),  # valid for up to 12 hours
+)
+
+response = client.chat.completions.create(
+    model="openai/gpt-oss-20b",
+    messages=[{"role": "user", "content": "Explain what a hash table is in two sentences."}],
+)
+message = response.choices[0].message
+print(message.reasoning)  # the reasoning
+print(message.content)  # the answer
+```
+
+</div>
+
+<div data-configuration-panel="g6-xlarge-vllm-tp1-d0ec9adaa4--low_latency" hidden>
+
+```python
+from openai import OpenAI
+from sagemaker.core.token_generator import generate_token
+
+region = "us-east-1"
+endpoint_name = "gpt-oss-20b-g6-xlarge-low-latency-a147c71a82"
+client = OpenAI(
+    base_url=f"https://runtime.sagemaker.{region}.amazonaws.com/endpoints/{endpoint_name}/openai/v1",
+    api_key=generate_token(region=region),  # valid for up to 12 hours
+)
+
+response = client.chat.completions.create(
+    model="openai/gpt-oss-20b",
+    messages=[{"role": "user", "content": "Explain what a hash table is in two sentences."}],
+)
+message = response.choices[0].message
+print(message.reasoning)  # the reasoning
+print(message.content)  # the answer
+```
+
+</div>
+
+<div data-configuration-panel="g6e-2xlarge-vllm-tp1-cc6f52f72a--max_throughput" hidden>
+
+```python
+from openai import OpenAI
+from sagemaker.core.token_generator import generate_token
+
+region = "us-east-1"
+endpoint_name = "gpt-oss-20b-g6e-2xlarge-max-throughput-de6facf3a5"
 client = OpenAI(
     base_url=f"https://runtime.sagemaker.{region}.amazonaws.com/endpoints/{endpoint_name}/openai/v1",
     api_key=generate_token(region=region),  # valid for up to 12 hours
@@ -1541,25 +1493,64 @@ print(message.content)  # the answer
 
 </div>
 
+<div data-configuration-panel="g5-xlarge-vllm-tp1-7dac06439b--max_throughput" hidden>
+
+```python
+from openai import OpenAI
+from sagemaker.core.token_generator import generate_token
+
+region = "us-east-1"
+endpoint_name = "gpt-oss-20b-g5-xlarge-max-throughput-efb06e4b19"
+client = OpenAI(
+    base_url=f"https://runtime.sagemaker.{region}.amazonaws.com/endpoints/{endpoint_name}/openai/v1",
+    api_key=generate_token(region=region),  # valid for up to 12 hours
+)
+
+response = client.chat.completions.create(
+    model="openai/gpt-oss-20b",
+    messages=[{"role": "user", "content": "Explain what a hash table is in two sentences."}],
+)
+message = response.choices[0].message
+print(message.reasoning)  # the reasoning
+print(message.content)  # the answer
+```
+
+</div>
+
+<div data-configuration-panel="g6-xlarge-vllm-tp1-d0ec9adaa4--max_throughput" hidden>
+
+```python
+from openai import OpenAI
+from sagemaker.core.token_generator import generate_token
+
+region = "us-east-1"
+endpoint_name = "gpt-oss-20b-g6-xlarge-max-throughput-06ebe4d8c0"
+client = OpenAI(
+    base_url=f"https://runtime.sagemaker.{region}.amazonaws.com/endpoints/{endpoint_name}/openai/v1",
+    api_key=generate_token(region=region),  # valid for up to 12 hours
+)
+
+response = client.chat.completions.create(
+    model="openai/gpt-oss-20b",
+    messages=[{"role": "user", "content": "Explain what a hash table is in two sentences."}],
+)
+message = response.choices[0].message
+print(message.reasoning)  # the reasoning
+print(message.content)  # the answer
+```
+
+</div>
+
 
 ### Connect an agent harness
 
 Use this endpoint as the model behind [Pi](https://pi.dev/) or [OpenCode](https://opencode.ai/) with hf-aws. Install your chosen harness, then launch it from your project directory:
 
-<div data-configuration-panel="g6-xlarge-vllm-tp1-d0ec9adaa4--general">
+<div data-configuration-panel="g7e-2xlarge-vllm-tp1-e9b3899668--general">
 
 ```bash
-hf aws pi gpt-oss-20b-g6-xlarge-general-3772e7e9e8 --region us-east-1
-hf aws opencode gpt-oss-20b-g6-xlarge-general-3772e7e9e8 --region us-east-1
-```
-
-</div>
-
-<div data-configuration-panel="g5-xlarge-vllm-tp1-7dac06439b--general" hidden>
-
-```bash
-hf aws pi gpt-oss-20b-g5-xlarge-general-af668dc3ea --region us-east-1
-hf aws opencode gpt-oss-20b-g5-xlarge-general-af668dc3ea --region us-east-1
+hf aws pi gpt-oss-20b-g7e-2xlarge-general-5017a458bc --region us-east-1
+hf aws opencode gpt-oss-20b-g7e-2xlarge-general-5017a458bc --region us-east-1
 ```
 
 </div>
@@ -1573,92 +1564,20 @@ hf aws opencode gpt-oss-20b-g6e-2xlarge-general-121e1e86aa --region us-east-1
 
 </div>
 
-<div data-configuration-panel="g7e-2xlarge-vllm-tp1-e9b3899668--general" hidden>
+<div data-configuration-panel="g5-xlarge-vllm-tp1-7dac06439b--general" hidden>
 
 ```bash
-hf aws pi gpt-oss-20b-g7e-2xlarge-general-5017a458bc --region us-east-1
-hf aws opencode gpt-oss-20b-g7e-2xlarge-general-5017a458bc --region us-east-1
+hf aws pi gpt-oss-20b-g5-xlarge-general-af668dc3ea --region us-east-1
+hf aws opencode gpt-oss-20b-g5-xlarge-general-af668dc3ea --region us-east-1
 ```
 
 </div>
 
-<div data-configuration-panel="g6-xlarge-vllm-tp1-d0ec9adaa4--long_context" hidden>
+<div data-configuration-panel="g6-xlarge-vllm-tp1-d0ec9adaa4--general" hidden>
 
 ```bash
-hf aws pi gpt-oss-20b-g6-xlarge-long-context-7d6fb56559 --region us-east-1
-hf aws opencode gpt-oss-20b-g6-xlarge-long-context-7d6fb56559 --region us-east-1
-```
-
-</div>
-
-<div data-configuration-panel="g6-xlarge-vllm-tp1-d0ec9adaa4--low_latency" hidden>
-
-```bash
-hf aws pi gpt-oss-20b-g6-xlarge-low-latency-a147c71a82 --region us-east-1
-hf aws opencode gpt-oss-20b-g6-xlarge-low-latency-a147c71a82 --region us-east-1
-```
-
-</div>
-
-<div data-configuration-panel="g6-xlarge-vllm-tp1-d0ec9adaa4--max_throughput" hidden>
-
-```bash
-hf aws pi gpt-oss-20b-g6-xlarge-max-throughput-06ebe4d8c0 --region us-east-1
-hf aws opencode gpt-oss-20b-g6-xlarge-max-throughput-06ebe4d8c0 --region us-east-1
-```
-
-</div>
-
-<div data-configuration-panel="g5-xlarge-vllm-tp1-7dac06439b--long_context" hidden>
-
-```bash
-hf aws pi gpt-oss-20b-g5-xlarge-long-context-8b2644c532 --region us-east-1
-hf aws opencode gpt-oss-20b-g5-xlarge-long-context-8b2644c532 --region us-east-1
-```
-
-</div>
-
-<div data-configuration-panel="g5-xlarge-vllm-tp1-7dac06439b--low_latency" hidden>
-
-```bash
-hf aws pi gpt-oss-20b-g5-xlarge-low-latency-02540fcec2 --region us-east-1
-hf aws opencode gpt-oss-20b-g5-xlarge-low-latency-02540fcec2 --region us-east-1
-```
-
-</div>
-
-<div data-configuration-panel="g5-xlarge-vllm-tp1-7dac06439b--max_throughput" hidden>
-
-```bash
-hf aws pi gpt-oss-20b-g5-xlarge-max-throughput-efb06e4b19 --region us-east-1
-hf aws opencode gpt-oss-20b-g5-xlarge-max-throughput-efb06e4b19 --region us-east-1
-```
-
-</div>
-
-<div data-configuration-panel="g6e-2xlarge-vllm-tp1-cc6f52f72a--long_context" hidden>
-
-```bash
-hf aws pi gpt-oss-20b-g6e-2xlarge-long-context-0c0d7070b0 --region us-east-1
-hf aws opencode gpt-oss-20b-g6e-2xlarge-long-context-0c0d7070b0 --region us-east-1
-```
-
-</div>
-
-<div data-configuration-panel="g6e-2xlarge-vllm-tp1-cc6f52f72a--low_latency" hidden>
-
-```bash
-hf aws pi gpt-oss-20b-g6e-2xlarge-low-latency-4cb62c6fce --region us-east-1
-hf aws opencode gpt-oss-20b-g6e-2xlarge-low-latency-4cb62c6fce --region us-east-1
-```
-
-</div>
-
-<div data-configuration-panel="g6e-2xlarge-vllm-tp1-cc6f52f72a--max_throughput" hidden>
-
-```bash
-hf aws pi gpt-oss-20b-g6e-2xlarge-max-throughput-de6facf3a5 --region us-east-1
-hf aws opencode gpt-oss-20b-g6e-2xlarge-max-throughput-de6facf3a5 --region us-east-1
+hf aws pi gpt-oss-20b-g6-xlarge-general-3772e7e9e8 --region us-east-1
+hf aws opencode gpt-oss-20b-g6-xlarge-general-3772e7e9e8 --region us-east-1
 ```
 
 </div>
@@ -1672,11 +1591,74 @@ hf aws opencode gpt-oss-20b-g7e-2xlarge-long-context-78bf19d59f --region us-east
 
 </div>
 
+<div data-configuration-panel="g6e-2xlarge-vllm-tp1-cc6f52f72a--long_context" hidden>
+
+```bash
+hf aws pi gpt-oss-20b-g6e-2xlarge-long-context-0c0d7070b0 --region us-east-1
+hf aws opencode gpt-oss-20b-g6e-2xlarge-long-context-0c0d7070b0 --region us-east-1
+```
+
+</div>
+
+<div data-configuration-panel="g5-xlarge-vllm-tp1-7dac06439b--long_context" hidden>
+
+```bash
+hf aws pi gpt-oss-20b-g5-xlarge-long-context-8b2644c532 --region us-east-1
+hf aws opencode gpt-oss-20b-g5-xlarge-long-context-8b2644c532 --region us-east-1
+```
+
+</div>
+
+<div data-configuration-panel="g6-xlarge-vllm-tp1-d0ec9adaa4--long_context" hidden>
+
+```bash
+hf aws pi gpt-oss-20b-g6-xlarge-long-context-7d6fb56559 --region us-east-1
+hf aws opencode gpt-oss-20b-g6-xlarge-long-context-7d6fb56559 --region us-east-1
+```
+
+</div>
+
+<div data-configuration-panel="g6e-2xlarge-vllm-tp1-cc6f52f72a--low_latency" hidden>
+
+```bash
+hf aws pi gpt-oss-20b-g6e-2xlarge-low-latency-4cb62c6fce --region us-east-1
+hf aws opencode gpt-oss-20b-g6e-2xlarge-low-latency-4cb62c6fce --region us-east-1
+```
+
+</div>
+
 <div data-configuration-panel="g7e-2xlarge-vllm-tp1-e9b3899668--low_latency" hidden>
 
 ```bash
 hf aws pi gpt-oss-20b-g7e-2xlarge-low-latency-853401d582 --region us-east-1
 hf aws opencode gpt-oss-20b-g7e-2xlarge-low-latency-853401d582 --region us-east-1
+```
+
+</div>
+
+<div data-configuration-panel="g5-xlarge-vllm-tp1-7dac06439b--low_latency" hidden>
+
+```bash
+hf aws pi gpt-oss-20b-g5-xlarge-low-latency-02540fcec2 --region us-east-1
+hf aws opencode gpt-oss-20b-g5-xlarge-low-latency-02540fcec2 --region us-east-1
+```
+
+</div>
+
+<div data-configuration-panel="g6-xlarge-vllm-tp1-d0ec9adaa4--low_latency" hidden>
+
+```bash
+hf aws pi gpt-oss-20b-g6-xlarge-low-latency-a147c71a82 --region us-east-1
+hf aws opencode gpt-oss-20b-g6-xlarge-low-latency-a147c71a82 --region us-east-1
+```
+
+</div>
+
+<div data-configuration-panel="g6e-2xlarge-vllm-tp1-cc6f52f72a--max_throughput" hidden>
+
+```bash
+hf aws pi gpt-oss-20b-g6e-2xlarge-max-throughput-de6facf3a5 --region us-east-1
+hf aws opencode gpt-oss-20b-g6e-2xlarge-max-throughput-de6facf3a5 --region us-east-1
 ```
 
 </div>
@@ -1690,12 +1672,30 @@ hf aws opencode gpt-oss-20b-g7e-2xlarge-max-throughput-f77851637f --region us-ea
 
 </div>
 
+<div data-configuration-panel="g5-xlarge-vllm-tp1-7dac06439b--max_throughput" hidden>
+
+```bash
+hf aws pi gpt-oss-20b-g5-xlarge-max-throughput-efb06e4b19 --region us-east-1
+hf aws opencode gpt-oss-20b-g5-xlarge-max-throughput-efb06e4b19 --region us-east-1
+```
+
+</div>
+
+<div data-configuration-panel="g6-xlarge-vllm-tp1-d0ec9adaa4--max_throughput" hidden>
+
+```bash
+hf aws pi gpt-oss-20b-g6-xlarge-max-throughput-06ebe4d8c0 --region us-east-1
+hf aws opencode gpt-oss-20b-g6-xlarge-max-throughput-06ebe4d8c0 --region us-east-1
+```
+
+</div>
+
 
 See [Connect an agent harness](../agents/agent-harnesses) for prerequisites, configuration, and other harnesses.
 
 ## Clean up
 
-<div data-configuration-panel="g6-xlarge-vllm-tp1-d0ec9adaa4--general">
+<div data-configuration-panel="g7e-2xlarge-vllm-tp1-e9b3899668--general">
 
 Endpoints incur charges while running, even without traffic. Delete the endpoint when you're done.
 
@@ -1708,42 +1708,14 @@ Endpoints incur charges while running, even without traffic. Delete the endpoint
 Delete the CLI deployment with:
 
 ```bash
-hf aws deployments delete gpt-oss-20b-g6-xlarge-general-3772e7e9e8 --yes --wait --region us-east-1
+hf aws deployments delete gpt-oss-20b-g7e-2xlarge-general-5017a458bc --yes --wait --region us-east-1
 ```
 
 </div>
 
 <div data-deploy-method-panel="console" class="px-4 py-2 sm:px-5" hidden>
 
-Delete the `gpt-oss-20b-g6-xlarge-general-3772e7e9e8` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
-
-</div>
-
-</div>
-
-</div>
-
-<div data-configuration-panel="g5-xlarge-vllm-tp1-7dac06439b--general" hidden>
-
-Endpoints incur charges while running, even without traffic. Delete the endpoint when you're done.
-
-<div class="my-5 overflow-hidden rounded-xl border border-gray-300 dark:border-gray-700">
-
-<div role="group" aria-label="Deployment method" class="not-prose flex flex-wrap gap-1 border-b border-gray-300 bg-gray-100 px-3 py-2 dark:border-gray-700 dark:bg-gray-800"><button type="button" data-deploy-method="cli" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="true" class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900">Hugging Face CLI</button><button type="button" data-deploy-method="console" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="false" class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700">AWS console</button></div>
-
-<div data-deploy-method-panel="cli" class="px-4 py-2 sm:px-5">
-
-Delete the CLI deployment with:
-
-```bash
-hf aws deployments delete gpt-oss-20b-g5-xlarge-general-af668dc3ea --yes --wait --region us-east-1
-```
-
-</div>
-
-<div data-deploy-method-panel="console" class="px-4 py-2 sm:px-5" hidden>
-
-Delete the `gpt-oss-20b-g5-xlarge-general-af668dc3ea` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
+Delete the `gpt-oss-20b-g7e-2xlarge-general-5017a458bc` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
 
 </div>
 
@@ -1779,7 +1751,7 @@ Delete the `gpt-oss-20b-g6e-2xlarge-general-121e1e86aa` stack in the [CloudForma
 
 </div>
 
-<div data-configuration-panel="g7e-2xlarge-vllm-tp1-e9b3899668--general" hidden>
+<div data-configuration-panel="g5-xlarge-vllm-tp1-7dac06439b--general" hidden>
 
 Endpoints incur charges while running, even without traffic. Delete the endpoint when you're done.
 
@@ -1792,14 +1764,14 @@ Endpoints incur charges while running, even without traffic. Delete the endpoint
 Delete the CLI deployment with:
 
 ```bash
-hf aws deployments delete gpt-oss-20b-g7e-2xlarge-general-5017a458bc --yes --wait --region us-east-1
+hf aws deployments delete gpt-oss-20b-g5-xlarge-general-af668dc3ea --yes --wait --region us-east-1
 ```
 
 </div>
 
 <div data-deploy-method-panel="console" class="px-4 py-2 sm:px-5" hidden>
 
-Delete the `gpt-oss-20b-g7e-2xlarge-general-5017a458bc` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
+Delete the `gpt-oss-20b-g5-xlarge-general-af668dc3ea` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
 
 </div>
 
@@ -1807,7 +1779,7 @@ Delete the `gpt-oss-20b-g7e-2xlarge-general-5017a458bc` stack in the [CloudForma
 
 </div>
 
-<div data-configuration-panel="g6-xlarge-vllm-tp1-d0ec9adaa4--long_context" hidden>
+<div data-configuration-panel="g6-xlarge-vllm-tp1-d0ec9adaa4--general" hidden>
 
 Endpoints incur charges while running, even without traffic. Delete the endpoint when you're done.
 
@@ -1820,238 +1792,14 @@ Endpoints incur charges while running, even without traffic. Delete the endpoint
 Delete the CLI deployment with:
 
 ```bash
-hf aws deployments delete gpt-oss-20b-g6-xlarge-long-context-7d6fb56559 --yes --wait --region us-east-1
+hf aws deployments delete gpt-oss-20b-g6-xlarge-general-3772e7e9e8 --yes --wait --region us-east-1
 ```
 
 </div>
 
 <div data-deploy-method-panel="console" class="px-4 py-2 sm:px-5" hidden>
 
-Delete the `gpt-oss-20b-g6-xlarge-long-context-7d6fb56559` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
-
-</div>
-
-</div>
-
-</div>
-
-<div data-configuration-panel="g6-xlarge-vllm-tp1-d0ec9adaa4--low_latency" hidden>
-
-Endpoints incur charges while running, even without traffic. Delete the endpoint when you're done.
-
-<div class="my-5 overflow-hidden rounded-xl border border-gray-300 dark:border-gray-700">
-
-<div role="group" aria-label="Deployment method" class="not-prose flex flex-wrap gap-1 border-b border-gray-300 bg-gray-100 px-3 py-2 dark:border-gray-700 dark:bg-gray-800"><button type="button" data-deploy-method="cli" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="true" class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900">Hugging Face CLI</button><button type="button" data-deploy-method="console" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="false" class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700">AWS console</button></div>
-
-<div data-deploy-method-panel="cli" class="px-4 py-2 sm:px-5">
-
-Delete the CLI deployment with:
-
-```bash
-hf aws deployments delete gpt-oss-20b-g6-xlarge-low-latency-a147c71a82 --yes --wait --region us-east-1
-```
-
-</div>
-
-<div data-deploy-method-panel="console" class="px-4 py-2 sm:px-5" hidden>
-
-Delete the `gpt-oss-20b-g6-xlarge-low-latency-a147c71a82` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
-
-</div>
-
-</div>
-
-</div>
-
-<div data-configuration-panel="g6-xlarge-vllm-tp1-d0ec9adaa4--max_throughput" hidden>
-
-Endpoints incur charges while running, even without traffic. Delete the endpoint when you're done.
-
-<div class="my-5 overflow-hidden rounded-xl border border-gray-300 dark:border-gray-700">
-
-<div role="group" aria-label="Deployment method" class="not-prose flex flex-wrap gap-1 border-b border-gray-300 bg-gray-100 px-3 py-2 dark:border-gray-700 dark:bg-gray-800"><button type="button" data-deploy-method="cli" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="true" class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900">Hugging Face CLI</button><button type="button" data-deploy-method="console" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="false" class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700">AWS console</button></div>
-
-<div data-deploy-method-panel="cli" class="px-4 py-2 sm:px-5">
-
-Delete the CLI deployment with:
-
-```bash
-hf aws deployments delete gpt-oss-20b-g6-xlarge-max-throughput-06ebe4d8c0 --yes --wait --region us-east-1
-```
-
-</div>
-
-<div data-deploy-method-panel="console" class="px-4 py-2 sm:px-5" hidden>
-
-Delete the `gpt-oss-20b-g6-xlarge-max-throughput-06ebe4d8c0` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
-
-</div>
-
-</div>
-
-</div>
-
-<div data-configuration-panel="g5-xlarge-vllm-tp1-7dac06439b--long_context" hidden>
-
-Endpoints incur charges while running, even without traffic. Delete the endpoint when you're done.
-
-<div class="my-5 overflow-hidden rounded-xl border border-gray-300 dark:border-gray-700">
-
-<div role="group" aria-label="Deployment method" class="not-prose flex flex-wrap gap-1 border-b border-gray-300 bg-gray-100 px-3 py-2 dark:border-gray-700 dark:bg-gray-800"><button type="button" data-deploy-method="cli" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="true" class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900">Hugging Face CLI</button><button type="button" data-deploy-method="console" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="false" class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700">AWS console</button></div>
-
-<div data-deploy-method-panel="cli" class="px-4 py-2 sm:px-5">
-
-Delete the CLI deployment with:
-
-```bash
-hf aws deployments delete gpt-oss-20b-g5-xlarge-long-context-8b2644c532 --yes --wait --region us-east-1
-```
-
-</div>
-
-<div data-deploy-method-panel="console" class="px-4 py-2 sm:px-5" hidden>
-
-Delete the `gpt-oss-20b-g5-xlarge-long-context-8b2644c532` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
-
-</div>
-
-</div>
-
-</div>
-
-<div data-configuration-panel="g5-xlarge-vllm-tp1-7dac06439b--low_latency" hidden>
-
-Endpoints incur charges while running, even without traffic. Delete the endpoint when you're done.
-
-<div class="my-5 overflow-hidden rounded-xl border border-gray-300 dark:border-gray-700">
-
-<div role="group" aria-label="Deployment method" class="not-prose flex flex-wrap gap-1 border-b border-gray-300 bg-gray-100 px-3 py-2 dark:border-gray-700 dark:bg-gray-800"><button type="button" data-deploy-method="cli" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="true" class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900">Hugging Face CLI</button><button type="button" data-deploy-method="console" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="false" class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700">AWS console</button></div>
-
-<div data-deploy-method-panel="cli" class="px-4 py-2 sm:px-5">
-
-Delete the CLI deployment with:
-
-```bash
-hf aws deployments delete gpt-oss-20b-g5-xlarge-low-latency-02540fcec2 --yes --wait --region us-east-1
-```
-
-</div>
-
-<div data-deploy-method-panel="console" class="px-4 py-2 sm:px-5" hidden>
-
-Delete the `gpt-oss-20b-g5-xlarge-low-latency-02540fcec2` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
-
-</div>
-
-</div>
-
-</div>
-
-<div data-configuration-panel="g5-xlarge-vllm-tp1-7dac06439b--max_throughput" hidden>
-
-Endpoints incur charges while running, even without traffic. Delete the endpoint when you're done.
-
-<div class="my-5 overflow-hidden rounded-xl border border-gray-300 dark:border-gray-700">
-
-<div role="group" aria-label="Deployment method" class="not-prose flex flex-wrap gap-1 border-b border-gray-300 bg-gray-100 px-3 py-2 dark:border-gray-700 dark:bg-gray-800"><button type="button" data-deploy-method="cli" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="true" class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900">Hugging Face CLI</button><button type="button" data-deploy-method="console" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="false" class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700">AWS console</button></div>
-
-<div data-deploy-method-panel="cli" class="px-4 py-2 sm:px-5">
-
-Delete the CLI deployment with:
-
-```bash
-hf aws deployments delete gpt-oss-20b-g5-xlarge-max-throughput-efb06e4b19 --yes --wait --region us-east-1
-```
-
-</div>
-
-<div data-deploy-method-panel="console" class="px-4 py-2 sm:px-5" hidden>
-
-Delete the `gpt-oss-20b-g5-xlarge-max-throughput-efb06e4b19` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
-
-</div>
-
-</div>
-
-</div>
-
-<div data-configuration-panel="g6e-2xlarge-vllm-tp1-cc6f52f72a--long_context" hidden>
-
-Endpoints incur charges while running, even without traffic. Delete the endpoint when you're done.
-
-<div class="my-5 overflow-hidden rounded-xl border border-gray-300 dark:border-gray-700">
-
-<div role="group" aria-label="Deployment method" class="not-prose flex flex-wrap gap-1 border-b border-gray-300 bg-gray-100 px-3 py-2 dark:border-gray-700 dark:bg-gray-800"><button type="button" data-deploy-method="cli" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="true" class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900">Hugging Face CLI</button><button type="button" data-deploy-method="console" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="false" class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700">AWS console</button></div>
-
-<div data-deploy-method-panel="cli" class="px-4 py-2 sm:px-5">
-
-Delete the CLI deployment with:
-
-```bash
-hf aws deployments delete gpt-oss-20b-g6e-2xlarge-long-context-0c0d7070b0 --yes --wait --region us-east-1
-```
-
-</div>
-
-<div data-deploy-method-panel="console" class="px-4 py-2 sm:px-5" hidden>
-
-Delete the `gpt-oss-20b-g6e-2xlarge-long-context-0c0d7070b0` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
-
-</div>
-
-</div>
-
-</div>
-
-<div data-configuration-panel="g6e-2xlarge-vllm-tp1-cc6f52f72a--low_latency" hidden>
-
-Endpoints incur charges while running, even without traffic. Delete the endpoint when you're done.
-
-<div class="my-5 overflow-hidden rounded-xl border border-gray-300 dark:border-gray-700">
-
-<div role="group" aria-label="Deployment method" class="not-prose flex flex-wrap gap-1 border-b border-gray-300 bg-gray-100 px-3 py-2 dark:border-gray-700 dark:bg-gray-800"><button type="button" data-deploy-method="cli" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="true" class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900">Hugging Face CLI</button><button type="button" data-deploy-method="console" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="false" class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700">AWS console</button></div>
-
-<div data-deploy-method-panel="cli" class="px-4 py-2 sm:px-5">
-
-Delete the CLI deployment with:
-
-```bash
-hf aws deployments delete gpt-oss-20b-g6e-2xlarge-low-latency-4cb62c6fce --yes --wait --region us-east-1
-```
-
-</div>
-
-<div data-deploy-method-panel="console" class="px-4 py-2 sm:px-5" hidden>
-
-Delete the `gpt-oss-20b-g6e-2xlarge-low-latency-4cb62c6fce` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
-
-</div>
-
-</div>
-
-</div>
-
-<div data-configuration-panel="g6e-2xlarge-vllm-tp1-cc6f52f72a--max_throughput" hidden>
-
-Endpoints incur charges while running, even without traffic. Delete the endpoint when you're done.
-
-<div class="my-5 overflow-hidden rounded-xl border border-gray-300 dark:border-gray-700">
-
-<div role="group" aria-label="Deployment method" class="not-prose flex flex-wrap gap-1 border-b border-gray-300 bg-gray-100 px-3 py-2 dark:border-gray-700 dark:bg-gray-800"><button type="button" data-deploy-method="cli" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="true" class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900">Hugging Face CLI</button><button type="button" data-deploy-method="console" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="false" class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700">AWS console</button></div>
-
-<div data-deploy-method-panel="cli" class="px-4 py-2 sm:px-5">
-
-Delete the CLI deployment with:
-
-```bash
-hf aws deployments delete gpt-oss-20b-g6e-2xlarge-max-throughput-de6facf3a5 --yes --wait --region us-east-1
-```
-
-</div>
-
-<div data-deploy-method-panel="console" class="px-4 py-2 sm:px-5" hidden>
-
-Delete the `gpt-oss-20b-g6e-2xlarge-max-throughput-de6facf3a5` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
+Delete the `gpt-oss-20b-g6-xlarge-general-3772e7e9e8` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
 
 </div>
 
@@ -2087,6 +1835,118 @@ Delete the `gpt-oss-20b-g7e-2xlarge-long-context-78bf19d59f` stack in the [Cloud
 
 </div>
 
+<div data-configuration-panel="g6e-2xlarge-vllm-tp1-cc6f52f72a--long_context" hidden>
+
+Endpoints incur charges while running, even without traffic. Delete the endpoint when you're done.
+
+<div class="my-5 overflow-hidden rounded-xl border border-gray-300 dark:border-gray-700">
+
+<div role="group" aria-label="Deployment method" class="not-prose flex flex-wrap gap-1 border-b border-gray-300 bg-gray-100 px-3 py-2 dark:border-gray-700 dark:bg-gray-800"><button type="button" data-deploy-method="cli" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="true" class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900">Hugging Face CLI</button><button type="button" data-deploy-method="console" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="false" class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700">AWS console</button></div>
+
+<div data-deploy-method-panel="cli" class="px-4 py-2 sm:px-5">
+
+Delete the CLI deployment with:
+
+```bash
+hf aws deployments delete gpt-oss-20b-g6e-2xlarge-long-context-0c0d7070b0 --yes --wait --region us-east-1
+```
+
+</div>
+
+<div data-deploy-method-panel="console" class="px-4 py-2 sm:px-5" hidden>
+
+Delete the `gpt-oss-20b-g6e-2xlarge-long-context-0c0d7070b0` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
+
+</div>
+
+</div>
+
+</div>
+
+<div data-configuration-panel="g5-xlarge-vllm-tp1-7dac06439b--long_context" hidden>
+
+Endpoints incur charges while running, even without traffic. Delete the endpoint when you're done.
+
+<div class="my-5 overflow-hidden rounded-xl border border-gray-300 dark:border-gray-700">
+
+<div role="group" aria-label="Deployment method" class="not-prose flex flex-wrap gap-1 border-b border-gray-300 bg-gray-100 px-3 py-2 dark:border-gray-700 dark:bg-gray-800"><button type="button" data-deploy-method="cli" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="true" class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900">Hugging Face CLI</button><button type="button" data-deploy-method="console" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="false" class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700">AWS console</button></div>
+
+<div data-deploy-method-panel="cli" class="px-4 py-2 sm:px-5">
+
+Delete the CLI deployment with:
+
+```bash
+hf aws deployments delete gpt-oss-20b-g5-xlarge-long-context-8b2644c532 --yes --wait --region us-east-1
+```
+
+</div>
+
+<div data-deploy-method-panel="console" class="px-4 py-2 sm:px-5" hidden>
+
+Delete the `gpt-oss-20b-g5-xlarge-long-context-8b2644c532` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
+
+</div>
+
+</div>
+
+</div>
+
+<div data-configuration-panel="g6-xlarge-vllm-tp1-d0ec9adaa4--long_context" hidden>
+
+Endpoints incur charges while running, even without traffic. Delete the endpoint when you're done.
+
+<div class="my-5 overflow-hidden rounded-xl border border-gray-300 dark:border-gray-700">
+
+<div role="group" aria-label="Deployment method" class="not-prose flex flex-wrap gap-1 border-b border-gray-300 bg-gray-100 px-3 py-2 dark:border-gray-700 dark:bg-gray-800"><button type="button" data-deploy-method="cli" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="true" class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900">Hugging Face CLI</button><button type="button" data-deploy-method="console" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="false" class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700">AWS console</button></div>
+
+<div data-deploy-method-panel="cli" class="px-4 py-2 sm:px-5">
+
+Delete the CLI deployment with:
+
+```bash
+hf aws deployments delete gpt-oss-20b-g6-xlarge-long-context-7d6fb56559 --yes --wait --region us-east-1
+```
+
+</div>
+
+<div data-deploy-method-panel="console" class="px-4 py-2 sm:px-5" hidden>
+
+Delete the `gpt-oss-20b-g6-xlarge-long-context-7d6fb56559` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
+
+</div>
+
+</div>
+
+</div>
+
+<div data-configuration-panel="g6e-2xlarge-vllm-tp1-cc6f52f72a--low_latency" hidden>
+
+Endpoints incur charges while running, even without traffic. Delete the endpoint when you're done.
+
+<div class="my-5 overflow-hidden rounded-xl border border-gray-300 dark:border-gray-700">
+
+<div role="group" aria-label="Deployment method" class="not-prose flex flex-wrap gap-1 border-b border-gray-300 bg-gray-100 px-3 py-2 dark:border-gray-700 dark:bg-gray-800"><button type="button" data-deploy-method="cli" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="true" class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900">Hugging Face CLI</button><button type="button" data-deploy-method="console" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="false" class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700">AWS console</button></div>
+
+<div data-deploy-method-panel="cli" class="px-4 py-2 sm:px-5">
+
+Delete the CLI deployment with:
+
+```bash
+hf aws deployments delete gpt-oss-20b-g6e-2xlarge-low-latency-4cb62c6fce --yes --wait --region us-east-1
+```
+
+</div>
+
+<div data-deploy-method-panel="console" class="px-4 py-2 sm:px-5" hidden>
+
+Delete the `gpt-oss-20b-g6e-2xlarge-low-latency-4cb62c6fce` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
+
+</div>
+
+</div>
+
+</div>
+
 <div data-configuration-panel="g7e-2xlarge-vllm-tp1-e9b3899668--low_latency" hidden>
 
 Endpoints incur charges while running, even without traffic. Delete the endpoint when you're done.
@@ -2115,6 +1975,90 @@ Delete the `gpt-oss-20b-g7e-2xlarge-low-latency-853401d582` stack in the [CloudF
 
 </div>
 
+<div data-configuration-panel="g5-xlarge-vllm-tp1-7dac06439b--low_latency" hidden>
+
+Endpoints incur charges while running, even without traffic. Delete the endpoint when you're done.
+
+<div class="my-5 overflow-hidden rounded-xl border border-gray-300 dark:border-gray-700">
+
+<div role="group" aria-label="Deployment method" class="not-prose flex flex-wrap gap-1 border-b border-gray-300 bg-gray-100 px-3 py-2 dark:border-gray-700 dark:bg-gray-800"><button type="button" data-deploy-method="cli" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="true" class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900">Hugging Face CLI</button><button type="button" data-deploy-method="console" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="false" class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700">AWS console</button></div>
+
+<div data-deploy-method-panel="cli" class="px-4 py-2 sm:px-5">
+
+Delete the CLI deployment with:
+
+```bash
+hf aws deployments delete gpt-oss-20b-g5-xlarge-low-latency-02540fcec2 --yes --wait --region us-east-1
+```
+
+</div>
+
+<div data-deploy-method-panel="console" class="px-4 py-2 sm:px-5" hidden>
+
+Delete the `gpt-oss-20b-g5-xlarge-low-latency-02540fcec2` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
+
+</div>
+
+</div>
+
+</div>
+
+<div data-configuration-panel="g6-xlarge-vllm-tp1-d0ec9adaa4--low_latency" hidden>
+
+Endpoints incur charges while running, even without traffic. Delete the endpoint when you're done.
+
+<div class="my-5 overflow-hidden rounded-xl border border-gray-300 dark:border-gray-700">
+
+<div role="group" aria-label="Deployment method" class="not-prose flex flex-wrap gap-1 border-b border-gray-300 bg-gray-100 px-3 py-2 dark:border-gray-700 dark:bg-gray-800"><button type="button" data-deploy-method="cli" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="true" class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900">Hugging Face CLI</button><button type="button" data-deploy-method="console" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="false" class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700">AWS console</button></div>
+
+<div data-deploy-method-panel="cli" class="px-4 py-2 sm:px-5">
+
+Delete the CLI deployment with:
+
+```bash
+hf aws deployments delete gpt-oss-20b-g6-xlarge-low-latency-a147c71a82 --yes --wait --region us-east-1
+```
+
+</div>
+
+<div data-deploy-method-panel="console" class="px-4 py-2 sm:px-5" hidden>
+
+Delete the `gpt-oss-20b-g6-xlarge-low-latency-a147c71a82` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
+
+</div>
+
+</div>
+
+</div>
+
+<div data-configuration-panel="g6e-2xlarge-vllm-tp1-cc6f52f72a--max_throughput" hidden>
+
+Endpoints incur charges while running, even without traffic. Delete the endpoint when you're done.
+
+<div class="my-5 overflow-hidden rounded-xl border border-gray-300 dark:border-gray-700">
+
+<div role="group" aria-label="Deployment method" class="not-prose flex flex-wrap gap-1 border-b border-gray-300 bg-gray-100 px-3 py-2 dark:border-gray-700 dark:bg-gray-800"><button type="button" data-deploy-method="cli" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="true" class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900">Hugging Face CLI</button><button type="button" data-deploy-method="console" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="false" class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700">AWS console</button></div>
+
+<div data-deploy-method-panel="cli" class="px-4 py-2 sm:px-5">
+
+Delete the CLI deployment with:
+
+```bash
+hf aws deployments delete gpt-oss-20b-g6e-2xlarge-max-throughput-de6facf3a5 --yes --wait --region us-east-1
+```
+
+</div>
+
+<div data-deploy-method-panel="console" class="px-4 py-2 sm:px-5" hidden>
+
+Delete the `gpt-oss-20b-g6e-2xlarge-max-throughput-de6facf3a5` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
+
+</div>
+
+</div>
+
+</div>
+
 <div data-configuration-panel="g7e-2xlarge-vllm-tp1-e9b3899668--max_throughput" hidden>
 
 Endpoints incur charges while running, even without traffic. Delete the endpoint when you're done.
@@ -2136,6 +2080,62 @@ hf aws deployments delete gpt-oss-20b-g7e-2xlarge-max-throughput-f77851637f --ye
 <div data-deploy-method-panel="console" class="px-4 py-2 sm:px-5" hidden>
 
 Delete the `gpt-oss-20b-g7e-2xlarge-max-throughput-f77851637f` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
+
+</div>
+
+</div>
+
+</div>
+
+<div data-configuration-panel="g5-xlarge-vllm-tp1-7dac06439b--max_throughput" hidden>
+
+Endpoints incur charges while running, even without traffic. Delete the endpoint when you're done.
+
+<div class="my-5 overflow-hidden rounded-xl border border-gray-300 dark:border-gray-700">
+
+<div role="group" aria-label="Deployment method" class="not-prose flex flex-wrap gap-1 border-b border-gray-300 bg-gray-100 px-3 py-2 dark:border-gray-700 dark:bg-gray-800"><button type="button" data-deploy-method="cli" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="true" class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900">Hugging Face CLI</button><button type="button" data-deploy-method="console" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="false" class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700">AWS console</button></div>
+
+<div data-deploy-method-panel="cli" class="px-4 py-2 sm:px-5">
+
+Delete the CLI deployment with:
+
+```bash
+hf aws deployments delete gpt-oss-20b-g5-xlarge-max-throughput-efb06e4b19 --yes --wait --region us-east-1
+```
+
+</div>
+
+<div data-deploy-method-panel="console" class="px-4 py-2 sm:px-5" hidden>
+
+Delete the `gpt-oss-20b-g5-xlarge-max-throughput-efb06e4b19` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
+
+</div>
+
+</div>
+
+</div>
+
+<div data-configuration-panel="g6-xlarge-vllm-tp1-d0ec9adaa4--max_throughput" hidden>
+
+Endpoints incur charges while running, even without traffic. Delete the endpoint when you're done.
+
+<div class="my-5 overflow-hidden rounded-xl border border-gray-300 dark:border-gray-700">
+
+<div role="group" aria-label="Deployment method" class="not-prose flex flex-wrap gap-1 border-b border-gray-300 bg-gray-100 px-3 py-2 dark:border-gray-700 dark:bg-gray-800"><button type="button" data-deploy-method="cli" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="true" class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900">Hugging Face CLI</button><button type="button" data-deploy-method="console" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="false" class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700">AWS console</button></div>
+
+<div data-deploy-method-panel="cli" class="px-4 py-2 sm:px-5">
+
+Delete the CLI deployment with:
+
+```bash
+hf aws deployments delete gpt-oss-20b-g6-xlarge-max-throughput-06ebe4d8c0 --yes --wait --region us-east-1
+```
+
+</div>
+
+<div data-deploy-method-panel="console" class="px-4 py-2 sm:px-5" hidden>
+
+Delete the `gpt-oss-20b-g6-xlarge-max-throughput-06ebe4d8c0` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
 
 </div>
 

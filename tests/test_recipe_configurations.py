@@ -31,7 +31,8 @@ def configurations():
             "measured": {"date": "2026-11-25", "region": "us-east-1"},
             "metrics": [{"suite": "concurrency", "concurrency": 64, "input_tokens": 1024, "output_tokens": 256,
                          "output_throughput": throughput, "median_ttft_ms": latency}],
-            "use_cases": [{"concurrency": 64, "output_throughput": throughput, "median_ttft_ms": latency}],
+            "use_cases": [{"concurrency": 64, "output_throughput": throughput, "median_ttft_ms": latency,
+                           "definition": {"version": 7 if scenario == "general" else 6}}],
             "template_url": f"https://example.com/templates/{name}.json",
         })
     return rows
@@ -49,6 +50,7 @@ class ConfigurationTests(unittest.TestCase):
         self.assertIn(">Maximum throughput <span", selectors)
         self.assertIn(">NVIDIA L40S - $2.60/h <span", selectors)
         self.assertIn('aria-description="ml.g6e.xlarge"', selectors)
+        self.assertIn("Typical benchmark request: 2,048 input tokens and 256 output tokens.", selectors)
         self.assertNotIn("vLLM", selectors)
         self.assertNotIn("PYTORCH_CUDA_ALLOC_CONF", selectors)
         self.assertNotIn("expandable_segments", selectors)
@@ -86,6 +88,8 @@ class ConfigurationTests(unittest.TestCase):
         page = GENERATOR["model_page"]("Example/Model", rows, info, {"description": "A text model"}, {})
         deployment, rest = page.split("## Deploy\n", 1)[1].split("## Use the endpoint\n", 1)
         usage, cleanup = rest.split("## Clean up\n", 1)
+        first_result = deployment.split("data-configuration-panel=", 1)[1]
+        self.assertTrue(first_result.startswith(f'"{rows[2]["recipe_name"]}">'))
         for row in rows:
             with self.subTest(recipe=row["recipe_name"]):
                 panel = f'data-configuration-panel="{row["recipe_name"]}"'

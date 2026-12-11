@@ -117,6 +117,12 @@ USE_CASE_DESCRIPTIONS = {
     "long_context": "For long prompts such as documents, transcripts, or extended chat histories.",
     "default": "A single-request benchmark for deployments without workload-specific results.",
 }
+USE_CASE_TOKEN_SIZES = {
+    "general": ((6, 7), 2048, 256),
+    "low_latency": ((5, 6), 512, 128),
+    "max_throughput": ((5, 6), 512, 1024),
+    "long_context": ((6, 7), 24576, 256),
+}
 
 CATALOG_SCRIPT = " ".join(
     """
@@ -166,16 +172,20 @@ tooltip.hidden = true;
 tooltipChoice = undefined;
 };
 const showTooltip = (event) => {
-const button = event.target.closest("button[aria-description]");
-if (!button || button === tooltipChoice || event.pointerType === "touch") return;
-if (event.type === "focusin" && !button.matches(":focus-visible")) return;
+const keyboard = event.type === "focusin";
+const trigger = keyboard
+? event.target.querySelector("[data-choice-info]")
+: event.target.closest("[data-choice-info]");
+if (!trigger || trigger === tooltipChoice || event.pointerType === "touch") return;
+const button = trigger.parentElement;
+if (keyboard && !button.matches(":focus-visible")) return;
 if (event.type === "pointerover" && hoverDismissed) return;
-tooltipChoice = button;
+tooltipChoice = trigger;
 tooltip.textContent = button.getAttribute("aria-description");
 tooltip.style.left = "8px";
 tooltip.style.top = "0px";
 tooltip.hidden = false;
-const rect = button.getBoundingClientRect();
+const rect = trigger.getBoundingClientRect();
 const width = tooltip.offsetWidth;
 const height = tooltip.offsetHeight;
 const left = Math.max(8, Math.min(rect.left, document.documentElement.clientWidth - width - 8));
@@ -197,7 +207,6 @@ if (!hoverDismissed) return;
 hoverDismissed = false;
 showTooltip(event);
 };
-let selected;
 const press = (button, active) => {
 button.setAttribute("aria-pressed", String(active));
 for (const name of ["bg-gray-900", "text-white", "dark:bg-white", "dark:text-gray-900"]) button.classList.toggle(name, active);
@@ -219,7 +228,6 @@ panel.hidden = panel.dataset.deployMethodPanel !== method;
 }
 };
 const apply = (choice) => {
-selected = choice;
 for (const button of scenarios) press(button, button.dataset.scenarioChoice === choice.dataset.scenario);
 for (const button of choices) {
 button.parentElement.hidden = button.dataset.scenario !== choice.dataset.scenario;
@@ -242,8 +250,8 @@ const instance = event.target.closest("[data-instance-choice]");
 if (instance) { apply(instance); return; }
 const scenario = event.target.closest("[data-scenario-choice]");
 if (!scenario) return;
-const available = choices.filter(choice => choice.dataset.scenario === scenario.dataset.scenarioChoice);
-apply(available.find(choice => choice.dataset.instance === selected.dataset.instance) || available[0]);
+if (scenario.getAttribute("aria-pressed") === "true") return;
+apply(choices.find(choice => choice.dataset.scenario === scenario.dataset.scenarioChoice));
 };
 controls.addEventListener("click", changeChoice);
 root.addEventListener("click", changeMethod);
@@ -697,13 +705,28 @@ def configuration_selectors(recipes: list[dict]) -> list[str]:
             '<div>'
             f'<button type="button" {attributes} aria-pressed="false" aria-description="{esc(information)}" '
             f'class="cursor-pointer rounded-md border {raised} px-3 py-2 text-sm font-semibold hover:border-gray-500 focus-visible:outline">'
-            f'{esc(label)} <span aria-hidden="true" class="ml-1 opacity-60">ⓘ</span></button></div>'
+            f'{esc(label)} <span data-choice-info aria-hidden="true" class="inline-flex items-center justify-center" '
+            'style="width:1.75rem;height:1.75rem;font-size:1rem;vertical-align:middle">ⓘ</span></button></div>'
         )
 
-    scenarios = {recipe["scenario"]["id"]: recipe["scenario"]["label"] for recipe in recipes}
+    scenarios: dict[str, tuple[str, set[int | None]]] = {}
+    for recipe in recipes:
+        scenario = recipe["scenario"]
+        _, versions = scenarios.setdefault(scenario["id"], (scenario["label"], set()))
+        for result in recipe["use_cases"]:
+            versions.add((result.get("definition") or {}).get("version"))
+
+    def use_case_info(case: str, label: str, versions: set[int | None]) -> str:
+        description = USE_CASE_DESCRIPTIONS.get(case, label)
+        if case in USE_CASE_TOKEN_SIZES:
+            supported, prompt, output = USE_CASE_TOKEN_SIZES[case]
+            if versions and versions.issubset(supported):
+                return f"{description} Typical benchmark request: {prompt:,} input tokens and {output:,} output tokens."
+        return description
+
     scenario_buttons = "".join(
-        choice_button(label, f'data-scenario-choice="{esc(case)}"', USE_CASE_DESCRIPTIONS.get(case, label))
-        for case, label in scenarios.items()
+        choice_button(label, f'data-scenario-choice="{esc(case)}"', use_case_info(case, label, versions))
+        for case, (label, versions) in scenarios.items()
     )
     instance_buttons = "".join(
         choice_button(
@@ -959,11 +982,23 @@ def benchmark_value(value: object, *, unit: str, digits: int, scale: int = 1) ->
     return "Not measured"
 
 
-def slim_results(recipe: dict) -> list[str]:
+def benchmark_point(recipe: dict) -> dict | None:
     use_case = next(iter(recipe["use_cases"]), None)
-    point = use_case if use_case is not None else next(
+    return use_case if use_case is not None else next(
         (metric for metric in recipe["metrics"] if metric["suite"] == "single-request"), None
     )
+
+
+def measured_throughput(recipe: dict) -> float:
+    point = benchmark_point(recipe)
+    throughput = point.get("output_throughput") if point and point.get("concurrency") else None
+    if isinstance(throughput, (int, float)) and not isinstance(throughput, bool) and math.isfinite(throughput) and throughput >= 0:
+        return throughput
+    return -math.inf
+
+
+def slim_results(recipe: dict) -> list[str]:
+    point = benchmark_point(recipe)
     if not point or not point.get("concurrency"):
         return ["Benchmark results are not available for this configuration."]
     concurrency = point["concurrency"]
@@ -1025,7 +1060,10 @@ def model_page(model_id: str, recipes: list[dict], info: dict, model: dict, guid
         default_order(item),
     )):
         choices.setdefault((recipe["scenario"]["id"], recipe["instance"]["type"]), recipe)
-    recipes = list(choices.values())
+    case_order = {case: i for i, case in enumerate(dict.fromkeys(case for case, _ in choices))}
+    recipes = sorted(choices.values(), key=lambda item: (
+        case_order[item["scenario"]["id"]], -measured_throughput(item),
+    ))
     header = (
         '<div class="not-prose my-4 flex items-center gap-3">'
         f"{logo(info, 'size-12')}"
@@ -1048,7 +1086,8 @@ def model_page(model_id: str, recipes: list[dict], info: dict, model: dict, guid
         "",
         "## Deploy",
         "",
-        "Choose a use case, then an instance that fits your budget.",
+        "Choose a use case to see the instance with the highest measured output tokens per second. "
+        "You can select another instance to compare cost and performance.",
         "",
         *configuration_selectors(recipes),
         *configuration_panels(recipes, slim_results),

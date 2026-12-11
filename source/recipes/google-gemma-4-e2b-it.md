@@ -8,35 +8,22 @@
 
 [google/gemma-4-E2B-it](https://huggingface.co/google/gemma-4-E2B-it) is a 5.1B (2B effective) Gemma 4 instruction model for text, image, and audio input, reasoning, tools, and 128K context, released under the [Apache 2.0](https://ai.google.dev/gemma/docs/gemma_4_license) license.
 
-<div data-configuration-root {@attach (root) => { const controls = root.querySelector("[data-configuration-controls]"); const scenarios = Array.from(controls.querySelectorAll("[data-scenario-choice]")); const choices = Array.from(controls.querySelectorAll("[data-instance-choice]")); const tooltip = controls.querySelector("[data-configuration-tooltip]"); let tooltipChoice; let hoverDismissed = false; const hideTooltip = () => { tooltip.hidden = true; tooltipChoice = undefined; }; const showTooltip = (event) => { const button = event.target.closest("button[aria-description]"); if (!button || button === tooltipChoice || event.pointerType === "touch") return; if (event.type === "focusin" && !button.matches(":focus-visible")) return; if (event.type === "pointerover" && hoverDismissed) return; tooltipChoice = button; tooltip.textContent = button.getAttribute("aria-description"); tooltip.style.left = "8px"; tooltip.style.top = "0px"; tooltip.hidden = false; const rect = button.getBoundingClientRect(); const width = tooltip.offsetWidth; const height = tooltip.offsetHeight; const left = Math.max(8, Math.min(rect.left, document.documentElement.clientWidth - width - 8)); tooltip.style.left = left + "px"; tooltip.style.top = (rect.bottom + height <= window.innerHeight - 8 ? rect.bottom : rect.top - height) + "px"; }; const leaveTooltip = (event) => { const next = event.relatedTarget; if (next && (tooltipChoice?.contains(next) || (event.type === "pointerout" && tooltip.contains(next)))) return; hideTooltip(); }; const dismissTooltip = (event) => { if (event.key !== "Escape" || !tooltipChoice) return; hoverDismissed = true; hideTooltip(); }; const resumeTooltip = (event) => { if (!hoverDismissed) return; hoverDismissed = false; showTooltip(event); }; let selected; const press = (button, active) => { button.setAttribute("aria-pressed", String(active)); for (const name of ["bg-gray-900", "text-white", "dark:bg-white", "dark:text-gray-900"]) button.classList.toggle(name, active); }; const panels = Array.from(root.querySelectorAll("[data-configuration-panel]")); const methodButtons = Array.from(root.querySelectorAll("[data-deploy-method]")); const methodPanels = Array.from(root.querySelectorAll("[data-deploy-method-panel]")); const changeMethod = (event) => { const button = event.target.closest("[data-deploy-method]"); if (!button) return; const method = button.dataset.deployMethod; for (const control of methodButtons) { const selected = control.dataset.deployMethod === method; control.setAttribute("aria-pressed", String(selected)); control.className = selected ? button.dataset.activeClass : button.dataset.inactiveClass; } for (const panel of methodPanels) { panel.hidden = panel.dataset.deployMethodPanel !== method; } }; const apply = (choice) => { selected = choice; for (const button of scenarios) press(button, button.dataset.scenarioChoice === choice.dataset.scenario); for (const button of choices) { button.parentElement.hidden = button.dataset.scenario !== choice.dataset.scenario; press(button, button === choice); } for (const panel of panels) panel.hidden = panel.dataset.configurationPanel !== choice.dataset.instanceChoice; const url = new URL(window.location.href); url.searchParams.set("instance", choice.dataset.instance); url.searchParams.set("scenario", choice.dataset.instanceChoice); history.replaceState(history.state, "", url.toString()); }; const restore = () => { const params = new URLSearchParams(window.location.search); const type = params.get("instance"); const requested = choices.find(choice => choice.dataset.instanceChoice === params.get("scenario") && (!type || choice.dataset.instance === type)); apply(requested || choices.find(choice => choice.dataset.instance === type) || choices[0]); }; const changeChoice = (event) => { const instance = event.target.closest("[data-instance-choice]"); if (instance) { apply(instance); return; } const scenario = event.target.closest("[data-scenario-choice]"); if (!scenario) return; const available = choices.filter(choice => choice.dataset.scenario === scenario.dataset.scenarioChoice); apply(available.find(choice => choice.dataset.instance === selected.dataset.instance) || available[0]); }; controls.addEventListener("click", changeChoice); root.addEventListener("click", changeMethod); window.addEventListener("popstate", restore); controls.addEventListener("pointerover", showTooltip); controls.addEventListener("pointermove", resumeTooltip); controls.addEventListener("pointerout", leaveTooltip); controls.addEventListener("focusin", showTooltip); controls.addEventListener("focusout", leaveTooltip); window.addEventListener("keydown", dismissTooltip); window.addEventListener("scroll", hideTooltip, true); window.addEventListener("resize", hideTooltip); restore(); controls.hidden = false; return () => { controls.removeEventListener("click", changeChoice); root.removeEventListener("click", changeMethod); window.removeEventListener("popstate", restore); controls.removeEventListener("pointerover", showTooltip); controls.removeEventListener("pointermove", resumeTooltip); controls.removeEventListener("pointerout", leaveTooltip); controls.removeEventListener("focusin", showTooltip); controls.removeEventListener("focusout", leaveTooltip); window.removeEventListener("keydown", dismissTooltip); window.removeEventListener("scroll", hideTooltip, true); window.removeEventListener("resize", hideTooltip); }; }}>
+<div data-configuration-root {@attach (root) => { const controls = root.querySelector("[data-configuration-controls]"); const scenarios = Array.from(controls.querySelectorAll("[data-scenario-choice]")); const choices = Array.from(controls.querySelectorAll("[data-instance-choice]")); const tooltip = controls.querySelector("[data-configuration-tooltip]"); let tooltipChoice; let hoverDismissed = false; const hideTooltip = () => { tooltip.hidden = true; tooltipChoice = undefined; }; const showTooltip = (event) => { const keyboard = event.type === "focusin"; const trigger = keyboard ? event.target.querySelector("[data-choice-info]") : event.target.closest("[data-choice-info]"); if (!trigger || trigger === tooltipChoice || event.pointerType === "touch") return; const button = trigger.parentElement; if (keyboard && !button.matches(":focus-visible")) return; if (event.type === "pointerover" && hoverDismissed) return; tooltipChoice = trigger; tooltip.textContent = button.getAttribute("aria-description"); tooltip.style.left = "8px"; tooltip.style.top = "0px"; tooltip.hidden = false; const rect = trigger.getBoundingClientRect(); const width = tooltip.offsetWidth; const height = tooltip.offsetHeight; const left = Math.max(8, Math.min(rect.left, document.documentElement.clientWidth - width - 8)); tooltip.style.left = left + "px"; tooltip.style.top = (rect.bottom + height <= window.innerHeight - 8 ? rect.bottom : rect.top - height) + "px"; }; const leaveTooltip = (event) => { const next = event.relatedTarget; if (next && (tooltipChoice?.contains(next) || (event.type === "pointerout" && tooltip.contains(next)))) return; hideTooltip(); }; const dismissTooltip = (event) => { if (event.key !== "Escape" || !tooltipChoice) return; hoverDismissed = true; hideTooltip(); }; const resumeTooltip = (event) => { if (!hoverDismissed) return; hoverDismissed = false; showTooltip(event); }; const press = (button, active) => { button.setAttribute("aria-pressed", String(active)); for (const name of ["bg-gray-900", "text-white", "dark:bg-white", "dark:text-gray-900"]) button.classList.toggle(name, active); }; const panels = Array.from(root.querySelectorAll("[data-configuration-panel]")); const methodButtons = Array.from(root.querySelectorAll("[data-deploy-method]")); const methodPanels = Array.from(root.querySelectorAll("[data-deploy-method-panel]")); const changeMethod = (event) => { const button = event.target.closest("[data-deploy-method]"); if (!button) return; const method = button.dataset.deployMethod; for (const control of methodButtons) { const selected = control.dataset.deployMethod === method; control.setAttribute("aria-pressed", String(selected)); control.className = selected ? button.dataset.activeClass : button.dataset.inactiveClass; } for (const panel of methodPanels) { panel.hidden = panel.dataset.deployMethodPanel !== method; } }; const apply = (choice) => { for (const button of scenarios) press(button, button.dataset.scenarioChoice === choice.dataset.scenario); for (const button of choices) { button.parentElement.hidden = button.dataset.scenario !== choice.dataset.scenario; press(button, button === choice); } for (const panel of panels) panel.hidden = panel.dataset.configurationPanel !== choice.dataset.instanceChoice; const url = new URL(window.location.href); url.searchParams.set("instance", choice.dataset.instance); url.searchParams.set("scenario", choice.dataset.instanceChoice); history.replaceState(history.state, "", url.toString()); }; const restore = () => { const params = new URLSearchParams(window.location.search); const type = params.get("instance"); const requested = choices.find(choice => choice.dataset.instanceChoice === params.get("scenario") && (!type || choice.dataset.instance === type)); apply(requested || choices.find(choice => choice.dataset.instance === type) || choices[0]); }; const changeChoice = (event) => { const instance = event.target.closest("[data-instance-choice]"); if (instance) { apply(instance); return; } const scenario = event.target.closest("[data-scenario-choice]"); if (!scenario) return; if (scenario.getAttribute("aria-pressed") === "true") return; apply(choices.find(choice => choice.dataset.scenario === scenario.dataset.scenarioChoice)); }; controls.addEventListener("click", changeChoice); root.addEventListener("click", changeMethod); window.addEventListener("popstate", restore); controls.addEventListener("pointerover", showTooltip); controls.addEventListener("pointermove", resumeTooltip); controls.addEventListener("pointerout", leaveTooltip); controls.addEventListener("focusin", showTooltip); controls.addEventListener("focusout", leaveTooltip); window.addEventListener("keydown", dismissTooltip); window.addEventListener("scroll", hideTooltip, true); window.addEventListener("resize", hideTooltip); restore(); controls.hidden = false; return () => { controls.removeEventListener("click", changeChoice); root.removeEventListener("click", changeMethod); window.removeEventListener("popstate", restore); controls.removeEventListener("pointerover", showTooltip); controls.removeEventListener("pointermove", resumeTooltip); controls.removeEventListener("pointerout", leaveTooltip); controls.removeEventListener("focusin", showTooltip); controls.removeEventListener("focusout", leaveTooltip); window.removeEventListener("keydown", dismissTooltip); window.removeEventListener("scroll", hideTooltip, true); window.removeEventListener("resize", hideTooltip); }; }}>
 
 ## Deploy
 
-Choose a use case, then an instance that fits your budget.
+Choose a use case to see the instance with the highest measured output tokens per second. You can select another instance to compare cost and performance.
 
 <div data-configuration-controls hidden>
-<div class="not-prose my-4 space-y-3"><fieldset><legend class="mb-2 text-sm font-semibold">Use case</legend><div class="flex flex-wrap gap-2"><div><button type="button" data-scenario-choice="general" aria-pressed="false" aria-description="For everyday traffic where both response time and the number of requests you can serve matter." class="cursor-pointer rounded-md border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm font-semibold hover:border-gray-500 focus-visible:outline">General purpose <span aria-hidden="true" class="ml-1 opacity-60">ⓘ</span></button></div><div><button type="button" data-scenario-choice="long_context" aria-pressed="false" aria-description="For long prompts such as documents, transcripts, or extended chat histories." class="cursor-pointer rounded-md border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm font-semibold hover:border-gray-500 focus-visible:outline">Long context <span aria-hidden="true" class="ml-1 opacity-60">ⓘ</span></button></div><div><button type="button" data-scenario-choice="low_latency" aria-pressed="false" aria-description="For live chat and copilots where users need a reply that starts quickly and streams smoothly." class="cursor-pointer rounded-md border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm font-semibold hover:border-gray-500 focus-visible:outline">Low latency <span aria-hidden="true" class="ml-1 opacity-60">ⓘ</span></button></div><div><button type="button" data-scenario-choice="max_throughput" aria-pressed="false" aria-description="For bulk jobs or many simultaneous requests. Prioritizes total output tokens per second over how quickly each reply starts." class="cursor-pointer rounded-md border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm font-semibold hover:border-gray-500 focus-visible:outline">Maximum throughput <span aria-hidden="true" class="ml-1 opacity-60">ⓘ</span></button></div></div></fieldset><fieldset><legend class="mb-2 text-sm font-semibold">Instance</legend><div class="flex flex-wrap gap-2"><div><button type="button" data-instance-choice="g6-xlarge-vllm-tp1-ac33561dc9--general" data-instance="ml.g6.xlarge" data-scenario="general" aria-pressed="false" aria-description="ml.g6.xlarge" class="cursor-pointer rounded-md border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm font-semibold hover:border-gray-500 focus-visible:outline">NVIDIA L4 - $1.13/h <span aria-hidden="true" class="ml-1 opacity-60">ⓘ</span></button></div><div><button type="button" data-instance-choice="g5-xlarge-vllm-tp1-146367b394--general" data-instance="ml.g5.xlarge" data-scenario="general" aria-pressed="false" aria-description="ml.g5.xlarge" class="cursor-pointer rounded-md border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm font-semibold hover:border-gray-500 focus-visible:outline">NVIDIA A10G - $1.41/h <span aria-hidden="true" class="ml-1 opacity-60">ⓘ</span></button></div><div><button type="button" data-instance-choice="g6e-xlarge-vllm-tp1-0a5151c13a--general" data-instance="ml.g6e.xlarge" data-scenario="general" aria-pressed="false" aria-description="ml.g6e.xlarge" class="cursor-pointer rounded-md border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm font-semibold hover:border-gray-500 focus-visible:outline">NVIDIA L40S - $2.61/h <span aria-hidden="true" class="ml-1 opacity-60">ⓘ</span></button></div><div><button type="button" data-instance-choice="g7e-2xlarge-vllm-tp1-dff9586103--general" data-instance="ml.g7e.2xlarge" data-scenario="general" aria-pressed="false" aria-description="ml.g7e.2xlarge" class="cursor-pointer rounded-md border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm font-semibold hover:border-gray-500 focus-visible:outline">NVIDIA RTX PRO 6000 - $4.20/h <span aria-hidden="true" class="ml-1 opacity-60">ⓘ</span></button></div><div><button type="button" data-instance-choice="g6-xlarge-vllm-tp1-ac33561dc9--long_context" data-instance="ml.g6.xlarge" data-scenario="long_context" aria-pressed="false" aria-description="ml.g6.xlarge" class="cursor-pointer rounded-md border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm font-semibold hover:border-gray-500 focus-visible:outline">NVIDIA L4 - $1.13/h <span aria-hidden="true" class="ml-1 opacity-60">ⓘ</span></button></div><div><button type="button" data-instance-choice="g6-xlarge-vllm-tp1-ac33561dc9--low_latency" data-instance="ml.g6.xlarge" data-scenario="low_latency" aria-pressed="false" aria-description="ml.g6.xlarge" class="cursor-pointer rounded-md border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm font-semibold hover:border-gray-500 focus-visible:outline">NVIDIA L4 - $1.13/h <span aria-hidden="true" class="ml-1 opacity-60">ⓘ</span></button></div><div><button type="button" data-instance-choice="g6-xlarge-vllm-tp1-ac33561dc9--max_throughput" data-instance="ml.g6.xlarge" data-scenario="max_throughput" aria-pressed="false" aria-description="ml.g6.xlarge" class="cursor-pointer rounded-md border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm font-semibold hover:border-gray-500 focus-visible:outline">NVIDIA L4 - $1.13/h <span aria-hidden="true" class="ml-1 opacity-60">ⓘ</span></button></div><div><button type="button" data-instance-choice="g5-xlarge-vllm-tp1-146367b394--long_context" data-instance="ml.g5.xlarge" data-scenario="long_context" aria-pressed="false" aria-description="ml.g5.xlarge" class="cursor-pointer rounded-md border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm font-semibold hover:border-gray-500 focus-visible:outline">NVIDIA A10G - $1.41/h <span aria-hidden="true" class="ml-1 opacity-60">ⓘ</span></button></div><div><button type="button" data-instance-choice="g5-xlarge-vllm-tp1-146367b394--low_latency" data-instance="ml.g5.xlarge" data-scenario="low_latency" aria-pressed="false" aria-description="ml.g5.xlarge" class="cursor-pointer rounded-md border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm font-semibold hover:border-gray-500 focus-visible:outline">NVIDIA A10G - $1.41/h <span aria-hidden="true" class="ml-1 opacity-60">ⓘ</span></button></div><div><button type="button" data-instance-choice="g5-xlarge-vllm-tp1-146367b394--max_throughput" data-instance="ml.g5.xlarge" data-scenario="max_throughput" aria-pressed="false" aria-description="ml.g5.xlarge" class="cursor-pointer rounded-md border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm font-semibold hover:border-gray-500 focus-visible:outline">NVIDIA A10G - $1.41/h <span aria-hidden="true" class="ml-1 opacity-60">ⓘ</span></button></div><div><button type="button" data-instance-choice="g6e-xlarge-vllm-tp1-0a5151c13a--long_context" data-instance="ml.g6e.xlarge" data-scenario="long_context" aria-pressed="false" aria-description="ml.g6e.xlarge" class="cursor-pointer rounded-md border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm font-semibold hover:border-gray-500 focus-visible:outline">NVIDIA L40S - $2.61/h <span aria-hidden="true" class="ml-1 opacity-60">ⓘ</span></button></div><div><button type="button" data-instance-choice="g6e-xlarge-vllm-tp1-0a5151c13a--low_latency" data-instance="ml.g6e.xlarge" data-scenario="low_latency" aria-pressed="false" aria-description="ml.g6e.xlarge" class="cursor-pointer rounded-md border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm font-semibold hover:border-gray-500 focus-visible:outline">NVIDIA L40S - $2.61/h <span aria-hidden="true" class="ml-1 opacity-60">ⓘ</span></button></div><div><button type="button" data-instance-choice="g6e-xlarge-vllm-tp1-0a5151c13a--max_throughput" data-instance="ml.g6e.xlarge" data-scenario="max_throughput" aria-pressed="false" aria-description="ml.g6e.xlarge" class="cursor-pointer rounded-md border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm font-semibold hover:border-gray-500 focus-visible:outline">NVIDIA L40S - $2.61/h <span aria-hidden="true" class="ml-1 opacity-60">ⓘ</span></button></div><div><button type="button" data-instance-choice="g7e-2xlarge-vllm-tp1-dff9586103--long_context" data-instance="ml.g7e.2xlarge" data-scenario="long_context" aria-pressed="false" aria-description="ml.g7e.2xlarge" class="cursor-pointer rounded-md border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm font-semibold hover:border-gray-500 focus-visible:outline">NVIDIA RTX PRO 6000 - $4.20/h <span aria-hidden="true" class="ml-1 opacity-60">ⓘ</span></button></div><div><button type="button" data-instance-choice="g7e-2xlarge-vllm-tp1-dff9586103--low_latency" data-instance="ml.g7e.2xlarge" data-scenario="low_latency" aria-pressed="false" aria-description="ml.g7e.2xlarge" class="cursor-pointer rounded-md border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm font-semibold hover:border-gray-500 focus-visible:outline">NVIDIA RTX PRO 6000 - $4.20/h <span aria-hidden="true" class="ml-1 opacity-60">ⓘ</span></button></div><div><button type="button" data-instance-choice="g7e-2xlarge-vllm-tp1-dff9586103--max_throughput" data-instance="ml.g7e.2xlarge" data-scenario="max_throughput" aria-pressed="false" aria-description="ml.g7e.2xlarge" class="cursor-pointer rounded-md border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm font-semibold hover:border-gray-500 focus-visible:outline">NVIDIA RTX PRO 6000 - $4.20/h <span aria-hidden="true" class="ml-1 opacity-60">ⓘ</span></button></div></div></fieldset></div><div data-configuration-tooltip hidden aria-hidden="true" class="rounded-md border border-gray-300 bg-white px-3 py-2 text-sm dark:border-gray-700 dark:bg-gray-900" style="position:fixed;z-index:50;max-width:min(18rem,calc(100vw - 16px))"></div></div>
+<div class="not-prose my-4 space-y-3"><fieldset><legend class="mb-2 text-sm font-semibold">Use case</legend><div class="flex flex-wrap gap-2"><div><button type="button" data-scenario-choice="general" aria-pressed="false" aria-description="For everyday traffic where both response time and the number of requests you can serve matter. Typical benchmark request: 2,048 input tokens and 256 output tokens." class="cursor-pointer rounded-md border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm font-semibold hover:border-gray-500 focus-visible:outline">General purpose <span data-choice-info aria-hidden="true" class="inline-flex items-center justify-center" style="width:1.75rem;height:1.75rem;font-size:1rem;vertical-align:middle">ⓘ</span></button></div><div><button type="button" data-scenario-choice="long_context" aria-pressed="false" aria-description="For long prompts such as documents, transcripts, or extended chat histories. Typical benchmark request: 24,576 input tokens and 256 output tokens." class="cursor-pointer rounded-md border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm font-semibold hover:border-gray-500 focus-visible:outline">Long context <span data-choice-info aria-hidden="true" class="inline-flex items-center justify-center" style="width:1.75rem;height:1.75rem;font-size:1rem;vertical-align:middle">ⓘ</span></button></div><div><button type="button" data-scenario-choice="low_latency" aria-pressed="false" aria-description="For live chat and copilots where users need a reply that starts quickly and streams smoothly. Typical benchmark request: 512 input tokens and 128 output tokens." class="cursor-pointer rounded-md border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm font-semibold hover:border-gray-500 focus-visible:outline">Low latency <span data-choice-info aria-hidden="true" class="inline-flex items-center justify-center" style="width:1.75rem;height:1.75rem;font-size:1rem;vertical-align:middle">ⓘ</span></button></div><div><button type="button" data-scenario-choice="max_throughput" aria-pressed="false" aria-description="For bulk jobs or many simultaneous requests. Prioritizes total output tokens per second over how quickly each reply starts. Typical benchmark request: 512 input tokens and 1,024 output tokens." class="cursor-pointer rounded-md border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm font-semibold hover:border-gray-500 focus-visible:outline">Maximum throughput <span data-choice-info aria-hidden="true" class="inline-flex items-center justify-center" style="width:1.75rem;height:1.75rem;font-size:1rem;vertical-align:middle">ⓘ</span></button></div></div></fieldset><fieldset><legend class="mb-2 text-sm font-semibold">Instance</legend><div class="flex flex-wrap gap-2"><div><button type="button" data-instance-choice="g7e-2xlarge-vllm-tp1-dff9586103--general" data-instance="ml.g7e.2xlarge" data-scenario="general" aria-pressed="false" aria-description="ml.g7e.2xlarge" class="cursor-pointer rounded-md border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm font-semibold hover:border-gray-500 focus-visible:outline">NVIDIA RTX PRO 6000 - $4.20/h <span data-choice-info aria-hidden="true" class="inline-flex items-center justify-center" style="width:1.75rem;height:1.75rem;font-size:1rem;vertical-align:middle">ⓘ</span></button></div><div><button type="button" data-instance-choice="g6e-xlarge-vllm-tp1-0a5151c13a--general" data-instance="ml.g6e.xlarge" data-scenario="general" aria-pressed="false" aria-description="ml.g6e.xlarge" class="cursor-pointer rounded-md border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm font-semibold hover:border-gray-500 focus-visible:outline">NVIDIA L40S - $2.61/h <span data-choice-info aria-hidden="true" class="inline-flex items-center justify-center" style="width:1.75rem;height:1.75rem;font-size:1rem;vertical-align:middle">ⓘ</span></button></div><div><button type="button" data-instance-choice="g5-xlarge-vllm-tp1-146367b394--general" data-instance="ml.g5.xlarge" data-scenario="general" aria-pressed="false" aria-description="ml.g5.xlarge" class="cursor-pointer rounded-md border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm font-semibold hover:border-gray-500 focus-visible:outline">NVIDIA A10G - $1.41/h <span data-choice-info aria-hidden="true" class="inline-flex items-center justify-center" style="width:1.75rem;height:1.75rem;font-size:1rem;vertical-align:middle">ⓘ</span></button></div><div><button type="button" data-instance-choice="g6-xlarge-vllm-tp1-ac33561dc9--general" data-instance="ml.g6.xlarge" data-scenario="general" aria-pressed="false" aria-description="ml.g6.xlarge" class="cursor-pointer rounded-md border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm font-semibold hover:border-gray-500 focus-visible:outline">NVIDIA L4 - $1.13/h <span data-choice-info aria-hidden="true" class="inline-flex items-center justify-center" style="width:1.75rem;height:1.75rem;font-size:1rem;vertical-align:middle">ⓘ</span></button></div><div><button type="button" data-instance-choice="g7e-2xlarge-vllm-tp1-dff9586103--long_context" data-instance="ml.g7e.2xlarge" data-scenario="long_context" aria-pressed="false" aria-description="ml.g7e.2xlarge" class="cursor-pointer rounded-md border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm font-semibold hover:border-gray-500 focus-visible:outline">NVIDIA RTX PRO 6000 - $4.20/h <span data-choice-info aria-hidden="true" class="inline-flex items-center justify-center" style="width:1.75rem;height:1.75rem;font-size:1rem;vertical-align:middle">ⓘ</span></button></div><div><button type="button" data-instance-choice="g6e-xlarge-vllm-tp1-0a5151c13a--long_context" data-instance="ml.g6e.xlarge" data-scenario="long_context" aria-pressed="false" aria-description="ml.g6e.xlarge" class="cursor-pointer rounded-md border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm font-semibold hover:border-gray-500 focus-visible:outline">NVIDIA L40S - $2.61/h <span data-choice-info aria-hidden="true" class="inline-flex items-center justify-center" style="width:1.75rem;height:1.75rem;font-size:1rem;vertical-align:middle">ⓘ</span></button></div><div><button type="button" data-instance-choice="g5-xlarge-vllm-tp1-146367b394--long_context" data-instance="ml.g5.xlarge" data-scenario="long_context" aria-pressed="false" aria-description="ml.g5.xlarge" class="cursor-pointer rounded-md border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm font-semibold hover:border-gray-500 focus-visible:outline">NVIDIA A10G - $1.41/h <span data-choice-info aria-hidden="true" class="inline-flex items-center justify-center" style="width:1.75rem;height:1.75rem;font-size:1rem;vertical-align:middle">ⓘ</span></button></div><div><button type="button" data-instance-choice="g6-xlarge-vllm-tp1-ac33561dc9--long_context" data-instance="ml.g6.xlarge" data-scenario="long_context" aria-pressed="false" aria-description="ml.g6.xlarge" class="cursor-pointer rounded-md border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm font-semibold hover:border-gray-500 focus-visible:outline">NVIDIA L4 - $1.13/h <span data-choice-info aria-hidden="true" class="inline-flex items-center justify-center" style="width:1.75rem;height:1.75rem;font-size:1rem;vertical-align:middle">ⓘ</span></button></div><div><button type="button" data-instance-choice="g7e-2xlarge-vllm-tp1-dff9586103--low_latency" data-instance="ml.g7e.2xlarge" data-scenario="low_latency" aria-pressed="false" aria-description="ml.g7e.2xlarge" class="cursor-pointer rounded-md border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm font-semibold hover:border-gray-500 focus-visible:outline">NVIDIA RTX PRO 6000 - $4.20/h <span data-choice-info aria-hidden="true" class="inline-flex items-center justify-center" style="width:1.75rem;height:1.75rem;font-size:1rem;vertical-align:middle">ⓘ</span></button></div><div><button type="button" data-instance-choice="g5-xlarge-vllm-tp1-146367b394--low_latency" data-instance="ml.g5.xlarge" data-scenario="low_latency" aria-pressed="false" aria-description="ml.g5.xlarge" class="cursor-pointer rounded-md border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm font-semibold hover:border-gray-500 focus-visible:outline">NVIDIA A10G - $1.41/h <span data-choice-info aria-hidden="true" class="inline-flex items-center justify-center" style="width:1.75rem;height:1.75rem;font-size:1rem;vertical-align:middle">ⓘ</span></button></div><div><button type="button" data-instance-choice="g6e-xlarge-vllm-tp1-0a5151c13a--low_latency" data-instance="ml.g6e.xlarge" data-scenario="low_latency" aria-pressed="false" aria-description="ml.g6e.xlarge" class="cursor-pointer rounded-md border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm font-semibold hover:border-gray-500 focus-visible:outline">NVIDIA L40S - $2.61/h <span data-choice-info aria-hidden="true" class="inline-flex items-center justify-center" style="width:1.75rem;height:1.75rem;font-size:1rem;vertical-align:middle">ⓘ</span></button></div><div><button type="button" data-instance-choice="g6-xlarge-vllm-tp1-ac33561dc9--low_latency" data-instance="ml.g6.xlarge" data-scenario="low_latency" aria-pressed="false" aria-description="ml.g6.xlarge" class="cursor-pointer rounded-md border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm font-semibold hover:border-gray-500 focus-visible:outline">NVIDIA L4 - $1.13/h <span data-choice-info aria-hidden="true" class="inline-flex items-center justify-center" style="width:1.75rem;height:1.75rem;font-size:1rem;vertical-align:middle">ⓘ</span></button></div><div><button type="button" data-instance-choice="g7e-2xlarge-vllm-tp1-dff9586103--max_throughput" data-instance="ml.g7e.2xlarge" data-scenario="max_throughput" aria-pressed="false" aria-description="ml.g7e.2xlarge" class="cursor-pointer rounded-md border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm font-semibold hover:border-gray-500 focus-visible:outline">NVIDIA RTX PRO 6000 - $4.20/h <span data-choice-info aria-hidden="true" class="inline-flex items-center justify-center" style="width:1.75rem;height:1.75rem;font-size:1rem;vertical-align:middle">ⓘ</span></button></div><div><button type="button" data-instance-choice="g6e-xlarge-vllm-tp1-0a5151c13a--max_throughput" data-instance="ml.g6e.xlarge" data-scenario="max_throughput" aria-pressed="false" aria-description="ml.g6e.xlarge" class="cursor-pointer rounded-md border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm font-semibold hover:border-gray-500 focus-visible:outline">NVIDIA L40S - $2.61/h <span data-choice-info aria-hidden="true" class="inline-flex items-center justify-center" style="width:1.75rem;height:1.75rem;font-size:1rem;vertical-align:middle">ⓘ</span></button></div><div><button type="button" data-instance-choice="g5-xlarge-vllm-tp1-146367b394--max_throughput" data-instance="ml.g5.xlarge" data-scenario="max_throughput" aria-pressed="false" aria-description="ml.g5.xlarge" class="cursor-pointer rounded-md border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm font-semibold hover:border-gray-500 focus-visible:outline">NVIDIA A10G - $1.41/h <span data-choice-info aria-hidden="true" class="inline-flex items-center justify-center" style="width:1.75rem;height:1.75rem;font-size:1rem;vertical-align:middle">ⓘ</span></button></div><div><button type="button" data-instance-choice="g6-xlarge-vllm-tp1-ac33561dc9--max_throughput" data-instance="ml.g6.xlarge" data-scenario="max_throughput" aria-pressed="false" aria-description="ml.g6.xlarge" class="cursor-pointer rounded-md border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm font-semibold hover:border-gray-500 focus-visible:outline">NVIDIA L4 - $1.13/h <span data-choice-info aria-hidden="true" class="inline-flex items-center justify-center" style="width:1.75rem;height:1.75rem;font-size:1rem;vertical-align:middle">ⓘ</span></button></div></div></fieldset></div><div data-configuration-tooltip hidden aria-hidden="true" class="rounded-md border border-gray-300 bg-white px-3 py-2 text-sm dark:border-gray-700 dark:bg-gray-900" style="position:fixed;z-index:50;max-width:min(18rem,calc(100vw - 16px))"></div></div>
 
-<div data-configuration-panel="g6-xlarge-vllm-tp1-ac33561dc9--general">
+<div data-configuration-panel="g7e-2xlarge-vllm-tp1-dff9586103--general">
 
 <div class="not-prose my-4 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
 <p class="font-semibold">Measured at 16 concurrent requests</p>
 <dl class="my-3 grid grid-cols-2 gap-3">
-<div><dt class="text-sm text-gray-600 dark:text-gray-400">Median time to first token</dt><dd class="text-lg font-semibold">0.786 s</dd></div>
-<div><dt class="text-sm text-gray-600 dark:text-gray-400">Total output</dt><dd class="text-lg font-semibold">382.6 tokens/s</dd></div>
-</dl>
-<p class="text-sm text-gray-600 dark:text-gray-400">Measured on 1 Dec 2026. <a class="underline" href="./methodology#how-to-read-the-metrics">About these measurements</a></p>
-</div>
-
-</div>
-
-<div data-configuration-panel="g5-xlarge-vllm-tp1-146367b394--general" hidden>
-
-<div class="not-prose my-4 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
-<p class="font-semibold">Measured at 32 concurrent requests</p>
-<dl class="my-3 grid grid-cols-2 gap-3">
-<div><dt class="text-sm text-gray-600 dark:text-gray-400">Median time to first token</dt><dd class="text-lg font-semibold">0.658 s</dd></div>
-<div><dt class="text-sm text-gray-600 dark:text-gray-400">Total output</dt><dd class="text-lg font-semibold">703.4 tokens/s</dd></div>
+<div><dt class="text-sm text-gray-600 dark:text-gray-400">Median time to first token</dt><dd class="text-lg font-semibold">0.336 s</dd></div>
+<div><dt class="text-sm text-gray-600 dark:text-gray-400">Total output</dt><dd class="text-lg font-semibold">1,537.6 tokens/s</dd></div>
 </dl>
 <p class="text-sm text-gray-600 dark:text-gray-400">Measured on 1 Dec 2026. <a class="underline" href="./methodology#how-to-read-the-metrics">About these measurements</a></p>
 </div>
@@ -56,130 +43,26 @@ Choose a use case, then an instance that fits your budget.
 
 </div>
 
-<div data-configuration-panel="g7e-2xlarge-vllm-tp1-dff9586103--general" hidden>
+<div data-configuration-panel="g5-xlarge-vllm-tp1-146367b394--general" hidden>
+
+<div class="not-prose my-4 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<p class="font-semibold">Measured at 32 concurrent requests</p>
+<dl class="my-3 grid grid-cols-2 gap-3">
+<div><dt class="text-sm text-gray-600 dark:text-gray-400">Median time to first token</dt><dd class="text-lg font-semibold">0.658 s</dd></div>
+<div><dt class="text-sm text-gray-600 dark:text-gray-400">Total output</dt><dd class="text-lg font-semibold">703.4 tokens/s</dd></div>
+</dl>
+<p class="text-sm text-gray-600 dark:text-gray-400">Measured on 1 Dec 2026. <a class="underline" href="./methodology#how-to-read-the-metrics">About these measurements</a></p>
+</div>
+
+</div>
+
+<div data-configuration-panel="g6-xlarge-vllm-tp1-ac33561dc9--general" hidden>
 
 <div class="not-prose my-4 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
 <p class="font-semibold">Measured at 16 concurrent requests</p>
 <dl class="my-3 grid grid-cols-2 gap-3">
-<div><dt class="text-sm text-gray-600 dark:text-gray-400">Median time to first token</dt><dd class="text-lg font-semibold">0.336 s</dd></div>
-<div><dt class="text-sm text-gray-600 dark:text-gray-400">Total output</dt><dd class="text-lg font-semibold">1,537.6 tokens/s</dd></div>
-</dl>
-<p class="text-sm text-gray-600 dark:text-gray-400">Measured on 1 Dec 2026. <a class="underline" href="./methodology#how-to-read-the-metrics">About these measurements</a></p>
-</div>
-
-</div>
-
-<div data-configuration-panel="g6-xlarge-vllm-tp1-ac33561dc9--long_context" hidden>
-
-<div class="not-prose my-4 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
-<p class="font-semibold">Measured at 2 concurrent requests</p>
-<dl class="my-3 grid grid-cols-2 gap-3">
-<div><dt class="text-sm text-gray-600 dark:text-gray-400">Median time to first token</dt><dd class="text-lg font-semibold">5.568 s</dd></div>
-<div><dt class="text-sm text-gray-600 dark:text-gray-400">Total output</dt><dd class="text-lg font-semibold">32.4 tokens/s</dd></div>
-</dl>
-<p class="text-sm text-gray-600 dark:text-gray-400">Measured on 1 Dec 2026. <a class="underline" href="./methodology#how-to-read-the-metrics">About these measurements</a></p>
-</div>
-
-</div>
-
-<div data-configuration-panel="g6-xlarge-vllm-tp1-ac33561dc9--low_latency" hidden>
-
-<div class="not-prose my-4 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
-<p class="font-semibold">Measured at 2 concurrent requests</p>
-<dl class="my-3 grid grid-cols-2 gap-3">
-<div><dt class="text-sm text-gray-600 dark:text-gray-400">Median time to first token</dt><dd class="text-lg font-semibold">0.501 s</dd></div>
-<div><dt class="text-sm text-gray-600 dark:text-gray-400">Total output</dt><dd class="text-lg font-semibold">80.3 tokens/s</dd></div>
-</dl>
-<p class="text-sm text-gray-600 dark:text-gray-400">Measured on 1 Dec 2026. <a class="underline" href="./methodology#how-to-read-the-metrics">About these measurements</a></p>
-</div>
-
-</div>
-
-<div data-configuration-panel="g6-xlarge-vllm-tp1-ac33561dc9--max_throughput" hidden>
-
-<div class="not-prose my-4 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
-<p class="font-semibold">Measured at 32 concurrent requests</p>
-<dl class="my-3 grid grid-cols-2 gap-3">
-<div><dt class="text-sm text-gray-600 dark:text-gray-400">Median time to first token</dt><dd class="text-lg font-semibold">0.865 s</dd></div>
-<div><dt class="text-sm text-gray-600 dark:text-gray-400">Total output</dt><dd class="text-lg font-semibold">997.8 tokens/s</dd></div>
-</dl>
-<p class="text-sm text-gray-600 dark:text-gray-400">Measured on 1 Dec 2026. <a class="underline" href="./methodology#how-to-read-the-metrics">About these measurements</a></p>
-</div>
-
-</div>
-
-<div data-configuration-panel="g5-xlarge-vllm-tp1-146367b394--long_context" hidden>
-
-<div class="not-prose my-4 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
-<p class="font-semibold">Measured at 4 concurrent requests</p>
-<dl class="my-3 grid grid-cols-2 gap-3">
-<div><dt class="text-sm text-gray-600 dark:text-gray-400">Median time to first token</dt><dd class="text-lg font-semibold">4.161 s</dd></div>
-<div><dt class="text-sm text-gray-600 dark:text-gray-400">Total output</dt><dd class="text-lg font-semibold">56 tokens/s</dd></div>
-</dl>
-<p class="text-sm text-gray-600 dark:text-gray-400">Measured on 1 Dec 2026. <a class="underline" href="./methodology#how-to-read-the-metrics">About these measurements</a></p>
-</div>
-
-</div>
-
-<div data-configuration-panel="g5-xlarge-vllm-tp1-146367b394--low_latency" hidden>
-
-<div class="not-prose my-4 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
-<p class="font-semibold">Measured at 8 concurrent requests</p>
-<dl class="my-3 grid grid-cols-2 gap-3">
-<div><dt class="text-sm text-gray-600 dark:text-gray-400">Median time to first token</dt><dd class="text-lg font-semibold">0.152 s</dd></div>
-<div><dt class="text-sm text-gray-600 dark:text-gray-400">Total output</dt><dd class="text-lg font-semibold">456.5 tokens/s</dd></div>
-</dl>
-<p class="text-sm text-gray-600 dark:text-gray-400">Measured on 1 Dec 2026. <a class="underline" href="./methodology#how-to-read-the-metrics">About these measurements</a></p>
-</div>
-
-</div>
-
-<div data-configuration-panel="g5-xlarge-vllm-tp1-146367b394--max_throughput" hidden>
-
-<div class="not-prose my-4 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
-<p class="font-semibold">Measured at 32 concurrent requests</p>
-<dl class="my-3 grid grid-cols-2 gap-3">
-<div><dt class="text-sm text-gray-600 dark:text-gray-400">Median time to first token</dt><dd class="text-lg font-semibold">0.703 s</dd></div>
-<div><dt class="text-sm text-gray-600 dark:text-gray-400">Total output</dt><dd class="text-lg font-semibold">1,486.4 tokens/s</dd></div>
-</dl>
-<p class="text-sm text-gray-600 dark:text-gray-400">Measured on 1 Dec 2026. <a class="underline" href="./methodology#how-to-read-the-metrics">About these measurements</a></p>
-</div>
-
-</div>
-
-<div data-configuration-panel="g6e-xlarge-vllm-tp1-0a5151c13a--long_context" hidden>
-
-<div class="not-prose my-4 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
-<p class="font-semibold">Measured at 8 concurrent requests</p>
-<dl class="my-3 grid grid-cols-2 gap-3">
-<div><dt class="text-sm text-gray-600 dark:text-gray-400">Median time to first token</dt><dd class="text-lg font-semibold">1.919 s</dd></div>
-<div><dt class="text-sm text-gray-600 dark:text-gray-400">Total output</dt><dd class="text-lg font-semibold">164.8 tokens/s</dd></div>
-</dl>
-<p class="text-sm text-gray-600 dark:text-gray-400">Measured on 1 Dec 2026. <a class="underline" href="./methodology#how-to-read-the-metrics">About these measurements</a></p>
-</div>
-
-</div>
-
-<div data-configuration-panel="g6e-xlarge-vllm-tp1-0a5151c13a--low_latency" hidden>
-
-<div class="not-prose my-4 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
-<p class="font-semibold">Measured at 4 concurrent requests</p>
-<dl class="my-3 grid grid-cols-2 gap-3">
-<div><dt class="text-sm text-gray-600 dark:text-gray-400">Median time to first token</dt><dd class="text-lg font-semibold">0.108 s</dd></div>
-<div><dt class="text-sm text-gray-600 dark:text-gray-400">Total output</dt><dd class="text-lg font-semibold">407.1 tokens/s</dd></div>
-</dl>
-<p class="text-sm text-gray-600 dark:text-gray-400">Measured on 1 Dec 2026. <a class="underline" href="./methodology#how-to-read-the-metrics">About these measurements</a></p>
-</div>
-
-</div>
-
-<div data-configuration-panel="g6e-xlarge-vllm-tp1-0a5151c13a--max_throughput" hidden>
-
-<div class="not-prose my-4 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
-<p class="font-semibold">Measured at 64 concurrent requests</p>
-<dl class="my-3 grid grid-cols-2 gap-3">
-<div><dt class="text-sm text-gray-600 dark:text-gray-400">Median time to first token</dt><dd class="text-lg font-semibold">10.731 s</dd></div>
-<div><dt class="text-sm text-gray-600 dark:text-gray-400">Total output</dt><dd class="text-lg font-semibold">2,655.7 tokens/s</dd></div>
+<div><dt class="text-sm text-gray-600 dark:text-gray-400">Median time to first token</dt><dd class="text-lg font-semibold">0.786 s</dd></div>
+<div><dt class="text-sm text-gray-600 dark:text-gray-400">Total output</dt><dd class="text-lg font-semibold">382.6 tokens/s</dd></div>
 </dl>
 <p class="text-sm text-gray-600 dark:text-gray-400">Measured on 1 Dec 2026. <a class="underline" href="./methodology#how-to-read-the-metrics">About these measurements</a></p>
 </div>
@@ -199,6 +82,45 @@ Choose a use case, then an instance that fits your budget.
 
 </div>
 
+<div data-configuration-panel="g6e-xlarge-vllm-tp1-0a5151c13a--long_context" hidden>
+
+<div class="not-prose my-4 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<p class="font-semibold">Measured at 8 concurrent requests</p>
+<dl class="my-3 grid grid-cols-2 gap-3">
+<div><dt class="text-sm text-gray-600 dark:text-gray-400">Median time to first token</dt><dd class="text-lg font-semibold">1.919 s</dd></div>
+<div><dt class="text-sm text-gray-600 dark:text-gray-400">Total output</dt><dd class="text-lg font-semibold">164.8 tokens/s</dd></div>
+</dl>
+<p class="text-sm text-gray-600 dark:text-gray-400">Measured on 1 Dec 2026. <a class="underline" href="./methodology#how-to-read-the-metrics">About these measurements</a></p>
+</div>
+
+</div>
+
+<div data-configuration-panel="g5-xlarge-vllm-tp1-146367b394--long_context" hidden>
+
+<div class="not-prose my-4 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<p class="font-semibold">Measured at 4 concurrent requests</p>
+<dl class="my-3 grid grid-cols-2 gap-3">
+<div><dt class="text-sm text-gray-600 dark:text-gray-400">Median time to first token</dt><dd class="text-lg font-semibold">4.161 s</dd></div>
+<div><dt class="text-sm text-gray-600 dark:text-gray-400">Total output</dt><dd class="text-lg font-semibold">56 tokens/s</dd></div>
+</dl>
+<p class="text-sm text-gray-600 dark:text-gray-400">Measured on 1 Dec 2026. <a class="underline" href="./methodology#how-to-read-the-metrics">About these measurements</a></p>
+</div>
+
+</div>
+
+<div data-configuration-panel="g6-xlarge-vllm-tp1-ac33561dc9--long_context" hidden>
+
+<div class="not-prose my-4 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<p class="font-semibold">Measured at 2 concurrent requests</p>
+<dl class="my-3 grid grid-cols-2 gap-3">
+<div><dt class="text-sm text-gray-600 dark:text-gray-400">Median time to first token</dt><dd class="text-lg font-semibold">5.568 s</dd></div>
+<div><dt class="text-sm text-gray-600 dark:text-gray-400">Total output</dt><dd class="text-lg font-semibold">32.4 tokens/s</dd></div>
+</dl>
+<p class="text-sm text-gray-600 dark:text-gray-400">Measured on 1 Dec 2026. <a class="underline" href="./methodology#how-to-read-the-metrics">About these measurements</a></p>
+</div>
+
+</div>
+
 <div data-configuration-panel="g7e-2xlarge-vllm-tp1-dff9586103--low_latency" hidden>
 
 <div class="not-prose my-4 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
@@ -206,6 +128,45 @@ Choose a use case, then an instance that fits your budget.
 <dl class="my-3 grid grid-cols-2 gap-3">
 <div><dt class="text-sm text-gray-600 dark:text-gray-400">Median time to first token</dt><dd class="text-lg font-semibold">0.092 s</dd></div>
 <div><dt class="text-sm text-gray-600 dark:text-gray-400">Total output</dt><dd class="text-lg font-semibold">600.7 tokens/s</dd></div>
+</dl>
+<p class="text-sm text-gray-600 dark:text-gray-400">Measured on 1 Dec 2026. <a class="underline" href="./methodology#how-to-read-the-metrics">About these measurements</a></p>
+</div>
+
+</div>
+
+<div data-configuration-panel="g5-xlarge-vllm-tp1-146367b394--low_latency" hidden>
+
+<div class="not-prose my-4 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<p class="font-semibold">Measured at 8 concurrent requests</p>
+<dl class="my-3 grid grid-cols-2 gap-3">
+<div><dt class="text-sm text-gray-600 dark:text-gray-400">Median time to first token</dt><dd class="text-lg font-semibold">0.152 s</dd></div>
+<div><dt class="text-sm text-gray-600 dark:text-gray-400">Total output</dt><dd class="text-lg font-semibold">456.5 tokens/s</dd></div>
+</dl>
+<p class="text-sm text-gray-600 dark:text-gray-400">Measured on 1 Dec 2026. <a class="underline" href="./methodology#how-to-read-the-metrics">About these measurements</a></p>
+</div>
+
+</div>
+
+<div data-configuration-panel="g6e-xlarge-vllm-tp1-0a5151c13a--low_latency" hidden>
+
+<div class="not-prose my-4 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<p class="font-semibold">Measured at 4 concurrent requests</p>
+<dl class="my-3 grid grid-cols-2 gap-3">
+<div><dt class="text-sm text-gray-600 dark:text-gray-400">Median time to first token</dt><dd class="text-lg font-semibold">0.108 s</dd></div>
+<div><dt class="text-sm text-gray-600 dark:text-gray-400">Total output</dt><dd class="text-lg font-semibold">407.1 tokens/s</dd></div>
+</dl>
+<p class="text-sm text-gray-600 dark:text-gray-400">Measured on 1 Dec 2026. <a class="underline" href="./methodology#how-to-read-the-metrics">About these measurements</a></p>
+</div>
+
+</div>
+
+<div data-configuration-panel="g6-xlarge-vllm-tp1-ac33561dc9--low_latency" hidden>
+
+<div class="not-prose my-4 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<p class="font-semibold">Measured at 2 concurrent requests</p>
+<dl class="my-3 grid grid-cols-2 gap-3">
+<div><dt class="text-sm text-gray-600 dark:text-gray-400">Median time to first token</dt><dd class="text-lg font-semibold">0.501 s</dd></div>
+<div><dt class="text-sm text-gray-600 dark:text-gray-400">Total output</dt><dd class="text-lg font-semibold">80.3 tokens/s</dd></div>
 </dl>
 <p class="text-sm text-gray-600 dark:text-gray-400">Measured on 1 Dec 2026. <a class="underline" href="./methodology#how-to-read-the-metrics">About these measurements</a></p>
 </div>
@@ -225,10 +186,49 @@ Choose a use case, then an instance that fits your budget.
 
 </div>
 
+<div data-configuration-panel="g6e-xlarge-vllm-tp1-0a5151c13a--max_throughput" hidden>
+
+<div class="not-prose my-4 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<p class="font-semibold">Measured at 64 concurrent requests</p>
+<dl class="my-3 grid grid-cols-2 gap-3">
+<div><dt class="text-sm text-gray-600 dark:text-gray-400">Median time to first token</dt><dd class="text-lg font-semibold">10.731 s</dd></div>
+<div><dt class="text-sm text-gray-600 dark:text-gray-400">Total output</dt><dd class="text-lg font-semibold">2,655.7 tokens/s</dd></div>
+</dl>
+<p class="text-sm text-gray-600 dark:text-gray-400">Measured on 1 Dec 2026. <a class="underline" href="./methodology#how-to-read-the-metrics">About these measurements</a></p>
+</div>
+
+</div>
+
+<div data-configuration-panel="g5-xlarge-vllm-tp1-146367b394--max_throughput" hidden>
+
+<div class="not-prose my-4 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<p class="font-semibold">Measured at 32 concurrent requests</p>
+<dl class="my-3 grid grid-cols-2 gap-3">
+<div><dt class="text-sm text-gray-600 dark:text-gray-400">Median time to first token</dt><dd class="text-lg font-semibold">0.703 s</dd></div>
+<div><dt class="text-sm text-gray-600 dark:text-gray-400">Total output</dt><dd class="text-lg font-semibold">1,486.4 tokens/s</dd></div>
+</dl>
+<p class="text-sm text-gray-600 dark:text-gray-400">Measured on 1 Dec 2026. <a class="underline" href="./methodology#how-to-read-the-metrics">About these measurements</a></p>
+</div>
+
+</div>
+
+<div data-configuration-panel="g6-xlarge-vllm-tp1-ac33561dc9--max_throughput" hidden>
+
+<div class="not-prose my-4 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+<p class="font-semibold">Measured at 32 concurrent requests</p>
+<dl class="my-3 grid grid-cols-2 gap-3">
+<div><dt class="text-sm text-gray-600 dark:text-gray-400">Median time to first token</dt><dd class="text-lg font-semibold">0.865 s</dd></div>
+<div><dt class="text-sm text-gray-600 dark:text-gray-400">Total output</dt><dd class="text-lg font-semibold">997.8 tokens/s</dd></div>
+</dl>
+<p class="text-sm text-gray-600 dark:text-gray-400">Measured on 1 Dec 2026. <a class="underline" href="./methodology#how-to-read-the-metrics">About these measurements</a></p>
+</div>
+
+</div>
+
 
 [Explore all benchmark results](https://huggingface.co/spaces/huggingface/sagemaker-recipe-explorer?model=google%2Fgemma-4-E2B-it) in the SageMaker Recipe Explorer.
 
-<div data-configuration-panel="g6-xlarge-vllm-tp1-ac33561dc9--general">
+<div data-configuration-panel="g7e-2xlarge-vllm-tp1-dff9586103--general">
 
 <div class="my-5 overflow-hidden rounded-xl border border-gray-300 dark:border-gray-700">
 
@@ -240,10 +240,10 @@ Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the
 
 ```bash
 hf extensions install huggingface/hf-aws
-hf aws deploy google/gemma-4-E2B-it --recipe g6-xlarge-vllm-tp1-ac33561dc9 --inspect
+hf aws deploy google/gemma-4-E2B-it --recipe g7e-2xlarge-vllm-tp1-dff9586103 --inspect
 hf aws deploy google/gemma-4-E2B-it \
-    --recipe g6-xlarge-vllm-tp1-ac33561dc9 \
-    --name gemma-4-e2b-it-g6-xlarge-general-99cf063820 --region us-east-1 \
+    --recipe g7e-2xlarge-vllm-tp1-dff9586103 \
+    --name gemma-4-e2b-it-g7e-2xlarge-general-2d9f4c4a7d --region us-east-1 \
     --role-name YOUR_SAGEMAKER_EXECUTION_ROLE
 ```
 
@@ -252,70 +252,13 @@ hf aws deploy google/gemma-4-E2B-it \
 <div data-deploy-method-panel="console" class="px-4 py-2 sm:px-5" hidden>
 
 <div class="my-3 flex flex-col items-start gap-3">
-<a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fgoogle-gemma-4-e2b-it%2Fg6-xlarge-vllm-tp1-ac33561dc9.json&amp;stackName=gemma-4-e2b-it-g6-xlarge-general-99cf063820&amp;param_EndpointName=gemma-4-e2b-it-g6-xlarge-general-99cf063820">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/google-gemma-4-e2b-it/g6-xlarge-vllm-tp1-ac33561dc9.json">copy the template URL</a>.</span></div>
+<a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fgoogle-gemma-4-e2b-it%2Fg7e-2xlarge-vllm-tp1-dff9586103.json&amp;stackName=gemma-4-e2b-it-g7e-2xlarge-general-2d9f4c4a7d&amp;param_EndpointName=gemma-4-e2b-it-g7e-2xlarge-general-2d9f4c4a7d">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/google-gemma-4-e2b-it/g7e-2xlarge-vllm-tp1-dff9586103.json">copy the template URL</a>.</span></div>
 
 </div>
 
 </div>
 
-Before deploying, make sure your [SageMaker quota](https://us-east-1.console.aws.amazon.com/servicequotas/home/services/sagemaker/quotas) allows at least one `ml.g6.xlarge` endpoint instance in `us-east-1`.
-
-<details class="my-3 rounded-xl border border-gray-200 px-5 py-4 dark:border-gray-800">
-<summary class="cursor-pointer font-semibold text-gray-900 dark:text-white">Configuration details</summary>
-
-Configured context length: 32,768 tokens.
-
-Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e9563743fd763d2934c110191568cfe39`. The endpoint uses inference AMI `al2023-ami-sagemaker-inference-gpu-4-1` and allows 3,600 seconds for the container to start.
-
-| Environment variable | vLLM flag | Value |
-|---|---|---|
-| `SM_VLLM_ENABLE_AUTO_TOOL_CHOICE` | `--enable-auto-tool-choice` | `true` |
-| `SM_VLLM_ENABLE_PROMPT_TOKENS_DETAILS` | `--enable-prompt-tokens-details` | `true` |
-| `SM_VLLM_MAX_MODEL_LEN` | `--max-model-len` | `32768` |
-| `SM_VLLM_MAX_NUM_SEQS` | `--max-num-seqs` | `32` |
-| `SM_VLLM_MODEL` | `--model` | `google/gemma-4-E2B-it` |
-| `SM_VLLM_REASONING_PARSER` | `--reasoning-parser` | `gemma4` |
-| `SM_VLLM_REVISION` | `--revision` | `4adf15748de9e1a0097b6274cee9c15836c41c37` |
-| `SM_VLLM_SERVED_MODEL_NAME` | `--served-model-name` | `google/gemma-4-E2B-it` |
-| `SM_VLLM_TENSOR_PARALLEL_SIZE` | `--tensor-parallel-size` | `1` |
-| `SM_VLLM_TOOL_CALL_PARSER` | `--tool-call-parser` | `gemma4` |
-| `VLLM_ENGINE_READY_TIMEOUT_S` |  | `3600` |
-
-</details>
-
-</div>
-
-<div data-configuration-panel="g5-xlarge-vllm-tp1-146367b394--general" hidden>
-
-<div class="my-5 overflow-hidden rounded-xl border border-gray-300 dark:border-gray-700">
-
-<div role="group" aria-label="Deployment method" class="not-prose flex flex-wrap gap-1 border-b border-gray-300 bg-gray-100 px-3 py-2 dark:border-gray-700 dark:bg-gray-800"><button type="button" data-deploy-method="cli" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="true" class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900">Hugging Face CLI</button><button type="button" data-deploy-method="console" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="false" class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700">AWS console</button></div>
-
-<div data-deploy-method-panel="cli" class="px-4 py-2 sm:px-5">
-
-Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI. Preview the configuration with `--inspect`, then deploy it using your SageMaker execution role.
-
-```bash
-hf extensions install huggingface/hf-aws
-hf aws deploy google/gemma-4-E2B-it --recipe g5-xlarge-vllm-tp1-146367b394 --inspect
-hf aws deploy google/gemma-4-E2B-it \
-    --recipe g5-xlarge-vllm-tp1-146367b394 \
-    --name gemma-4-e2b-it-g5-xlarge-general-82d227a5e5 --region us-east-1 \
-    --role-name YOUR_SAGEMAKER_EXECUTION_ROLE
-```
-
-</div>
-
-<div data-deploy-method-panel="console" class="px-4 py-2 sm:px-5" hidden>
-
-<div class="my-3 flex flex-col items-start gap-3">
-<a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fgoogle-gemma-4-e2b-it%2Fg5-xlarge-vllm-tp1-146367b394.json&amp;stackName=gemma-4-e2b-it-g5-xlarge-general-82d227a5e5&amp;param_EndpointName=gemma-4-e2b-it-g5-xlarge-general-82d227a5e5">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/google-gemma-4-e2b-it/g5-xlarge-vllm-tp1-146367b394.json">copy the template URL</a>.</span></div>
-
-</div>
-
-</div>
-
-Before deploying, make sure your [SageMaker quota](https://us-east-1.console.aws.amazon.com/servicequotas/home/services/sagemaker/quotas) allows at least one `ml.g5.xlarge` endpoint instance in `us-east-1`.
+Before deploying, make sure your [SageMaker quota](https://us-east-1.console.aws.amazon.com/servicequotas/home/services/sagemaker/quotas) allows at least one `ml.g7e.2xlarge` endpoint instance in `us-east-1`.
 
 <details class="my-3 rounded-xl border border-gray-200 px-5 py-4 dark:border-gray-800">
 <summary class="cursor-pointer font-semibold text-gray-900 dark:text-white">Configuration details</summary>
@@ -399,235 +342,7 @@ Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e956374
 
 </div>
 
-<div data-configuration-panel="g7e-2xlarge-vllm-tp1-dff9586103--general" hidden>
-
-<div class="my-5 overflow-hidden rounded-xl border border-gray-300 dark:border-gray-700">
-
-<div role="group" aria-label="Deployment method" class="not-prose flex flex-wrap gap-1 border-b border-gray-300 bg-gray-100 px-3 py-2 dark:border-gray-700 dark:bg-gray-800"><button type="button" data-deploy-method="cli" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="true" class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900">Hugging Face CLI</button><button type="button" data-deploy-method="console" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="false" class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700">AWS console</button></div>
-
-<div data-deploy-method-panel="cli" class="px-4 py-2 sm:px-5">
-
-Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI. Preview the configuration with `--inspect`, then deploy it using your SageMaker execution role.
-
-```bash
-hf extensions install huggingface/hf-aws
-hf aws deploy google/gemma-4-E2B-it --recipe g7e-2xlarge-vllm-tp1-dff9586103 --inspect
-hf aws deploy google/gemma-4-E2B-it \
-    --recipe g7e-2xlarge-vllm-tp1-dff9586103 \
-    --name gemma-4-e2b-it-g7e-2xlarge-general-2d9f4c4a7d --region us-east-1 \
-    --role-name YOUR_SAGEMAKER_EXECUTION_ROLE
-```
-
-</div>
-
-<div data-deploy-method-panel="console" class="px-4 py-2 sm:px-5" hidden>
-
-<div class="my-3 flex flex-col items-start gap-3">
-<a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fgoogle-gemma-4-e2b-it%2Fg7e-2xlarge-vllm-tp1-dff9586103.json&amp;stackName=gemma-4-e2b-it-g7e-2xlarge-general-2d9f4c4a7d&amp;param_EndpointName=gemma-4-e2b-it-g7e-2xlarge-general-2d9f4c4a7d">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/google-gemma-4-e2b-it/g7e-2xlarge-vllm-tp1-dff9586103.json">copy the template URL</a>.</span></div>
-
-</div>
-
-</div>
-
-Before deploying, make sure your [SageMaker quota](https://us-east-1.console.aws.amazon.com/servicequotas/home/services/sagemaker/quotas) allows at least one `ml.g7e.2xlarge` endpoint instance in `us-east-1`.
-
-<details class="my-3 rounded-xl border border-gray-200 px-5 py-4 dark:border-gray-800">
-<summary class="cursor-pointer font-semibold text-gray-900 dark:text-white">Configuration details</summary>
-
-Configured context length: 32,768 tokens.
-
-Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e9563743fd763d2934c110191568cfe39`. The endpoint uses inference AMI `al2023-ami-sagemaker-inference-gpu-4-1` and allows 3,600 seconds for the container to start.
-
-| Environment variable | vLLM flag | Value |
-|---|---|---|
-| `SM_VLLM_ENABLE_AUTO_TOOL_CHOICE` | `--enable-auto-tool-choice` | `true` |
-| `SM_VLLM_ENABLE_PROMPT_TOKENS_DETAILS` | `--enable-prompt-tokens-details` | `true` |
-| `SM_VLLM_MAX_MODEL_LEN` | `--max-model-len` | `32768` |
-| `SM_VLLM_MAX_NUM_SEQS` | `--max-num-seqs` | `32` |
-| `SM_VLLM_MODEL` | `--model` | `google/gemma-4-E2B-it` |
-| `SM_VLLM_REASONING_PARSER` | `--reasoning-parser` | `gemma4` |
-| `SM_VLLM_REVISION` | `--revision` | `4adf15748de9e1a0097b6274cee9c15836c41c37` |
-| `SM_VLLM_SERVED_MODEL_NAME` | `--served-model-name` | `google/gemma-4-E2B-it` |
-| `SM_VLLM_TENSOR_PARALLEL_SIZE` | `--tensor-parallel-size` | `1` |
-| `SM_VLLM_TOOL_CALL_PARSER` | `--tool-call-parser` | `gemma4` |
-| `VLLM_ENGINE_READY_TIMEOUT_S` |  | `3600` |
-
-</details>
-
-</div>
-
-<div data-configuration-panel="g6-xlarge-vllm-tp1-ac33561dc9--long_context" hidden>
-
-<div class="my-5 overflow-hidden rounded-xl border border-gray-300 dark:border-gray-700">
-
-<div role="group" aria-label="Deployment method" class="not-prose flex flex-wrap gap-1 border-b border-gray-300 bg-gray-100 px-3 py-2 dark:border-gray-700 dark:bg-gray-800"><button type="button" data-deploy-method="cli" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="true" class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900">Hugging Face CLI</button><button type="button" data-deploy-method="console" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="false" class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700">AWS console</button></div>
-
-<div data-deploy-method-panel="cli" class="px-4 py-2 sm:px-5">
-
-Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI. Preview the configuration with `--inspect`, then deploy it using your SageMaker execution role.
-
-```bash
-hf extensions install huggingface/hf-aws
-hf aws deploy google/gemma-4-E2B-it --recipe g6-xlarge-vllm-tp1-ac33561dc9 --inspect
-hf aws deploy google/gemma-4-E2B-it \
-    --recipe g6-xlarge-vllm-tp1-ac33561dc9 \
-    --name gemma-4-e2b-it-g6-xlarge-long-context-817e789f9c --region us-east-1 \
-    --role-name YOUR_SAGEMAKER_EXECUTION_ROLE
-```
-
-</div>
-
-<div data-deploy-method-panel="console" class="px-4 py-2 sm:px-5" hidden>
-
-<div class="my-3 flex flex-col items-start gap-3">
-<a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fgoogle-gemma-4-e2b-it%2Fg6-xlarge-vllm-tp1-ac33561dc9.json&amp;stackName=gemma-4-e2b-it-g6-xlarge-long-context-817e789f9c&amp;param_EndpointName=gemma-4-e2b-it-g6-xlarge-long-context-817e789f9c">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/google-gemma-4-e2b-it/g6-xlarge-vllm-tp1-ac33561dc9.json">copy the template URL</a>.</span></div>
-
-</div>
-
-</div>
-
-Before deploying, make sure your [SageMaker quota](https://us-east-1.console.aws.amazon.com/servicequotas/home/services/sagemaker/quotas) allows at least one `ml.g6.xlarge` endpoint instance in `us-east-1`.
-
-<details class="my-3 rounded-xl border border-gray-200 px-5 py-4 dark:border-gray-800">
-<summary class="cursor-pointer font-semibold text-gray-900 dark:text-white">Configuration details</summary>
-
-Configured context length: 32,768 tokens.
-
-Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e9563743fd763d2934c110191568cfe39`. The endpoint uses inference AMI `al2023-ami-sagemaker-inference-gpu-4-1` and allows 3,600 seconds for the container to start.
-
-| Environment variable | vLLM flag | Value |
-|---|---|---|
-| `SM_VLLM_ENABLE_AUTO_TOOL_CHOICE` | `--enable-auto-tool-choice` | `true` |
-| `SM_VLLM_ENABLE_PROMPT_TOKENS_DETAILS` | `--enable-prompt-tokens-details` | `true` |
-| `SM_VLLM_MAX_MODEL_LEN` | `--max-model-len` | `32768` |
-| `SM_VLLM_MAX_NUM_SEQS` | `--max-num-seqs` | `32` |
-| `SM_VLLM_MODEL` | `--model` | `google/gemma-4-E2B-it` |
-| `SM_VLLM_REASONING_PARSER` | `--reasoning-parser` | `gemma4` |
-| `SM_VLLM_REVISION` | `--revision` | `4adf15748de9e1a0097b6274cee9c15836c41c37` |
-| `SM_VLLM_SERVED_MODEL_NAME` | `--served-model-name` | `google/gemma-4-E2B-it` |
-| `SM_VLLM_TENSOR_PARALLEL_SIZE` | `--tensor-parallel-size` | `1` |
-| `SM_VLLM_TOOL_CALL_PARSER` | `--tool-call-parser` | `gemma4` |
-| `VLLM_ENGINE_READY_TIMEOUT_S` |  | `3600` |
-
-</details>
-
-</div>
-
-<div data-configuration-panel="g6-xlarge-vllm-tp1-ac33561dc9--low_latency" hidden>
-
-<div class="my-5 overflow-hidden rounded-xl border border-gray-300 dark:border-gray-700">
-
-<div role="group" aria-label="Deployment method" class="not-prose flex flex-wrap gap-1 border-b border-gray-300 bg-gray-100 px-3 py-2 dark:border-gray-700 dark:bg-gray-800"><button type="button" data-deploy-method="cli" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="true" class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900">Hugging Face CLI</button><button type="button" data-deploy-method="console" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="false" class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700">AWS console</button></div>
-
-<div data-deploy-method-panel="cli" class="px-4 py-2 sm:px-5">
-
-Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI. Preview the configuration with `--inspect`, then deploy it using your SageMaker execution role.
-
-```bash
-hf extensions install huggingface/hf-aws
-hf aws deploy google/gemma-4-E2B-it --recipe g6-xlarge-vllm-tp1-ac33561dc9 --inspect
-hf aws deploy google/gemma-4-E2B-it \
-    --recipe g6-xlarge-vllm-tp1-ac33561dc9 \
-    --name gemma-4-e2b-it-g6-xlarge-low-latency-42c04cf5ca --region us-east-1 \
-    --role-name YOUR_SAGEMAKER_EXECUTION_ROLE
-```
-
-</div>
-
-<div data-deploy-method-panel="console" class="px-4 py-2 sm:px-5" hidden>
-
-<div class="my-3 flex flex-col items-start gap-3">
-<a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fgoogle-gemma-4-e2b-it%2Fg6-xlarge-vllm-tp1-ac33561dc9.json&amp;stackName=gemma-4-e2b-it-g6-xlarge-low-latency-42c04cf5ca&amp;param_EndpointName=gemma-4-e2b-it-g6-xlarge-low-latency-42c04cf5ca">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/google-gemma-4-e2b-it/g6-xlarge-vllm-tp1-ac33561dc9.json">copy the template URL</a>.</span></div>
-
-</div>
-
-</div>
-
-Before deploying, make sure your [SageMaker quota](https://us-east-1.console.aws.amazon.com/servicequotas/home/services/sagemaker/quotas) allows at least one `ml.g6.xlarge` endpoint instance in `us-east-1`.
-
-<details class="my-3 rounded-xl border border-gray-200 px-5 py-4 dark:border-gray-800">
-<summary class="cursor-pointer font-semibold text-gray-900 dark:text-white">Configuration details</summary>
-
-Configured context length: 32,768 tokens.
-
-Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e9563743fd763d2934c110191568cfe39`. The endpoint uses inference AMI `al2023-ami-sagemaker-inference-gpu-4-1` and allows 3,600 seconds for the container to start.
-
-| Environment variable | vLLM flag | Value |
-|---|---|---|
-| `SM_VLLM_ENABLE_AUTO_TOOL_CHOICE` | `--enable-auto-tool-choice` | `true` |
-| `SM_VLLM_ENABLE_PROMPT_TOKENS_DETAILS` | `--enable-prompt-tokens-details` | `true` |
-| `SM_VLLM_MAX_MODEL_LEN` | `--max-model-len` | `32768` |
-| `SM_VLLM_MAX_NUM_SEQS` | `--max-num-seqs` | `32` |
-| `SM_VLLM_MODEL` | `--model` | `google/gemma-4-E2B-it` |
-| `SM_VLLM_REASONING_PARSER` | `--reasoning-parser` | `gemma4` |
-| `SM_VLLM_REVISION` | `--revision` | `4adf15748de9e1a0097b6274cee9c15836c41c37` |
-| `SM_VLLM_SERVED_MODEL_NAME` | `--served-model-name` | `google/gemma-4-E2B-it` |
-| `SM_VLLM_TENSOR_PARALLEL_SIZE` | `--tensor-parallel-size` | `1` |
-| `SM_VLLM_TOOL_CALL_PARSER` | `--tool-call-parser` | `gemma4` |
-| `VLLM_ENGINE_READY_TIMEOUT_S` |  | `3600` |
-
-</details>
-
-</div>
-
-<div data-configuration-panel="g6-xlarge-vllm-tp1-ac33561dc9--max_throughput" hidden>
-
-<div class="my-5 overflow-hidden rounded-xl border border-gray-300 dark:border-gray-700">
-
-<div role="group" aria-label="Deployment method" class="not-prose flex flex-wrap gap-1 border-b border-gray-300 bg-gray-100 px-3 py-2 dark:border-gray-700 dark:bg-gray-800"><button type="button" data-deploy-method="cli" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="true" class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900">Hugging Face CLI</button><button type="button" data-deploy-method="console" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="false" class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700">AWS console</button></div>
-
-<div data-deploy-method-panel="cli" class="px-4 py-2 sm:px-5">
-
-Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI. Preview the configuration with `--inspect`, then deploy it using your SageMaker execution role.
-
-```bash
-hf extensions install huggingface/hf-aws
-hf aws deploy google/gemma-4-E2B-it --recipe g6-xlarge-vllm-tp1-ac33561dc9 --inspect
-hf aws deploy google/gemma-4-E2B-it \
-    --recipe g6-xlarge-vllm-tp1-ac33561dc9 \
-    --name gemma-4-e2b-it-g6-xlarge-max-throughput-c1cdf592b4 --region us-east-1 \
-    --role-name YOUR_SAGEMAKER_EXECUTION_ROLE
-```
-
-</div>
-
-<div data-deploy-method-panel="console" class="px-4 py-2 sm:px-5" hidden>
-
-<div class="my-3 flex flex-col items-start gap-3">
-<a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fgoogle-gemma-4-e2b-it%2Fg6-xlarge-vllm-tp1-ac33561dc9.json&amp;stackName=gemma-4-e2b-it-g6-xlarge-max-throughput-c1cdf592b4&amp;param_EndpointName=gemma-4-e2b-it-g6-xlarge-max-throughput-c1cdf592b4">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/google-gemma-4-e2b-it/g6-xlarge-vllm-tp1-ac33561dc9.json">copy the template URL</a>.</span></div>
-
-</div>
-
-</div>
-
-Before deploying, make sure your [SageMaker quota](https://us-east-1.console.aws.amazon.com/servicequotas/home/services/sagemaker/quotas) allows at least one `ml.g6.xlarge` endpoint instance in `us-east-1`.
-
-<details class="my-3 rounded-xl border border-gray-200 px-5 py-4 dark:border-gray-800">
-<summary class="cursor-pointer font-semibold text-gray-900 dark:text-white">Configuration details</summary>
-
-Configured context length: 32,768 tokens.
-
-Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e9563743fd763d2934c110191568cfe39`. The endpoint uses inference AMI `al2023-ami-sagemaker-inference-gpu-4-1` and allows 3,600 seconds for the container to start.
-
-| Environment variable | vLLM flag | Value |
-|---|---|---|
-| `SM_VLLM_ENABLE_AUTO_TOOL_CHOICE` | `--enable-auto-tool-choice` | `true` |
-| `SM_VLLM_ENABLE_PROMPT_TOKENS_DETAILS` | `--enable-prompt-tokens-details` | `true` |
-| `SM_VLLM_MAX_MODEL_LEN` | `--max-model-len` | `32768` |
-| `SM_VLLM_MAX_NUM_SEQS` | `--max-num-seqs` | `32` |
-| `SM_VLLM_MODEL` | `--model` | `google/gemma-4-E2B-it` |
-| `SM_VLLM_REASONING_PARSER` | `--reasoning-parser` | `gemma4` |
-| `SM_VLLM_REVISION` | `--revision` | `4adf15748de9e1a0097b6274cee9c15836c41c37` |
-| `SM_VLLM_SERVED_MODEL_NAME` | `--served-model-name` | `google/gemma-4-E2B-it` |
-| `SM_VLLM_TENSOR_PARALLEL_SIZE` | `--tensor-parallel-size` | `1` |
-| `SM_VLLM_TOOL_CALL_PARSER` | `--tool-call-parser` | `gemma4` |
-| `VLLM_ENGINE_READY_TIMEOUT_S` |  | `3600` |
-
-</details>
-
-</div>
-
-<div data-configuration-panel="g5-xlarge-vllm-tp1-146367b394--long_context" hidden>
+<div data-configuration-panel="g5-xlarge-vllm-tp1-146367b394--general" hidden>
 
 <div class="my-5 overflow-hidden rounded-xl border border-gray-300 dark:border-gray-700">
 
@@ -642,7 +357,7 @@ hf extensions install huggingface/hf-aws
 hf aws deploy google/gemma-4-E2B-it --recipe g5-xlarge-vllm-tp1-146367b394 --inspect
 hf aws deploy google/gemma-4-E2B-it \
     --recipe g5-xlarge-vllm-tp1-146367b394 \
-    --name gemma-4-e2b-it-g5-xlarge-long-context-51a5798e2b --region us-east-1 \
+    --name gemma-4-e2b-it-g5-xlarge-general-82d227a5e5 --region us-east-1 \
     --role-name YOUR_SAGEMAKER_EXECUTION_ROLE
 ```
 
@@ -651,7 +366,7 @@ hf aws deploy google/gemma-4-E2B-it \
 <div data-deploy-method-panel="console" class="px-4 py-2 sm:px-5" hidden>
 
 <div class="my-3 flex flex-col items-start gap-3">
-<a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fgoogle-gemma-4-e2b-it%2Fg5-xlarge-vllm-tp1-146367b394.json&amp;stackName=gemma-4-e2b-it-g5-xlarge-long-context-51a5798e2b&amp;param_EndpointName=gemma-4-e2b-it-g5-xlarge-long-context-51a5798e2b">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/google-gemma-4-e2b-it/g5-xlarge-vllm-tp1-146367b394.json">copy the template URL</a>.</span></div>
+<a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fgoogle-gemma-4-e2b-it%2Fg5-xlarge-vllm-tp1-146367b394.json&amp;stackName=gemma-4-e2b-it-g5-xlarge-general-82d227a5e5&amp;param_EndpointName=gemma-4-e2b-it-g5-xlarge-general-82d227a5e5">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/google-gemma-4-e2b-it/g5-xlarge-vllm-tp1-146367b394.json">copy the template URL</a>.</span></div>
 
 </div>
 
@@ -684,7 +399,7 @@ Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e956374
 
 </div>
 
-<div data-configuration-panel="g5-xlarge-vllm-tp1-146367b394--low_latency" hidden>
+<div data-configuration-panel="g6-xlarge-vllm-tp1-ac33561dc9--general" hidden>
 
 <div class="my-5 overflow-hidden rounded-xl border border-gray-300 dark:border-gray-700">
 
@@ -696,10 +411,10 @@ Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the
 
 ```bash
 hf extensions install huggingface/hf-aws
-hf aws deploy google/gemma-4-E2B-it --recipe g5-xlarge-vllm-tp1-146367b394 --inspect
+hf aws deploy google/gemma-4-E2B-it --recipe g6-xlarge-vllm-tp1-ac33561dc9 --inspect
 hf aws deploy google/gemma-4-E2B-it \
-    --recipe g5-xlarge-vllm-tp1-146367b394 \
-    --name gemma-4-e2b-it-g5-xlarge-low-latency-4f2c432544 --region us-east-1 \
+    --recipe g6-xlarge-vllm-tp1-ac33561dc9 \
+    --name gemma-4-e2b-it-g6-xlarge-general-99cf063820 --region us-east-1 \
     --role-name YOUR_SAGEMAKER_EXECUTION_ROLE
 ```
 
@@ -708,241 +423,13 @@ hf aws deploy google/gemma-4-E2B-it \
 <div data-deploy-method-panel="console" class="px-4 py-2 sm:px-5" hidden>
 
 <div class="my-3 flex flex-col items-start gap-3">
-<a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fgoogle-gemma-4-e2b-it%2Fg5-xlarge-vllm-tp1-146367b394.json&amp;stackName=gemma-4-e2b-it-g5-xlarge-low-latency-4f2c432544&amp;param_EndpointName=gemma-4-e2b-it-g5-xlarge-low-latency-4f2c432544">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/google-gemma-4-e2b-it/g5-xlarge-vllm-tp1-146367b394.json">copy the template URL</a>.</span></div>
+<a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fgoogle-gemma-4-e2b-it%2Fg6-xlarge-vllm-tp1-ac33561dc9.json&amp;stackName=gemma-4-e2b-it-g6-xlarge-general-99cf063820&amp;param_EndpointName=gemma-4-e2b-it-g6-xlarge-general-99cf063820">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/google-gemma-4-e2b-it/g6-xlarge-vllm-tp1-ac33561dc9.json">copy the template URL</a>.</span></div>
 
 </div>
 
 </div>
 
-Before deploying, make sure your [SageMaker quota](https://us-east-1.console.aws.amazon.com/servicequotas/home/services/sagemaker/quotas) allows at least one `ml.g5.xlarge` endpoint instance in `us-east-1`.
-
-<details class="my-3 rounded-xl border border-gray-200 px-5 py-4 dark:border-gray-800">
-<summary class="cursor-pointer font-semibold text-gray-900 dark:text-white">Configuration details</summary>
-
-Configured context length: 32,768 tokens.
-
-Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e9563743fd763d2934c110191568cfe39`. The endpoint uses inference AMI `al2023-ami-sagemaker-inference-gpu-4-1` and allows 3,600 seconds for the container to start.
-
-| Environment variable | vLLM flag | Value |
-|---|---|---|
-| `SM_VLLM_ENABLE_AUTO_TOOL_CHOICE` | `--enable-auto-tool-choice` | `true` |
-| `SM_VLLM_ENABLE_PROMPT_TOKENS_DETAILS` | `--enable-prompt-tokens-details` | `true` |
-| `SM_VLLM_MAX_MODEL_LEN` | `--max-model-len` | `32768` |
-| `SM_VLLM_MAX_NUM_SEQS` | `--max-num-seqs` | `32` |
-| `SM_VLLM_MODEL` | `--model` | `google/gemma-4-E2B-it` |
-| `SM_VLLM_REASONING_PARSER` | `--reasoning-parser` | `gemma4` |
-| `SM_VLLM_REVISION` | `--revision` | `4adf15748de9e1a0097b6274cee9c15836c41c37` |
-| `SM_VLLM_SERVED_MODEL_NAME` | `--served-model-name` | `google/gemma-4-E2B-it` |
-| `SM_VLLM_TENSOR_PARALLEL_SIZE` | `--tensor-parallel-size` | `1` |
-| `SM_VLLM_TOOL_CALL_PARSER` | `--tool-call-parser` | `gemma4` |
-| `VLLM_ENGINE_READY_TIMEOUT_S` |  | `3600` |
-
-</details>
-
-</div>
-
-<div data-configuration-panel="g5-xlarge-vllm-tp1-146367b394--max_throughput" hidden>
-
-<div class="my-5 overflow-hidden rounded-xl border border-gray-300 dark:border-gray-700">
-
-<div role="group" aria-label="Deployment method" class="not-prose flex flex-wrap gap-1 border-b border-gray-300 bg-gray-100 px-3 py-2 dark:border-gray-700 dark:bg-gray-800"><button type="button" data-deploy-method="cli" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="true" class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900">Hugging Face CLI</button><button type="button" data-deploy-method="console" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="false" class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700">AWS console</button></div>
-
-<div data-deploy-method-panel="cli" class="px-4 py-2 sm:px-5">
-
-Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI. Preview the configuration with `--inspect`, then deploy it using your SageMaker execution role.
-
-```bash
-hf extensions install huggingface/hf-aws
-hf aws deploy google/gemma-4-E2B-it --recipe g5-xlarge-vllm-tp1-146367b394 --inspect
-hf aws deploy google/gemma-4-E2B-it \
-    --recipe g5-xlarge-vllm-tp1-146367b394 \
-    --name gemma-4-e2b-it-g5-xlarge-max-throughput-6e1c069420 --region us-east-1 \
-    --role-name YOUR_SAGEMAKER_EXECUTION_ROLE
-```
-
-</div>
-
-<div data-deploy-method-panel="console" class="px-4 py-2 sm:px-5" hidden>
-
-<div class="my-3 flex flex-col items-start gap-3">
-<a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fgoogle-gemma-4-e2b-it%2Fg5-xlarge-vllm-tp1-146367b394.json&amp;stackName=gemma-4-e2b-it-g5-xlarge-max-throughput-6e1c069420&amp;param_EndpointName=gemma-4-e2b-it-g5-xlarge-max-throughput-6e1c069420">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/google-gemma-4-e2b-it/g5-xlarge-vllm-tp1-146367b394.json">copy the template URL</a>.</span></div>
-
-</div>
-
-</div>
-
-Before deploying, make sure your [SageMaker quota](https://us-east-1.console.aws.amazon.com/servicequotas/home/services/sagemaker/quotas) allows at least one `ml.g5.xlarge` endpoint instance in `us-east-1`.
-
-<details class="my-3 rounded-xl border border-gray-200 px-5 py-4 dark:border-gray-800">
-<summary class="cursor-pointer font-semibold text-gray-900 dark:text-white">Configuration details</summary>
-
-Configured context length: 32,768 tokens.
-
-Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e9563743fd763d2934c110191568cfe39`. The endpoint uses inference AMI `al2023-ami-sagemaker-inference-gpu-4-1` and allows 3,600 seconds for the container to start.
-
-| Environment variable | vLLM flag | Value |
-|---|---|---|
-| `SM_VLLM_ENABLE_AUTO_TOOL_CHOICE` | `--enable-auto-tool-choice` | `true` |
-| `SM_VLLM_ENABLE_PROMPT_TOKENS_DETAILS` | `--enable-prompt-tokens-details` | `true` |
-| `SM_VLLM_MAX_MODEL_LEN` | `--max-model-len` | `32768` |
-| `SM_VLLM_MAX_NUM_SEQS` | `--max-num-seqs` | `32` |
-| `SM_VLLM_MODEL` | `--model` | `google/gemma-4-E2B-it` |
-| `SM_VLLM_REASONING_PARSER` | `--reasoning-parser` | `gemma4` |
-| `SM_VLLM_REVISION` | `--revision` | `4adf15748de9e1a0097b6274cee9c15836c41c37` |
-| `SM_VLLM_SERVED_MODEL_NAME` | `--served-model-name` | `google/gemma-4-E2B-it` |
-| `SM_VLLM_TENSOR_PARALLEL_SIZE` | `--tensor-parallel-size` | `1` |
-| `SM_VLLM_TOOL_CALL_PARSER` | `--tool-call-parser` | `gemma4` |
-| `VLLM_ENGINE_READY_TIMEOUT_S` |  | `3600` |
-
-</details>
-
-</div>
-
-<div data-configuration-panel="g6e-xlarge-vllm-tp1-0a5151c13a--long_context" hidden>
-
-<div class="my-5 overflow-hidden rounded-xl border border-gray-300 dark:border-gray-700">
-
-<div role="group" aria-label="Deployment method" class="not-prose flex flex-wrap gap-1 border-b border-gray-300 bg-gray-100 px-3 py-2 dark:border-gray-700 dark:bg-gray-800"><button type="button" data-deploy-method="cli" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="true" class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900">Hugging Face CLI</button><button type="button" data-deploy-method="console" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="false" class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700">AWS console</button></div>
-
-<div data-deploy-method-panel="cli" class="px-4 py-2 sm:px-5">
-
-Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI. Preview the configuration with `--inspect`, then deploy it using your SageMaker execution role.
-
-```bash
-hf extensions install huggingface/hf-aws
-hf aws deploy google/gemma-4-E2B-it --recipe g6e-xlarge-vllm-tp1-0a5151c13a --inspect
-hf aws deploy google/gemma-4-E2B-it \
-    --recipe g6e-xlarge-vllm-tp1-0a5151c13a \
-    --name gemma-4-e2b-it-g6e-xlarge-long-context-4883bc1387 --region us-east-1 \
-    --role-name YOUR_SAGEMAKER_EXECUTION_ROLE
-```
-
-</div>
-
-<div data-deploy-method-panel="console" class="px-4 py-2 sm:px-5" hidden>
-
-<div class="my-3 flex flex-col items-start gap-3">
-<a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fgoogle-gemma-4-e2b-it%2Fg6e-xlarge-vllm-tp1-0a5151c13a.json&amp;stackName=gemma-4-e2b-it-g6e-xlarge-long-context-4883bc1387&amp;param_EndpointName=gemma-4-e2b-it-g6e-xlarge-long-context-4883bc1387">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/google-gemma-4-e2b-it/g6e-xlarge-vllm-tp1-0a5151c13a.json">copy the template URL</a>.</span></div>
-
-</div>
-
-</div>
-
-Before deploying, make sure your [SageMaker quota](https://us-east-1.console.aws.amazon.com/servicequotas/home/services/sagemaker/quotas) allows at least one `ml.g6e.xlarge` endpoint instance in `us-east-1`.
-
-<details class="my-3 rounded-xl border border-gray-200 px-5 py-4 dark:border-gray-800">
-<summary class="cursor-pointer font-semibold text-gray-900 dark:text-white">Configuration details</summary>
-
-Configured context length: 32,768 tokens.
-
-Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e9563743fd763d2934c110191568cfe39`. The endpoint uses inference AMI `al2023-ami-sagemaker-inference-gpu-4-1` and allows 3,600 seconds for the container to start.
-
-| Environment variable | vLLM flag | Value |
-|---|---|---|
-| `SM_VLLM_ENABLE_AUTO_TOOL_CHOICE` | `--enable-auto-tool-choice` | `true` |
-| `SM_VLLM_ENABLE_PROMPT_TOKENS_DETAILS` | `--enable-prompt-tokens-details` | `true` |
-| `SM_VLLM_MAX_MODEL_LEN` | `--max-model-len` | `32768` |
-| `SM_VLLM_MAX_NUM_SEQS` | `--max-num-seqs` | `32` |
-| `SM_VLLM_MODEL` | `--model` | `google/gemma-4-E2B-it` |
-| `SM_VLLM_REASONING_PARSER` | `--reasoning-parser` | `gemma4` |
-| `SM_VLLM_REVISION` | `--revision` | `4adf15748de9e1a0097b6274cee9c15836c41c37` |
-| `SM_VLLM_SERVED_MODEL_NAME` | `--served-model-name` | `google/gemma-4-E2B-it` |
-| `SM_VLLM_TENSOR_PARALLEL_SIZE` | `--tensor-parallel-size` | `1` |
-| `SM_VLLM_TOOL_CALL_PARSER` | `--tool-call-parser` | `gemma4` |
-| `VLLM_ENGINE_READY_TIMEOUT_S` |  | `3600` |
-
-</details>
-
-</div>
-
-<div data-configuration-panel="g6e-xlarge-vllm-tp1-0a5151c13a--low_latency" hidden>
-
-<div class="my-5 overflow-hidden rounded-xl border border-gray-300 dark:border-gray-700">
-
-<div role="group" aria-label="Deployment method" class="not-prose flex flex-wrap gap-1 border-b border-gray-300 bg-gray-100 px-3 py-2 dark:border-gray-700 dark:bg-gray-800"><button type="button" data-deploy-method="cli" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="true" class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900">Hugging Face CLI</button><button type="button" data-deploy-method="console" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="false" class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700">AWS console</button></div>
-
-<div data-deploy-method-panel="cli" class="px-4 py-2 sm:px-5">
-
-Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI. Preview the configuration with `--inspect`, then deploy it using your SageMaker execution role.
-
-```bash
-hf extensions install huggingface/hf-aws
-hf aws deploy google/gemma-4-E2B-it --recipe g6e-xlarge-vllm-tp1-0a5151c13a --inspect
-hf aws deploy google/gemma-4-E2B-it \
-    --recipe g6e-xlarge-vllm-tp1-0a5151c13a \
-    --name gemma-4-e2b-it-g6e-xlarge-low-latency-0018561d87 --region us-east-1 \
-    --role-name YOUR_SAGEMAKER_EXECUTION_ROLE
-```
-
-</div>
-
-<div data-deploy-method-panel="console" class="px-4 py-2 sm:px-5" hidden>
-
-<div class="my-3 flex flex-col items-start gap-3">
-<a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fgoogle-gemma-4-e2b-it%2Fg6e-xlarge-vllm-tp1-0a5151c13a.json&amp;stackName=gemma-4-e2b-it-g6e-xlarge-low-latency-0018561d87&amp;param_EndpointName=gemma-4-e2b-it-g6e-xlarge-low-latency-0018561d87">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/google-gemma-4-e2b-it/g6e-xlarge-vllm-tp1-0a5151c13a.json">copy the template URL</a>.</span></div>
-
-</div>
-
-</div>
-
-Before deploying, make sure your [SageMaker quota](https://us-east-1.console.aws.amazon.com/servicequotas/home/services/sagemaker/quotas) allows at least one `ml.g6e.xlarge` endpoint instance in `us-east-1`.
-
-<details class="my-3 rounded-xl border border-gray-200 px-5 py-4 dark:border-gray-800">
-<summary class="cursor-pointer font-semibold text-gray-900 dark:text-white">Configuration details</summary>
-
-Configured context length: 32,768 tokens.
-
-Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e9563743fd763d2934c110191568cfe39`. The endpoint uses inference AMI `al2023-ami-sagemaker-inference-gpu-4-1` and allows 3,600 seconds for the container to start.
-
-| Environment variable | vLLM flag | Value |
-|---|---|---|
-| `SM_VLLM_ENABLE_AUTO_TOOL_CHOICE` | `--enable-auto-tool-choice` | `true` |
-| `SM_VLLM_ENABLE_PROMPT_TOKENS_DETAILS` | `--enable-prompt-tokens-details` | `true` |
-| `SM_VLLM_MAX_MODEL_LEN` | `--max-model-len` | `32768` |
-| `SM_VLLM_MAX_NUM_SEQS` | `--max-num-seqs` | `32` |
-| `SM_VLLM_MODEL` | `--model` | `google/gemma-4-E2B-it` |
-| `SM_VLLM_REASONING_PARSER` | `--reasoning-parser` | `gemma4` |
-| `SM_VLLM_REVISION` | `--revision` | `4adf15748de9e1a0097b6274cee9c15836c41c37` |
-| `SM_VLLM_SERVED_MODEL_NAME` | `--served-model-name` | `google/gemma-4-E2B-it` |
-| `SM_VLLM_TENSOR_PARALLEL_SIZE` | `--tensor-parallel-size` | `1` |
-| `SM_VLLM_TOOL_CALL_PARSER` | `--tool-call-parser` | `gemma4` |
-| `VLLM_ENGINE_READY_TIMEOUT_S` |  | `3600` |
-
-</details>
-
-</div>
-
-<div data-configuration-panel="g6e-xlarge-vllm-tp1-0a5151c13a--max_throughput" hidden>
-
-<div class="my-5 overflow-hidden rounded-xl border border-gray-300 dark:border-gray-700">
-
-<div role="group" aria-label="Deployment method" class="not-prose flex flex-wrap gap-1 border-b border-gray-300 bg-gray-100 px-3 py-2 dark:border-gray-700 dark:bg-gray-800"><button type="button" data-deploy-method="cli" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="true" class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900">Hugging Face CLI</button><button type="button" data-deploy-method="console" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="false" class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700">AWS console</button></div>
-
-<div data-deploy-method-panel="cli" class="px-4 py-2 sm:px-5">
-
-Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI. Preview the configuration with `--inspect`, then deploy it using your SageMaker execution role.
-
-```bash
-hf extensions install huggingface/hf-aws
-hf aws deploy google/gemma-4-E2B-it --recipe g6e-xlarge-vllm-tp1-0a5151c13a --inspect
-hf aws deploy google/gemma-4-E2B-it \
-    --recipe g6e-xlarge-vllm-tp1-0a5151c13a \
-    --name gemma-4-e2b-it-g6e-xlarge-max-throughput-eebd1f6603 --region us-east-1 \
-    --role-name YOUR_SAGEMAKER_EXECUTION_ROLE
-```
-
-</div>
-
-<div data-deploy-method-panel="console" class="px-4 py-2 sm:px-5" hidden>
-
-<div class="my-3 flex flex-col items-start gap-3">
-<a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fgoogle-gemma-4-e2b-it%2Fg6e-xlarge-vllm-tp1-0a5151c13a.json&amp;stackName=gemma-4-e2b-it-g6e-xlarge-max-throughput-eebd1f6603&amp;param_EndpointName=gemma-4-e2b-it-g6e-xlarge-max-throughput-eebd1f6603">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/google-gemma-4-e2b-it/g6e-xlarge-vllm-tp1-0a5151c13a.json">copy the template URL</a>.</span></div>
-
-</div>
-
-</div>
-
-Before deploying, make sure your [SageMaker quota](https://us-east-1.console.aws.amazon.com/servicequotas/home/services/sagemaker/quotas) allows at least one `ml.g6e.xlarge` endpoint instance in `us-east-1`.
+Before deploying, make sure your [SageMaker quota](https://us-east-1.console.aws.amazon.com/servicequotas/home/services/sagemaker/quotas) allows at least one `ml.g6.xlarge` endpoint instance in `us-east-1`.
 
 <details class="my-3 rounded-xl border border-gray-200 px-5 py-4 dark:border-gray-800">
 <summary class="cursor-pointer font-semibold text-gray-900 dark:text-white">Configuration details</summary>
@@ -1026,6 +513,177 @@ Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e956374
 
 </div>
 
+<div data-configuration-panel="g6e-xlarge-vllm-tp1-0a5151c13a--long_context" hidden>
+
+<div class="my-5 overflow-hidden rounded-xl border border-gray-300 dark:border-gray-700">
+
+<div role="group" aria-label="Deployment method" class="not-prose flex flex-wrap gap-1 border-b border-gray-300 bg-gray-100 px-3 py-2 dark:border-gray-700 dark:bg-gray-800"><button type="button" data-deploy-method="cli" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="true" class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900">Hugging Face CLI</button><button type="button" data-deploy-method="console" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="false" class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700">AWS console</button></div>
+
+<div data-deploy-method-panel="cli" class="px-4 py-2 sm:px-5">
+
+Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI. Preview the configuration with `--inspect`, then deploy it using your SageMaker execution role.
+
+```bash
+hf extensions install huggingface/hf-aws
+hf aws deploy google/gemma-4-E2B-it --recipe g6e-xlarge-vllm-tp1-0a5151c13a --inspect
+hf aws deploy google/gemma-4-E2B-it \
+    --recipe g6e-xlarge-vllm-tp1-0a5151c13a \
+    --name gemma-4-e2b-it-g6e-xlarge-long-context-4883bc1387 --region us-east-1 \
+    --role-name YOUR_SAGEMAKER_EXECUTION_ROLE
+```
+
+</div>
+
+<div data-deploy-method-panel="console" class="px-4 py-2 sm:px-5" hidden>
+
+<div class="my-3 flex flex-col items-start gap-3">
+<a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fgoogle-gemma-4-e2b-it%2Fg6e-xlarge-vllm-tp1-0a5151c13a.json&amp;stackName=gemma-4-e2b-it-g6e-xlarge-long-context-4883bc1387&amp;param_EndpointName=gemma-4-e2b-it-g6e-xlarge-long-context-4883bc1387">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/google-gemma-4-e2b-it/g6e-xlarge-vllm-tp1-0a5151c13a.json">copy the template URL</a>.</span></div>
+
+</div>
+
+</div>
+
+Before deploying, make sure your [SageMaker quota](https://us-east-1.console.aws.amazon.com/servicequotas/home/services/sagemaker/quotas) allows at least one `ml.g6e.xlarge` endpoint instance in `us-east-1`.
+
+<details class="my-3 rounded-xl border border-gray-200 px-5 py-4 dark:border-gray-800">
+<summary class="cursor-pointer font-semibold text-gray-900 dark:text-white">Configuration details</summary>
+
+Configured context length: 32,768 tokens.
+
+Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e9563743fd763d2934c110191568cfe39`. The endpoint uses inference AMI `al2023-ami-sagemaker-inference-gpu-4-1` and allows 3,600 seconds for the container to start.
+
+| Environment variable | vLLM flag | Value |
+|---|---|---|
+| `SM_VLLM_ENABLE_AUTO_TOOL_CHOICE` | `--enable-auto-tool-choice` | `true` |
+| `SM_VLLM_ENABLE_PROMPT_TOKENS_DETAILS` | `--enable-prompt-tokens-details` | `true` |
+| `SM_VLLM_MAX_MODEL_LEN` | `--max-model-len` | `32768` |
+| `SM_VLLM_MAX_NUM_SEQS` | `--max-num-seqs` | `32` |
+| `SM_VLLM_MODEL` | `--model` | `google/gemma-4-E2B-it` |
+| `SM_VLLM_REASONING_PARSER` | `--reasoning-parser` | `gemma4` |
+| `SM_VLLM_REVISION` | `--revision` | `4adf15748de9e1a0097b6274cee9c15836c41c37` |
+| `SM_VLLM_SERVED_MODEL_NAME` | `--served-model-name` | `google/gemma-4-E2B-it` |
+| `SM_VLLM_TENSOR_PARALLEL_SIZE` | `--tensor-parallel-size` | `1` |
+| `SM_VLLM_TOOL_CALL_PARSER` | `--tool-call-parser` | `gemma4` |
+| `VLLM_ENGINE_READY_TIMEOUT_S` |  | `3600` |
+
+</details>
+
+</div>
+
+<div data-configuration-panel="g5-xlarge-vllm-tp1-146367b394--long_context" hidden>
+
+<div class="my-5 overflow-hidden rounded-xl border border-gray-300 dark:border-gray-700">
+
+<div role="group" aria-label="Deployment method" class="not-prose flex flex-wrap gap-1 border-b border-gray-300 bg-gray-100 px-3 py-2 dark:border-gray-700 dark:bg-gray-800"><button type="button" data-deploy-method="cli" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="true" class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900">Hugging Face CLI</button><button type="button" data-deploy-method="console" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="false" class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700">AWS console</button></div>
+
+<div data-deploy-method-panel="cli" class="px-4 py-2 sm:px-5">
+
+Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI. Preview the configuration with `--inspect`, then deploy it using your SageMaker execution role.
+
+```bash
+hf extensions install huggingface/hf-aws
+hf aws deploy google/gemma-4-E2B-it --recipe g5-xlarge-vllm-tp1-146367b394 --inspect
+hf aws deploy google/gemma-4-E2B-it \
+    --recipe g5-xlarge-vllm-tp1-146367b394 \
+    --name gemma-4-e2b-it-g5-xlarge-long-context-51a5798e2b --region us-east-1 \
+    --role-name YOUR_SAGEMAKER_EXECUTION_ROLE
+```
+
+</div>
+
+<div data-deploy-method-panel="console" class="px-4 py-2 sm:px-5" hidden>
+
+<div class="my-3 flex flex-col items-start gap-3">
+<a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fgoogle-gemma-4-e2b-it%2Fg5-xlarge-vllm-tp1-146367b394.json&amp;stackName=gemma-4-e2b-it-g5-xlarge-long-context-51a5798e2b&amp;param_EndpointName=gemma-4-e2b-it-g5-xlarge-long-context-51a5798e2b">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/google-gemma-4-e2b-it/g5-xlarge-vllm-tp1-146367b394.json">copy the template URL</a>.</span></div>
+
+</div>
+
+</div>
+
+Before deploying, make sure your [SageMaker quota](https://us-east-1.console.aws.amazon.com/servicequotas/home/services/sagemaker/quotas) allows at least one `ml.g5.xlarge` endpoint instance in `us-east-1`.
+
+<details class="my-3 rounded-xl border border-gray-200 px-5 py-4 dark:border-gray-800">
+<summary class="cursor-pointer font-semibold text-gray-900 dark:text-white">Configuration details</summary>
+
+Configured context length: 32,768 tokens.
+
+Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e9563743fd763d2934c110191568cfe39`. The endpoint uses inference AMI `al2023-ami-sagemaker-inference-gpu-4-1` and allows 3,600 seconds for the container to start.
+
+| Environment variable | vLLM flag | Value |
+|---|---|---|
+| `SM_VLLM_ENABLE_AUTO_TOOL_CHOICE` | `--enable-auto-tool-choice` | `true` |
+| `SM_VLLM_ENABLE_PROMPT_TOKENS_DETAILS` | `--enable-prompt-tokens-details` | `true` |
+| `SM_VLLM_MAX_MODEL_LEN` | `--max-model-len` | `32768` |
+| `SM_VLLM_MAX_NUM_SEQS` | `--max-num-seqs` | `32` |
+| `SM_VLLM_MODEL` | `--model` | `google/gemma-4-E2B-it` |
+| `SM_VLLM_REASONING_PARSER` | `--reasoning-parser` | `gemma4` |
+| `SM_VLLM_REVISION` | `--revision` | `4adf15748de9e1a0097b6274cee9c15836c41c37` |
+| `SM_VLLM_SERVED_MODEL_NAME` | `--served-model-name` | `google/gemma-4-E2B-it` |
+| `SM_VLLM_TENSOR_PARALLEL_SIZE` | `--tensor-parallel-size` | `1` |
+| `SM_VLLM_TOOL_CALL_PARSER` | `--tool-call-parser` | `gemma4` |
+| `VLLM_ENGINE_READY_TIMEOUT_S` |  | `3600` |
+
+</details>
+
+</div>
+
+<div data-configuration-panel="g6-xlarge-vllm-tp1-ac33561dc9--long_context" hidden>
+
+<div class="my-5 overflow-hidden rounded-xl border border-gray-300 dark:border-gray-700">
+
+<div role="group" aria-label="Deployment method" class="not-prose flex flex-wrap gap-1 border-b border-gray-300 bg-gray-100 px-3 py-2 dark:border-gray-700 dark:bg-gray-800"><button type="button" data-deploy-method="cli" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="true" class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900">Hugging Face CLI</button><button type="button" data-deploy-method="console" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="false" class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700">AWS console</button></div>
+
+<div data-deploy-method-panel="cli" class="px-4 py-2 sm:px-5">
+
+Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI. Preview the configuration with `--inspect`, then deploy it using your SageMaker execution role.
+
+```bash
+hf extensions install huggingface/hf-aws
+hf aws deploy google/gemma-4-E2B-it --recipe g6-xlarge-vllm-tp1-ac33561dc9 --inspect
+hf aws deploy google/gemma-4-E2B-it \
+    --recipe g6-xlarge-vllm-tp1-ac33561dc9 \
+    --name gemma-4-e2b-it-g6-xlarge-long-context-817e789f9c --region us-east-1 \
+    --role-name YOUR_SAGEMAKER_EXECUTION_ROLE
+```
+
+</div>
+
+<div data-deploy-method-panel="console" class="px-4 py-2 sm:px-5" hidden>
+
+<div class="my-3 flex flex-col items-start gap-3">
+<a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fgoogle-gemma-4-e2b-it%2Fg6-xlarge-vllm-tp1-ac33561dc9.json&amp;stackName=gemma-4-e2b-it-g6-xlarge-long-context-817e789f9c&amp;param_EndpointName=gemma-4-e2b-it-g6-xlarge-long-context-817e789f9c">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/google-gemma-4-e2b-it/g6-xlarge-vllm-tp1-ac33561dc9.json">copy the template URL</a>.</span></div>
+
+</div>
+
+</div>
+
+Before deploying, make sure your [SageMaker quota](https://us-east-1.console.aws.amazon.com/servicequotas/home/services/sagemaker/quotas) allows at least one `ml.g6.xlarge` endpoint instance in `us-east-1`.
+
+<details class="my-3 rounded-xl border border-gray-200 px-5 py-4 dark:border-gray-800">
+<summary class="cursor-pointer font-semibold text-gray-900 dark:text-white">Configuration details</summary>
+
+Configured context length: 32,768 tokens.
+
+Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e9563743fd763d2934c110191568cfe39`. The endpoint uses inference AMI `al2023-ami-sagemaker-inference-gpu-4-1` and allows 3,600 seconds for the container to start.
+
+| Environment variable | vLLM flag | Value |
+|---|---|---|
+| `SM_VLLM_ENABLE_AUTO_TOOL_CHOICE` | `--enable-auto-tool-choice` | `true` |
+| `SM_VLLM_ENABLE_PROMPT_TOKENS_DETAILS` | `--enable-prompt-tokens-details` | `true` |
+| `SM_VLLM_MAX_MODEL_LEN` | `--max-model-len` | `32768` |
+| `SM_VLLM_MAX_NUM_SEQS` | `--max-num-seqs` | `32` |
+| `SM_VLLM_MODEL` | `--model` | `google/gemma-4-E2B-it` |
+| `SM_VLLM_REASONING_PARSER` | `--reasoning-parser` | `gemma4` |
+| `SM_VLLM_REVISION` | `--revision` | `4adf15748de9e1a0097b6274cee9c15836c41c37` |
+| `SM_VLLM_SERVED_MODEL_NAME` | `--served-model-name` | `google/gemma-4-E2B-it` |
+| `SM_VLLM_TENSOR_PARALLEL_SIZE` | `--tensor-parallel-size` | `1` |
+| `SM_VLLM_TOOL_CALL_PARSER` | `--tool-call-parser` | `gemma4` |
+| `VLLM_ENGINE_READY_TIMEOUT_S` |  | `3600` |
+
+</details>
+
+</div>
+
 <div data-configuration-panel="g7e-2xlarge-vllm-tp1-dff9586103--low_latency" hidden>
 
 <div class="my-5 overflow-hidden rounded-xl border border-gray-300 dark:border-gray-700">
@@ -1057,6 +715,177 @@ hf aws deploy google/gemma-4-E2B-it \
 </div>
 
 Before deploying, make sure your [SageMaker quota](https://us-east-1.console.aws.amazon.com/servicequotas/home/services/sagemaker/quotas) allows at least one `ml.g7e.2xlarge` endpoint instance in `us-east-1`.
+
+<details class="my-3 rounded-xl border border-gray-200 px-5 py-4 dark:border-gray-800">
+<summary class="cursor-pointer font-semibold text-gray-900 dark:text-white">Configuration details</summary>
+
+Configured context length: 32,768 tokens.
+
+Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e9563743fd763d2934c110191568cfe39`. The endpoint uses inference AMI `al2023-ami-sagemaker-inference-gpu-4-1` and allows 3,600 seconds for the container to start.
+
+| Environment variable | vLLM flag | Value |
+|---|---|---|
+| `SM_VLLM_ENABLE_AUTO_TOOL_CHOICE` | `--enable-auto-tool-choice` | `true` |
+| `SM_VLLM_ENABLE_PROMPT_TOKENS_DETAILS` | `--enable-prompt-tokens-details` | `true` |
+| `SM_VLLM_MAX_MODEL_LEN` | `--max-model-len` | `32768` |
+| `SM_VLLM_MAX_NUM_SEQS` | `--max-num-seqs` | `32` |
+| `SM_VLLM_MODEL` | `--model` | `google/gemma-4-E2B-it` |
+| `SM_VLLM_REASONING_PARSER` | `--reasoning-parser` | `gemma4` |
+| `SM_VLLM_REVISION` | `--revision` | `4adf15748de9e1a0097b6274cee9c15836c41c37` |
+| `SM_VLLM_SERVED_MODEL_NAME` | `--served-model-name` | `google/gemma-4-E2B-it` |
+| `SM_VLLM_TENSOR_PARALLEL_SIZE` | `--tensor-parallel-size` | `1` |
+| `SM_VLLM_TOOL_CALL_PARSER` | `--tool-call-parser` | `gemma4` |
+| `VLLM_ENGINE_READY_TIMEOUT_S` |  | `3600` |
+
+</details>
+
+</div>
+
+<div data-configuration-panel="g5-xlarge-vllm-tp1-146367b394--low_latency" hidden>
+
+<div class="my-5 overflow-hidden rounded-xl border border-gray-300 dark:border-gray-700">
+
+<div role="group" aria-label="Deployment method" class="not-prose flex flex-wrap gap-1 border-b border-gray-300 bg-gray-100 px-3 py-2 dark:border-gray-700 dark:bg-gray-800"><button type="button" data-deploy-method="cli" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="true" class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900">Hugging Face CLI</button><button type="button" data-deploy-method="console" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="false" class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700">AWS console</button></div>
+
+<div data-deploy-method-panel="cli" class="px-4 py-2 sm:px-5">
+
+Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI. Preview the configuration with `--inspect`, then deploy it using your SageMaker execution role.
+
+```bash
+hf extensions install huggingface/hf-aws
+hf aws deploy google/gemma-4-E2B-it --recipe g5-xlarge-vllm-tp1-146367b394 --inspect
+hf aws deploy google/gemma-4-E2B-it \
+    --recipe g5-xlarge-vllm-tp1-146367b394 \
+    --name gemma-4-e2b-it-g5-xlarge-low-latency-4f2c432544 --region us-east-1 \
+    --role-name YOUR_SAGEMAKER_EXECUTION_ROLE
+```
+
+</div>
+
+<div data-deploy-method-panel="console" class="px-4 py-2 sm:px-5" hidden>
+
+<div class="my-3 flex flex-col items-start gap-3">
+<a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fgoogle-gemma-4-e2b-it%2Fg5-xlarge-vllm-tp1-146367b394.json&amp;stackName=gemma-4-e2b-it-g5-xlarge-low-latency-4f2c432544&amp;param_EndpointName=gemma-4-e2b-it-g5-xlarge-low-latency-4f2c432544">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/google-gemma-4-e2b-it/g5-xlarge-vllm-tp1-146367b394.json">copy the template URL</a>.</span></div>
+
+</div>
+
+</div>
+
+Before deploying, make sure your [SageMaker quota](https://us-east-1.console.aws.amazon.com/servicequotas/home/services/sagemaker/quotas) allows at least one `ml.g5.xlarge` endpoint instance in `us-east-1`.
+
+<details class="my-3 rounded-xl border border-gray-200 px-5 py-4 dark:border-gray-800">
+<summary class="cursor-pointer font-semibold text-gray-900 dark:text-white">Configuration details</summary>
+
+Configured context length: 32,768 tokens.
+
+Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e9563743fd763d2934c110191568cfe39`. The endpoint uses inference AMI `al2023-ami-sagemaker-inference-gpu-4-1` and allows 3,600 seconds for the container to start.
+
+| Environment variable | vLLM flag | Value |
+|---|---|---|
+| `SM_VLLM_ENABLE_AUTO_TOOL_CHOICE` | `--enable-auto-tool-choice` | `true` |
+| `SM_VLLM_ENABLE_PROMPT_TOKENS_DETAILS` | `--enable-prompt-tokens-details` | `true` |
+| `SM_VLLM_MAX_MODEL_LEN` | `--max-model-len` | `32768` |
+| `SM_VLLM_MAX_NUM_SEQS` | `--max-num-seqs` | `32` |
+| `SM_VLLM_MODEL` | `--model` | `google/gemma-4-E2B-it` |
+| `SM_VLLM_REASONING_PARSER` | `--reasoning-parser` | `gemma4` |
+| `SM_VLLM_REVISION` | `--revision` | `4adf15748de9e1a0097b6274cee9c15836c41c37` |
+| `SM_VLLM_SERVED_MODEL_NAME` | `--served-model-name` | `google/gemma-4-E2B-it` |
+| `SM_VLLM_TENSOR_PARALLEL_SIZE` | `--tensor-parallel-size` | `1` |
+| `SM_VLLM_TOOL_CALL_PARSER` | `--tool-call-parser` | `gemma4` |
+| `VLLM_ENGINE_READY_TIMEOUT_S` |  | `3600` |
+
+</details>
+
+</div>
+
+<div data-configuration-panel="g6e-xlarge-vllm-tp1-0a5151c13a--low_latency" hidden>
+
+<div class="my-5 overflow-hidden rounded-xl border border-gray-300 dark:border-gray-700">
+
+<div role="group" aria-label="Deployment method" class="not-prose flex flex-wrap gap-1 border-b border-gray-300 bg-gray-100 px-3 py-2 dark:border-gray-700 dark:bg-gray-800"><button type="button" data-deploy-method="cli" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="true" class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900">Hugging Face CLI</button><button type="button" data-deploy-method="console" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="false" class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700">AWS console</button></div>
+
+<div data-deploy-method-panel="cli" class="px-4 py-2 sm:px-5">
+
+Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI. Preview the configuration with `--inspect`, then deploy it using your SageMaker execution role.
+
+```bash
+hf extensions install huggingface/hf-aws
+hf aws deploy google/gemma-4-E2B-it --recipe g6e-xlarge-vllm-tp1-0a5151c13a --inspect
+hf aws deploy google/gemma-4-E2B-it \
+    --recipe g6e-xlarge-vllm-tp1-0a5151c13a \
+    --name gemma-4-e2b-it-g6e-xlarge-low-latency-0018561d87 --region us-east-1 \
+    --role-name YOUR_SAGEMAKER_EXECUTION_ROLE
+```
+
+</div>
+
+<div data-deploy-method-panel="console" class="px-4 py-2 sm:px-5" hidden>
+
+<div class="my-3 flex flex-col items-start gap-3">
+<a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fgoogle-gemma-4-e2b-it%2Fg6e-xlarge-vllm-tp1-0a5151c13a.json&amp;stackName=gemma-4-e2b-it-g6e-xlarge-low-latency-0018561d87&amp;param_EndpointName=gemma-4-e2b-it-g6e-xlarge-low-latency-0018561d87">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/google-gemma-4-e2b-it/g6e-xlarge-vllm-tp1-0a5151c13a.json">copy the template URL</a>.</span></div>
+
+</div>
+
+</div>
+
+Before deploying, make sure your [SageMaker quota](https://us-east-1.console.aws.amazon.com/servicequotas/home/services/sagemaker/quotas) allows at least one `ml.g6e.xlarge` endpoint instance in `us-east-1`.
+
+<details class="my-3 rounded-xl border border-gray-200 px-5 py-4 dark:border-gray-800">
+<summary class="cursor-pointer font-semibold text-gray-900 dark:text-white">Configuration details</summary>
+
+Configured context length: 32,768 tokens.
+
+Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e9563743fd763d2934c110191568cfe39`. The endpoint uses inference AMI `al2023-ami-sagemaker-inference-gpu-4-1` and allows 3,600 seconds for the container to start.
+
+| Environment variable | vLLM flag | Value |
+|---|---|---|
+| `SM_VLLM_ENABLE_AUTO_TOOL_CHOICE` | `--enable-auto-tool-choice` | `true` |
+| `SM_VLLM_ENABLE_PROMPT_TOKENS_DETAILS` | `--enable-prompt-tokens-details` | `true` |
+| `SM_VLLM_MAX_MODEL_LEN` | `--max-model-len` | `32768` |
+| `SM_VLLM_MAX_NUM_SEQS` | `--max-num-seqs` | `32` |
+| `SM_VLLM_MODEL` | `--model` | `google/gemma-4-E2B-it` |
+| `SM_VLLM_REASONING_PARSER` | `--reasoning-parser` | `gemma4` |
+| `SM_VLLM_REVISION` | `--revision` | `4adf15748de9e1a0097b6274cee9c15836c41c37` |
+| `SM_VLLM_SERVED_MODEL_NAME` | `--served-model-name` | `google/gemma-4-E2B-it` |
+| `SM_VLLM_TENSOR_PARALLEL_SIZE` | `--tensor-parallel-size` | `1` |
+| `SM_VLLM_TOOL_CALL_PARSER` | `--tool-call-parser` | `gemma4` |
+| `VLLM_ENGINE_READY_TIMEOUT_S` |  | `3600` |
+
+</details>
+
+</div>
+
+<div data-configuration-panel="g6-xlarge-vllm-tp1-ac33561dc9--low_latency" hidden>
+
+<div class="my-5 overflow-hidden rounded-xl border border-gray-300 dark:border-gray-700">
+
+<div role="group" aria-label="Deployment method" class="not-prose flex flex-wrap gap-1 border-b border-gray-300 bg-gray-100 px-3 py-2 dark:border-gray-700 dark:bg-gray-800"><button type="button" data-deploy-method="cli" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="true" class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900">Hugging Face CLI</button><button type="button" data-deploy-method="console" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="false" class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700">AWS console</button></div>
+
+<div data-deploy-method-panel="cli" class="px-4 py-2 sm:px-5">
+
+Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI. Preview the configuration with `--inspect`, then deploy it using your SageMaker execution role.
+
+```bash
+hf extensions install huggingface/hf-aws
+hf aws deploy google/gemma-4-E2B-it --recipe g6-xlarge-vllm-tp1-ac33561dc9 --inspect
+hf aws deploy google/gemma-4-E2B-it \
+    --recipe g6-xlarge-vllm-tp1-ac33561dc9 \
+    --name gemma-4-e2b-it-g6-xlarge-low-latency-42c04cf5ca --region us-east-1 \
+    --role-name YOUR_SAGEMAKER_EXECUTION_ROLE
+```
+
+</div>
+
+<div data-deploy-method-panel="console" class="px-4 py-2 sm:px-5" hidden>
+
+<div class="my-3 flex flex-col items-start gap-3">
+<a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fgoogle-gemma-4-e2b-it%2Fg6-xlarge-vllm-tp1-ac33561dc9.json&amp;stackName=gemma-4-e2b-it-g6-xlarge-low-latency-42c04cf5ca&amp;param_EndpointName=gemma-4-e2b-it-g6-xlarge-low-latency-42c04cf5ca">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/google-gemma-4-e2b-it/g6-xlarge-vllm-tp1-ac33561dc9.json">copy the template URL</a>.</span></div>
+
+</div>
+
+</div>
+
+Before deploying, make sure your [SageMaker quota](https://us-east-1.console.aws.amazon.com/servicequotas/home/services/sagemaker/quotas) allows at least one `ml.g6.xlarge` endpoint instance in `us-east-1`.
 
 <details class="my-3 rounded-xl border border-gray-200 px-5 py-4 dark:border-gray-800">
 <summary class="cursor-pointer font-semibold text-gray-900 dark:text-white">Configuration details</summary>
@@ -1140,43 +969,190 @@ Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e956374
 
 </div>
 
+<div data-configuration-panel="g6e-xlarge-vllm-tp1-0a5151c13a--max_throughput" hidden>
+
+<div class="my-5 overflow-hidden rounded-xl border border-gray-300 dark:border-gray-700">
+
+<div role="group" aria-label="Deployment method" class="not-prose flex flex-wrap gap-1 border-b border-gray-300 bg-gray-100 px-3 py-2 dark:border-gray-700 dark:bg-gray-800"><button type="button" data-deploy-method="cli" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="true" class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900">Hugging Face CLI</button><button type="button" data-deploy-method="console" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="false" class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700">AWS console</button></div>
+
+<div data-deploy-method-panel="cli" class="px-4 py-2 sm:px-5">
+
+Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI. Preview the configuration with `--inspect`, then deploy it using your SageMaker execution role.
+
+```bash
+hf extensions install huggingface/hf-aws
+hf aws deploy google/gemma-4-E2B-it --recipe g6e-xlarge-vllm-tp1-0a5151c13a --inspect
+hf aws deploy google/gemma-4-E2B-it \
+    --recipe g6e-xlarge-vllm-tp1-0a5151c13a \
+    --name gemma-4-e2b-it-g6e-xlarge-max-throughput-eebd1f6603 --region us-east-1 \
+    --role-name YOUR_SAGEMAKER_EXECUTION_ROLE
+```
+
+</div>
+
+<div data-deploy-method-panel="console" class="px-4 py-2 sm:px-5" hidden>
+
+<div class="my-3 flex flex-col items-start gap-3">
+<a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fgoogle-gemma-4-e2b-it%2Fg6e-xlarge-vllm-tp1-0a5151c13a.json&amp;stackName=gemma-4-e2b-it-g6e-xlarge-max-throughput-eebd1f6603&amp;param_EndpointName=gemma-4-e2b-it-g6e-xlarge-max-throughput-eebd1f6603">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/google-gemma-4-e2b-it/g6e-xlarge-vllm-tp1-0a5151c13a.json">copy the template URL</a>.</span></div>
+
+</div>
+
+</div>
+
+Before deploying, make sure your [SageMaker quota](https://us-east-1.console.aws.amazon.com/servicequotas/home/services/sagemaker/quotas) allows at least one `ml.g6e.xlarge` endpoint instance in `us-east-1`.
+
+<details class="my-3 rounded-xl border border-gray-200 px-5 py-4 dark:border-gray-800">
+<summary class="cursor-pointer font-semibold text-gray-900 dark:text-white">Configuration details</summary>
+
+Configured context length: 32,768 tokens.
+
+Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e9563743fd763d2934c110191568cfe39`. The endpoint uses inference AMI `al2023-ami-sagemaker-inference-gpu-4-1` and allows 3,600 seconds for the container to start.
+
+| Environment variable | vLLM flag | Value |
+|---|---|---|
+| `SM_VLLM_ENABLE_AUTO_TOOL_CHOICE` | `--enable-auto-tool-choice` | `true` |
+| `SM_VLLM_ENABLE_PROMPT_TOKENS_DETAILS` | `--enable-prompt-tokens-details` | `true` |
+| `SM_VLLM_MAX_MODEL_LEN` | `--max-model-len` | `32768` |
+| `SM_VLLM_MAX_NUM_SEQS` | `--max-num-seqs` | `32` |
+| `SM_VLLM_MODEL` | `--model` | `google/gemma-4-E2B-it` |
+| `SM_VLLM_REASONING_PARSER` | `--reasoning-parser` | `gemma4` |
+| `SM_VLLM_REVISION` | `--revision` | `4adf15748de9e1a0097b6274cee9c15836c41c37` |
+| `SM_VLLM_SERVED_MODEL_NAME` | `--served-model-name` | `google/gemma-4-E2B-it` |
+| `SM_VLLM_TENSOR_PARALLEL_SIZE` | `--tensor-parallel-size` | `1` |
+| `SM_VLLM_TOOL_CALL_PARSER` | `--tool-call-parser` | `gemma4` |
+| `VLLM_ENGINE_READY_TIMEOUT_S` |  | `3600` |
+
+</details>
+
+</div>
+
+<div data-configuration-panel="g5-xlarge-vllm-tp1-146367b394--max_throughput" hidden>
+
+<div class="my-5 overflow-hidden rounded-xl border border-gray-300 dark:border-gray-700">
+
+<div role="group" aria-label="Deployment method" class="not-prose flex flex-wrap gap-1 border-b border-gray-300 bg-gray-100 px-3 py-2 dark:border-gray-700 dark:bg-gray-800"><button type="button" data-deploy-method="cli" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="true" class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900">Hugging Face CLI</button><button type="button" data-deploy-method="console" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="false" class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700">AWS console</button></div>
+
+<div data-deploy-method-panel="cli" class="px-4 py-2 sm:px-5">
+
+Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI. Preview the configuration with `--inspect`, then deploy it using your SageMaker execution role.
+
+```bash
+hf extensions install huggingface/hf-aws
+hf aws deploy google/gemma-4-E2B-it --recipe g5-xlarge-vllm-tp1-146367b394 --inspect
+hf aws deploy google/gemma-4-E2B-it \
+    --recipe g5-xlarge-vllm-tp1-146367b394 \
+    --name gemma-4-e2b-it-g5-xlarge-max-throughput-6e1c069420 --region us-east-1 \
+    --role-name YOUR_SAGEMAKER_EXECUTION_ROLE
+```
+
+</div>
+
+<div data-deploy-method-panel="console" class="px-4 py-2 sm:px-5" hidden>
+
+<div class="my-3 flex flex-col items-start gap-3">
+<a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fgoogle-gemma-4-e2b-it%2Fg5-xlarge-vllm-tp1-146367b394.json&amp;stackName=gemma-4-e2b-it-g5-xlarge-max-throughput-6e1c069420&amp;param_EndpointName=gemma-4-e2b-it-g5-xlarge-max-throughput-6e1c069420">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/google-gemma-4-e2b-it/g5-xlarge-vllm-tp1-146367b394.json">copy the template URL</a>.</span></div>
+
+</div>
+
+</div>
+
+Before deploying, make sure your [SageMaker quota](https://us-east-1.console.aws.amazon.com/servicequotas/home/services/sagemaker/quotas) allows at least one `ml.g5.xlarge` endpoint instance in `us-east-1`.
+
+<details class="my-3 rounded-xl border border-gray-200 px-5 py-4 dark:border-gray-800">
+<summary class="cursor-pointer font-semibold text-gray-900 dark:text-white">Configuration details</summary>
+
+Configured context length: 32,768 tokens.
+
+Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e9563743fd763d2934c110191568cfe39`. The endpoint uses inference AMI `al2023-ami-sagemaker-inference-gpu-4-1` and allows 3,600 seconds for the container to start.
+
+| Environment variable | vLLM flag | Value |
+|---|---|---|
+| `SM_VLLM_ENABLE_AUTO_TOOL_CHOICE` | `--enable-auto-tool-choice` | `true` |
+| `SM_VLLM_ENABLE_PROMPT_TOKENS_DETAILS` | `--enable-prompt-tokens-details` | `true` |
+| `SM_VLLM_MAX_MODEL_LEN` | `--max-model-len` | `32768` |
+| `SM_VLLM_MAX_NUM_SEQS` | `--max-num-seqs` | `32` |
+| `SM_VLLM_MODEL` | `--model` | `google/gemma-4-E2B-it` |
+| `SM_VLLM_REASONING_PARSER` | `--reasoning-parser` | `gemma4` |
+| `SM_VLLM_REVISION` | `--revision` | `4adf15748de9e1a0097b6274cee9c15836c41c37` |
+| `SM_VLLM_SERVED_MODEL_NAME` | `--served-model-name` | `google/gemma-4-E2B-it` |
+| `SM_VLLM_TENSOR_PARALLEL_SIZE` | `--tensor-parallel-size` | `1` |
+| `SM_VLLM_TOOL_CALL_PARSER` | `--tool-call-parser` | `gemma4` |
+| `VLLM_ENGINE_READY_TIMEOUT_S` |  | `3600` |
+
+</details>
+
+</div>
+
+<div data-configuration-panel="g6-xlarge-vllm-tp1-ac33561dc9--max_throughput" hidden>
+
+<div class="my-5 overflow-hidden rounded-xl border border-gray-300 dark:border-gray-700">
+
+<div role="group" aria-label="Deployment method" class="not-prose flex flex-wrap gap-1 border-b border-gray-300 bg-gray-100 px-3 py-2 dark:border-gray-700 dark:bg-gray-800"><button type="button" data-deploy-method="cli" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="true" class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900">Hugging Face CLI</button><button type="button" data-deploy-method="console" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="false" class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700">AWS console</button></div>
+
+<div data-deploy-method-panel="cli" class="px-4 py-2 sm:px-5">
+
+Deploy with [hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI. Preview the configuration with `--inspect`, then deploy it using your SageMaker execution role.
+
+```bash
+hf extensions install huggingface/hf-aws
+hf aws deploy google/gemma-4-E2B-it --recipe g6-xlarge-vllm-tp1-ac33561dc9 --inspect
+hf aws deploy google/gemma-4-E2B-it \
+    --recipe g6-xlarge-vllm-tp1-ac33561dc9 \
+    --name gemma-4-e2b-it-g6-xlarge-max-throughput-c1cdf592b4 --region us-east-1 \
+    --role-name YOUR_SAGEMAKER_EXECUTION_ROLE
+```
+
+</div>
+
+<div data-deploy-method-panel="console" class="px-4 py-2 sm:px-5" hidden>
+
+<div class="my-3 flex flex-col items-start gap-3">
+<a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fgoogle-gemma-4-e2b-it%2Fg6-xlarge-vllm-tp1-ac33561dc9.json&amp;stackName=gemma-4-e2b-it-g6-xlarge-max-throughput-c1cdf592b4&amp;param_EndpointName=gemma-4-e2b-it-g6-xlarge-max-throughput-c1cdf592b4">Deploy on SageMaker ↗</a><span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, with the deployment settings already filled in. See <a class="underline" href="./deploy-a-recipe">Deploy a model</a> for the steps, or <a class="underline" href="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/google-gemma-4-e2b-it/g6-xlarge-vllm-tp1-ac33561dc9.json">copy the template URL</a>.</span></div>
+
+</div>
+
+</div>
+
+Before deploying, make sure your [SageMaker quota](https://us-east-1.console.aws.amazon.com/servicequotas/home/services/sagemaker/quotas) allows at least one `ml.g6.xlarge` endpoint instance in `us-east-1`.
+
+<details class="my-3 rounded-xl border border-gray-200 px-5 py-4 dark:border-gray-800">
+<summary class="cursor-pointer font-semibold text-gray-900 dark:text-white">Configuration details</summary>
+
+Configured context length: 32,768 tokens.
+
+Container image: `huggingface-vllm@sha256:ab85af8f64c47ddb9ba40ddb94727f4e9563743fd763d2934c110191568cfe39`. The endpoint uses inference AMI `al2023-ami-sagemaker-inference-gpu-4-1` and allows 3,600 seconds for the container to start.
+
+| Environment variable | vLLM flag | Value |
+|---|---|---|
+| `SM_VLLM_ENABLE_AUTO_TOOL_CHOICE` | `--enable-auto-tool-choice` | `true` |
+| `SM_VLLM_ENABLE_PROMPT_TOKENS_DETAILS` | `--enable-prompt-tokens-details` | `true` |
+| `SM_VLLM_MAX_MODEL_LEN` | `--max-model-len` | `32768` |
+| `SM_VLLM_MAX_NUM_SEQS` | `--max-num-seqs` | `32` |
+| `SM_VLLM_MODEL` | `--model` | `google/gemma-4-E2B-it` |
+| `SM_VLLM_REASONING_PARSER` | `--reasoning-parser` | `gemma4` |
+| `SM_VLLM_REVISION` | `--revision` | `4adf15748de9e1a0097b6274cee9c15836c41c37` |
+| `SM_VLLM_SERVED_MODEL_NAME` | `--served-model-name` | `google/gemma-4-E2B-it` |
+| `SM_VLLM_TENSOR_PARALLEL_SIZE` | `--tensor-parallel-size` | `1` |
+| `SM_VLLM_TOOL_CALL_PARSER` | `--tool-call-parser` | `gemma4` |
+| `VLLM_ENGINE_READY_TIMEOUT_S` |  | `3600` |
+
+</details>
+
+</div>
+
 
 ## Use the endpoint
 
 Use the OpenAI client to send chat requests to compatible endpoints. The SageMaker SDK authenticates requests with a short-lived token generated from your AWS credentials:
 
-<div data-configuration-panel="g6-xlarge-vllm-tp1-ac33561dc9--general">
+<div data-configuration-panel="g7e-2xlarge-vllm-tp1-dff9586103--general">
 
 ```python
 from openai import OpenAI
 from sagemaker.core.token_generator import generate_token
 
 region = "us-east-1"
-endpoint_name = "gemma-4-e2b-it-g6-xlarge-general-99cf063820"
-client = OpenAI(
-    base_url=f"https://runtime.sagemaker.{region}.amazonaws.com/endpoints/{endpoint_name}/openai/v1",
-    api_key=generate_token(region=region),  # valid for up to 12 hours
-)
-
-response = client.chat.completions.create(
-    model="google/gemma-4-E2B-it",
-    messages=[{"role": "user", "content": "Explain what a hash table is in two sentences."}],
-)
-message = response.choices[0].message
-print(message.reasoning)  # the reasoning
-print(message.content)  # the answer
-```
-
-</div>
-
-<div data-configuration-panel="g5-xlarge-vllm-tp1-146367b394--general" hidden>
-
-```python
-from openai import OpenAI
-from sagemaker.core.token_generator import generate_token
-
-region = "us-east-1"
-endpoint_name = "gemma-4-e2b-it-g5-xlarge-general-82d227a5e5"
+endpoint_name = "gemma-4-e2b-it-g7e-2xlarge-general-2d9f4c4a7d"
 client = OpenAI(
     base_url=f"https://runtime.sagemaker.{region}.amazonaws.com/endpoints/{endpoint_name}/openai/v1",
     api_key=generate_token(region=region),  # valid for up to 12 hours
@@ -1217,14 +1193,14 @@ print(message.content)  # the answer
 
 </div>
 
-<div data-configuration-panel="g7e-2xlarge-vllm-tp1-dff9586103--general" hidden>
+<div data-configuration-panel="g5-xlarge-vllm-tp1-146367b394--general" hidden>
 
 ```python
 from openai import OpenAI
 from sagemaker.core.token_generator import generate_token
 
 region = "us-east-1"
-endpoint_name = "gemma-4-e2b-it-g7e-2xlarge-general-2d9f4c4a7d"
+endpoint_name = "gemma-4-e2b-it-g5-xlarge-general-82d227a5e5"
 client = OpenAI(
     base_url=f"https://runtime.sagemaker.{region}.amazonaws.com/endpoints/{endpoint_name}/openai/v1",
     api_key=generate_token(region=region),  # valid for up to 12 hours
@@ -1241,206 +1217,14 @@ print(message.content)  # the answer
 
 </div>
 
-<div data-configuration-panel="g6-xlarge-vllm-tp1-ac33561dc9--long_context" hidden>
+<div data-configuration-panel="g6-xlarge-vllm-tp1-ac33561dc9--general" hidden>
 
 ```python
 from openai import OpenAI
 from sagemaker.core.token_generator import generate_token
 
 region = "us-east-1"
-endpoint_name = "gemma-4-e2b-it-g6-xlarge-long-context-817e789f9c"
-client = OpenAI(
-    base_url=f"https://runtime.sagemaker.{region}.amazonaws.com/endpoints/{endpoint_name}/openai/v1",
-    api_key=generate_token(region=region),  # valid for up to 12 hours
-)
-
-response = client.chat.completions.create(
-    model="google/gemma-4-E2B-it",
-    messages=[{"role": "user", "content": "Explain what a hash table is in two sentences."}],
-)
-message = response.choices[0].message
-print(message.reasoning)  # the reasoning
-print(message.content)  # the answer
-```
-
-</div>
-
-<div data-configuration-panel="g6-xlarge-vllm-tp1-ac33561dc9--low_latency" hidden>
-
-```python
-from openai import OpenAI
-from sagemaker.core.token_generator import generate_token
-
-region = "us-east-1"
-endpoint_name = "gemma-4-e2b-it-g6-xlarge-low-latency-42c04cf5ca"
-client = OpenAI(
-    base_url=f"https://runtime.sagemaker.{region}.amazonaws.com/endpoints/{endpoint_name}/openai/v1",
-    api_key=generate_token(region=region),  # valid for up to 12 hours
-)
-
-response = client.chat.completions.create(
-    model="google/gemma-4-E2B-it",
-    messages=[{"role": "user", "content": "Explain what a hash table is in two sentences."}],
-)
-message = response.choices[0].message
-print(message.reasoning)  # the reasoning
-print(message.content)  # the answer
-```
-
-</div>
-
-<div data-configuration-panel="g6-xlarge-vllm-tp1-ac33561dc9--max_throughput" hidden>
-
-```python
-from openai import OpenAI
-from sagemaker.core.token_generator import generate_token
-
-region = "us-east-1"
-endpoint_name = "gemma-4-e2b-it-g6-xlarge-max-throughput-c1cdf592b4"
-client = OpenAI(
-    base_url=f"https://runtime.sagemaker.{region}.amazonaws.com/endpoints/{endpoint_name}/openai/v1",
-    api_key=generate_token(region=region),  # valid for up to 12 hours
-)
-
-response = client.chat.completions.create(
-    model="google/gemma-4-E2B-it",
-    messages=[{"role": "user", "content": "Explain what a hash table is in two sentences."}],
-)
-message = response.choices[0].message
-print(message.reasoning)  # the reasoning
-print(message.content)  # the answer
-```
-
-</div>
-
-<div data-configuration-panel="g5-xlarge-vllm-tp1-146367b394--long_context" hidden>
-
-```python
-from openai import OpenAI
-from sagemaker.core.token_generator import generate_token
-
-region = "us-east-1"
-endpoint_name = "gemma-4-e2b-it-g5-xlarge-long-context-51a5798e2b"
-client = OpenAI(
-    base_url=f"https://runtime.sagemaker.{region}.amazonaws.com/endpoints/{endpoint_name}/openai/v1",
-    api_key=generate_token(region=region),  # valid for up to 12 hours
-)
-
-response = client.chat.completions.create(
-    model="google/gemma-4-E2B-it",
-    messages=[{"role": "user", "content": "Explain what a hash table is in two sentences."}],
-)
-message = response.choices[0].message
-print(message.reasoning)  # the reasoning
-print(message.content)  # the answer
-```
-
-</div>
-
-<div data-configuration-panel="g5-xlarge-vllm-tp1-146367b394--low_latency" hidden>
-
-```python
-from openai import OpenAI
-from sagemaker.core.token_generator import generate_token
-
-region = "us-east-1"
-endpoint_name = "gemma-4-e2b-it-g5-xlarge-low-latency-4f2c432544"
-client = OpenAI(
-    base_url=f"https://runtime.sagemaker.{region}.amazonaws.com/endpoints/{endpoint_name}/openai/v1",
-    api_key=generate_token(region=region),  # valid for up to 12 hours
-)
-
-response = client.chat.completions.create(
-    model="google/gemma-4-E2B-it",
-    messages=[{"role": "user", "content": "Explain what a hash table is in two sentences."}],
-)
-message = response.choices[0].message
-print(message.reasoning)  # the reasoning
-print(message.content)  # the answer
-```
-
-</div>
-
-<div data-configuration-panel="g5-xlarge-vllm-tp1-146367b394--max_throughput" hidden>
-
-```python
-from openai import OpenAI
-from sagemaker.core.token_generator import generate_token
-
-region = "us-east-1"
-endpoint_name = "gemma-4-e2b-it-g5-xlarge-max-throughput-6e1c069420"
-client = OpenAI(
-    base_url=f"https://runtime.sagemaker.{region}.amazonaws.com/endpoints/{endpoint_name}/openai/v1",
-    api_key=generate_token(region=region),  # valid for up to 12 hours
-)
-
-response = client.chat.completions.create(
-    model="google/gemma-4-E2B-it",
-    messages=[{"role": "user", "content": "Explain what a hash table is in two sentences."}],
-)
-message = response.choices[0].message
-print(message.reasoning)  # the reasoning
-print(message.content)  # the answer
-```
-
-</div>
-
-<div data-configuration-panel="g6e-xlarge-vllm-tp1-0a5151c13a--long_context" hidden>
-
-```python
-from openai import OpenAI
-from sagemaker.core.token_generator import generate_token
-
-region = "us-east-1"
-endpoint_name = "gemma-4-e2b-it-g6e-xlarge-long-context-4883bc1387"
-client = OpenAI(
-    base_url=f"https://runtime.sagemaker.{region}.amazonaws.com/endpoints/{endpoint_name}/openai/v1",
-    api_key=generate_token(region=region),  # valid for up to 12 hours
-)
-
-response = client.chat.completions.create(
-    model="google/gemma-4-E2B-it",
-    messages=[{"role": "user", "content": "Explain what a hash table is in two sentences."}],
-)
-message = response.choices[0].message
-print(message.reasoning)  # the reasoning
-print(message.content)  # the answer
-```
-
-</div>
-
-<div data-configuration-panel="g6e-xlarge-vllm-tp1-0a5151c13a--low_latency" hidden>
-
-```python
-from openai import OpenAI
-from sagemaker.core.token_generator import generate_token
-
-region = "us-east-1"
-endpoint_name = "gemma-4-e2b-it-g6e-xlarge-low-latency-0018561d87"
-client = OpenAI(
-    base_url=f"https://runtime.sagemaker.{region}.amazonaws.com/endpoints/{endpoint_name}/openai/v1",
-    api_key=generate_token(region=region),  # valid for up to 12 hours
-)
-
-response = client.chat.completions.create(
-    model="google/gemma-4-E2B-it",
-    messages=[{"role": "user", "content": "Explain what a hash table is in two sentences."}],
-)
-message = response.choices[0].message
-print(message.reasoning)  # the reasoning
-print(message.content)  # the answer
-```
-
-</div>
-
-<div data-configuration-panel="g6e-xlarge-vllm-tp1-0a5151c13a--max_throughput" hidden>
-
-```python
-from openai import OpenAI
-from sagemaker.core.token_generator import generate_token
-
-region = "us-east-1"
-endpoint_name = "gemma-4-e2b-it-g6e-xlarge-max-throughput-eebd1f6603"
+endpoint_name = "gemma-4-e2b-it-g6-xlarge-general-99cf063820"
 client = OpenAI(
     base_url=f"https://runtime.sagemaker.{region}.amazonaws.com/endpoints/{endpoint_name}/openai/v1",
     api_key=generate_token(region=region),  # valid for up to 12 hours
@@ -1481,6 +1265,78 @@ print(message.content)  # the answer
 
 </div>
 
+<div data-configuration-panel="g6e-xlarge-vllm-tp1-0a5151c13a--long_context" hidden>
+
+```python
+from openai import OpenAI
+from sagemaker.core.token_generator import generate_token
+
+region = "us-east-1"
+endpoint_name = "gemma-4-e2b-it-g6e-xlarge-long-context-4883bc1387"
+client = OpenAI(
+    base_url=f"https://runtime.sagemaker.{region}.amazonaws.com/endpoints/{endpoint_name}/openai/v1",
+    api_key=generate_token(region=region),  # valid for up to 12 hours
+)
+
+response = client.chat.completions.create(
+    model="google/gemma-4-E2B-it",
+    messages=[{"role": "user", "content": "Explain what a hash table is in two sentences."}],
+)
+message = response.choices[0].message
+print(message.reasoning)  # the reasoning
+print(message.content)  # the answer
+```
+
+</div>
+
+<div data-configuration-panel="g5-xlarge-vllm-tp1-146367b394--long_context" hidden>
+
+```python
+from openai import OpenAI
+from sagemaker.core.token_generator import generate_token
+
+region = "us-east-1"
+endpoint_name = "gemma-4-e2b-it-g5-xlarge-long-context-51a5798e2b"
+client = OpenAI(
+    base_url=f"https://runtime.sagemaker.{region}.amazonaws.com/endpoints/{endpoint_name}/openai/v1",
+    api_key=generate_token(region=region),  # valid for up to 12 hours
+)
+
+response = client.chat.completions.create(
+    model="google/gemma-4-E2B-it",
+    messages=[{"role": "user", "content": "Explain what a hash table is in two sentences."}],
+)
+message = response.choices[0].message
+print(message.reasoning)  # the reasoning
+print(message.content)  # the answer
+```
+
+</div>
+
+<div data-configuration-panel="g6-xlarge-vllm-tp1-ac33561dc9--long_context" hidden>
+
+```python
+from openai import OpenAI
+from sagemaker.core.token_generator import generate_token
+
+region = "us-east-1"
+endpoint_name = "gemma-4-e2b-it-g6-xlarge-long-context-817e789f9c"
+client = OpenAI(
+    base_url=f"https://runtime.sagemaker.{region}.amazonaws.com/endpoints/{endpoint_name}/openai/v1",
+    api_key=generate_token(region=region),  # valid for up to 12 hours
+)
+
+response = client.chat.completions.create(
+    model="google/gemma-4-E2B-it",
+    messages=[{"role": "user", "content": "Explain what a hash table is in two sentences."}],
+)
+message = response.choices[0].message
+print(message.reasoning)  # the reasoning
+print(message.content)  # the answer
+```
+
+</div>
+
 <div data-configuration-panel="g7e-2xlarge-vllm-tp1-dff9586103--low_latency" hidden>
 
 ```python
@@ -1489,6 +1345,78 @@ from sagemaker.core.token_generator import generate_token
 
 region = "us-east-1"
 endpoint_name = "gemma-4-e2b-it-g7e-2xlarge-low-latency-c3cdc75acb"
+client = OpenAI(
+    base_url=f"https://runtime.sagemaker.{region}.amazonaws.com/endpoints/{endpoint_name}/openai/v1",
+    api_key=generate_token(region=region),  # valid for up to 12 hours
+)
+
+response = client.chat.completions.create(
+    model="google/gemma-4-E2B-it",
+    messages=[{"role": "user", "content": "Explain what a hash table is in two sentences."}],
+)
+message = response.choices[0].message
+print(message.reasoning)  # the reasoning
+print(message.content)  # the answer
+```
+
+</div>
+
+<div data-configuration-panel="g5-xlarge-vllm-tp1-146367b394--low_latency" hidden>
+
+```python
+from openai import OpenAI
+from sagemaker.core.token_generator import generate_token
+
+region = "us-east-1"
+endpoint_name = "gemma-4-e2b-it-g5-xlarge-low-latency-4f2c432544"
+client = OpenAI(
+    base_url=f"https://runtime.sagemaker.{region}.amazonaws.com/endpoints/{endpoint_name}/openai/v1",
+    api_key=generate_token(region=region),  # valid for up to 12 hours
+)
+
+response = client.chat.completions.create(
+    model="google/gemma-4-E2B-it",
+    messages=[{"role": "user", "content": "Explain what a hash table is in two sentences."}],
+)
+message = response.choices[0].message
+print(message.reasoning)  # the reasoning
+print(message.content)  # the answer
+```
+
+</div>
+
+<div data-configuration-panel="g6e-xlarge-vllm-tp1-0a5151c13a--low_latency" hidden>
+
+```python
+from openai import OpenAI
+from sagemaker.core.token_generator import generate_token
+
+region = "us-east-1"
+endpoint_name = "gemma-4-e2b-it-g6e-xlarge-low-latency-0018561d87"
+client = OpenAI(
+    base_url=f"https://runtime.sagemaker.{region}.amazonaws.com/endpoints/{endpoint_name}/openai/v1",
+    api_key=generate_token(region=region),  # valid for up to 12 hours
+)
+
+response = client.chat.completions.create(
+    model="google/gemma-4-E2B-it",
+    messages=[{"role": "user", "content": "Explain what a hash table is in two sentences."}],
+)
+message = response.choices[0].message
+print(message.reasoning)  # the reasoning
+print(message.content)  # the answer
+```
+
+</div>
+
+<div data-configuration-panel="g6-xlarge-vllm-tp1-ac33561dc9--low_latency" hidden>
+
+```python
+from openai import OpenAI
+from sagemaker.core.token_generator import generate_token
+
+region = "us-east-1"
+endpoint_name = "gemma-4-e2b-it-g6-xlarge-low-latency-42c04cf5ca"
 client = OpenAI(
     base_url=f"https://runtime.sagemaker.{region}.amazonaws.com/endpoints/{endpoint_name}/openai/v1",
     api_key=generate_token(region=region),  # valid for up to 12 hours
@@ -1529,25 +1457,88 @@ print(message.content)  # the answer
 
 </div>
 
+<div data-configuration-panel="g6e-xlarge-vllm-tp1-0a5151c13a--max_throughput" hidden>
+
+```python
+from openai import OpenAI
+from sagemaker.core.token_generator import generate_token
+
+region = "us-east-1"
+endpoint_name = "gemma-4-e2b-it-g6e-xlarge-max-throughput-eebd1f6603"
+client = OpenAI(
+    base_url=f"https://runtime.sagemaker.{region}.amazonaws.com/endpoints/{endpoint_name}/openai/v1",
+    api_key=generate_token(region=region),  # valid for up to 12 hours
+)
+
+response = client.chat.completions.create(
+    model="google/gemma-4-E2B-it",
+    messages=[{"role": "user", "content": "Explain what a hash table is in two sentences."}],
+)
+message = response.choices[0].message
+print(message.reasoning)  # the reasoning
+print(message.content)  # the answer
+```
+
+</div>
+
+<div data-configuration-panel="g5-xlarge-vllm-tp1-146367b394--max_throughput" hidden>
+
+```python
+from openai import OpenAI
+from sagemaker.core.token_generator import generate_token
+
+region = "us-east-1"
+endpoint_name = "gemma-4-e2b-it-g5-xlarge-max-throughput-6e1c069420"
+client = OpenAI(
+    base_url=f"https://runtime.sagemaker.{region}.amazonaws.com/endpoints/{endpoint_name}/openai/v1",
+    api_key=generate_token(region=region),  # valid for up to 12 hours
+)
+
+response = client.chat.completions.create(
+    model="google/gemma-4-E2B-it",
+    messages=[{"role": "user", "content": "Explain what a hash table is in two sentences."}],
+)
+message = response.choices[0].message
+print(message.reasoning)  # the reasoning
+print(message.content)  # the answer
+```
+
+</div>
+
+<div data-configuration-panel="g6-xlarge-vllm-tp1-ac33561dc9--max_throughput" hidden>
+
+```python
+from openai import OpenAI
+from sagemaker.core.token_generator import generate_token
+
+region = "us-east-1"
+endpoint_name = "gemma-4-e2b-it-g6-xlarge-max-throughput-c1cdf592b4"
+client = OpenAI(
+    base_url=f"https://runtime.sagemaker.{region}.amazonaws.com/endpoints/{endpoint_name}/openai/v1",
+    api_key=generate_token(region=region),  # valid for up to 12 hours
+)
+
+response = client.chat.completions.create(
+    model="google/gemma-4-E2B-it",
+    messages=[{"role": "user", "content": "Explain what a hash table is in two sentences."}],
+)
+message = response.choices[0].message
+print(message.reasoning)  # the reasoning
+print(message.content)  # the answer
+```
+
+</div>
+
 
 ### Connect an agent harness
 
 Use this endpoint as the model behind [Pi](https://pi.dev/) or [OpenCode](https://opencode.ai/) with hf-aws. Install your chosen harness, then launch it from your project directory:
 
-<div data-configuration-panel="g6-xlarge-vllm-tp1-ac33561dc9--general">
+<div data-configuration-panel="g7e-2xlarge-vllm-tp1-dff9586103--general">
 
 ```bash
-hf aws pi gemma-4-e2b-it-g6-xlarge-general-99cf063820 --region us-east-1
-hf aws opencode gemma-4-e2b-it-g6-xlarge-general-99cf063820 --region us-east-1
-```
-
-</div>
-
-<div data-configuration-panel="g5-xlarge-vllm-tp1-146367b394--general" hidden>
-
-```bash
-hf aws pi gemma-4-e2b-it-g5-xlarge-general-82d227a5e5 --region us-east-1
-hf aws opencode gemma-4-e2b-it-g5-xlarge-general-82d227a5e5 --region us-east-1
+hf aws pi gemma-4-e2b-it-g7e-2xlarge-general-2d9f4c4a7d --region us-east-1
+hf aws opencode gemma-4-e2b-it-g7e-2xlarge-general-2d9f4c4a7d --region us-east-1
 ```
 
 </div>
@@ -1561,92 +1552,20 @@ hf aws opencode gemma-4-e2b-it-g6e-xlarge-general-f3a2a197df --region us-east-1
 
 </div>
 
-<div data-configuration-panel="g7e-2xlarge-vllm-tp1-dff9586103--general" hidden>
+<div data-configuration-panel="g5-xlarge-vllm-tp1-146367b394--general" hidden>
 
 ```bash
-hf aws pi gemma-4-e2b-it-g7e-2xlarge-general-2d9f4c4a7d --region us-east-1
-hf aws opencode gemma-4-e2b-it-g7e-2xlarge-general-2d9f4c4a7d --region us-east-1
+hf aws pi gemma-4-e2b-it-g5-xlarge-general-82d227a5e5 --region us-east-1
+hf aws opencode gemma-4-e2b-it-g5-xlarge-general-82d227a5e5 --region us-east-1
 ```
 
 </div>
 
-<div data-configuration-panel="g6-xlarge-vllm-tp1-ac33561dc9--long_context" hidden>
+<div data-configuration-panel="g6-xlarge-vllm-tp1-ac33561dc9--general" hidden>
 
 ```bash
-hf aws pi gemma-4-e2b-it-g6-xlarge-long-context-817e789f9c --region us-east-1
-hf aws opencode gemma-4-e2b-it-g6-xlarge-long-context-817e789f9c --region us-east-1
-```
-
-</div>
-
-<div data-configuration-panel="g6-xlarge-vllm-tp1-ac33561dc9--low_latency" hidden>
-
-```bash
-hf aws pi gemma-4-e2b-it-g6-xlarge-low-latency-42c04cf5ca --region us-east-1
-hf aws opencode gemma-4-e2b-it-g6-xlarge-low-latency-42c04cf5ca --region us-east-1
-```
-
-</div>
-
-<div data-configuration-panel="g6-xlarge-vllm-tp1-ac33561dc9--max_throughput" hidden>
-
-```bash
-hf aws pi gemma-4-e2b-it-g6-xlarge-max-throughput-c1cdf592b4 --region us-east-1
-hf aws opencode gemma-4-e2b-it-g6-xlarge-max-throughput-c1cdf592b4 --region us-east-1
-```
-
-</div>
-
-<div data-configuration-panel="g5-xlarge-vllm-tp1-146367b394--long_context" hidden>
-
-```bash
-hf aws pi gemma-4-e2b-it-g5-xlarge-long-context-51a5798e2b --region us-east-1
-hf aws opencode gemma-4-e2b-it-g5-xlarge-long-context-51a5798e2b --region us-east-1
-```
-
-</div>
-
-<div data-configuration-panel="g5-xlarge-vllm-tp1-146367b394--low_latency" hidden>
-
-```bash
-hf aws pi gemma-4-e2b-it-g5-xlarge-low-latency-4f2c432544 --region us-east-1
-hf aws opencode gemma-4-e2b-it-g5-xlarge-low-latency-4f2c432544 --region us-east-1
-```
-
-</div>
-
-<div data-configuration-panel="g5-xlarge-vllm-tp1-146367b394--max_throughput" hidden>
-
-```bash
-hf aws pi gemma-4-e2b-it-g5-xlarge-max-throughput-6e1c069420 --region us-east-1
-hf aws opencode gemma-4-e2b-it-g5-xlarge-max-throughput-6e1c069420 --region us-east-1
-```
-
-</div>
-
-<div data-configuration-panel="g6e-xlarge-vllm-tp1-0a5151c13a--long_context" hidden>
-
-```bash
-hf aws pi gemma-4-e2b-it-g6e-xlarge-long-context-4883bc1387 --region us-east-1
-hf aws opencode gemma-4-e2b-it-g6e-xlarge-long-context-4883bc1387 --region us-east-1
-```
-
-</div>
-
-<div data-configuration-panel="g6e-xlarge-vllm-tp1-0a5151c13a--low_latency" hidden>
-
-```bash
-hf aws pi gemma-4-e2b-it-g6e-xlarge-low-latency-0018561d87 --region us-east-1
-hf aws opencode gemma-4-e2b-it-g6e-xlarge-low-latency-0018561d87 --region us-east-1
-```
-
-</div>
-
-<div data-configuration-panel="g6e-xlarge-vllm-tp1-0a5151c13a--max_throughput" hidden>
-
-```bash
-hf aws pi gemma-4-e2b-it-g6e-xlarge-max-throughput-eebd1f6603 --region us-east-1
-hf aws opencode gemma-4-e2b-it-g6e-xlarge-max-throughput-eebd1f6603 --region us-east-1
+hf aws pi gemma-4-e2b-it-g6-xlarge-general-99cf063820 --region us-east-1
+hf aws opencode gemma-4-e2b-it-g6-xlarge-general-99cf063820 --region us-east-1
 ```
 
 </div>
@@ -1660,11 +1579,65 @@ hf aws opencode gemma-4-e2b-it-g7e-2xlarge-long-context-dec05e6a4f --region us-e
 
 </div>
 
+<div data-configuration-panel="g6e-xlarge-vllm-tp1-0a5151c13a--long_context" hidden>
+
+```bash
+hf aws pi gemma-4-e2b-it-g6e-xlarge-long-context-4883bc1387 --region us-east-1
+hf aws opencode gemma-4-e2b-it-g6e-xlarge-long-context-4883bc1387 --region us-east-1
+```
+
+</div>
+
+<div data-configuration-panel="g5-xlarge-vllm-tp1-146367b394--long_context" hidden>
+
+```bash
+hf aws pi gemma-4-e2b-it-g5-xlarge-long-context-51a5798e2b --region us-east-1
+hf aws opencode gemma-4-e2b-it-g5-xlarge-long-context-51a5798e2b --region us-east-1
+```
+
+</div>
+
+<div data-configuration-panel="g6-xlarge-vllm-tp1-ac33561dc9--long_context" hidden>
+
+```bash
+hf aws pi gemma-4-e2b-it-g6-xlarge-long-context-817e789f9c --region us-east-1
+hf aws opencode gemma-4-e2b-it-g6-xlarge-long-context-817e789f9c --region us-east-1
+```
+
+</div>
+
 <div data-configuration-panel="g7e-2xlarge-vllm-tp1-dff9586103--low_latency" hidden>
 
 ```bash
 hf aws pi gemma-4-e2b-it-g7e-2xlarge-low-latency-c3cdc75acb --region us-east-1
 hf aws opencode gemma-4-e2b-it-g7e-2xlarge-low-latency-c3cdc75acb --region us-east-1
+```
+
+</div>
+
+<div data-configuration-panel="g5-xlarge-vllm-tp1-146367b394--low_latency" hidden>
+
+```bash
+hf aws pi gemma-4-e2b-it-g5-xlarge-low-latency-4f2c432544 --region us-east-1
+hf aws opencode gemma-4-e2b-it-g5-xlarge-low-latency-4f2c432544 --region us-east-1
+```
+
+</div>
+
+<div data-configuration-panel="g6e-xlarge-vllm-tp1-0a5151c13a--low_latency" hidden>
+
+```bash
+hf aws pi gemma-4-e2b-it-g6e-xlarge-low-latency-0018561d87 --region us-east-1
+hf aws opencode gemma-4-e2b-it-g6e-xlarge-low-latency-0018561d87 --region us-east-1
+```
+
+</div>
+
+<div data-configuration-panel="g6-xlarge-vllm-tp1-ac33561dc9--low_latency" hidden>
+
+```bash
+hf aws pi gemma-4-e2b-it-g6-xlarge-low-latency-42c04cf5ca --region us-east-1
+hf aws opencode gemma-4-e2b-it-g6-xlarge-low-latency-42c04cf5ca --region us-east-1
 ```
 
 </div>
@@ -1678,12 +1651,39 @@ hf aws opencode gemma-4-e2b-it-g7e-2xlarge-max-throughput-88fc583aaf --region us
 
 </div>
 
+<div data-configuration-panel="g6e-xlarge-vllm-tp1-0a5151c13a--max_throughput" hidden>
+
+```bash
+hf aws pi gemma-4-e2b-it-g6e-xlarge-max-throughput-eebd1f6603 --region us-east-1
+hf aws opencode gemma-4-e2b-it-g6e-xlarge-max-throughput-eebd1f6603 --region us-east-1
+```
+
+</div>
+
+<div data-configuration-panel="g5-xlarge-vllm-tp1-146367b394--max_throughput" hidden>
+
+```bash
+hf aws pi gemma-4-e2b-it-g5-xlarge-max-throughput-6e1c069420 --region us-east-1
+hf aws opencode gemma-4-e2b-it-g5-xlarge-max-throughput-6e1c069420 --region us-east-1
+```
+
+</div>
+
+<div data-configuration-panel="g6-xlarge-vllm-tp1-ac33561dc9--max_throughput" hidden>
+
+```bash
+hf aws pi gemma-4-e2b-it-g6-xlarge-max-throughput-c1cdf592b4 --region us-east-1
+hf aws opencode gemma-4-e2b-it-g6-xlarge-max-throughput-c1cdf592b4 --region us-east-1
+```
+
+</div>
+
 
 See [Connect an agent harness](../agents/agent-harnesses) for prerequisites, configuration, and other harnesses.
 
 ## Clean up
 
-<div data-configuration-panel="g6-xlarge-vllm-tp1-ac33561dc9--general">
+<div data-configuration-panel="g7e-2xlarge-vllm-tp1-dff9586103--general">
 
 Endpoints incur charges while running, even without traffic. Delete the endpoint when you're done.
 
@@ -1696,42 +1696,14 @@ Endpoints incur charges while running, even without traffic. Delete the endpoint
 Delete the CLI deployment with:
 
 ```bash
-hf aws deployments delete gemma-4-e2b-it-g6-xlarge-general-99cf063820 --yes --wait --region us-east-1
+hf aws deployments delete gemma-4-e2b-it-g7e-2xlarge-general-2d9f4c4a7d --yes --wait --region us-east-1
 ```
 
 </div>
 
 <div data-deploy-method-panel="console" class="px-4 py-2 sm:px-5" hidden>
 
-Delete the `gemma-4-e2b-it-g6-xlarge-general-99cf063820` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
-
-</div>
-
-</div>
-
-</div>
-
-<div data-configuration-panel="g5-xlarge-vllm-tp1-146367b394--general" hidden>
-
-Endpoints incur charges while running, even without traffic. Delete the endpoint when you're done.
-
-<div class="my-5 overflow-hidden rounded-xl border border-gray-300 dark:border-gray-700">
-
-<div role="group" aria-label="Deployment method" class="not-prose flex flex-wrap gap-1 border-b border-gray-300 bg-gray-100 px-3 py-2 dark:border-gray-700 dark:bg-gray-800"><button type="button" data-deploy-method="cli" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="true" class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900">Hugging Face CLI</button><button type="button" data-deploy-method="console" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="false" class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700">AWS console</button></div>
-
-<div data-deploy-method-panel="cli" class="px-4 py-2 sm:px-5">
-
-Delete the CLI deployment with:
-
-```bash
-hf aws deployments delete gemma-4-e2b-it-g5-xlarge-general-82d227a5e5 --yes --wait --region us-east-1
-```
-
-</div>
-
-<div data-deploy-method-panel="console" class="px-4 py-2 sm:px-5" hidden>
-
-Delete the `gemma-4-e2b-it-g5-xlarge-general-82d227a5e5` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
+Delete the `gemma-4-e2b-it-g7e-2xlarge-general-2d9f4c4a7d` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
 
 </div>
 
@@ -1767,7 +1739,7 @@ Delete the `gemma-4-e2b-it-g6e-xlarge-general-f3a2a197df` stack in the [CloudFor
 
 </div>
 
-<div data-configuration-panel="g7e-2xlarge-vllm-tp1-dff9586103--general" hidden>
+<div data-configuration-panel="g5-xlarge-vllm-tp1-146367b394--general" hidden>
 
 Endpoints incur charges while running, even without traffic. Delete the endpoint when you're done.
 
@@ -1780,14 +1752,14 @@ Endpoints incur charges while running, even without traffic. Delete the endpoint
 Delete the CLI deployment with:
 
 ```bash
-hf aws deployments delete gemma-4-e2b-it-g7e-2xlarge-general-2d9f4c4a7d --yes --wait --region us-east-1
+hf aws deployments delete gemma-4-e2b-it-g5-xlarge-general-82d227a5e5 --yes --wait --region us-east-1
 ```
 
 </div>
 
 <div data-deploy-method-panel="console" class="px-4 py-2 sm:px-5" hidden>
 
-Delete the `gemma-4-e2b-it-g7e-2xlarge-general-2d9f4c4a7d` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
+Delete the `gemma-4-e2b-it-g5-xlarge-general-82d227a5e5` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
 
 </div>
 
@@ -1795,7 +1767,7 @@ Delete the `gemma-4-e2b-it-g7e-2xlarge-general-2d9f4c4a7d` stack in the [CloudFo
 
 </div>
 
-<div data-configuration-panel="g6-xlarge-vllm-tp1-ac33561dc9--long_context" hidden>
+<div data-configuration-panel="g6-xlarge-vllm-tp1-ac33561dc9--general" hidden>
 
 Endpoints incur charges while running, even without traffic. Delete the endpoint when you're done.
 
@@ -1808,238 +1780,14 @@ Endpoints incur charges while running, even without traffic. Delete the endpoint
 Delete the CLI deployment with:
 
 ```bash
-hf aws deployments delete gemma-4-e2b-it-g6-xlarge-long-context-817e789f9c --yes --wait --region us-east-1
+hf aws deployments delete gemma-4-e2b-it-g6-xlarge-general-99cf063820 --yes --wait --region us-east-1
 ```
 
 </div>
 
 <div data-deploy-method-panel="console" class="px-4 py-2 sm:px-5" hidden>
 
-Delete the `gemma-4-e2b-it-g6-xlarge-long-context-817e789f9c` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
-
-</div>
-
-</div>
-
-</div>
-
-<div data-configuration-panel="g6-xlarge-vllm-tp1-ac33561dc9--low_latency" hidden>
-
-Endpoints incur charges while running, even without traffic. Delete the endpoint when you're done.
-
-<div class="my-5 overflow-hidden rounded-xl border border-gray-300 dark:border-gray-700">
-
-<div role="group" aria-label="Deployment method" class="not-prose flex flex-wrap gap-1 border-b border-gray-300 bg-gray-100 px-3 py-2 dark:border-gray-700 dark:bg-gray-800"><button type="button" data-deploy-method="cli" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="true" class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900">Hugging Face CLI</button><button type="button" data-deploy-method="console" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="false" class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700">AWS console</button></div>
-
-<div data-deploy-method-panel="cli" class="px-4 py-2 sm:px-5">
-
-Delete the CLI deployment with:
-
-```bash
-hf aws deployments delete gemma-4-e2b-it-g6-xlarge-low-latency-42c04cf5ca --yes --wait --region us-east-1
-```
-
-</div>
-
-<div data-deploy-method-panel="console" class="px-4 py-2 sm:px-5" hidden>
-
-Delete the `gemma-4-e2b-it-g6-xlarge-low-latency-42c04cf5ca` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
-
-</div>
-
-</div>
-
-</div>
-
-<div data-configuration-panel="g6-xlarge-vllm-tp1-ac33561dc9--max_throughput" hidden>
-
-Endpoints incur charges while running, even without traffic. Delete the endpoint when you're done.
-
-<div class="my-5 overflow-hidden rounded-xl border border-gray-300 dark:border-gray-700">
-
-<div role="group" aria-label="Deployment method" class="not-prose flex flex-wrap gap-1 border-b border-gray-300 bg-gray-100 px-3 py-2 dark:border-gray-700 dark:bg-gray-800"><button type="button" data-deploy-method="cli" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="true" class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900">Hugging Face CLI</button><button type="button" data-deploy-method="console" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="false" class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700">AWS console</button></div>
-
-<div data-deploy-method-panel="cli" class="px-4 py-2 sm:px-5">
-
-Delete the CLI deployment with:
-
-```bash
-hf aws deployments delete gemma-4-e2b-it-g6-xlarge-max-throughput-c1cdf592b4 --yes --wait --region us-east-1
-```
-
-</div>
-
-<div data-deploy-method-panel="console" class="px-4 py-2 sm:px-5" hidden>
-
-Delete the `gemma-4-e2b-it-g6-xlarge-max-throughput-c1cdf592b4` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
-
-</div>
-
-</div>
-
-</div>
-
-<div data-configuration-panel="g5-xlarge-vllm-tp1-146367b394--long_context" hidden>
-
-Endpoints incur charges while running, even without traffic. Delete the endpoint when you're done.
-
-<div class="my-5 overflow-hidden rounded-xl border border-gray-300 dark:border-gray-700">
-
-<div role="group" aria-label="Deployment method" class="not-prose flex flex-wrap gap-1 border-b border-gray-300 bg-gray-100 px-3 py-2 dark:border-gray-700 dark:bg-gray-800"><button type="button" data-deploy-method="cli" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="true" class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900">Hugging Face CLI</button><button type="button" data-deploy-method="console" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="false" class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700">AWS console</button></div>
-
-<div data-deploy-method-panel="cli" class="px-4 py-2 sm:px-5">
-
-Delete the CLI deployment with:
-
-```bash
-hf aws deployments delete gemma-4-e2b-it-g5-xlarge-long-context-51a5798e2b --yes --wait --region us-east-1
-```
-
-</div>
-
-<div data-deploy-method-panel="console" class="px-4 py-2 sm:px-5" hidden>
-
-Delete the `gemma-4-e2b-it-g5-xlarge-long-context-51a5798e2b` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
-
-</div>
-
-</div>
-
-</div>
-
-<div data-configuration-panel="g5-xlarge-vllm-tp1-146367b394--low_latency" hidden>
-
-Endpoints incur charges while running, even without traffic. Delete the endpoint when you're done.
-
-<div class="my-5 overflow-hidden rounded-xl border border-gray-300 dark:border-gray-700">
-
-<div role="group" aria-label="Deployment method" class="not-prose flex flex-wrap gap-1 border-b border-gray-300 bg-gray-100 px-3 py-2 dark:border-gray-700 dark:bg-gray-800"><button type="button" data-deploy-method="cli" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="true" class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900">Hugging Face CLI</button><button type="button" data-deploy-method="console" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="false" class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700">AWS console</button></div>
-
-<div data-deploy-method-panel="cli" class="px-4 py-2 sm:px-5">
-
-Delete the CLI deployment with:
-
-```bash
-hf aws deployments delete gemma-4-e2b-it-g5-xlarge-low-latency-4f2c432544 --yes --wait --region us-east-1
-```
-
-</div>
-
-<div data-deploy-method-panel="console" class="px-4 py-2 sm:px-5" hidden>
-
-Delete the `gemma-4-e2b-it-g5-xlarge-low-latency-4f2c432544` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
-
-</div>
-
-</div>
-
-</div>
-
-<div data-configuration-panel="g5-xlarge-vllm-tp1-146367b394--max_throughput" hidden>
-
-Endpoints incur charges while running, even without traffic. Delete the endpoint when you're done.
-
-<div class="my-5 overflow-hidden rounded-xl border border-gray-300 dark:border-gray-700">
-
-<div role="group" aria-label="Deployment method" class="not-prose flex flex-wrap gap-1 border-b border-gray-300 bg-gray-100 px-3 py-2 dark:border-gray-700 dark:bg-gray-800"><button type="button" data-deploy-method="cli" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="true" class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900">Hugging Face CLI</button><button type="button" data-deploy-method="console" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="false" class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700">AWS console</button></div>
-
-<div data-deploy-method-panel="cli" class="px-4 py-2 sm:px-5">
-
-Delete the CLI deployment with:
-
-```bash
-hf aws deployments delete gemma-4-e2b-it-g5-xlarge-max-throughput-6e1c069420 --yes --wait --region us-east-1
-```
-
-</div>
-
-<div data-deploy-method-panel="console" class="px-4 py-2 sm:px-5" hidden>
-
-Delete the `gemma-4-e2b-it-g5-xlarge-max-throughput-6e1c069420` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
-
-</div>
-
-</div>
-
-</div>
-
-<div data-configuration-panel="g6e-xlarge-vllm-tp1-0a5151c13a--long_context" hidden>
-
-Endpoints incur charges while running, even without traffic. Delete the endpoint when you're done.
-
-<div class="my-5 overflow-hidden rounded-xl border border-gray-300 dark:border-gray-700">
-
-<div role="group" aria-label="Deployment method" class="not-prose flex flex-wrap gap-1 border-b border-gray-300 bg-gray-100 px-3 py-2 dark:border-gray-700 dark:bg-gray-800"><button type="button" data-deploy-method="cli" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="true" class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900">Hugging Face CLI</button><button type="button" data-deploy-method="console" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="false" class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700">AWS console</button></div>
-
-<div data-deploy-method-panel="cli" class="px-4 py-2 sm:px-5">
-
-Delete the CLI deployment with:
-
-```bash
-hf aws deployments delete gemma-4-e2b-it-g6e-xlarge-long-context-4883bc1387 --yes --wait --region us-east-1
-```
-
-</div>
-
-<div data-deploy-method-panel="console" class="px-4 py-2 sm:px-5" hidden>
-
-Delete the `gemma-4-e2b-it-g6e-xlarge-long-context-4883bc1387` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
-
-</div>
-
-</div>
-
-</div>
-
-<div data-configuration-panel="g6e-xlarge-vllm-tp1-0a5151c13a--low_latency" hidden>
-
-Endpoints incur charges while running, even without traffic. Delete the endpoint when you're done.
-
-<div class="my-5 overflow-hidden rounded-xl border border-gray-300 dark:border-gray-700">
-
-<div role="group" aria-label="Deployment method" class="not-prose flex flex-wrap gap-1 border-b border-gray-300 bg-gray-100 px-3 py-2 dark:border-gray-700 dark:bg-gray-800"><button type="button" data-deploy-method="cli" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="true" class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900">Hugging Face CLI</button><button type="button" data-deploy-method="console" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="false" class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700">AWS console</button></div>
-
-<div data-deploy-method-panel="cli" class="px-4 py-2 sm:px-5">
-
-Delete the CLI deployment with:
-
-```bash
-hf aws deployments delete gemma-4-e2b-it-g6e-xlarge-low-latency-0018561d87 --yes --wait --region us-east-1
-```
-
-</div>
-
-<div data-deploy-method-panel="console" class="px-4 py-2 sm:px-5" hidden>
-
-Delete the `gemma-4-e2b-it-g6e-xlarge-low-latency-0018561d87` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
-
-</div>
-
-</div>
-
-</div>
-
-<div data-configuration-panel="g6e-xlarge-vllm-tp1-0a5151c13a--max_throughput" hidden>
-
-Endpoints incur charges while running, even without traffic. Delete the endpoint when you're done.
-
-<div class="my-5 overflow-hidden rounded-xl border border-gray-300 dark:border-gray-700">
-
-<div role="group" aria-label="Deployment method" class="not-prose flex flex-wrap gap-1 border-b border-gray-300 bg-gray-100 px-3 py-2 dark:border-gray-700 dark:bg-gray-800"><button type="button" data-deploy-method="cli" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="true" class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900">Hugging Face CLI</button><button type="button" data-deploy-method="console" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="false" class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700">AWS console</button></div>
-
-<div data-deploy-method-panel="cli" class="px-4 py-2 sm:px-5">
-
-Delete the CLI deployment with:
-
-```bash
-hf aws deployments delete gemma-4-e2b-it-g6e-xlarge-max-throughput-eebd1f6603 --yes --wait --region us-east-1
-```
-
-</div>
-
-<div data-deploy-method-panel="console" class="px-4 py-2 sm:px-5" hidden>
-
-Delete the `gemma-4-e2b-it-g6e-xlarge-max-throughput-eebd1f6603` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
+Delete the `gemma-4-e2b-it-g6-xlarge-general-99cf063820` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
 
 </div>
 
@@ -2075,6 +1823,90 @@ Delete the `gemma-4-e2b-it-g7e-2xlarge-long-context-dec05e6a4f` stack in the [Cl
 
 </div>
 
+<div data-configuration-panel="g6e-xlarge-vllm-tp1-0a5151c13a--long_context" hidden>
+
+Endpoints incur charges while running, even without traffic. Delete the endpoint when you're done.
+
+<div class="my-5 overflow-hidden rounded-xl border border-gray-300 dark:border-gray-700">
+
+<div role="group" aria-label="Deployment method" class="not-prose flex flex-wrap gap-1 border-b border-gray-300 bg-gray-100 px-3 py-2 dark:border-gray-700 dark:bg-gray-800"><button type="button" data-deploy-method="cli" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="true" class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900">Hugging Face CLI</button><button type="button" data-deploy-method="console" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="false" class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700">AWS console</button></div>
+
+<div data-deploy-method-panel="cli" class="px-4 py-2 sm:px-5">
+
+Delete the CLI deployment with:
+
+```bash
+hf aws deployments delete gemma-4-e2b-it-g6e-xlarge-long-context-4883bc1387 --yes --wait --region us-east-1
+```
+
+</div>
+
+<div data-deploy-method-panel="console" class="px-4 py-2 sm:px-5" hidden>
+
+Delete the `gemma-4-e2b-it-g6e-xlarge-long-context-4883bc1387` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
+
+</div>
+
+</div>
+
+</div>
+
+<div data-configuration-panel="g5-xlarge-vllm-tp1-146367b394--long_context" hidden>
+
+Endpoints incur charges while running, even without traffic. Delete the endpoint when you're done.
+
+<div class="my-5 overflow-hidden rounded-xl border border-gray-300 dark:border-gray-700">
+
+<div role="group" aria-label="Deployment method" class="not-prose flex flex-wrap gap-1 border-b border-gray-300 bg-gray-100 px-3 py-2 dark:border-gray-700 dark:bg-gray-800"><button type="button" data-deploy-method="cli" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="true" class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900">Hugging Face CLI</button><button type="button" data-deploy-method="console" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="false" class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700">AWS console</button></div>
+
+<div data-deploy-method-panel="cli" class="px-4 py-2 sm:px-5">
+
+Delete the CLI deployment with:
+
+```bash
+hf aws deployments delete gemma-4-e2b-it-g5-xlarge-long-context-51a5798e2b --yes --wait --region us-east-1
+```
+
+</div>
+
+<div data-deploy-method-panel="console" class="px-4 py-2 sm:px-5" hidden>
+
+Delete the `gemma-4-e2b-it-g5-xlarge-long-context-51a5798e2b` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
+
+</div>
+
+</div>
+
+</div>
+
+<div data-configuration-panel="g6-xlarge-vllm-tp1-ac33561dc9--long_context" hidden>
+
+Endpoints incur charges while running, even without traffic. Delete the endpoint when you're done.
+
+<div class="my-5 overflow-hidden rounded-xl border border-gray-300 dark:border-gray-700">
+
+<div role="group" aria-label="Deployment method" class="not-prose flex flex-wrap gap-1 border-b border-gray-300 bg-gray-100 px-3 py-2 dark:border-gray-700 dark:bg-gray-800"><button type="button" data-deploy-method="cli" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="true" class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900">Hugging Face CLI</button><button type="button" data-deploy-method="console" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="false" class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700">AWS console</button></div>
+
+<div data-deploy-method-panel="cli" class="px-4 py-2 sm:px-5">
+
+Delete the CLI deployment with:
+
+```bash
+hf aws deployments delete gemma-4-e2b-it-g6-xlarge-long-context-817e789f9c --yes --wait --region us-east-1
+```
+
+</div>
+
+<div data-deploy-method-panel="console" class="px-4 py-2 sm:px-5" hidden>
+
+Delete the `gemma-4-e2b-it-g6-xlarge-long-context-817e789f9c` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
+
+</div>
+
+</div>
+
+</div>
+
 <div data-configuration-panel="g7e-2xlarge-vllm-tp1-dff9586103--low_latency" hidden>
 
 Endpoints incur charges while running, even without traffic. Delete the endpoint when you're done.
@@ -2103,6 +1935,90 @@ Delete the `gemma-4-e2b-it-g7e-2xlarge-low-latency-c3cdc75acb` stack in the [Clo
 
 </div>
 
+<div data-configuration-panel="g5-xlarge-vllm-tp1-146367b394--low_latency" hidden>
+
+Endpoints incur charges while running, even without traffic. Delete the endpoint when you're done.
+
+<div class="my-5 overflow-hidden rounded-xl border border-gray-300 dark:border-gray-700">
+
+<div role="group" aria-label="Deployment method" class="not-prose flex flex-wrap gap-1 border-b border-gray-300 bg-gray-100 px-3 py-2 dark:border-gray-700 dark:bg-gray-800"><button type="button" data-deploy-method="cli" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="true" class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900">Hugging Face CLI</button><button type="button" data-deploy-method="console" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="false" class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700">AWS console</button></div>
+
+<div data-deploy-method-panel="cli" class="px-4 py-2 sm:px-5">
+
+Delete the CLI deployment with:
+
+```bash
+hf aws deployments delete gemma-4-e2b-it-g5-xlarge-low-latency-4f2c432544 --yes --wait --region us-east-1
+```
+
+</div>
+
+<div data-deploy-method-panel="console" class="px-4 py-2 sm:px-5" hidden>
+
+Delete the `gemma-4-e2b-it-g5-xlarge-low-latency-4f2c432544` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
+
+</div>
+
+</div>
+
+</div>
+
+<div data-configuration-panel="g6e-xlarge-vllm-tp1-0a5151c13a--low_latency" hidden>
+
+Endpoints incur charges while running, even without traffic. Delete the endpoint when you're done.
+
+<div class="my-5 overflow-hidden rounded-xl border border-gray-300 dark:border-gray-700">
+
+<div role="group" aria-label="Deployment method" class="not-prose flex flex-wrap gap-1 border-b border-gray-300 bg-gray-100 px-3 py-2 dark:border-gray-700 dark:bg-gray-800"><button type="button" data-deploy-method="cli" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="true" class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900">Hugging Face CLI</button><button type="button" data-deploy-method="console" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="false" class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700">AWS console</button></div>
+
+<div data-deploy-method-panel="cli" class="px-4 py-2 sm:px-5">
+
+Delete the CLI deployment with:
+
+```bash
+hf aws deployments delete gemma-4-e2b-it-g6e-xlarge-low-latency-0018561d87 --yes --wait --region us-east-1
+```
+
+</div>
+
+<div data-deploy-method-panel="console" class="px-4 py-2 sm:px-5" hidden>
+
+Delete the `gemma-4-e2b-it-g6e-xlarge-low-latency-0018561d87` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
+
+</div>
+
+</div>
+
+</div>
+
+<div data-configuration-panel="g6-xlarge-vllm-tp1-ac33561dc9--low_latency" hidden>
+
+Endpoints incur charges while running, even without traffic. Delete the endpoint when you're done.
+
+<div class="my-5 overflow-hidden rounded-xl border border-gray-300 dark:border-gray-700">
+
+<div role="group" aria-label="Deployment method" class="not-prose flex flex-wrap gap-1 border-b border-gray-300 bg-gray-100 px-3 py-2 dark:border-gray-700 dark:bg-gray-800"><button type="button" data-deploy-method="cli" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="true" class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900">Hugging Face CLI</button><button type="button" data-deploy-method="console" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="false" class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700">AWS console</button></div>
+
+<div data-deploy-method-panel="cli" class="px-4 py-2 sm:px-5">
+
+Delete the CLI deployment with:
+
+```bash
+hf aws deployments delete gemma-4-e2b-it-g6-xlarge-low-latency-42c04cf5ca --yes --wait --region us-east-1
+```
+
+</div>
+
+<div data-deploy-method-panel="console" class="px-4 py-2 sm:px-5" hidden>
+
+Delete the `gemma-4-e2b-it-g6-xlarge-low-latency-42c04cf5ca` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
+
+</div>
+
+</div>
+
+</div>
+
 <div data-configuration-panel="g7e-2xlarge-vllm-tp1-dff9586103--max_throughput" hidden>
 
 Endpoints incur charges while running, even without traffic. Delete the endpoint when you're done.
@@ -2124,6 +2040,90 @@ hf aws deployments delete gemma-4-e2b-it-g7e-2xlarge-max-throughput-88fc583aaf -
 <div data-deploy-method-panel="console" class="px-4 py-2 sm:px-5" hidden>
 
 Delete the `gemma-4-e2b-it-g7e-2xlarge-max-throughput-88fc583aaf` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
+
+</div>
+
+</div>
+
+</div>
+
+<div data-configuration-panel="g6e-xlarge-vllm-tp1-0a5151c13a--max_throughput" hidden>
+
+Endpoints incur charges while running, even without traffic. Delete the endpoint when you're done.
+
+<div class="my-5 overflow-hidden rounded-xl border border-gray-300 dark:border-gray-700">
+
+<div role="group" aria-label="Deployment method" class="not-prose flex flex-wrap gap-1 border-b border-gray-300 bg-gray-100 px-3 py-2 dark:border-gray-700 dark:bg-gray-800"><button type="button" data-deploy-method="cli" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="true" class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900">Hugging Face CLI</button><button type="button" data-deploy-method="console" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="false" class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700">AWS console</button></div>
+
+<div data-deploy-method-panel="cli" class="px-4 py-2 sm:px-5">
+
+Delete the CLI deployment with:
+
+```bash
+hf aws deployments delete gemma-4-e2b-it-g6e-xlarge-max-throughput-eebd1f6603 --yes --wait --region us-east-1
+```
+
+</div>
+
+<div data-deploy-method-panel="console" class="px-4 py-2 sm:px-5" hidden>
+
+Delete the `gemma-4-e2b-it-g6e-xlarge-max-throughput-eebd1f6603` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
+
+</div>
+
+</div>
+
+</div>
+
+<div data-configuration-panel="g5-xlarge-vllm-tp1-146367b394--max_throughput" hidden>
+
+Endpoints incur charges while running, even without traffic. Delete the endpoint when you're done.
+
+<div class="my-5 overflow-hidden rounded-xl border border-gray-300 dark:border-gray-700">
+
+<div role="group" aria-label="Deployment method" class="not-prose flex flex-wrap gap-1 border-b border-gray-300 bg-gray-100 px-3 py-2 dark:border-gray-700 dark:bg-gray-800"><button type="button" data-deploy-method="cli" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="true" class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900">Hugging Face CLI</button><button type="button" data-deploy-method="console" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="false" class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700">AWS console</button></div>
+
+<div data-deploy-method-panel="cli" class="px-4 py-2 sm:px-5">
+
+Delete the CLI deployment with:
+
+```bash
+hf aws deployments delete gemma-4-e2b-it-g5-xlarge-max-throughput-6e1c069420 --yes --wait --region us-east-1
+```
+
+</div>
+
+<div data-deploy-method-panel="console" class="px-4 py-2 sm:px-5" hidden>
+
+Delete the `gemma-4-e2b-it-g5-xlarge-max-throughput-6e1c069420` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
+
+</div>
+
+</div>
+
+</div>
+
+<div data-configuration-panel="g6-xlarge-vllm-tp1-ac33561dc9--max_throughput" hidden>
+
+Endpoints incur charges while running, even without traffic. Delete the endpoint when you're done.
+
+<div class="my-5 overflow-hidden rounded-xl border border-gray-300 dark:border-gray-700">
+
+<div role="group" aria-label="Deployment method" class="not-prose flex flex-wrap gap-1 border-b border-gray-300 bg-gray-100 px-3 py-2 dark:border-gray-700 dark:bg-gray-800"><button type="button" data-deploy-method="cli" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="true" class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900">Hugging Face CLI</button><button type="button" data-deploy-method="console" data-active-class="rounded-md px-4 py-2 text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900" data-inactive-class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700" aria-pressed="false" class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700">AWS console</button></div>
+
+<div data-deploy-method-panel="cli" class="px-4 py-2 sm:px-5">
+
+Delete the CLI deployment with:
+
+```bash
+hf aws deployments delete gemma-4-e2b-it-g6-xlarge-max-throughput-c1cdf592b4 --yes --wait --region us-east-1
+```
+
+</div>
+
+<div data-deploy-method-panel="console" class="px-4 py-2 sm:px-5" hidden>
+
+Delete the `gemma-4-e2b-it-g6-xlarge-max-throughput-c1cdf592b4` stack in the [CloudFormation console](https://us-east-1.console.aws.amazon.com/cloudformation/home) to remove its resources.
 
 </div>
 
