@@ -1,49 +1,37 @@
 # How deployments are benchmarked
 
-A recipe is a tested way to serve one Hub model on one Amazon SageMaker AI instance. It pins everything that changes the result:
+Benchmarks help you choose a deployment that balances response speed, capacity, and cost for your application.
 
-- **Model**: the Hub model ID and, when set, the exact model revision.
-- **Container**: the Hugging Face vLLM Deep Learning Container (DLC) `huggingface-vllm`, pinned by tag and, when available, by image digest.
-- **Instance**: the SageMaker instance type, for example `ml.g6e.12xlarge` with 4 NVIDIA L40S GPUs.
-- **Engine settings**: the `SM_VLLM_*` environment variables passed to the container. Each one maps to a vLLM engine argument, so `SM_VLLM_TENSOR_PARALLEL_SIZE=4` becomes `--tensor-parallel-size 4`.
-- **Endpoint settings**: the inference AMI version (`al2023-ami-sagemaker-inference-gpu-4-1` for the CUDA 13 images) and the container startup health check timeout.
-- **Results**: the validation checks and benchmark numbers measured on a SageMaker endpoint with these exact settings, when available.
+We check that the deployed model can answer requests, then run text-generation workloads ranging from a single conversation to many concurrent users, including long prompts and long answers. Measurements include the SageMaker endpoint and the network, so they reflect more than the model's generation speed alone. Capability checks cover sample requests, not every prompt or a complete agent workflow.
 
-Each deployment also has an AWS CloudFormation template that the deploy buttons and AWS CLI commands use. Benchmarks run against a SageMaker real-time endpoint through the SageMaker runtime, so the numbers include the SageMaker front end and not only the engine.
+## Use cases
 
-## Validation
+Choose the use case that best reflects what your application needs from the endpoint. The same model on the same instance can give different results depending on prompt length, how many requests arrive together, and how quickly users need a response.
 
-Validation sends one request per capability and checks the response:
+### General purpose
 
-- **Chat**: a chat completion returns a well-formed answer.
-- **Streaming**: the same request with `stream: true` returns server-sent events.
-- **Tool calling**: the model returns a structured tool call for a request that defines tools.
-- **Reasoning**: the reasoning parser separates the reasoning content from the final answer.
-- **Vision**: the model answers a question about an image, for models that accept images.
-- **Responses**: a request to the OpenAI Responses API (`/v1/responses`).
+Use this as a starting point for mixed traffic, such as an assistant that handles quick questions, summaries, and longer drafts. The benchmark balances response speed with the number of requests the endpoint can serve. Look at both time to first token and total output to see what the instance delivers at the tested load.
 
-A model page lists the capabilities that passed, the ones that failed, and the ones that were not tested. The `responses` check fails on every recipe: the SageMaker OpenAI-compatible route only serves chat completions, so the Responses API is not reachable through SageMaker even though vLLM supports it.
+### Low latency
 
-## Benchmarks
+Choose this for live chat, copilots, or any application where someone is waiting for a reply. The benchmark emphasizes how quickly the first token arrives and how steadily the rest of the answer streams. A fast median can still hide occasional stalls, so this workload also considers slower requests and longer pauses between tokens.
 
-Benchmarks use [`vllm bench serve`](https://docs.vllm.ai/en/latest/cli/bench/serve.html) against the endpoint. Each workload models a different use:
+### Maximum throughput
 
-| Workload | Concurrency | Input tokens | Output tokens | Use |
-|---|---:|---:|---:|---|
-| `single-request` | 1 | 1,024 | 2,048 | One user at a time; shows the best per-user speed |
-| `long-decode` | 4 | 1,024 | 4,096 | Long answers, such as reports or code |
-| `long-prefill` | 4 | 16,384 | 128 | Long prompts with short answers, such as retrieval or document questions |
-| `concurrency` | 64 | 1,024 | 256 | Many users at once; shows the throughput of the instance |
-| `prefix` | 32 | 4,096 shared + 256 | 128 | Requests that share a long prompt prefix, such as a system prompt; shows the effect of prefix caching |
-| `sharegpt` | up to 256 | varies | varies | 1,000 real conversations from the ShareGPT dataset |
+Choose this when finishing a batch or serving many simultaneous requests matters more than how fast any one reply starts. Examples include generating product descriptions or processing a queue of documents overnight. The key figure is total output tokens per second across all requests. An instance can produce more tokens overall while each request waits longer for its first token.
 
-The maximum concurrency of any workload is 256. The SageMaker front end throttles large bursts of requests with HTTP 429 errors, so a higher concurrency measures the throttling instead of the model.
+### Long context
+
+Choose this when requests include long documents, transcripts, or conversation histories. The model has more input to process before it can start answering, so time to first token can be much higher than for short prompts. Use this result to size a workload with long inputs. The benchmark measures serving performance, not whether the model can recall a detail from the input or how well it answers.
 
 ## How to read the metrics
 
-- **Per-user tok/s**: how fast one user sees tokens arrive, computed as 1,000 divided by the median time per output token (TPOT). Higher is better. The `single-request` workload gives the best case.
-- **TTFT**: time to first token, the delay between sending a request and receiving the first token. It grows with the prompt length and with load. Lower is better.
-- **Output tok/s**: total output tokens per second across all concurrent requests. It measures the capacity of the instance. Higher is better.
-- **USD per 1M output tokens**: the on-demand hourly price of the instance divided by the output tokens generated in one hour at the measured throughput. It assumes the endpoint is busy all the time, so it is a lower bound for a real workload.
+- **Median time to first token**: half of the requests started streaming within this time. Lower is better for interactive applications.
+- **Total output**: the combined number of output tokens per second across all concurrent requests.
+- **Concurrent requests**: the number of requests the benchmark ran at the same time. Each recipe shows one measured load for the selected use case and instance.
 
-Prices are SageMaker on-demand prices in the region shown on each recipe; check [Amazon SageMaker AI pricing](https://aws.amazon.com/sagemaker/ai/pricing/) for your region. `n/a` means the value was not measured.
+Workload-specific results use the benchmark's reported operating point. The latency targets, where applicable, also account for slow requests and long gaps between streamed tokens, so a low median time to first token does not mean the run met those targets. The **Standard benchmark** shows the single-request result when workload-specific results aren't available.
+
+These benchmarks measure text-generation performance, not answer quality or image and video processing. Prompt length and traffic affect results, so use the measurements as a starting point for testing your own workload. Missing values mean a measurement is unavailable.
+
+Prices use SageMaker AI on-demand rates in `us-east-1`, not your application's full running cost. Check [SageMaker AI pricing](https://aws.amazon.com/sagemaker/ai/pricing/) for your region.

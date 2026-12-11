@@ -20,8 +20,23 @@
     - local: recipes/methodology
       title: How deployments are benchmarked
 # GENERATED RECIPES DO NOT EDIT!
+    - title: Trending models
+      isExpanded: true
+      sections:
+        - local: recipes/qwen-qwen3-8-27b
+          title: "Qwen3.8-27B"
+        - local: recipes/deepseek-ai-deepseek-v4-1-flash-1017
+          title: "DeepSeek-V4.1-Flash-1017"
+        - local: recipes/meta-llama-meta-llama-3-8b-instruct
+          title: "Meta-Llama-3-8B-Instruct"
+        - local: recipes/meta-llama-llama-3-1-8b-instruct
+          title: "Llama-3.1-8B-Instruct"
+        - local: recipes/deepseek-ai-deepseek-v4-1-flash
+          title: "DeepSeek-V4.1-Flash"
+        - local: recipes/webai-official-twil-8b
+          title: "TwIL-8B"
 # END GENERATED RECIPES
-  title: Recipes
+  title: Optimized deployments
   isExpanded: true
 - sections:
     - local: agents/agent-harnesses
