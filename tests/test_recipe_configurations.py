@@ -48,7 +48,7 @@ class ConfigurationTests(unittest.TestCase):
         self.assertIn(">General purpose <span", selectors)
         self.assertIn(">Maximum throughput <span", selectors)
         self.assertIn(">NVIDIA L40S - $2.60/h <span", selectors)
-        self.assertIn('title="ml.g6e.xlarge">ⓘ</span>', selectors)
+        self.assertIn('aria-description="ml.g6e.xlarge"', selectors)
         self.assertNotIn("vLLM", selectors)
         self.assertNotIn("PYTORCH_CUDA_ALLOC_CONF", selectors)
         self.assertNotIn("expandable_segments", selectors)

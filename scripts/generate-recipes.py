@@ -158,6 +158,45 @@ CONFIGURATION_SCRIPT = " ".join(
 const controls = root.querySelector("[data-configuration-controls]");
 const scenarios = Array.from(controls.querySelectorAll("[data-scenario-choice]"));
 const choices = Array.from(controls.querySelectorAll("[data-instance-choice]"));
+const tooltip = controls.querySelector("[data-configuration-tooltip]");
+let tooltipChoice;
+let hoverDismissed = false;
+const hideTooltip = () => {
+tooltip.hidden = true;
+tooltipChoice = undefined;
+};
+const showTooltip = (event) => {
+const button = event.target.closest("button[aria-description]");
+if (!button || button === tooltipChoice || event.pointerType === "touch") return;
+if (event.type === "focusin" && !button.matches(":focus-visible")) return;
+if (event.type === "pointerover" && hoverDismissed) return;
+tooltipChoice = button;
+tooltip.textContent = button.getAttribute("aria-description");
+tooltip.style.left = "8px";
+tooltip.style.top = "0px";
+tooltip.hidden = false;
+const rect = button.getBoundingClientRect();
+const width = tooltip.offsetWidth;
+const height = tooltip.offsetHeight;
+const left = Math.max(8, Math.min(rect.left, document.documentElement.clientWidth - width - 8));
+tooltip.style.left = left + "px";
+tooltip.style.top = (rect.bottom + height <= window.innerHeight - 8 ? rect.bottom : rect.top - height) + "px";
+};
+const leaveTooltip = (event) => {
+const next = event.relatedTarget;
+if (next && (tooltipChoice?.contains(next) || (event.type === "pointerout" && tooltip.contains(next)))) return;
+hideTooltip();
+};
+const dismissTooltip = (event) => {
+if (event.key !== "Escape" || !tooltipChoice) return;
+hoverDismissed = true;
+hideTooltip();
+};
+const resumeTooltip = (event) => {
+if (!hoverDismissed) return;
+hoverDismissed = false;
+showTooltip(event);
+};
 let selected;
 const press = (button, active) => {
 button.setAttribute("aria-pressed", String(active));
@@ -209,12 +248,28 @@ apply(available.find(choice => choice.dataset.instance === selected.dataset.inst
 controls.addEventListener("click", changeChoice);
 root.addEventListener("click", changeMethod);
 window.addEventListener("popstate", restore);
+controls.addEventListener("pointerover", showTooltip);
+controls.addEventListener("pointermove", resumeTooltip);
+controls.addEventListener("pointerout", leaveTooltip);
+controls.addEventListener("focusin", showTooltip);
+controls.addEventListener("focusout", leaveTooltip);
+window.addEventListener("keydown", dismissTooltip);
+window.addEventListener("scroll", hideTooltip, true);
+window.addEventListener("resize", hideTooltip);
 restore();
 controls.hidden = false;
 return () => {
 controls.removeEventListener("click", changeChoice);
 root.removeEventListener("click", changeMethod);
 window.removeEventListener("popstate", restore);
+controls.removeEventListener("pointerover", showTooltip);
+controls.removeEventListener("pointermove", resumeTooltip);
+controls.removeEventListener("pointerout", leaveTooltip);
+controls.removeEventListener("focusin", showTooltip);
+controls.removeEventListener("focusout", leaveTooltip);
+window.removeEventListener("keydown", dismissTooltip);
+window.removeEventListener("scroll", hideTooltip, true);
+window.removeEventListener("resize", hideTooltip);
 };
 }
 """.split()
@@ -641,9 +696,8 @@ def configuration_selectors(recipes: list[dict]) -> list[str]:
         return (
             '<div>'
             f'<button type="button" {attributes} aria-pressed="false" aria-description="{esc(information)}" '
-            f'class="rounded-md border {raised} px-3 py-2 text-sm font-semibold hover:border-gray-500 focus-visible:outline">'
-            f'{esc(label)} <span aria-hidden="true" class="ml-1 cursor-help opacity-60" '
-            f'style="font-size:.65rem" title="{esc(information)}">ⓘ</span></button></div>'
+            f'class="cursor-pointer rounded-md border {raised} px-3 py-2 text-sm font-semibold hover:border-gray-500 focus-visible:outline">'
+            f'{esc(label)} <span aria-hidden="true" class="ml-1 opacity-60">ⓘ</span></button></div>'
         )
 
     scenarios = {recipe["scenario"]["id"]: recipe["scenario"]["label"] for recipe in recipes}
@@ -667,7 +721,9 @@ def configuration_selectors(recipes: list[dict]) -> list[str]:
         f'<div class="flex flex-wrap gap-2">{scenario_buttons}</div></fieldset>'
         '<fieldset><legend class="mb-2 text-sm font-semibold">Instance</legend>'
         f'<div class="flex flex-wrap gap-2">{instance_buttons}</div></fieldset>'
-        '</div></div>',
+        '</div><div data-configuration-tooltip hidden aria-hidden="true" '
+        'class="rounded-md border border-gray-300 bg-white px-3 py-2 text-sm dark:border-gray-700 dark:bg-gray-900" '
+        'style="position:fixed;z-index:50;max-width:min(18rem,calc(100vw - 16px))"></div></div>',
         "",
     ]
 
