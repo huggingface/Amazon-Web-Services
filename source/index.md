@@ -15,28 +15,28 @@ Whether you are building a first prototype or operating production workloads, [c
     <div class="mb-2 text-lg font-semibold text-orange-600 dark:text-orange-300">Quickstart</div>
     <p class="mb-4 text-sm text-gray-600 dark:text-gray-400">Deploy your first model to Amazon SageMaker AI from a model page or your terminal.</p>
     <div class="flex flex-wrap gap-x-6 gap-y-2 text-sm font-semibold">
-      <a class="no-underline! text-gray-800 hover:text-orange-500 dark:text-gray-200 dark:hover:text-orange-300" href="./get-started/deploy-from-hub">Deploy from the Hub →</a>
-      <a class="no-underline! text-gray-800 hover:text-orange-500 dark:text-gray-200 dark:hover:text-orange-300" href="./get-started/quickstart">Deploy with the HF CLI →</a>
+      <a class="no-underline! text-gray-800 hover:text-orange-800 dark:text-gray-200 dark:hover:text-orange-200" href="./get-started/deploy-from-hub">Deploy from the Hub →</a>
+      <a class="no-underline! text-gray-800 hover:text-orange-800 dark:text-gray-200 dark:hover:text-orange-200" href="./get-started/quickstart">Deploy with the HF CLI →</a>
     </div>
   </div>
   <a class="group flex flex-col rounded-xl border border-green-100 bg-linear-to-br from-green-50 px-6 py-5 no-underline! dark:border-gray-850 dark:from-green-500/10" href="./recipes/index">
     <div class="mb-2 text-lg font-semibold text-green-600 dark:text-green-300">Optimized deployments</div>
     <p class="mb-4 grow text-sm text-gray-600 dark:text-gray-400">Compare hardware, cost, and performance in a curated catalog of SageMaker deployments.</p>
-    <span class="text-sm font-semibold text-gray-800 group-hover:text-green-500 dark:text-gray-200 dark:group-hover:text-green-300">Browse the catalog →</span>
+    <span class="text-sm font-semibold text-gray-800 group-hover:text-green-500 dark:text-gray-200 group-hover:underline">Browse the catalog →</span>
   </a>
   <a class="group flex flex-col rounded-xl border border-blue-100 bg-linear-to-br from-blue-50 px-6 py-5 no-underline! dark:border-gray-850 dark:from-blue-500/10" href="./neuron/trainium">
     <div class="mb-2 text-lg font-semibold text-blue-600 dark:text-blue-300">Deploy to AWS Trainium</div>
     <p class="mb-4 grow text-sm text-gray-600 dark:text-gray-400">Run Hugging Face models on AWS Trainium chips with AWS Neuron.</p>
-    <span class="text-sm font-semibold text-gray-800 group-hover:text-blue-600 dark:text-gray-200 dark:group-hover:text-blue-300">Explore Neuron →</span>
+    <span class="text-sm font-semibold text-gray-800 group-hover:text-blue-600 dark:text-gray-200 group-hover:underline">Explore Neuron →</span>
   </a>
-  <a class="group flex flex-col rounded-xl border border-rose-100 bg-linear-to-br from-rose-50 px-6 py-5 no-underline! dark:border-gray-850 dark:from-rose-500/10" href="./agents/index">
-    <div class="mb-2 text-lg font-semibold text-rose-600 dark:text-rose-300">Agents</div>
+  <a class="group flex flex-col rounded-xl border border-pink-200 bg-linear-to-br from-pink-50 px-6 py-5 no-underline! dark:border-gray-850 dark:from-pink-500/10" href="./agents/index">
+    <div class="mb-2 text-lg font-semibold text-pink-600 dark:text-pink-300">Agents</div>
     <p class="mb-4 grow text-sm text-gray-600 dark:text-gray-400">Connect a coding agent to a SageMaker endpoint with the Hugging Face CLI.</p>
-    <span class="text-sm font-semibold text-gray-800 group-hover:text-rose-500 dark:text-gray-200 dark:group-hover:text-rose-300">Explore agents →</span>
+    <span class="text-sm font-semibold text-gray-800 group-hover:text-pink-500 dark:text-gray-200 group-hover:underline">Explore agents →</span>
   </a>
   <a class="group flex flex-col rounded-xl border border-purple-100 bg-linear-to-br from-purple-50 px-6 py-5 no-underline! dark:border-gray-850 dark:from-purple-500/10" href="./tutorials/sagemaker-sdk/sagemaker-sdk-quickstart">
     <div class="mb-2 text-lg font-semibold text-purple-600 dark:text-purple-300">SageMaker SDK</div>
     <p class="mb-4 grow text-sm text-gray-600 dark:text-gray-400">Train models and deploy them to SageMaker endpoints from Python.</p>
-    <span class="text-sm font-semibold text-gray-800 group-hover:text-purple-500 dark:text-gray-200 dark:group-hover:text-purple-300">Explore the SDK →</span>
+    <span class="text-sm font-semibold text-gray-800 group-hover:text-purple-500 dark:text-gray-200 group-hover:underline">Explore the SDK →</span>
   </a>
 </div>
