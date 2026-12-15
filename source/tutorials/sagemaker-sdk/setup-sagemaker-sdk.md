@@ -51,4 +51,4 @@ sess = Session()
 
 ## What's next
 
-You are all set. Continue with [Train models](./training-sagemaker-sdk) or [Deploy models](./deploy-sagemaker-sdk) — or head back to the [Quickstart](./sagemaker-sdk-quickstart) if you have not run it yet.
+Continue with [Train models](./training-sagemaker-sdk) or [Deploy models](./deploy-sagemaker-sdk), or try the example in the [SageMaker SDK overview](./sagemaker-sdk-quickstart).

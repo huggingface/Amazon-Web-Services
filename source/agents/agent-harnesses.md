@@ -11,12 +11,32 @@ The endpoint protocol and the model capability are separate requirements:
 
 ## Before you begin
 
-For SageMaker AI and JumpStart, use a real-time endpoint backed by a container that implements `/v1/chat/completions`, such as the Hugging Face [vLLM or SGLang DLC](../get-started/dlcs). The IAM identity invoking the endpoint needs:
+For SageMaker AI and JumpStart, use a real-time endpoint backed by a container that implements `/v1/chat/completions`, such as the Hugging Face [vLLM or SGLang DLC](../reference/dlcs). The IAM identity invoking the endpoint needs:
 
 - `sagemaker:InvokeEndpoint` on the endpoint ARN.
 - `sagemaker:CallWithBearerToken` on `"*"`.
 
 For Amazon Bedrock, select a model that supports the [Chat Completions API](https://docs.aws.amazon.com/bedrock/latest/userguide/apis.html) and create an [Amazon Bedrock API key](https://docs.aws.amazon.com/bedrock/latest/userguide/api-keys.html). Prefer short-term keys for production; long-term keys are intended for exploration.
+
+## Launch Pi or OpenCode with hf aws
+
+[hf-aws](./hf-aws), an extension of the Hugging Face CLI, connects [Pi](https://pi.dev/) or [OpenCode](https://opencode.ai/) to an existing SageMaker AI endpoint. It reads the served model and context window from the endpoint and authenticates requests with your AWS credentials, without a provider configuration file.
+
+1. Choose a model with streaming and tool calling. The [optimized deployments catalog](../optimized-deployments/overview) shows tool-calling checks for each configuration. A passed check is a useful starting point, not a guarantee of compatibility with every harness or tool schema.
+2. [Deploy the model](../optimized-deployments/deploy-a-model) and wait for the endpoint to reach `InService`.
+3. Install the Hugging Face CLI, the hf-aws extension, and the harness you want to use. With AWS credentials configured and the invocation permissions listed above, run one of these commands from your project directory:
+
+hf-aws also needs `sagemaker:DescribeEndpoint`, `sagemaker:DescribeEndpointConfig`, and `sagemaker:DescribeModel` to read the deployment settings.
+
+```bash
+hf extensions install huggingface/hf-aws
+hf aws pi ENDPOINT_NAME --region us-east-1
+hf aws opencode ENDPOINT_NAME --region us-east-1
+```
+
+Replace the endpoint name and region with yours. Arguments after `--` go to the harness, for example `hf aws pi ENDPOINT_NAME -- -p "Explain this repository"`. Use `--context-window` and `--max-tokens` to override the limits, and `--model` to override the model ID sent to the endpoint.
+
+Try a small tool-calling task before using the model for a larger agent workflow. For other harnesses, or to configure Pi by hand, follow the steps below.
 
 ## Connect to SageMaker AI or JumpStart
 
