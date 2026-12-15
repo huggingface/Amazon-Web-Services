@@ -11,7 +11,7 @@ The endpoint protocol and the model capability are separate requirements:
 
 ## Before you begin
 
-For SageMaker AI and JumpStart, use a real-time endpoint backed by a container that implements `/v1/chat/completions`, such as the Hugging Face [vLLM or SGLang DLC](../get-started/dlcs). The IAM identity invoking the endpoint needs:
+For SageMaker AI and JumpStart, use a real-time endpoint backed by a container that implements `/v1/chat/completions`, such as the Hugging Face [vLLM or SGLang DLC](../reference/dlcs). The IAM identity invoking the endpoint needs:
 
 - `sagemaker:InvokeEndpoint` on the endpoint ARN.
 - `sagemaker:CallWithBearerToken` on `"*"`.
@@ -20,10 +20,10 @@ For Amazon Bedrock, select a model that supports the [Chat Completions API](http
 
 ## Launch Pi or OpenCode with hf aws
 
-[hf-aws](https://github.com/huggingface/hf-aws), an extension of the Hugging Face CLI, connects [Pi](https://pi.dev/) or [OpenCode](https://opencode.ai/) to an existing SageMaker AI endpoint. It reads the served model and context window from the endpoint and authenticates requests with your AWS credentials, without a provider configuration file.
+[hf-aws](./hf-aws), an extension of the Hugging Face CLI, connects [Pi](https://pi.dev/) or [OpenCode](https://opencode.ai/) to an existing SageMaker AI endpoint. It reads the served model and context window from the endpoint and authenticates requests with your AWS credentials, without a provider configuration file.
 
-1. Choose a model with streaming and tool calling. The [optimized deployments catalog](../recipes/index) shows tool-calling checks for each configuration. A passed check is a useful starting point, not a guarantee of compatibility with every harness or tool schema.
-2. [Deploy the model](../recipes/deploy-a-recipe) and wait for the endpoint to reach `InService`.
+1. Choose a model with streaming and tool calling. The [optimized deployments catalog](../optimized-deployments/overview) shows tool-calling checks for each configuration. A passed check is a useful starting point, not a guarantee of compatibility with every harness or tool schema.
+2. [Deploy the model](../optimized-deployments/deploy-a-model) and wait for the endpoint to reach `InService`.
 3. Install the Hugging Face CLI, the hf-aws extension, and the harness you want to use. With AWS credentials configured and the invocation permissions listed above, run one of these commands from your project directory:
 
 hf-aws also needs `sagemaker:DescribeEndpoint`, `sagemaker:DescribeEndpointConfig`, and `sagemaker:DescribeModel` to read the deployment settings.

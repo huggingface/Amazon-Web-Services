@@ -1,5 +1,6 @@
 import glob
 import html
+import json
 import os
 from pathlib import Path
 import re
@@ -156,30 +157,21 @@ def update_toctree_yaml():
     with open(input_file, "r") as f:
         toctree_content = f.read()
 
-    # Find the closing keys of the SageMaker SDK section to insert the Examples block inside it
-    tutorials_end = toctree_content.find(
-        "  title: SageMaker SDK\n  isExpanded: true"
-    )
-    if tutorials_end == -1:
-        print("Error: Could not find the SageMaker SDK section in the file")
-        return
+    # Keep the hand-written overview first, followed by the notebook categories.
+    examples_end = toctree_content.index("  title: Examples\n")
 
     # Examples are grouped by domain via the `category` key in each notebook's metadata block,
     # mirroring the Hugging Face Hub task taxonomy
     category_titles = {
-        "text-generation": "Text generation (LLMs)",
+        "text-generation": "LLMs",
         "embeddings": "Embeddings",
-        "image": "Image generation",
-        "audio": "Audio and speech",
-        "document": "Document understanding",
+        "image": "Image Generation",
+        "audio": "Audio and Speech",
+        "document": "Document Understanding",
         "other": "Other",
     }
 
-    # Generate the new content, nested inside the SageMaker SDK section
-    new_content = []
-    new_content.append("# GENERATED CONTENT DO NOT EDIT!")
-    new_content.append("    - title: Examples")
-    new_content.append("      isExpanded: false")
+    new_content = ["# GENERATED CONTENT DO NOT EDIT!"]
 
     for dirname in dirnames:
         # Get sorted files excluding index
@@ -200,29 +192,25 @@ def update_toctree_yaml():
                 print(f"⚠️ Skipping {Path(file_path).name} - missing H1 title")
                 continue
 
-        first_group = True
         for category, group_title in category_titles.items():
             file_entries = grouped_entries.get(category)
             if not file_entries:
                 continue
-            if first_group:
-                new_content.append("      sections:")
-                first_group = False
-            new_content.append(f"        - title: {group_title}")
-            new_content.append("          isExpanded: false")
-            new_content.append("          sections:")
+            new_content.append(f"    - title: {group_title}")
+            new_content.append("      isExpanded: false")
+            new_content.append("      sections:")
             for base, title in file_entries:
-                new_content.append(f"            - local: examples/{base}")
-                new_content.append(f'              title: "{title}"')
+                new_content.append(f"        - local: examples/{base}")
+                new_content.append(f"          title: {json.dumps(title, ensure_ascii=False)}")
 
     new_content.append("# END GENERATED CONTENT")
 
     # Insert the new content
     updated_content = (
-        toctree_content[:tutorials_end]
+        toctree_content[:examples_end]
         + "\n".join(new_content)
         + "\n"
-        + toctree_content[tutorials_end:]
+        + toctree_content[examples_end:]
     )
 
     # Write the updated content back to the file
