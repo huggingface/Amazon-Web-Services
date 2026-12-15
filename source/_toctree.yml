@@ -5,12 +5,19 @@
   isExpanded: true
 - sections:
     - local: get-started/quickstart
-      title: Quickstart
-    - local: get-started/choose-a-service
-      title: Choose a service
-    - local: get-started/dlcs
-      title: Deep Learning Containers
-  title: Get started
+      title: Deploy a model with the HF CLI
+    - local: get-started/deploy-from-hub
+      title: Deploy a model from the Hub
+  title: Quickstart
+  isExpanded: true
+- sections:
+    - local: agents/index
+      title: Overview
+    - local: agents/agent-harnesses
+      title: Connect agent harnesses
+    - local: agents/sagemaker-skills
+      title: Manage SageMaker with skills
+  title: Agents
   isExpanded: true
 - sections:
     - local: recipes/index
@@ -18,9 +25,9 @@
     - local: recipes/deploy-a-recipe
       title: Deploy a model
     - local: recipes/methodology
-      title: How deployments are benchmarked
+      title: Benchmark methodology
 # GENERATED RECIPES DO NOT EDIT!
-    - title: Trending models
+    - title: Trending Models
       isExpanded: true
       sections:
         - local: recipes/qwen-qwen3-8-27b
@@ -36,18 +43,16 @@
         - local: recipes/webai-official-twil-8b
           title: "TwIL-8B"
 # END GENERATED RECIPES
-  title: Optimized deployments
+  title: Optimized Deployments
   isExpanded: true
 - sections:
-    - local: agents/agent-harnesses
-      title: Connect agent harnesses
-    - local: agents/sagemaker-skills
-      title: Manage SageMaker with skills
-  title: Agents
+    - local: neuron/trainium
+      title: Deploy to AWS Trainium
+  title: Neuron
   isExpanded: true
 - sections:
     - local: tutorials/sagemaker-sdk/sagemaker-sdk-quickstart
-      title: Quickstart
+      title: Overview
     - local: tutorials/sagemaker-sdk/setup-sagemaker-sdk
       title: Set up the SDK
     - local: tutorials/sagemaker-sdk/training-sagemaker-sdk

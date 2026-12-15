@@ -1,4 +1,4 @@
-# How deployments are benchmarked
+# Benchmark methodology
 
 Benchmarks help you choose a deployment that balances response speed, capacity, and cost for your application.
 

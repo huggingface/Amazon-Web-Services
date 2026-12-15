@@ -4,7 +4,7 @@
 
 Optimized deployments combine model-specific engine settings, a Hugging Face Deep Learning Container (DLC), and a matching instance type to serve open models from the Hugging Face Hub on Amazon SageMaker AI.
 
-Choose a model below, then follow [Deploy a model](./deploy-a-recipe) to get started. For details on validation and performance measurements, see [How deployments are benchmarked](./methodology).
+Choose a model below, then follow [Deploy a model](./deploy-a-recipe) to get started. For details on validation and performance measurements, see [Benchmark methodology](./methodology).
 
 ## Trending
 

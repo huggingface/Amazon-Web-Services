@@ -689,7 +689,7 @@ def index_page(models: dict[str, list[dict]], infos: dict[str, dict], metadata: 
         "and a matching instance type to serve open models from the Hugging Face Hub on Amazon SageMaker AI.",
         "",
         "Choose a model below, then follow [Deploy a model](./deploy-a-recipe) to get started. "
-        "For details on validation and performance measurements, see [How deployments are benchmarked](./methodology).",
+        "For details on validation and performance measurements, see [Benchmark methodology](./methodology).",
         "",
         "## Trending",
         "",
@@ -1208,7 +1208,7 @@ def main() -> None:
 
     toctree = TOCTREE.read_text()
     navigation = [
-        "    - title: Trending models",
+        "    - title: Trending Models",
         "      isExpanded: true",
         "      sections:",
         *[

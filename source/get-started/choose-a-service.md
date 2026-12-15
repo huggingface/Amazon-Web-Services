@@ -6,7 +6,7 @@ Pick the service that matches how you want to work. Every guide is self-containe
   <div class="flex flex-col rounded-xl border border-gray-200 px-6 py-5 dark:border-gray-800">
     <div class="mb-2 text-lg font-semibold text-gray-900 dark:text-white">SageMaker SDK</div>
     <p class="mb-4 grow text-sm text-gray-600 dark:text-gray-400">Full control from Python: deploy any Hub model to a managed endpoint, or run custom training jobs on managed infrastructure.</p>
-    <a class="text-sm font-semibold text-orange-600 no-underline! dark:text-orange-300" href="../tutorials/sagemaker-sdk/sagemaker-sdk-quickstart">Quickstart →</a>
+    <a class="text-sm font-semibold text-orange-600 no-underline! dark:text-orange-300" href="../tutorials/sagemaker-sdk/sagemaker-sdk-quickstart">Overview →</a>
   </div>
   <div class="flex flex-col rounded-xl border border-gray-200 px-6 py-5 dark:border-gray-800">
     <div class="mb-2 text-lg font-semibold text-gray-900 dark:text-white">JumpStart</div>

@@ -1,4 +1,4 @@
-# Quickstart
+# Deploy a model with the HF CLI
 
 Deploy [Qwen3-4B-Instruct-2507](https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507), a small public text-generation model, as an Amazon SageMaker AI real-time endpoint with [hf-aws](https://github.com/huggingface/hf-aws).
 
@@ -46,13 +46,4 @@ Browse [optimized deployments](../recipes/index) to choose hardware and engine s
 
 ## Deploy from a Hub model page
 
-The **Deploy** button on a Hugging Face model page opens the **Deploy on AWS** modal:
-
-<div class="flex justify-center my-6">
-  <img class="rounded-xl border border-gray-200 dark:border-gray-800" src="https://huggingface.co/datasets/huggingface/documentation-images/resolve/main/sagemaker/hub-deploy-aws-modal.png"
-     alt="The Deploy on AWS modal on a Hugging Face model page"
-     width="640">
-</div>
-
-- **JumpStart**: eligible models link to a preconfigured deployment in SageMaker AI Studio. Review the instance type, instance count, and endpoint name before deploying. See the [JumpStart quickstart](../tutorials/jumpstart/jumpstart-quickstart).
-- **SageMaker Python SDK**: copy a deployment snippet and adjust the model, instance, or container settings for your workload. See the [SDK quickstart](../tutorials/sagemaker-sdk/sagemaker-sdk-quickstart).
+You can also [deploy a model from the Hub](./deploy-from-hub) with SageMaker JumpStart or the SageMaker Python SDK.
