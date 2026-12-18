@@ -35,15 +35,51 @@ aws cloudformation create-stack --region us-east-1 --stack-name nvidia-nemotron-
 
 <div class="not-prose my-4" {@attach (root) => { const copy = root.querySelector("button[data-copy]"); copy.addEventListener("click", () => { navigator.clipboard.writeText(copy.dataset.copy).then(() => { copy.textContent = "Copied"; setTimeout(() => { copy.textContent = "Copy template URL"; }, 2000); }); }); }}>
 
-<div class="flex flex-wrap items-center gap-2"><a class="btn h-9 no-underline!" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fnvidia-nvidia-nemotron-3-5-lightning-30b-a3b-bf16%2Fg7e-2xlarge-vllm-tp1-1049790328.json&amp;stackName=nvidia-nemotron-3-5-lightning-30b-a3b-bf16-g7e-4xlarge&amp;param_EndpointName=nvidia-nemotron-3-5-lightning-30b-a3b-bf16-g7e-4xlarge">Deploy on SageMaker ↗</a><button type="button" data-copy="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/nvidia-nvidia-nemotron-3-5-lightning-30b-a3b-bf16/g7e-2xlarge-vllm-tp1-1049790328.json" class="btn h-9">Copy template URL</button></div>
+<div class="flex flex-wrap items-center gap-2"><a class="btn h-9 no-underline!" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fnvidia-nvidia-nemotron-3-5-lightning-30b-a3b-bf16%2Fg7e-4xlarge-vllm-tp1-f57f8ecc4c.json&amp;stackName=nvidia-nemotron-3-5-lightning-30b-a3b-bf16-g7e-4xlarge&amp;param_EndpointName=nvidia-nemotron-3-5-lightning-30b-a3b-bf16-g7e-4xlarge">Deploy on SageMaker ↗</a><button type="button" data-copy="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/nvidia-nvidia-nemotron-3-5-lightning-30b-a3b-bf16/g7e-4xlarge-vllm-tp1-f57f8ecc4c.json" class="btn h-9">Copy template URL</button></div>
 
 </div>
 
 ```bash
 aws cloudformation create-stack --region us-east-1 --stack-name nvidia-nemotron-3-5-lightning-30b-a3b-bf16-g7e-4xlarge \
-    --template-url https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/nvidia-nvidia-nemotron-3-5-lightning-30b-a3b-bf16/g7e-2xlarge-vllm-tp1-1049790328.json \
+    --template-url https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/nvidia-nvidia-nemotron-3-5-lightning-30b-a3b-bf16/g7e-4xlarge-vllm-tp1-f57f8ecc4c.json \
     --capabilities CAPABILITY_IAM \
     --parameters ParameterKey=EndpointName,ParameterValue=nvidia-nemotron-3-5-lightning-30b-a3b-bf16-g7e-4xlarge
+```
+
+</hfoption>
+<hfoption id="4x NVIDIA L4 (ml.g6.12xlarge)">
+
+**$5.75 per hour**, 32,768-token context, vLLM 0.34.0
+
+<div class="not-prose my-4" {@attach (root) => { const copy = root.querySelector("button[data-copy]"); copy.addEventListener("click", () => { navigator.clipboard.writeText(copy.dataset.copy).then(() => { copy.textContent = "Copied"; setTimeout(() => { copy.textContent = "Copy template URL"; }, 2000); }); }); }}>
+
+<div class="flex flex-wrap items-center gap-2"><a class="btn h-9 no-underline!" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fnvidia-nvidia-nemotron-3-5-lightning-30b-a3b-bf16%2Fg6-12xlarge-vllm-tp4-dca1f87d9c.json&amp;stackName=nvidia-nemotron-3-5-lightning-30b-a3b-bf16-g6-12xlarge&amp;param_EndpointName=nvidia-nemotron-3-5-lightning-30b-a3b-bf16-g6-12xlarge">Deploy on SageMaker ↗</a><button type="button" data-copy="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/nvidia-nvidia-nemotron-3-5-lightning-30b-a3b-bf16/g6-12xlarge-vllm-tp4-dca1f87d9c.json" class="btn h-9">Copy template URL</button></div>
+
+</div>
+
+```bash
+aws cloudformation create-stack --region us-east-1 --stack-name nvidia-nemotron-3-5-lightning-30b-a3b-bf16-g6-12xlarge \
+    --template-url https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/nvidia-nvidia-nemotron-3-5-lightning-30b-a3b-bf16/g6-12xlarge-vllm-tp4-dca1f87d9c.json \
+    --capabilities CAPABILITY_IAM \
+    --parameters ParameterKey=EndpointName,ParameterValue=nvidia-nemotron-3-5-lightning-30b-a3b-bf16-g6-12xlarge
+```
+
+</hfoption>
+<hfoption id="4x NVIDIA A10G (ml.g5.12xlarge)">
+
+**$7.09 per hour**, 32,768-token context, vLLM 0.34.0
+
+<div class="not-prose my-4" {@attach (root) => { const copy = root.querySelector("button[data-copy]"); copy.addEventListener("click", () => { navigator.clipboard.writeText(copy.dataset.copy).then(() => { copy.textContent = "Copied"; setTimeout(() => { copy.textContent = "Copy template URL"; }, 2000); }); }); }}>
+
+<div class="flex flex-wrap items-center gap-2"><a class="btn h-9 no-underline!" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fnvidia-nvidia-nemotron-3-5-lightning-30b-a3b-bf16%2Fg5-12xlarge-vllm-tp4-593e2d3e56.json&amp;stackName=nvidia-nemotron-3-5-lightning-30b-a3b-bf16-g5-12xlarge&amp;param_EndpointName=nvidia-nemotron-3-5-lightning-30b-a3b-bf16-g5-12xlarge">Deploy on SageMaker ↗</a><button type="button" data-copy="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/nvidia-nvidia-nemotron-3-5-lightning-30b-a3b-bf16/g5-12xlarge-vllm-tp4-593e2d3e56.json" class="btn h-9">Copy template URL</button></div>
+
+</div>
+
+```bash
+aws cloudformation create-stack --region us-east-1 --stack-name nvidia-nemotron-3-5-lightning-30b-a3b-bf16-g5-12xlarge \
+    --template-url https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/nvidia-nvidia-nemotron-3-5-lightning-30b-a3b-bf16/g5-12xlarge-vllm-tp4-593e2d3e56.json \
+    --capabilities CAPABILITY_IAM \
+    --parameters ParameterKey=EndpointName,ParameterValue=nvidia-nemotron-3-5-lightning-30b-a3b-bf16-g5-12xlarge
 ```
 
 </hfoption>
@@ -62,6 +98,24 @@ aws cloudformation create-stack --region us-east-1 --stack-name nvidia-nemotron-
     --template-url https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/nvidia-nvidia-nemotron-3-5-lightning-30b-a3b-bf16/g7e-12xlarge-vllm-tp1-dp2-0b3869e4fc.json \
     --capabilities CAPABILITY_IAM \
     --parameters ParameterKey=EndpointName,ParameterValue=nvidia-nemotron-3-5-lightning-30b-a3b-bf16-g7e-12xlarge
+```
+
+</hfoption>
+<hfoption id="4x NVIDIA L40S (ml.g6e.12xlarge)">
+
+**$13.12 per hour**, 32,768-token context, vLLM 0.34.0
+
+<div class="not-prose my-4" {@attach (root) => { const copy = root.querySelector("button[data-copy]"); copy.addEventListener("click", () => { navigator.clipboard.writeText(copy.dataset.copy).then(() => { copy.textContent = "Copied"; setTimeout(() => { copy.textContent = "Copy template URL"; }, 2000); }); }); }}>
+
+<div class="flex flex-wrap items-center gap-2"><a class="btn h-9 no-underline!" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fnvidia-nvidia-nemotron-3-5-lightning-30b-a3b-bf16%2Fg6e-12xlarge-vllm-tp4-3e14b84142.json&amp;stackName=nvidia-nemotron-3-5-lightning-30b-a3b-bf16-g6e-12xlarge&amp;param_EndpointName=nvidia-nemotron-3-5-lightning-30b-a3b-bf16-g6e-12xlarge">Deploy on SageMaker ↗</a><button type="button" data-copy="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/nvidia-nvidia-nemotron-3-5-lightning-30b-a3b-bf16/g6e-12xlarge-vllm-tp4-3e14b84142.json" class="btn h-9">Copy template URL</button></div>
+
+</div>
+
+```bash
+aws cloudformation create-stack --region us-east-1 --stack-name nvidia-nemotron-3-5-lightning-30b-a3b-bf16-g6e-12xlarge \
+    --template-url https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/nvidia-nvidia-nemotron-3-5-lightning-30b-a3b-bf16/g6e-12xlarge-vllm-tp4-3e14b84142.json \
+    --capabilities CAPABILITY_IAM \
+    --parameters ParameterKey=EndpointName,ParameterValue=nvidia-nemotron-3-5-lightning-30b-a3b-bf16-g6e-12xlarge
 ```
 
 </hfoption>
@@ -105,7 +159,22 @@ No benchmark results for this instance yet.
 | Real conversations | 256 | 28 | 53.04 s | 859 | $1.62 |
 
 </hfoption>
+<hfoption id="4x NVIDIA L4 (ml.g6.12xlarge)">
+
+No benchmark results for this instance yet.
+
+</hfoption>
+<hfoption id="4x NVIDIA A10G (ml.g5.12xlarge)">
+
+No benchmark results for this instance yet.
+
+</hfoption>
 <hfoption id="2x NVIDIA RTX PRO 6000 (ml.g7e.12xlarge)">
+
+No benchmark results for this instance yet.
+
+</hfoption>
+<hfoption id="4x NVIDIA L40S (ml.g6e.12xlarge)">
 
 No benchmark results for this instance yet.
 
@@ -166,6 +235,50 @@ Container `huggingface-vllm`, pinned to `sha256:ab85af8f64c47ddb9ba40ddb94727f4e
 | `VLLM_ENGINE_READY_TIMEOUT_S` | `3600` |
 
 </hfoption>
+<hfoption id="4x NVIDIA L4 (ml.g6.12xlarge)">
+
+Container `huggingface-vllm`, pinned to `sha256:ab85af8f64c47ddb9ba40ddb94727f4e9563743fd763d2934c110191568cfe39`.
+
+| Environment variable | Value |
+|---|---|
+| `SM_VLLM_ENABLE_AUTO_TOOL_CHOICE` | `true` |
+| `SM_VLLM_GPU_MEMORY_UTILIZATION` | `0.95` |
+| `SM_VLLM_MAMBA_BACKEND` | `flashinfer` |
+| `SM_VLLM_MAMBA_CACHE_MODE` | `align` |
+| `SM_VLLM_MAX_MODEL_LEN` | `32768` |
+| `SM_VLLM_MAX_NUM_BATCHED_TOKENS` | `4096` |
+| `SM_VLLM_MAX_NUM_SEQS` | `32` |
+| `SM_VLLM_MODEL` | `nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16` |
+| `SM_VLLM_REASONING_PARSER` | `nemotron_v3` |
+| `SM_VLLM_REVISION` | `d468880b6ad3c6e0d21377ce7242adaea4cc884d` |
+| `SM_VLLM_SERVED_MODEL_NAME` | `nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16` |
+| `SM_VLLM_TENSOR_PARALLEL_SIZE` | `4` |
+| `SM_VLLM_TOOL_CALL_PARSER` | `qwen3_coder` |
+| `VLLM_ENGINE_READY_TIMEOUT_S` | `3600` |
+
+</hfoption>
+<hfoption id="4x NVIDIA A10G (ml.g5.12xlarge)">
+
+Container `huggingface-vllm`, pinned to `sha256:ab85af8f64c47ddb9ba40ddb94727f4e9563743fd763d2934c110191568cfe39`.
+
+| Environment variable | Value |
+|---|---|
+| `SM_VLLM_ENABLE_AUTO_TOOL_CHOICE` | `true` |
+| `SM_VLLM_GPU_MEMORY_UTILIZATION` | `0.95` |
+| `SM_VLLM_MAMBA_BACKEND` | `flashinfer` |
+| `SM_VLLM_MAMBA_CACHE_MODE` | `align` |
+| `SM_VLLM_MAX_MODEL_LEN` | `32768` |
+| `SM_VLLM_MAX_NUM_BATCHED_TOKENS` | `4096` |
+| `SM_VLLM_MAX_NUM_SEQS` | `32` |
+| `SM_VLLM_MODEL` | `nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16` |
+| `SM_VLLM_REASONING_PARSER` | `nemotron_v3` |
+| `SM_VLLM_REVISION` | `d468880b6ad3c6e0d21377ce7242adaea4cc884d` |
+| `SM_VLLM_SERVED_MODEL_NAME` | `nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16` |
+| `SM_VLLM_TENSOR_PARALLEL_SIZE` | `4` |
+| `SM_VLLM_TOOL_CALL_PARSER` | `qwen3_coder` |
+| `VLLM_ENGINE_READY_TIMEOUT_S` | `3600` |
+
+</hfoption>
 <hfoption id="2x NVIDIA RTX PRO 6000 (ml.g7e.12xlarge)">
 
 Container `huggingface-vllm:0.26.0-transformers5.10.2-gpu-py312-cu130-ubuntu22.04`.
@@ -186,6 +299,28 @@ Container `huggingface-vllm:0.26.0-transformers5.10.2-gpu-py312-cu130-ubuntu22.0
 | `SM_VLLM_SERVED_MODEL_NAME` | `nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16` |
 | `SM_VLLM_TENSOR_PARALLEL_SIZE` | `1` |
 | `SM_VLLM_TOOL_CALL_PARSER` | `qwen3_coder` |
+
+</hfoption>
+<hfoption id="4x NVIDIA L40S (ml.g6e.12xlarge)">
+
+Container `huggingface-vllm`, pinned to `sha256:ab85af8f64c47ddb9ba40ddb94727f4e9563743fd763d2934c110191568cfe39`.
+
+| Environment variable | Value |
+|---|---|
+| `SM_VLLM_ENABLE_AUTO_TOOL_CHOICE` | `true` |
+| `SM_VLLM_GPU_MEMORY_UTILIZATION` | `0.95` |
+| `SM_VLLM_MAMBA_BACKEND` | `flashinfer` |
+| `SM_VLLM_MAMBA_CACHE_MODE` | `align` |
+| `SM_VLLM_MAX_MODEL_LEN` | `32768` |
+| `SM_VLLM_MAX_NUM_BATCHED_TOKENS` | `4096` |
+| `SM_VLLM_MAX_NUM_SEQS` | `32` |
+| `SM_VLLM_MODEL` | `nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16` |
+| `SM_VLLM_REASONING_PARSER` | `nemotron_v3` |
+| `SM_VLLM_REVISION` | `d468880b6ad3c6e0d21377ce7242adaea4cc884d` |
+| `SM_VLLM_SERVED_MODEL_NAME` | `nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16` |
+| `SM_VLLM_TENSOR_PARALLEL_SIZE` | `4` |
+| `SM_VLLM_TOOL_CALL_PARSER` | `qwen3_coder` |
+| `VLLM_ENGINE_READY_TIMEOUT_S` | `3600` |
 
 </hfoption>
 <hfoption id="4x NVIDIA RTX PRO 6000 (ml.g7e.24xlarge)">
