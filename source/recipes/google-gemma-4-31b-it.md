@@ -29,6 +29,60 @@ aws cloudformation create-stack --region us-east-1 --stack-name gemma-4-31b-it-g
 ```
 
 </hfoption>
+<hfoption id="4x NVIDIA L40S (ml.g6e.12xlarge)">
+
+**$13.12 per hour**, 32,768-token context, vLLM 0.34.0
+
+<div class="not-prose my-4" {@attach (root) => { const copy = root.querySelector("button[data-copy]"); copy.addEventListener("click", () => { navigator.clipboard.writeText(copy.dataset.copy).then(() => { copy.textContent = "Copied"; setTimeout(() => { copy.textContent = "Copy template URL"; }, 2000); }); }); }}>
+
+<div class="flex flex-wrap items-center gap-2"><a class="btn h-9 no-underline!" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fgoogle-gemma-4-31b-it%2Fg6e-12xlarge-vllm-tp4-50054a448f.json&amp;stackName=gemma-4-31b-it-g6e-12xlarge&amp;param_EndpointName=gemma-4-31b-it-g6e-12xlarge">Deploy on SageMaker ↗</a><button type="button" data-copy="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/google-gemma-4-31b-it/g6e-12xlarge-vllm-tp4-50054a448f.json" class="btn h-9">Copy template URL</button></div>
+
+</div>
+
+```bash
+aws cloudformation create-stack --region us-east-1 --stack-name gemma-4-31b-it-g6e-12xlarge \
+    --template-url https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/google-gemma-4-31b-it/g6e-12xlarge-vllm-tp4-50054a448f.json \
+    --capabilities CAPABILITY_IAM \
+    --parameters ParameterKey=EndpointName,ParameterValue=gemma-4-31b-it-g6e-12xlarge
+```
+
+</hfoption>
+<hfoption id="8x NVIDIA L4 (ml.g6.48xlarge)">
+
+**$16.69 per hour**, 32,768-token context, vLLM 0.34.0
+
+<div class="not-prose my-4" {@attach (root) => { const copy = root.querySelector("button[data-copy]"); copy.addEventListener("click", () => { navigator.clipboard.writeText(copy.dataset.copy).then(() => { copy.textContent = "Copied"; setTimeout(() => { copy.textContent = "Copy template URL"; }, 2000); }); }); }}>
+
+<div class="flex flex-wrap items-center gap-2"><a class="btn h-9 no-underline!" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fgoogle-gemma-4-31b-it%2Fg6-48xlarge-vllm-tp8-e5b85280b2.json&amp;stackName=gemma-4-31b-it-g6-48xlarge&amp;param_EndpointName=gemma-4-31b-it-g6-48xlarge">Deploy on SageMaker ↗</a><button type="button" data-copy="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/google-gemma-4-31b-it/g6-48xlarge-vllm-tp8-e5b85280b2.json" class="btn h-9">Copy template URL</button></div>
+
+</div>
+
+```bash
+aws cloudformation create-stack --region us-east-1 --stack-name gemma-4-31b-it-g6-48xlarge \
+    --template-url https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/google-gemma-4-31b-it/g6-48xlarge-vllm-tp8-e5b85280b2.json \
+    --capabilities CAPABILITY_IAM \
+    --parameters ParameterKey=EndpointName,ParameterValue=gemma-4-31b-it-g6-48xlarge
+```
+
+</hfoption>
+<hfoption id="8x NVIDIA A10G (ml.g5.48xlarge)">
+
+**$20.36 per hour**, 32,768-token context, vLLM 0.34.0
+
+<div class="not-prose my-4" {@attach (root) => { const copy = root.querySelector("button[data-copy]"); copy.addEventListener("click", () => { navigator.clipboard.writeText(copy.dataset.copy).then(() => { copy.textContent = "Copied"; setTimeout(() => { copy.textContent = "Copy template URL"; }, 2000); }); }); }}>
+
+<div class="flex flex-wrap items-center gap-2"><a class="btn h-9 no-underline!" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fgoogle-gemma-4-31b-it%2Fg5-48xlarge-vllm-tp8-af198a5872.json&amp;stackName=gemma-4-31b-it-g5-48xlarge&amp;param_EndpointName=gemma-4-31b-it-g5-48xlarge">Deploy on SageMaker ↗</a><button type="button" data-copy="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/google-gemma-4-31b-it/g5-48xlarge-vllm-tp8-af198a5872.json" class="btn h-9">Copy template URL</button></div>
+
+</div>
+
+```bash
+aws cloudformation create-stack --region us-east-1 --stack-name gemma-4-31b-it-g5-48xlarge \
+    --template-url https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/google-gemma-4-31b-it/g5-48xlarge-vllm-tp8-af198a5872.json \
+    --capabilities CAPABILITY_IAM \
+    --parameters ParameterKey=EndpointName,ParameterValue=gemma-4-31b-it-g5-48xlarge
+```
+
+</hfoption>
 </hfoptions>
 
 ## Performance
@@ -44,6 +98,21 @@ aws cloudformation create-stack --region us-east-1 --stack-name gemma-4-31b-it-g
 | 64 users | 64 | 12 | 27.88 s | 331 | $3.53 |
 | Shared prompt prefix | 32 | 6 | 13.79 s | 118 | $9.93 |
 | Real conversations | 256 | 12 | 38.23 s | 851 | $1.37 |
+
+</hfoption>
+<hfoption id="4x NVIDIA L40S (ml.g6e.12xlarge)">
+
+No benchmark results for this instance yet.
+
+</hfoption>
+<hfoption id="8x NVIDIA L4 (ml.g6.48xlarge)">
+
+No benchmark results for this instance yet.
+
+</hfoption>
+<hfoption id="8x NVIDIA A10G (ml.g5.48xlarge)">
+
+No benchmark results for this instance yet.
 
 </hfoption>
 </hfoptions>
@@ -66,6 +135,63 @@ Container `huggingface-vllm`, pinned to `sha256:ab85af8f64c47ddb9ba40ddb94727f4e
 | `SM_VLLM_REVISION` | `842da3794eaa0b77d5f08bae87a17459d91ff475` |
 | `SM_VLLM_SERVED_MODEL_NAME` | `google/gemma-4-31B-it` |
 | `SM_VLLM_TENSOR_PARALLEL_SIZE` | `1` |
+| `SM_VLLM_TOOL_CALL_PARSER` | `gemma4` |
+
+</hfoption>
+<hfoption id="4x NVIDIA L40S (ml.g6e.12xlarge)">
+
+Container `huggingface-vllm`, pinned to `sha256:ab85af8f64c47ddb9ba40ddb94727f4e9563743fd763d2934c110191568cfe39`.
+
+| Environment variable | Value |
+|---|---|
+| `SM_VLLM_ENABLE_AUTO_TOOL_CHOICE` | `true` |
+| `SM_VLLM_ENABLE_PROMPT_TOKENS_DETAILS` | `true` |
+| `SM_VLLM_GPU_MEMORY_UTILIZATION` | `0.95` |
+| `SM_VLLM_MAX_MODEL_LEN` | `32768` |
+| `SM_VLLM_MAX_NUM_SEQS` | `32` |
+| `SM_VLLM_MODEL` | `google/gemma-4-31B-it` |
+| `SM_VLLM_REASONING_PARSER` | `gemma4` |
+| `SM_VLLM_REVISION` | `842da3794eaa0b77d5f08bae87a17459d91ff475` |
+| `SM_VLLM_SERVED_MODEL_NAME` | `google/gemma-4-31B-it` |
+| `SM_VLLM_TENSOR_PARALLEL_SIZE` | `4` |
+| `SM_VLLM_TOOL_CALL_PARSER` | `gemma4` |
+
+</hfoption>
+<hfoption id="8x NVIDIA L4 (ml.g6.48xlarge)">
+
+Container `huggingface-vllm`, pinned to `sha256:ab85af8f64c47ddb9ba40ddb94727f4e9563743fd763d2934c110191568cfe39`.
+
+| Environment variable | Value |
+|---|---|
+| `SM_VLLM_ENABLE_AUTO_TOOL_CHOICE` | `true` |
+| `SM_VLLM_ENABLE_PROMPT_TOKENS_DETAILS` | `true` |
+| `SM_VLLM_GPU_MEMORY_UTILIZATION` | `0.95` |
+| `SM_VLLM_MAX_MODEL_LEN` | `32768` |
+| `SM_VLLM_MAX_NUM_SEQS` | `32` |
+| `SM_VLLM_MODEL` | `google/gemma-4-31B-it` |
+| `SM_VLLM_REASONING_PARSER` | `gemma4` |
+| `SM_VLLM_REVISION` | `842da3794eaa0b77d5f08bae87a17459d91ff475` |
+| `SM_VLLM_SERVED_MODEL_NAME` | `google/gemma-4-31B-it` |
+| `SM_VLLM_TENSOR_PARALLEL_SIZE` | `8` |
+| `SM_VLLM_TOOL_CALL_PARSER` | `gemma4` |
+
+</hfoption>
+<hfoption id="8x NVIDIA A10G (ml.g5.48xlarge)">
+
+Container `huggingface-vllm`, pinned to `sha256:ab85af8f64c47ddb9ba40ddb94727f4e9563743fd763d2934c110191568cfe39`.
+
+| Environment variable | Value |
+|---|---|
+| `SM_VLLM_ENABLE_AUTO_TOOL_CHOICE` | `true` |
+| `SM_VLLM_ENABLE_PROMPT_TOKENS_DETAILS` | `true` |
+| `SM_VLLM_GPU_MEMORY_UTILIZATION` | `0.95` |
+| `SM_VLLM_MAX_MODEL_LEN` | `32768` |
+| `SM_VLLM_MAX_NUM_SEQS` | `32` |
+| `SM_VLLM_MODEL` | `google/gemma-4-31B-it` |
+| `SM_VLLM_REASONING_PARSER` | `gemma4` |
+| `SM_VLLM_REVISION` | `842da3794eaa0b77d5f08bae87a17459d91ff475` |
+| `SM_VLLM_SERVED_MODEL_NAME` | `google/gemma-4-31B-it` |
+| `SM_VLLM_TENSOR_PARALLEL_SIZE` | `8` |
 | `SM_VLLM_TOOL_CALL_PARSER` | `gemma4` |
 
 </hfoption>
