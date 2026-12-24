@@ -19,14 +19,14 @@ jobs:
       id-token: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
-      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d  # v10.4.0
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
 
       - name: Download CloudFormation templates from the recipes dataset
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN_SAGEMAKER_RECIPES }}
         run: uvx --from huggingface_hub hf download hf-rev/sagemaker-recipes --repo-type dataset --include "templates/**" --local-dir "$RUNNER_TEMP/recipes"
 
-      - uses: aws-actions/configure-aws-credentials@45666896f5d8e0f10ae255413f3a4cdd03bdc8f5  # v6.3.1
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739  # v6.3.3
         with:
           role-to-assume: ${{ vars.RECIPES_AWS_ROLE_ARN }}
           aws-region: us-east-1
@@ -49,7 +49,7 @@ jobs:
           permission-pull-requests: write
 
       - name: Open or update the pull request
-        uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1  # v8.1.3
+        uses: peter-evans/create-pull-request@197560e40247a4a511e4a792e6dbcfbcabd37b03  # v8.1.4
         with:
           token: ${{ steps.app-token.outputs.token }}
           commit-message: "update: recipes from the recipes dataset"
