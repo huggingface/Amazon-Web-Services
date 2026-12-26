@@ -17,13 +17,13 @@ Pick an instance, then deploy in one click from the AWS console or run the AWS C
 
 <div class="not-prose my-4" {@attach (root) => { const copy = root.querySelector("button[data-copy]"); copy.addEventListener("click", () => { navigator.clipboard.writeText(copy.dataset.copy).then(() => { copy.textContent = "Copied"; setTimeout(() => { copy.textContent = "Copy template URL"; }, 2000); }); }); }}>
 
-<div class="flex flex-wrap items-center gap-2"><a class="btn h-9 no-underline!" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fhuggingfacetb-smollm3-3b%2Fg6e-2xlarge-vllm-tp1-1734a9bd70.json&amp;stackName=smollm3-3b-g6e-xlarge&amp;param_EndpointName=smollm3-3b-g6e-xlarge">Deploy on SageMaker ↗</a><button type="button" data-copy="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/huggingfacetb-smollm3-3b/g6e-2xlarge-vllm-tp1-1734a9bd70.json" class="btn h-9">Copy template URL</button></div>
+<div class="flex flex-wrap items-center gap-2"><a class="btn h-9 no-underline!" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fhuggingfacetb-smollm3-3b%2Fg6e-xlarge-vllm-tp1-17eb0d0359.json&amp;stackName=smollm3-3b-g6e-xlarge&amp;param_EndpointName=smollm3-3b-g6e-xlarge">Deploy on SageMaker ↗</a><button type="button" data-copy="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/huggingfacetb-smollm3-3b/g6e-xlarge-vllm-tp1-17eb0d0359.json" class="btn h-9">Copy template URL</button></div>
 
 </div>
 
 ```bash
 aws cloudformation create-stack --region us-east-1 --stack-name smollm3-3b-g6e-xlarge \
-    --template-url https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/huggingfacetb-smollm3-3b/g6e-2xlarge-vllm-tp1-1734a9bd70.json \
+    --template-url https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/huggingfacetb-smollm3-3b/g6e-xlarge-vllm-tp1-17eb0d0359.json \
     --capabilities CAPABILITY_IAM \
     --parameters ParameterKey=EndpointName,ParameterValue=smollm3-3b-g6e-xlarge
 ```
@@ -35,13 +35,13 @@ aws cloudformation create-stack --region us-east-1 --stack-name smollm3-3b-g6e-x
 
 <div class="not-prose my-4" {@attach (root) => { const copy = root.querySelector("button[data-copy]"); copy.addEventListener("click", () => { navigator.clipboard.writeText(copy.dataset.copy).then(() => { copy.textContent = "Copied"; setTimeout(() => { copy.textContent = "Copy template URL"; }, 2000); }); }); }}>
 
-<div class="flex flex-wrap items-center gap-2"><a class="btn h-9 no-underline!" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fhuggingfacetb-smollm3-3b%2Fg6e-2xlarge-vllm-tp1-6012ad81c7.json&amp;stackName=smollm3-3b-g6e-2xlarge&amp;param_EndpointName=smollm3-3b-g6e-2xlarge">Deploy on SageMaker ↗</a><button type="button" data-copy="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/huggingfacetb-smollm3-3b/g6e-2xlarge-vllm-tp1-6012ad81c7.json" class="btn h-9">Copy template URL</button></div>
+<div class="flex flex-wrap items-center gap-2"><a class="btn h-9 no-underline!" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fhuggingfacetb-smollm3-3b%2Fg6e-2xlarge-vllm-tp1-6673b22e3a.json&amp;stackName=smollm3-3b-g6e-2xlarge&amp;param_EndpointName=smollm3-3b-g6e-2xlarge">Deploy on SageMaker ↗</a><button type="button" data-copy="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/huggingfacetb-smollm3-3b/g6e-2xlarge-vllm-tp1-6673b22e3a.json" class="btn h-9">Copy template URL</button></div>
 
 </div>
 
 ```bash
 aws cloudformation create-stack --region us-east-1 --stack-name smollm3-3b-g6e-2xlarge \
-    --template-url https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/huggingfacetb-smollm3-3b/g6e-2xlarge-vllm-tp1-6012ad81c7.json \
+    --template-url https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/huggingfacetb-smollm3-3b/g6e-2xlarge-vllm-tp1-6673b22e3a.json \
     --capabilities CAPABILITY_IAM \
     --parameters ParameterKey=EndpointName,ParameterValue=smollm3-3b-g6e-2xlarge
 ```
@@ -82,7 +82,7 @@ Container `huggingface-vllm:0.25-transformers5.10-gpu-py312-cu130-ubuntu22.04`.
 |---|---|
 | `SM_VLLM_ENABLE_AUTO_TOOL_CHOICE` | `true` |
 | `SM_VLLM_MAX_MODEL_LEN` | `65536` |
-| `SM_VLLM_MAX_NUM_SEQS` | `256` |
+| `SM_VLLM_MAX_NUM_BATCHED_TOKENS` | `8192` |
 | `SM_VLLM_MODEL` | `HuggingFaceTB/SmolLM3-3B` |
 | `SM_VLLM_REASONING_PARSER` | `qwen3` |
 | `SM_VLLM_SERVED_MODEL_NAME` | `HuggingFaceTB/SmolLM3-3B` |

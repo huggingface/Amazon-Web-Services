@@ -11,21 +11,75 @@
 Pick an instance, then deploy in one click from the AWS console or run the AWS CLI command. Both deploy in `us-east-1`; not every instance type is available in every region. The endpoint is ready after 10 to 30 minutes. To deploy from Python, see [Deploy a model](./deploy-a-recipe).
 
 <hfoptions id="instance">
+<hfoption id="NVIDIA L4 (ml.g6.xlarge)">
+
+**$1.13 per hour**, 32,768-token context, vLLM 0.34.0
+
+<div class="not-prose my-4" {@attach (root) => { const copy = root.querySelector("button[data-copy]"); copy.addEventListener("click", () => { navigator.clipboard.writeText(copy.dataset.copy).then(() => { copy.textContent = "Copied"; setTimeout(() => { copy.textContent = "Copy template URL"; }, 2000); }); }); }}>
+
+<div class="flex flex-wrap items-center gap-2"><a class="btn h-9 no-underline!" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fgoogle-gemma-4-e4b-it%2Fg6-xlarge-vllm-tp1-fd8d8e689c.json&amp;stackName=gemma-4-e4b-it-g6-xlarge&amp;param_EndpointName=gemma-4-e4b-it-g6-xlarge">Deploy on SageMaker ↗</a><button type="button" data-copy="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/google-gemma-4-e4b-it/g6-xlarge-vllm-tp1-fd8d8e689c.json" class="btn h-9">Copy template URL</button></div>
+
+</div>
+
+```bash
+aws cloudformation create-stack --region us-east-1 --stack-name gemma-4-e4b-it-g6-xlarge \
+    --template-url https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/google-gemma-4-e4b-it/g6-xlarge-vllm-tp1-fd8d8e689c.json \
+    --capabilities CAPABILITY_IAM \
+    --parameters ParameterKey=EndpointName,ParameterValue=gemma-4-e4b-it-g6-xlarge
+```
+
+</hfoption>
+<hfoption id="NVIDIA A10G (ml.g5.xlarge)">
+
+**$1.41 per hour**, 32,768-token context, vLLM 0.34.0
+
+<div class="not-prose my-4" {@attach (root) => { const copy = root.querySelector("button[data-copy]"); copy.addEventListener("click", () => { navigator.clipboard.writeText(copy.dataset.copy).then(() => { copy.textContent = "Copied"; setTimeout(() => { copy.textContent = "Copy template URL"; }, 2000); }); }); }}>
+
+<div class="flex flex-wrap items-center gap-2"><a class="btn h-9 no-underline!" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fgoogle-gemma-4-e4b-it%2Fg5-xlarge-vllm-tp1-5c0395ee14.json&amp;stackName=gemma-4-e4b-it-g5-xlarge&amp;param_EndpointName=gemma-4-e4b-it-g5-xlarge">Deploy on SageMaker ↗</a><button type="button" data-copy="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/google-gemma-4-e4b-it/g5-xlarge-vllm-tp1-5c0395ee14.json" class="btn h-9">Copy template URL</button></div>
+
+</div>
+
+```bash
+aws cloudformation create-stack --region us-east-1 --stack-name gemma-4-e4b-it-g5-xlarge \
+    --template-url https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/google-gemma-4-e4b-it/g5-xlarge-vllm-tp1-5c0395ee14.json \
+    --capabilities CAPABILITY_IAM \
+    --parameters ParameterKey=EndpointName,ParameterValue=gemma-4-e4b-it-g5-xlarge
+```
+
+</hfoption>
 <hfoption id="NVIDIA L40S (ml.g6e.2xlarge)">
 
 **$2.80 per hour**, 65,536-token context, vLLM 0.34.0
 
 <div class="not-prose my-4" {@attach (root) => { const copy = root.querySelector("button[data-copy]"); copy.addEventListener("click", () => { navigator.clipboard.writeText(copy.dataset.copy).then(() => { copy.textContent = "Copied"; setTimeout(() => { copy.textContent = "Copy template URL"; }, 2000); }); }); }}>
 
-<div class="flex flex-wrap items-center gap-2"><a class="btn h-9 no-underline!" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fgoogle-gemma-4-e4b-it%2Fg6e-2xlarge-vllm-tp1-4cf7727ba7.json&amp;stackName=gemma-4-e4b-it-g6e-2xlarge&amp;param_EndpointName=gemma-4-e4b-it-g6e-2xlarge">Deploy on SageMaker ↗</a><button type="button" data-copy="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/google-gemma-4-e4b-it/g6e-2xlarge-vllm-tp1-4cf7727ba7.json" class="btn h-9">Copy template URL</button></div>
+<div class="flex flex-wrap items-center gap-2"><a class="btn h-9 no-underline!" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fgoogle-gemma-4-e4b-it%2Fg6e-2xlarge-vllm-tp1-5590a065b2.json&amp;stackName=gemma-4-e4b-it-g6e-2xlarge&amp;param_EndpointName=gemma-4-e4b-it-g6e-2xlarge">Deploy on SageMaker ↗</a><button type="button" data-copy="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/google-gemma-4-e4b-it/g6e-2xlarge-vllm-tp1-5590a065b2.json" class="btn h-9">Copy template URL</button></div>
 
 </div>
 
 ```bash
 aws cloudformation create-stack --region us-east-1 --stack-name gemma-4-e4b-it-g6e-2xlarge \
-    --template-url https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/google-gemma-4-e4b-it/g6e-2xlarge-vllm-tp1-4cf7727ba7.json \
+    --template-url https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/google-gemma-4-e4b-it/g6e-2xlarge-vllm-tp1-5590a065b2.json \
     --capabilities CAPABILITY_IAM \
     --parameters ParameterKey=EndpointName,ParameterValue=gemma-4-e4b-it-g6e-2xlarge
+```
+
+</hfoption>
+<hfoption id="NVIDIA RTX PRO 6000 (ml.g7e.2xlarge)">
+
+**$4.20 per hour**, 32,768-token context, vLLM 0.34.0
+
+<div class="not-prose my-4" {@attach (root) => { const copy = root.querySelector("button[data-copy]"); copy.addEventListener("click", () => { navigator.clipboard.writeText(copy.dataset.copy).then(() => { copy.textContent = "Copied"; setTimeout(() => { copy.textContent = "Copy template URL"; }, 2000); }); }); }}>
+
+<div class="flex flex-wrap items-center gap-2"><a class="btn h-9 no-underline!" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fgoogle-gemma-4-e4b-it%2Fg7e-2xlarge-vllm-tp1-028f69fed8.json&amp;stackName=gemma-4-e4b-it-g7e-2xlarge&amp;param_EndpointName=gemma-4-e4b-it-g7e-2xlarge">Deploy on SageMaker ↗</a><button type="button" data-copy="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/google-gemma-4-e4b-it/g7e-2xlarge-vllm-tp1-028f69fed8.json" class="btn h-9">Copy template URL</button></div>
+
+</div>
+
+```bash
+aws cloudformation create-stack --region us-east-1 --stack-name gemma-4-e4b-it-g7e-2xlarge \
+    --template-url https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/google-gemma-4-e4b-it/g7e-2xlarge-vllm-tp1-028f69fed8.json \
+    --capabilities CAPABILITY_IAM \
+    --parameters ParameterKey=EndpointName,ParameterValue=gemma-4-e4b-it-g7e-2xlarge
 ```
 
 </hfoption>
@@ -34,6 +88,16 @@ aws cloudformation create-stack --region us-east-1 --stack-name gemma-4-e4b-it-g
 ## Performance
 
 <hfoptions id="instance">
+<hfoption id="NVIDIA L4 (ml.g6.xlarge)">
+
+No benchmark results for this instance yet.
+
+</hfoption>
+<hfoption id="NVIDIA A10G (ml.g5.xlarge)">
+
+No benchmark results for this instance yet.
+
+</hfoption>
 <hfoption id="NVIDIA L40S (ml.g6e.2xlarge)">
 
 | Workload | Concurrent requests | Tokens/s per user | Time to first token | Total tokens/s | Cost per 1M tokens |
@@ -46,11 +110,54 @@ aws cloudformation create-stack --region us-east-1 --stack-name gemma-4-e4b-it-g
 | Real conversations | 256 | 22 | 0.66 s | 4,034 | $0.19 |
 
 </hfoption>
+<hfoption id="NVIDIA RTX PRO 6000 (ml.g7e.2xlarge)">
+
+No benchmark results for this instance yet.
+
+</hfoption>
 </hfoptions>
 
 ## Engine settings
 
 <hfoptions id="instance">
+<hfoption id="NVIDIA L4 (ml.g6.xlarge)">
+
+Container `huggingface-vllm`, pinned to `sha256:ab85af8f64c47ddb9ba40ddb94727f4e9563743fd763d2934c110191568cfe39`.
+
+| Environment variable | Value |
+|---|---|
+| `SM_VLLM_ENABLE_AUTO_TOOL_CHOICE` | `true` |
+| `SM_VLLM_ENABLE_PROMPT_TOKENS_DETAILS` | `true` |
+| `SM_VLLM_MAX_MODEL_LEN` | `32768` |
+| `SM_VLLM_MAX_NUM_BATCHED_TOKENS` | `16384` |
+| `SM_VLLM_MAX_NUM_SEQS` | `32` |
+| `SM_VLLM_MODEL` | `google/gemma-4-E4B-it` |
+| `SM_VLLM_REASONING_PARSER` | `gemma4` |
+| `SM_VLLM_REVISION` | `4ecc2ba63bcac23ba4a767fc87025b1450f84c9c` |
+| `SM_VLLM_SERVED_MODEL_NAME` | `google/gemma-4-E4B-it` |
+| `SM_VLLM_TENSOR_PARALLEL_SIZE` | `1` |
+| `SM_VLLM_TOOL_CALL_PARSER` | `gemma4` |
+
+</hfoption>
+<hfoption id="NVIDIA A10G (ml.g5.xlarge)">
+
+Container `huggingface-vllm`, pinned to `sha256:ab85af8f64c47ddb9ba40ddb94727f4e9563743fd763d2934c110191568cfe39`.
+
+| Environment variable | Value |
+|---|---|
+| `SM_VLLM_ENABLE_AUTO_TOOL_CHOICE` | `true` |
+| `SM_VLLM_ENABLE_PROMPT_TOKENS_DETAILS` | `true` |
+| `SM_VLLM_MAX_MODEL_LEN` | `32768` |
+| `SM_VLLM_MAX_NUM_BATCHED_TOKENS` | `16384` |
+| `SM_VLLM_MAX_NUM_SEQS` | `32` |
+| `SM_VLLM_MODEL` | `google/gemma-4-E4B-it` |
+| `SM_VLLM_REASONING_PARSER` | `gemma4` |
+| `SM_VLLM_REVISION` | `4ecc2ba63bcac23ba4a767fc87025b1450f84c9c` |
+| `SM_VLLM_SERVED_MODEL_NAME` | `google/gemma-4-E4B-it` |
+| `SM_VLLM_TENSOR_PARALLEL_SIZE` | `1` |
+| `SM_VLLM_TOOL_CALL_PARSER` | `gemma4` |
+
+</hfoption>
 <hfoption id="NVIDIA L40S (ml.g6e.2xlarge)">
 
 Container `huggingface-vllm`, pinned to `sha256:ab85af8f64c47ddb9ba40ddb94727f4e9563743fd763d2934c110191568cfe39`.
@@ -69,6 +176,25 @@ Container `huggingface-vllm`, pinned to `sha256:ab85af8f64c47ddb9ba40ddb94727f4e
 | `SM_VLLM_TOOL_CALL_PARSER` | `gemma4` |
 
 </hfoption>
+<hfoption id="NVIDIA RTX PRO 6000 (ml.g7e.2xlarge)">
+
+Container `huggingface-vllm`, pinned to `sha256:ab85af8f64c47ddb9ba40ddb94727f4e9563743fd763d2934c110191568cfe39`.
+
+| Environment variable | Value |
+|---|---|
+| `SM_VLLM_ENABLE_AUTO_TOOL_CHOICE` | `true` |
+| `SM_VLLM_ENABLE_PROMPT_TOKENS_DETAILS` | `true` |
+| `SM_VLLM_MAX_MODEL_LEN` | `32768` |
+| `SM_VLLM_MAX_NUM_BATCHED_TOKENS` | `16384` |
+| `SM_VLLM_MAX_NUM_SEQS` | `32` |
+| `SM_VLLM_MODEL` | `google/gemma-4-E4B-it` |
+| `SM_VLLM_REASONING_PARSER` | `gemma4` |
+| `SM_VLLM_REVISION` | `4ecc2ba63bcac23ba4a767fc87025b1450f84c9c` |
+| `SM_VLLM_SERVED_MODEL_NAME` | `google/gemma-4-E4B-it` |
+| `SM_VLLM_TENSOR_PARALLEL_SIZE` | `1` |
+| `SM_VLLM_TOOL_CALL_PARSER` | `gemma4` |
+
+</hfoption>
 </hfoptions>
 
 ## Send requests
@@ -79,7 +205,7 @@ The endpoint serves the OpenAI chat completions API. Any OpenAI client works wit
 from openai import OpenAI
 from sagemaker.core.token_generator import generate_token
 
-region, endpoint = "us-east-1", "gemma-4-e4b-it-g6e-2xlarge"
+region, endpoint = "us-east-1", "gemma-4-e4b-it-g6-xlarge"
 client = OpenAI(
     base_url=f"https://runtime.sagemaker.{region}.amazonaws.com/endpoints/{endpoint}/openai/v1",
     api_key=generate_token(region=region),
@@ -96,5 +222,5 @@ print(response.choices[0].message.content)
 Endpoints are billed per hour while they run. Delete the stack when you are done, from the CloudFormation console or with:
 
 ```bash
-aws cloudformation delete-stack --region us-east-1 --stack-name gemma-4-e4b-it-g6e-2xlarge
+aws cloudformation delete-stack --region us-east-1 --stack-name gemma-4-e4b-it-g6-xlarge
 ```

@@ -17,13 +17,13 @@ Pick an instance, then deploy in one click from the AWS console or run the AWS C
 
 <div class="not-prose my-4" {@attach (root) => { const copy = root.querySelector("button[data-copy]"); copy.addEventListener("click", () => { navigator.clipboard.writeText(copy.dataset.copy).then(() => { copy.textContent = "Copied"; setTimeout(() => { copy.textContent = "Copy template URL"; }, 2000); }); }); }}>
 
-<div class="flex flex-wrap items-center gap-2"><a class="btn h-9 no-underline!" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fnvidia-cosmos3-edge%2Fg6-2xlarge-vllm-tp1-879dfb8056.json&amp;stackName=cosmos3-edge-g6-xlarge&amp;param_EndpointName=cosmos3-edge-g6-xlarge">Deploy on SageMaker ↗</a><button type="button" data-copy="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/nvidia-cosmos3-edge/g6-2xlarge-vllm-tp1-879dfb8056.json" class="btn h-9">Copy template URL</button></div>
+<div class="flex flex-wrap items-center gap-2"><a class="btn h-9 no-underline!" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fnvidia-cosmos3-edge%2Fg6-xlarge-vllm-tp1-7e31c0a2f5.json&amp;stackName=cosmos3-edge-g6-xlarge&amp;param_EndpointName=cosmos3-edge-g6-xlarge">Deploy on SageMaker ↗</a><button type="button" data-copy="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/nvidia-cosmos3-edge/g6-xlarge-vllm-tp1-7e31c0a2f5.json" class="btn h-9">Copy template URL</button></div>
 
 </div>
 
 ```bash
 aws cloudformation create-stack --region us-east-1 --stack-name cosmos3-edge-g6-xlarge \
-    --template-url https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/nvidia-cosmos3-edge/g6-2xlarge-vllm-tp1-879dfb8056.json \
+    --template-url https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/nvidia-cosmos3-edge/g6-xlarge-vllm-tp1-7e31c0a2f5.json \
     --capabilities CAPABILITY_IAM \
     --parameters ParameterKey=EndpointName,ParameterValue=cosmos3-edge-g6-xlarge
 ```
