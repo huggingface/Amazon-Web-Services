@@ -29,6 +29,24 @@ aws cloudformation create-stack --region us-east-1 --stack-name laguna-m-1-p4de-
 ```
 
 </hfoption>
+<hfoption id="8x NVIDIA RTX PRO 6000 (ml.g7e.48xlarge)">
+
+**$41.43 per hour**, 32,768-token context, vLLM 0.34.0
+
+<div class="not-prose my-4" {@attach (root) => { const copy = root.querySelector("button[data-copy]"); copy.addEventListener("click", () => { navigator.clipboard.writeText(copy.dataset.copy).then(() => { copy.textContent = "Copied"; setTimeout(() => { copy.textContent = "Copy template URL"; }, 2000); }); }); }}>
+
+<div class="flex flex-wrap items-center gap-2"><a class="btn h-9 no-underline!" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fpoolside-laguna-m-1%2Fg7e-48xlarge-vllm-tp8-527c2b1eb3.json&amp;stackName=laguna-m-1-g7e-48xlarge&amp;param_EndpointName=laguna-m-1-g7e-48xlarge">Deploy on SageMaker ↗</a><button type="button" data-copy="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/poolside-laguna-m-1/g7e-48xlarge-vllm-tp8-527c2b1eb3.json" class="btn h-9">Copy template URL</button></div>
+
+</div>
+
+```bash
+aws cloudformation create-stack --region us-east-1 --stack-name laguna-m-1-g7e-48xlarge \
+    --template-url https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/poolside-laguna-m-1/g7e-48xlarge-vllm-tp8-527c2b1eb3.json \
+    --capabilities CAPABILITY_IAM \
+    --parameters ParameterKey=EndpointName,ParameterValue=laguna-m-1-g7e-48xlarge
+```
+
+</hfoption>
 </hfoptions>
 
 ## Performance
@@ -46,6 +64,11 @@ aws cloudformation create-stack --region us-east-1 --stack-name laguna-m-1-p4de-
 | Real conversations | 256 | 21 | 71.63 s | 637 | $13.77 |
 
 </hfoption>
+<hfoption id="8x NVIDIA RTX PRO 6000 (ml.g7e.48xlarge)">
+
+No benchmark results for this instance yet.
+
+</hfoption>
 </hfoptions>
 
 ## Engine settings
@@ -61,6 +84,25 @@ Container `huggingface-vllm`, pinned to `sha256:ab85af8f64c47ddb9ba40ddb94727f4e
 | `SM_VLLM_DISABLE_CUSTOM_ALL_REDUCE` | `true` |
 | `SM_VLLM_ENABLE_AUTO_TOOL_CHOICE` | `true` |
 | `SM_VLLM_GPU_MEMORY_UTILIZATION` | `0.9` |
+| `SM_VLLM_MAX_MODEL_LEN` | `32768` |
+| `SM_VLLM_MAX_NUM_SEQS` | `32` |
+| `SM_VLLM_MODEL` | `poolside/Laguna-M.1` |
+| `SM_VLLM_REASONING_PARSER` | `poolside_v1` |
+| `SM_VLLM_REVISION` | `2bf8a4ab6d2e8e1e0d92a41318532a0fee1640d6` |
+| `SM_VLLM_SERVED_MODEL_NAME` | `poolside/Laguna-M.1` |
+| `SM_VLLM_TENSOR_PARALLEL_SIZE` | `8` |
+| `SM_VLLM_TOOL_CALL_PARSER` | `poolside_v1` |
+| `SM_VLLM_TRUST_REMOTE_CODE` | `true` |
+
+</hfoption>
+<hfoption id="8x NVIDIA RTX PRO 6000 (ml.g7e.48xlarge)">
+
+Container `huggingface-vllm`, pinned to `sha256:ab85af8f64c47ddb9ba40ddb94727f4e9563743fd763d2934c110191568cfe39`.
+
+| Environment variable | Value |
+|---|---|
+| `SM_VLLM_DEFAULT_CHAT_TEMPLATE_KWARGS` | `{"enable_thinking": true}` |
+| `SM_VLLM_ENABLE_AUTO_TOOL_CHOICE` | `true` |
 | `SM_VLLM_MAX_MODEL_LEN` | `32768` |
 | `SM_VLLM_MAX_NUM_SEQS` | `32` |
 | `SM_VLLM_MODEL` | `poolside/Laguna-M.1` |

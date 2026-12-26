@@ -17,13 +17,13 @@ Pick an instance, then deploy in one click from the AWS console or run the AWS C
 
 <div class="not-prose my-4" {@attach (root) => { const copy = root.querySelector("button[data-copy]"); copy.addEventListener("click", () => { navigator.clipboard.writeText(copy.dataset.copy).then(() => { copy.textContent = "Copied"; setTimeout(() => { copy.textContent = "Copy template URL"; }, 2000); }); }); }}>
 
-<div class="flex flex-wrap items-center gap-2"><a class="btn h-9 no-underline!" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fredhatai-muse-glimmer-30b-fp8-block%2Fg6e-2xlarge-vllm-tp1-1faf19e52a.json&amp;stackName=muse-glimmer-30b-fp8-block-g6e-xlarge&amp;param_EndpointName=muse-glimmer-30b-fp8-block-g6e-xlarge">Deploy on SageMaker ↗</a><button type="button" data-copy="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/redhatai-muse-glimmer-30b-fp8-block/g6e-2xlarge-vllm-tp1-1faf19e52a.json" class="btn h-9">Copy template URL</button></div>
+<div class="flex flex-wrap items-center gap-2"><a class="btn h-9 no-underline!" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fredhatai-muse-glimmer-30b-fp8-block%2Fg6e-xlarge-vllm-tp1-bf0c39f062.json&amp;stackName=muse-glimmer-30b-fp8-block-g6e-xlarge&amp;param_EndpointName=muse-glimmer-30b-fp8-block-g6e-xlarge">Deploy on SageMaker ↗</a><button type="button" data-copy="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/redhatai-muse-glimmer-30b-fp8-block/g6e-xlarge-vllm-tp1-bf0c39f062.json" class="btn h-9">Copy template URL</button></div>
 
 </div>
 
 ```bash
 aws cloudformation create-stack --region us-east-1 --stack-name muse-glimmer-30b-fp8-block-g6e-xlarge \
-    --template-url https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/redhatai-muse-glimmer-30b-fp8-block/g6e-2xlarge-vllm-tp1-1faf19e52a.json \
+    --template-url https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/redhatai-muse-glimmer-30b-fp8-block/g6e-xlarge-vllm-tp1-bf0c39f062.json \
     --capabilities CAPABILITY_IAM \
     --parameters ParameterKey=EndpointName,ParameterValue=muse-glimmer-30b-fp8-block-g6e-xlarge
 ```

@@ -17,13 +17,13 @@ Pick an instance, then deploy in one click from the AWS console or run the AWS C
 
 <div class="not-prose my-4" {@attach (root) => { const copy = root.querySelector("button[data-copy]"); copy.addEventListener("click", () => { navigator.clipboard.writeText(copy.dataset.copy).then(() => { copy.textContent = "Copied"; setTimeout(() => { copy.textContent = "Copy template URL"; }, 2000); }); }); }}>
 
-<div class="flex flex-wrap items-center gap-2"><a class="btn h-9 no-underline!" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Ftencent-wemm-ecom-35b-a3b%2Fg6e-12xlarge-vllm-tp4-4a08e440f4.json&amp;stackName=wemm-ecom-35b-a3b-g6e-24xlarge&amp;param_EndpointName=wemm-ecom-35b-a3b-g6e-24xlarge">Deploy on SageMaker ↗</a><button type="button" data-copy="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/tencent-wemm-ecom-35b-a3b/g6e-12xlarge-vllm-tp4-4a08e440f4.json" class="btn h-9">Copy template URL</button></div>
+<div class="flex flex-wrap items-center gap-2"><a class="btn h-9 no-underline!" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Ftencent-wemm-ecom-35b-a3b%2Fg6e-24xlarge-vllm-tp4-44a7e192cb.json&amp;stackName=wemm-ecom-35b-a3b-g6e-24xlarge&amp;param_EndpointName=wemm-ecom-35b-a3b-g6e-24xlarge">Deploy on SageMaker ↗</a><button type="button" data-copy="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/tencent-wemm-ecom-35b-a3b/g6e-24xlarge-vllm-tp4-44a7e192cb.json" class="btn h-9">Copy template URL</button></div>
 
 </div>
 
 ```bash
 aws cloudformation create-stack --region us-east-1 --stack-name wemm-ecom-35b-a3b-g6e-24xlarge \
-    --template-url https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/tencent-wemm-ecom-35b-a3b/g6e-12xlarge-vllm-tp4-4a08e440f4.json \
+    --template-url https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/tencent-wemm-ecom-35b-a3b/g6e-24xlarge-vllm-tp4-44a7e192cb.json \
     --capabilities CAPABILITY_IAM \
     --parameters ParameterKey=EndpointName,ParameterValue=wemm-ecom-35b-a3b-g6e-24xlarge
 ```
