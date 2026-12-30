@@ -2,9 +2,9 @@
 
 <img class="w-full" src="https://huggingface.co/datasets/huggingface/documentation-images/resolve/main/sagemaker/new-cover.png" alt="Hugging Face on AWS"/>
 
-Build AI applications on Amazon Web Services (AWS) with models, datasets, and open-source libraries from Hugging Face. You can deploy a model directly from the [Hugging Face Hub](https://huggingface.co/models) to Amazon SageMaker AI, fine-tune it on your own data, or train a model from scratch.
+Hugging Face partners with Amazon Web Services (AWS) to democratize artificial intelligence, enabling developers to build, train, and deploy state-of-the-art machine learning models on AWS cloud infrastructure.
 
-Hugging Face and AWS build and maintain [Deep Learning Containers (DLCs)](./reference/dlcs) for SageMaker AI. These images come with training libraries and inference engines preinstalled. The teams also collaborate on native support for [AWS Trainium](./neuron/trainium) in Transformers, Diffusers, and TRL.
+AWS customers can train and deploy models from the [**Hugging Face Hub**](https://huggingface.co/models) or the [**Hugging Face CLI**](./quickstart/deploy-from-cli) on Amazon SageMaker AI or any other compute service. Hugging Face [**Deep Learning Containers (DLCs)**](./reference/dlcs) and AWS Deep Learning Amazon Machine Images (DLAMIs) make it easier to run these workloads across a range of AWS hardware, including GPUs and [**AWS Trainium**](./neuron/trainium).
 
 ## Where to start
 
@@ -17,14 +17,11 @@ Hugging Face and AWS build and maintain [Deep Learning Containers (DLCs)](./refe
       <a class="no-underline! text-gray-800 hover:text-orange-800 dark:text-gray-200 dark:hover:text-orange-200" href="./quickstart/deploy-from-cli">Deploy with the HF CLI →</a>
     </div>
   </div>
-  <div class="flex flex-col rounded-xl border border-pink-200 bg-linear-to-br from-pink-50 px-6 py-5 dark:border-gray-850 dark:from-pink-500/10">
-    <div class="mb-2 text-lg font-semibold text-pink-600 dark:text-pink-300">Agents</div>
-    <p class="mb-4 grow text-sm text-gray-600 dark:text-gray-400">Connect a coding agent to your model or use it to manage SageMaker deployments.</p>
-    <div class="flex flex-wrap gap-x-6 gap-y-2 text-sm font-semibold">
-      <a class="no-underline! text-gray-800 hover:text-pink-600 dark:text-gray-200 dark:hover:text-pink-300" href="./agents/agent-harnesses">Connect an agent →</a>
-      <a class="no-underline! text-gray-800 hover:text-pink-600 dark:text-gray-200 dark:hover:text-pink-300" href="./agents/sagemaker-skills">Manage SageMaker →</a>
-    </div>
-  </div>
+  <a class="group flex flex-col rounded-xl border border-pink-100 bg-linear-to-br from-pink-50 px-6 py-5 no-underline! dark:border-gray-850 dark:from-pink-500/10" href="./cli/overview">
+    <div class="mb-2 text-lg font-semibold text-pink-600 dark:text-pink-300">CLI</div>
+    <p class="mb-4 grow text-sm text-gray-600 dark:text-gray-400">Deploy models and manage SageMaker endpoints from your terminal with the Hugging Face CLI.</p>
+    <span class="text-sm font-semibold text-gray-800 group-hover:text-pink-600 dark:text-gray-200 group-hover:underline">Explore CLI →</span>
+  </a>
   <a class="group flex flex-col rounded-xl border border-green-100 bg-linear-to-br from-green-50 px-6 py-5 no-underline! dark:border-gray-850 dark:from-green-500/10" href="./optimized-deployments/overview">
     <div class="mb-2 text-lg font-semibold text-green-600 dark:text-green-300">Optimized Deployments</div>
     <p class="mb-4 grow text-sm text-gray-600 dark:text-gray-400">Compare cost and performance across hardware options for your model.</p>

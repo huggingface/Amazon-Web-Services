@@ -4,24 +4,28 @@
   title: Overview
   isExpanded: true
 - sections:
-    - local: quickstart/deploy-from-cli
-      title: Deploy a model with the HF CLI
     - local: quickstart/deploy-from-hub
       title: Deploy a model from the Hub
+    - local: quickstart/deploy-from-cli
+      title: Deploy a model with the HF CLI
   title: Quickstart
   isExpanded: true
 - sections:
-    - local: agents/hf-aws
-      title: hf-aws
-    - local: agents/agent-harnesses
-      title: Connect agent harnesses
-    - local: agents/sagemaker-skills
-      title: Manage SageMaker with skills
-  title: Agents
+    - local: cli/overview
+      title: Overview
+    - local: cli/deploy
+      title: Deploy and manage models
+    - local: cli/skills
+      title: Use the CLI skill
+    - local: cli/agents
+      title: Connect your coding agent
+  title: CLI
   isExpanded: true
 - sections:
     - local: optimized-deployments/overview
       title: Overview
+    - local: optimized-deployments/model-catalog
+      title: Model catalog
     - local: optimized-deployments/deploy-a-model
       title: Deploy a model
     - local: optimized-deployments/benchmark-methodology
@@ -60,7 +64,7 @@
     - local: tutorials/sagemaker-sdk/deploy-sagemaker-sdk
       title: Deploy models with the SageMaker SDK
   title: SageMaker SDK
-  isExpanded: true
+  isExpanded: false
 - sections:
     - local: examples
       title: Overview
@@ -110,7 +114,7 @@
           title: "DeepSeek OCR Pipeline on SageMaker Training Jobs"
 # END GENERATED CONTENT
   title: Examples
-  isExpanded: true
+  isExpanded: false
 - sections:
     - local: reference/hf-serve
       title: hf-serve

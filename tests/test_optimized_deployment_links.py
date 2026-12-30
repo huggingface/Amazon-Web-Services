@@ -14,18 +14,21 @@ class OptimizedDeploymentLinksTests(unittest.TestCase):
     def test_sidebar_and_catalog_share_model_urls(self):
         toc = yaml.safe_load((SOURCE / "_toctree.yml").read_text())
         sections = next(s["sections"] for s in toc if s["title"] == "Optimized Deployments")
-        for item in sections[:3]:
+        self.assertEqual(sections[1]["title"], "Model catalog")
+        for item in sections[:4]:
             expected = item["title"].lower().replace(" ", "-")
             self.assertEqual(item["local"], f"optimized-deployments/{expected}")
 
         overview = (CATALOG / "overview.md").read_text()
-        cards = re.findall(r'href="\./(models/[^"]+)"', overview)
+        catalog = (CATALOG / "model-catalog.md").read_text()
+        cards = re.findall(r'href="\./(models/[^"]+)"', catalog)
         models = {p.relative_to(CATALOG).with_suffix("").as_posix() for p in (CATALOG / "models").glob("*.md")}
         self.assertEqual(set(cards), models)
+        trending_cards = re.findall(r'href="\./(models/[^"]+)"', overview)
         trending = next(s["sections"] for s in sections if s["title"] == "Trending Models")
         self.assertEqual(
             [s["local"] for s in trending],
-            [f"optimized-deployments/{p}" for p in cards[:len(trending)]],
+            [f"optimized-deployments/{p}" for p in trending_cards],
         )
 
     def test_legacy_urls_redirect_to_the_same_pages(self):

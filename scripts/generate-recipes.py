@@ -8,10 +8,10 @@ Without `--fetch`, the pages are generated from those committed snapshots only, 
 needs no token and no network access.
 
 Only recipes that pass `exclusion_reason` are published. Writes the catalog to
-source/optimized-deployments/overview.md and individual pages under models/. Updates the
+the overview, model catalog, and individual pages under models/. Updates the
 sidebar and redirects for the original catalog URLs. A model page includes the optional hand-written
-guide recipes/guides/<model-slug>.md (`### Overview` and `### Usage notes`) in a `## Guide`
-section after Deploy.
+guide recipes/guides/<model-slug>.md (`### Overview` and `### Usage notes`) in the About the model
+and Usage Notes sections.
 """
 
 from __future__ import annotations
@@ -28,7 +28,6 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from collections import defaultdict
-from datetime import datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -112,11 +111,11 @@ LOGO_STYLE = 'style="background-color: #fff"'
 LOGO_CLASS = "shrink-0 rounded-md border border-gray-200 object-contain p-0.5 dark:border-gray-700"
 FORBIDDEN = ("\u2014", "\u00b7")
 USE_CASE_DESCRIPTIONS = {
-    "general": "For everyday traffic where both response time and the number of requests you can serve matter.",
-    "low_latency": "For live chat and copilots where users need a reply that starts quickly and streams smoothly.",
-    "max_throughput": "For bulk jobs or many simultaneous requests. Prioritizes total output tokens per second over how quickly each reply starts.",
-    "long_context": "For long prompts such as documents, transcripts, or extended chat histories.",
-    "default": "A single-request benchmark for deployments without workload-specific results.",
+    "general": "Balance response time and throughput.",
+    "low_latency": "Get fast replies for interactive chat.",
+    "max_throughput": "Maximize total output tokens per second.",
+    "long_context": "Process long prompts and documents.",
+    "default": "Results for a single request.",
 }
 USE_CASE_PROFILES = {
     "general": ((6, 7), (2, 64), (256, 6144), (32, 768)),
@@ -163,81 +162,16 @@ CONFIGURATION_SCRIPT = " ".join(
     """
 (root) => {
 const controls = root.querySelector("[data-configuration-controls]");
-const scenarios = Array.from(controls.querySelectorAll("[data-scenario-choice]"));
-const scenarioDescription = controls.querySelector("[data-scenario-description]");
+const scenario = controls.querySelector("select");
+const description = controls.querySelector("[data-scenario-description]");
 const choices = Array.from(controls.querySelectorAll("[data-instance-choice]"));
-const tooltip = controls.querySelector("[data-configuration-tooltip]");
-let tooltipChoice;
-let hoverDismissed = false;
-const hideTooltip = () => {
-tooltip.hidden = true;
-tooltipChoice = undefined;
-};
-const showTooltip = (event) => {
-const keyboard = event.type === "focusin";
-const trigger = keyboard
-? event.target.querySelector("[data-choice-info]")
-: event.target.closest("[data-choice-info]");
-if (!trigger || trigger === tooltipChoice || event.pointerType === "touch") return;
-const button = trigger.parentElement;
-if (keyboard && !button.matches(":focus-visible")) return;
-if (event.type === "pointerover" && hoverDismissed) return;
-tooltipChoice = trigger;
-tooltip.textContent = button.getAttribute("aria-description");
-tooltip.style.left = "8px";
-tooltip.style.top = "0px";
-tooltip.hidden = false;
-const rect = trigger.getBoundingClientRect();
-const width = tooltip.offsetWidth;
-const height = tooltip.offsetHeight;
-const left = Math.max(8, Math.min(rect.left, document.documentElement.clientWidth - width - 8));
-tooltip.style.left = left + "px";
-tooltip.style.top = (rect.bottom + height <= window.innerHeight - 8 ? rect.bottom : rect.top - height) + "px";
-};
-const leaveTooltip = (event) => {
-const next = event.relatedTarget;
-if (next && (tooltipChoice?.contains(next) || (event.type === "pointerout" && tooltip.contains(next)))) return;
-hideTooltip();
-};
-const dismissTooltip = (event) => {
-if (event.key !== "Escape" || !tooltipChoice) return;
-hoverDismissed = true;
-hideTooltip();
-};
-const resumeTooltip = (event) => {
-if (!hoverDismissed) return;
-hoverDismissed = false;
-showTooltip(event);
-};
-const press = (button, active) => {
-button.setAttribute("aria-pressed", String(active));
-for (const name of ["bg-gray-900", "text-white", "dark:bg-white", "dark:text-gray-900"]) button.classList.toggle(name, active);
-};
 const panels = Array.from(root.querySelectorAll("[data-configuration-panel]"));
-const methodButtons = Array.from(root.querySelectorAll("[data-deploy-method]"));
-const methodPanels = Array.from(root.querySelectorAll("[data-deploy-method-panel]"));
-const changeMethod = (event) => {
-const button = event.target.closest("[data-deploy-method]");
-if (!button) return;
-const method = button.dataset.deployMethod;
-for (const control of methodButtons) {
-const selected = control.dataset.deployMethod === method;
-control.setAttribute("aria-pressed", String(selected));
-control.className = selected ? button.dataset.activeClass : button.dataset.inactiveClass;
-}
-for (const panel of methodPanels) {
-panel.hidden = panel.dataset.deployMethodPanel !== method;
-}
-};
 const apply = (choice) => {
-for (const button of scenarios) {
-const active = button.dataset.scenarioChoice === choice.dataset.scenario;
-press(button, active);
-if (active) scenarioDescription.textContent = button.dataset.description;
-}
-for (const button of choices) {
-button.parentElement.hidden = button.dataset.scenario !== choice.dataset.scenario;
-press(button, button === choice);
+scenario.value = choice.dataset.scenario;
+description.textContent = scenario.selectedOptions[0].dataset.description;
+for (const input of choices) {
+input.closest("[data-row]").hidden = input.dataset.scenario !== scenario.value;
+input.checked = input === choice;
 }
 for (const panel of panels) panel.hidden = panel.dataset.configurationPanel !== choice.dataset.instanceChoice;
 const url = new URL(window.location.href);
@@ -252,38 +186,33 @@ const requested = choices.find(choice => choice.dataset.instanceChoice === param
 apply(requested || choices.find(choice => choice.dataset.instance === type) || choices[0]);
 };
 const changeChoice = (event) => {
-const instance = event.target.closest("[data-instance-choice]");
-if (instance) { apply(instance); return; }
-const scenario = event.target.closest("[data-scenario-choice]");
-if (!scenario) return;
-if (scenario.getAttribute("aria-pressed") === "true") return;
-apply(choices.find(choice => choice.dataset.scenario === scenario.dataset.scenarioChoice));
+if (event.target === scenario) {
+const available = choices.filter(input => input.dataset.scenario === scenario.value);
+const selected = choices.find(input => input.checked);
+apply(available.find(input => input.dataset.instance === selected.dataset.instance) || available[0]);
+} else if (choices.includes(event.target)) apply(event.target);
 };
-controls.addEventListener("click", changeChoice);
-root.addEventListener("click", changeMethod);
+const copyTemplate = async (event) => {
+const button = event.target.closest("[data-template-url]");
+if (!button) return;
+const label = button.querySelector("span");
+try {
+await navigator.clipboard.writeText(button.dataset.templateUrl);
+label.textContent = "Copied!";
+setTimeout(() => { label.textContent = "Copy template URL"; }, 2000);
+} catch {
+window.prompt("Copy the template URL", button.dataset.templateUrl);
+}
+};
+root.addEventListener("click", copyTemplate);
+controls.addEventListener("change", changeChoice);
 window.addEventListener("popstate", restore);
-controls.addEventListener("pointerover", showTooltip);
-controls.addEventListener("pointermove", resumeTooltip);
-controls.addEventListener("pointerout", leaveTooltip);
-controls.addEventListener("focusin", showTooltip);
-controls.addEventListener("focusout", leaveTooltip);
-window.addEventListener("keydown", dismissTooltip);
-window.addEventListener("scroll", hideTooltip, true);
-window.addEventListener("resize", hideTooltip);
 restore();
 controls.hidden = false;
 return () => {
-controls.removeEventListener("click", changeChoice);
-root.removeEventListener("click", changeMethod);
+root.removeEventListener("click", copyTemplate);
+controls.removeEventListener("change", changeChoice);
 window.removeEventListener("popstate", restore);
-controls.removeEventListener("pointerover", showTooltip);
-controls.removeEventListener("pointermove", resumeTooltip);
-controls.removeEventListener("pointerout", leaveTooltip);
-controls.removeEventListener("focusin", showTooltip);
-controls.removeEventListener("focusout", leaveTooltip);
-window.removeEventListener("keydown", dismissTooltip);
-window.removeEventListener("scroll", hideTooltip, true);
-window.removeEventListener("resize", hideTooltip);
 };
 }
 """.split()
@@ -313,11 +242,6 @@ def usd(value) -> str:
     return f"${value:,.2f}"
 
 
-def day(value: str) -> str:
-    date = datetime.strptime(value, "%Y-%m-%d")
-    return f"{date.day} {date:%b %Y}"
-
-
 def image_reference(recipe: dict) -> str:
     image = recipe["image"]
     return f"{image['repository']}@{image['digest']}" if image["digest"] else f"{image['repository']}:{image['tag']}"
@@ -334,8 +258,9 @@ def endpoint_name(recipe: dict) -> str:
 
 
 def console_url(recipe: dict, region: str) -> str:
+    name = endpoint_name(recipe)
     query = urllib.parse.urlencode(
-        {"templateURL": recipe["template_url"], "stackName": endpoint_name(recipe), "param_EndpointName": endpoint_name(recipe)}
+        {"templateURL": recipe["template_url"], "stackName": name, "param_EndpointName": name}
     )
     return f"https://console.aws.amazon.com/cloudformation/home?region={region}#/stacks/quickcreate?{query}"
 
@@ -618,7 +543,7 @@ def modality_badges(text: str, label: str) -> str:
 
 def card(model_id: str, recipes: list[dict], info: dict, model: dict) -> str:
     cheapest = min(recipes, key=lambda recipe: (recipe["instance"]["price_per_hour_usd"], recipe["instance"]["type"], recipe["id"]))
-    price = f"{usd(cheapest['instance']['price_per_hour_usd'])}/h"
+    price = usd(cheapest["instance"]["price_per_hour_usd"])
     modality_text, modality_label = modality(info, model, recipes)
     gated = (
         '<svg role="img" aria-label="Gated model: request access on the Hub" '
@@ -641,8 +566,10 @@ def card(model_id: str, recipes: list[dict], info: dict, model: dict) -> str:
         f'<span class="line-clamp-2 break-all text-lg font-semibold leading-snug text-gray-900 dark:text-white" title="{esc(model_id)}">{esc(model_id.split("/", 1)[1])}</span>'
         f'{modality_badges(modality_text, modality_label)}'
         '<span class="mt-auto flex flex-col gap-1 pt-2">'
-        '<span class="text-xs text-gray-500 dark:text-gray-400">Starting from</span>'
-        f'<span class="text-xl font-semibold text-gray-900 dark:text-white">{esc(price)}</span>'
+        '<span class="flex items-baseline gap-2 whitespace-nowrap">'
+        '<span class="text-sm text-gray-500 dark:text-gray-400">Starting from</span>'
+        f'<span class="text-xl font-semibold text-gray-900 dark:text-white">{esc(price)}/h</span>'
+        '</span>'
         f'<span class="text-sm text-gray-500 dark:text-gray-400">{esc(instance_label(cheapest))}</span>'
         "</span>"
         "</a></div>"
@@ -691,65 +618,65 @@ def index_page(models: dict[str, list[dict]], infos: dict[str, dict], metadata: 
         "",
         GENERATED_NOTE,
         "",
-        "Optimized deployments combine model-specific engine settings, a Hugging Face Deep Learning Container (DLC), "
-        "and a matching instance type to serve open models from the Hugging Face Hub on Amazon SageMaker AI.",
+        "Hugging Face and AWS provide optimized deployment configurations for open models on Amazon SageMaker AI, "
+        "helping you balance inference performance and cost.",
         "",
-        "Choose a model below, then follow [Deploy a model](./deploy-a-model) to get started. "
-        "For details on validation and performance measurements, see [Benchmark methodology](./benchmark-methodology).",
+        "Each configuration combines a model, a serving engine, optimized inference parameters, and a compatible AWS instance. "
+        "Explore the [model catalog](./model-catalog) to compare configurations, review benchmark results where available, "
+        "and deploy a model using the Hugging Face CLI or AWS console.",
         "",
         "## Trending",
         "",
         f'<div class="not-prose">{card_grid(trending_cards)}</div>',
         "",
-        "## All models",
+        "## Next steps",
         "",
-        *catalog(models, infos, metadata),
+        "- [Model catalog](./model-catalog)",
+        "- [Deploy a model](./deploy-a-model)",
+        "- [Benchmark methodology](./benchmark-methodology)",
         "",
     ]
     return "\n".join(lines)
 
 
 def configuration_selectors(recipes: list[dict]) -> list[str]:
-    def choice_button(label: str, attributes: str, information: str = "") -> str:
-        raised = "border-gray-300 dark:border-gray-700"
-        info = (
-            ' <span data-choice-info aria-hidden="true" class="inline-flex items-center justify-center" '
-            'style="width:1.75rem;height:1.75rem;font-size:1rem;vertical-align:middle">ⓘ</span>'
-        ) if information else ""
-        description = f' aria-description="{esc(information)}"' if information else ""
-        return (
-            '<div>'
-            f'<button type="button" {attributes} aria-pressed="false"{description} '
-            f'class="cursor-pointer rounded-md border {raised} px-3 py-2 text-sm font-semibold hover:border-gray-500 focus-visible:outline">'
-            f'{esc(label)}{info}</button></div>'
-        )
-
     scenarios = {recipe["scenario"]["id"]: recipe["scenario"]["label"] for recipe in recipes}
-    scenario_buttons = "".join(
-        choice_button(label, f'data-scenario-choice="{esc(case)}" '
-                      f'data-description="{esc(USE_CASE_DESCRIPTIONS.get(case, ""))}"')
+    options = "".join(
+        f'<option value="{esc(case)}" data-description="{esc(USE_CASE_DESCRIPTIONS.get(case, ""))}">{esc(label)}</option>'
         for case, label in scenarios.items()
     )
-    instance_buttons = "".join(
-        choice_button(
-            f'{instance_label(recipe).split(" (", 1)[0]} - {usd(recipe["instance"]["price_per_hour_usd"])}/h',
-            f'data-instance-choice="{esc(choice_key(recipe))}" data-instance="{esc(recipe["instance"]["type"])}" '
-            f'data-scenario="{esc(recipe["scenario"]["id"])}"',
-            recipe["instance"]["type"],
+    grid = 'style="display:grid;grid-template-columns:2fr 1fr 1.15fr 1fr .75fr;align-items:center;gap:8px;text-align:right"'
+    rows = []
+    for recipe in recipes:
+        instance = recipe["instance"]
+        hardware = instance_label(recipe).split(" (", 1)[0].replace("x ", " × ", 1) if instance["accelerator"] else ""
+        rows.append(
+            '<div data-row>'
+            f'<label {grid} class="cursor-pointer border-b border-gray-200 px-3 py-3 dark:border-gray-800 '
+            'hover:bg-gray-50 dark:hover:bg-gray-800 has-[:checked]:bg-blue-50 dark:has-[:checked]:bg-gray-800">'
+            '<span class="flex items-center gap-2 text-left">'
+            f'<input type="radio" name="deployment-instance" data-instance-choice="{esc(choice_key(recipe))}" '
+            f'data-instance="{esc(instance["type"])}" data-scenario="{esc(recipe["scenario"]["id"])}">'
+            f'<span><strong>{esc(hardware)}</strong><span class="block text-xs text-gray-600 dark:text-gray-400">{esc(instance["type"])}</span></span></span>'
+            + "".join(slim_results(recipe))
+            + f'<strong>{usd(instance["price_per_hour_usd"])}</strong></label></div>'
         )
-        for recipe in recipes
-    )
     return [
         '<div data-configuration-controls hidden>',
-        '<div class="not-prose my-4 space-y-3">'
-        '<fieldset><legend class="mb-2 text-sm font-semibold">Use case</legend>'
-        f'<div class="flex flex-wrap gap-2">{scenario_buttons}</div>'
-        '<p data-scenario-description class="mt-2 text-sm text-gray-600 dark:text-gray-400"></p></fieldset>'
-        '<fieldset><legend class="mb-2 text-sm font-semibold">Instance</legend>'
-        f'<div class="flex flex-wrap gap-2">{instance_buttons}</div></fieldset>'
-        '</div><div data-configuration-tooltip hidden aria-hidden="true" '
-        'class="rounded-md border border-gray-300 bg-white px-3 py-2 text-sm dark:border-gray-700 dark:bg-gray-900" '
-        'style="position:fixed;z-index:50;max-width:min(18rem,calc(100vw - 16px))"></div></div>',
+        '<div class="not-prose my-4 overflow-hidden rounded-xl border border-gray-200 text-sm dark:border-gray-800">',
+        "",
+        '<div class="flex flex-wrap items-center justify-between gap-3 p-4">'
+        '<label class="font-semibold">Use case '
+        f'<select class="rounded-md border border-gray-300 bg-white px-3 py-2 dark:border-gray-700 dark:bg-gray-900">{options}</select></label>'
+        '<span data-scenario-description class="text-gray-600 dark:text-gray-400"></span></div>'
+        '<div class="overflow-x-auto"><div style="min-width:560px;font-variant-numeric:tabular-nums">'
+        f'<div {grid} class="border-y border-gray-200 bg-gray-50 px-3 py-2 text-xs text-gray-600 dark:border-gray-800 dark:bg-gray-800 dark:text-gray-400">'
+        '<span class="text-left">Instance</span><span>First token</span><span>Total output</span><span>Concurrency</span><span>Price/h</span></div>'
+        + "".join(rows) + '</div></div>',
+        "",
+        *configuration_panels(recipes, workload_summary),
+        '</div>',
+        '</div>',
         "",
     ]
 
@@ -875,43 +802,25 @@ def slim_introduction(model_id: str, info: dict, model: dict) -> str:
 
 
 def deployment_methods(cli: list[str], console: list[str]) -> list[str]:
-    frame = '<div class="my-5 overflow-hidden rounded-xl border border-gray-300 dark:border-gray-700">'
-    body = "px-4 py-2 sm:px-5"
     if not console:
-        return [frame, "", f'<div class="{body}">', "", *cli, "", "</div>", "", "</div>"]
-    base = "rounded-md px-4 py-2 text-sm font-semibold"
-    active = f"{base} bg-gray-900 text-white dark:bg-white dark:text-gray-900"
-    inactive = f"{base} text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700"
-    buttons = "".join(
-        f'<button type="button" data-deploy-method="{method}" data-active-class="{active}" '
-        f'data-inactive-class="{inactive}" aria-pressed="{str(method == "cli").lower()}" '
-        f'class="{active if method == "cli" else inactive}">{label}</button>'
-        for method, label in (("cli", "Hugging Face CLI"), ("console", "AWS console"))
-    )
+        return cli
     return [
-        frame,
-        "",
-        '<div role="group" aria-label="Deployment method" '
-        'class="not-prose flex flex-wrap gap-1 border-b border-gray-300 bg-gray-100 px-3 py-2 dark:border-gray-700 dark:bg-gray-800">'
-        f'{buttons}</div>',
-        "",
-        f'<div data-deploy-method-panel="cli" class="{body}">',
+        '<hfoptions id="deploy">',
+        '<hfoption id="Hugging Face CLI">',
         "",
         *cli,
         "",
-        "</div>",
-        "",
-        f'<div data-deploy-method-panel="console" class="{body}" hidden>',
+        "</hfoption>",
+        '<hfoption id="AWS console">',
         "",
         *console,
         "",
-        "</div>",
-        "",
-        "</div>",
+        "</hfoption>",
+        "</hfoptions>",
     ]
 
 
-def slim_deploy(recipe: dict, gated: bool) -> list[str]:
+def slim_deploy(recipe: dict, gated: bool, docs_path: str, *, show_details: bool) -> list[str]:
     instance = recipe["instance"]
     quotas = f"https://{DEFAULT_REGION}.console.aws.amazon.com/servicequotas/home/services/sagemaker/quotas"
     notes = [f"Before deploying, make sure your [SageMaker quota]({quotas}) allows at least one `{instance['type']}` endpoint instance in `{DEFAULT_REGION}`."]
@@ -919,37 +828,48 @@ def slim_deploy(recipe: dict, gated: bool) -> list[str]:
     if failed:
         notes.append(
             f"The {join(failed)} {'capability was' if len(failed) == 1 else 'capabilities were'} not validated successfully "
-            "with these settings. See [How deployments are benchmarked](../benchmark-methodology) before relying on them."
+            f"with these settings. See [How deployments are benchmarked]({docs_path}/benchmark-methodology) before relying on them."
         )
     console = [
-        '<div class="my-3 flex flex-col items-start gap-3">',
-        f'<a class="inline-flex items-center rounded-lg px-5 py-3 text-base font-semibold no-underline! hover:opacity-90" '
-        f'style="background:light-dark(#1d4ed8,#93c5fd);color:light-dark(#fff,#172554)" target="_blank" rel="noopener" '
-        f'href="{esc(console_url(recipe, DEFAULT_REGION))}">Deploy on SageMaker ↗</a>'
-        '<span class="text-sm text-gray-600 dark:text-gray-400">Follow a guided deployment in the CloudFormation UI, '
-        'with the deployment settings already filled in. See <a class="underline" href="../deploy-a-model">Deploy a model</a> '
-        f'for the steps, or <a class="underline" href="{esc(recipe["template_url"])}">copy the template URL</a>.</span>'
-        "</div>",
+        '<div class="not-prose my-3 flex flex-wrap items-center gap-4 text-sm">'
+        '<a class="inline-flex items-center rounded-lg border border-gray-300 px-3 py-2 font-semibold '
+        'text-gray-900 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-100 dark:hover:bg-gray-800" '
+        f'target="_blank" rel="noopener" href="{esc(console_url(recipe, DEFAULT_REGION))}">Open in CloudFormation ↗</a>'
+        f'<button type="button" data-template-url="{esc(recipe["template_url"])}" '
+        'class="inline-flex cursor-pointer items-center gap-1.5 py-2 text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white">'
+        '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5">'
+        '<rect x="7" y="7" width="10" height="11" rx="2"/><path d="M5 13H4Q2 13 2 11V4Q2 2 4 2H11Q13 2 13 4V5"/></svg>'
+        '<span aria-live="polite">Copy template URL</span></button></div>',
+        "",
+        "1. Keep the prefilled stack and endpoint names.",
+        "2. Enter an existing role ARN in **ExecutionRoleArn** or leave it blank to create a role. "
+        + ("Enter your read token in **HuggingFaceToken**." if gated else "Leave **HuggingFaceToken** blank."),
+        "3. Acknowledge IAM resource creation, select **Create stack**, and wait for `CREATE_COMPLETE`.",
     ] if recipe["template_url"] else []
     return [
-        *deployment_methods(hf_aws_deploy(recipe, gated), console),
+        *deployment_methods(hf_aws_deploy(recipe, gated, docs_path), console),
         "",
         " ".join(notes),
         "",
-        *settings_table(recipe, "Configuration details"),
+        *(settings_table(recipe, "Configuration details") if show_details else []),
     ]
 
 
-def hf_aws_deploy(recipe: dict, gated: bool) -> list[str]:
+def hf_aws_deploy(recipe: dict, gated: bool, docs_path: str = "..") -> list[str]:
     name = endpoint_name(recipe)
     token = " For gated model access, sign in with `hf auth login` or pass `--token`." if gated else ""
     return [
-        "Deploy with [hf-aws](../../agents/hf-aws), an extension of the Hugging Face CLI. "
+        f"Install [hf-aws]({docs_path}/../cli/overview) and configure your AWS credentials. "
         f"Preview the configuration with `--inspect`, then deploy it using your SageMaker execution role.{token}",
         "",
         "```bash",
         "hf extensions install huggingface/hf-aws",
-        f"hf aws deploy {recipe['model_id']} --recipe {recipe['recipe_name']} --inspect",
+        f"hf aws deploy {recipe['model_id']} --recipe {recipe['recipe_name']} --region {DEFAULT_REGION} --inspect",
+        "```",
+        "",
+        "Replace `YOUR_SAGEMAKER_EXECUTION_ROLE` with your role name. The command waits for `InService`.",
+        "",
+        "```bash",
         f"hf aws deploy {recipe['model_id']} \\",
         f"    --recipe {recipe['recipe_name']} \\",
         f"    --name {name} --region {DEFAULT_REGION} \\",
@@ -1000,17 +920,20 @@ def measured_throughput(recipe: dict) -> float:
     return -math.inf
 
 
-def workload_summary(recipe: dict, point: dict | None) -> list[str]:
+def workload_summary(recipe: dict) -> list[str]:
+    point = benchmark_point(recipe)
     case = recipe["scenario"]["id"]
     context = recipe.get("context_length")
-    numbers = [("Max model context", f"{context:,} tokens")] if context else []
+    numbers = [("Max context", f"{context:,} tokens")] if context else []
     profile = USE_CASE_PROFILES.get(case)
     version = ((point or {}).get("definition") or {}).get("version")
     if profile and version in profile[0]:
-        for label, (low, high) in zip(("Concurrency range in benchmark", "Input tokens", "Output tokens"), profile[1:]):
+        for label, (low, high) in zip(("Tested concurrency", "Input tokens", "Output tokens"), profile[1:]):
             numbers.append((label, f"{low:,}–{high:,}"))
+    if not numbers:
+        return []
     return [
-        '<dl class="my-3 grid grid-cols-2 gap-3 sm:grid-cols-4">',
+        '<dl class="grid grid-cols-2 gap-3 bg-gray-50 p-4 sm:grid-cols-4 dark:bg-gray-800">',
         *[f'<div><dt class="text-sm text-gray-600 dark:text-gray-400">{label}</dt>'
           f'<dd class="font-semibold">{value}</dd></div>' for label, value in numbers],
         '</dl>',
@@ -1020,30 +943,21 @@ def workload_summary(recipe: dict, point: dict | None) -> list[str]:
 def slim_results(recipe: dict) -> list[str]:
     point = benchmark_point(recipe)
     if not point or not point.get("concurrency"):
-        return ["Benchmark results are not available for this configuration."]
+        return ['<span style="grid-column:span 3">Benchmark results are not available</span>']
     concurrency = point["concurrency"]
     requests = "request" if concurrency == 1 else "requests"
-    metrics = (
-        ("Median time to first token", benchmark_value(point.get("median_ttft_ms"), unit="s", digits=3, scale=1000)),
-        ("Total output", benchmark_value(point.get("output_throughput"), unit="tokens/s", digits=1)),
-    )
-    measured = recipe["measured"]
     return [
-        '<div class="not-prose my-4 rounded-lg border border-gray-200 p-4 dark:border-gray-800">',
-        *workload_summary(recipe, point),
-        f'<p class="font-semibold">Results for this instance at {concurrency:,} concurrent {requests}</p>',
-        '<dl class="my-3 grid grid-cols-2 gap-3">',
-        *[f'<div><dt class="text-sm text-gray-600 dark:text-gray-400">{label}</dt>'
-          f'<dd class="text-lg font-semibold">{value}</dd></div>' for label, value in metrics],
-        '</dl>',
-        f'<p class="text-sm text-gray-600 dark:text-gray-400">Measured on {day(measured["date"])}. '
-        '<a class="underline" href="../benchmark-methodology#how-to-read-the-metrics">About these measurements</a></p>',
-        '</div>',
+        f'<span>{benchmark_value(point.get("median_ttft_ms"), unit="s", digits=3, scale=1000)}</span>',
+        f'<span>{benchmark_value(point.get("output_throughput"), unit="tokens/s", digits=1)}</span>',
+        f'<span>{concurrency:,}<span class="sr-only"> concurrent {requests}</span></span>',
     ]
 
 
+def served_model(recipe: dict) -> str:
+    return recipe["deployment"]["environment"].get("SM_VLLM_SERVED_MODEL_NAME", recipe["model_id"])
+
+
 def slim_usage(recipe: dict) -> list[str]:
-    served = recipe["deployment"]["environment"].get("SM_VLLM_SERVED_MODEL_NAME", recipe["model_id"])
     reasoning_field = ENGINES.get(recipe["engine"]["name"], {}).get("reasoning_field")
     reasoning = reasoning_field and recipe["checks"]["reasoning"] is True and "reasoning" not in recipe["failed_checks"]
     output = (
@@ -1051,6 +965,17 @@ def slim_usage(recipe: dict) -> list[str]:
         if reasoning
         else ["print(response.choices[0].message.content)"]
     )
+    streaming = recipe["checks"].get("streaming") is True
+    if streaming:
+        output = [
+            "for chunk in response:",
+            "    if not chunk.choices:",
+            "        continue",
+            "    delta = chunk.choices[0].delta",
+        ]
+        if reasoning:
+            output.append(f'    print(getattr(delta, "{reasoning_field}", None) or "", end="")')
+        output.append('    print(delta.content or "", end="")')
     return [
         "```python",
         "from openai import OpenAI",
@@ -1064,15 +989,16 @@ def slim_usage(recipe: dict) -> list[str]:
         ")",
         "",
         "response = client.chat.completions.create(",
-        f'    model="{served}",',
+        f'    model="{served_model(recipe)}",',
         '    messages=[{"role": "user", "content": "Explain what a hash table is in two sentences."}],',
+        *(["    stream=True,"] if streaming else []),
         ")",
         *output,
         "```",
     ]
 
 
-def model_page(model_id: str, recipes: list[dict], info: dict, model: dict, guide: dict[str, str]) -> str:
+def deployment_choices(recipes: list[dict]) -> list[dict]:
     choices = {}
     for recipe in sorted(recipes, key=lambda item: (
         item["scenario"]["id"] != "general",
@@ -1082,21 +1008,112 @@ def model_page(model_id: str, recipes: list[dict], info: dict, model: dict, guid
     )):
         choices.setdefault((recipe["scenario"]["id"], recipe["instance"]["type"]), recipe)
     case_order = {case: i for i, case in enumerate(dict.fromkeys(case for case, _ in choices))}
-    recipes = sorted(choices.values(), key=lambda item: (
+    return sorted(choices.values(), key=lambda item: (
         case_order[item["scenario"]["id"]], -measured_throughput(item),
     ))
-    header = (
-        '<div class="not-prose my-4 flex items-center gap-3">'
-        f"{logo(info, 'size-12')}"
-        f'<span class="text-base text-gray-700 dark:text-gray-300">{esc(info["org_name"])}</span>'
-        "</div>"
-    )
+
+
+def invocation(recipe: dict) -> list[str]:
+    name = endpoint_name(recipe)
+    return [
+        '<hfoptions id="client">',
+        '<hfoption id="HF CLI">',
+        "",
+        "```bash",
+        f'hf aws deployments invoke {name} --region {DEFAULT_REGION} --input "What is the capital of France?"',
+        "```",
+        "",
+        "</hfoption>",
+        '<hfoption id="SageMaker SDK">',
+        "",
+        "```bash",
+        "pip install -U sagemaker-core",
+        "```",
+        "",
+        "```python",
+        "import json",
+        "from sagemaker.core.resources import Endpoint",
+        "",
+        f'endpoint = Endpoint.get(endpoint_name="{name}", region="{DEFAULT_REGION}")',
+        "response = endpoint.invoke(",
+        '    content_type="application/json",',
+        "    body=json.dumps({",
+        f'        "model": "{served_model(recipe)}",',
+        '        "messages": [{"role": "user", "content": "What is the capital of France?"}],',
+        "    }),",
+        ")",
+        'print(json.loads(response.body.read())["choices"][0]["message"]["content"])',
+        "```",
+        "",
+        "</hfoption>",
+        *openai_option(recipe),
+        "</hfoptions>",
+    ]
+
+
+def openai_option(recipe: dict) -> list[str]:
+    if recipe["engine"]["name"] not in OPENAI_ENGINES:
+        return []
+    return [
+        '<hfoption id="OpenAI SDK">',
+        "",
+        "The [OpenAI-compatible endpoint](https://docs.aws.amazon.com/sagemaker/latest/dg/realtime-endpoints-openai-compatible.html) "
+        "uses a temporary token generated from your AWS credentials. You need `sagemaker:CallWithBearerToken` "
+        "and `sagemaker:InvokeEndpoint` permissions.",
+        "",
+        "```bash",
+        "pip install -U openai sagemaker-core",
+        "```",
+        "",
+        *slim_usage(recipe),
+        "",
+        "</hfoption>",
+    ]
+
+
+def deployment_blocks(choices: list[dict], gated: bool, docs_path: str, *, show_details: bool) -> dict[str, list[str]]:
+    return {
+        "SELECTOR": configuration_selectors(choices),
+        "DEPLOY": configuration_panels(choices, lambda recipe: slim_deploy(recipe, gated, docs_path, show_details=show_details)),
+        "INVOKE": configuration_panels(choices, invocation),
+        "CLEANUP": configuration_panels(choices, slim_cleanup),
+    }
+
+
+def benchmark_methodology(path: Path) -> str:
+    rows = [
+        "",
+        "| Use case | Input tokens | Output tokens | Tested concurrency |",
+        "|---|---:|---:|---:|",
+    ]
+    for case, (_, concurrency, inputs, outputs) in USE_CASE_PROFILES.items():
+        ranges = [f"{low:,}–{high:,}" for low, high in (inputs, outputs, concurrency)]
+        label = {"general": "General purpose", "low_latency": "Low latency",
+                 "max_throughput": "Maximum throughput", "long_context": "Long context"}[case]
+        rows.append(f"| {label} | " + " | ".join(ranges) + " |")
+    return replace_between(path.read_text(), "<!-- GENERATED WORKLOADS -->", "<!-- END WORKLOADS -->", [*rows, ""], path)
+
+
+def deployment_guide(path: Path, recipes: list[dict], gated: bool) -> str:
+    blocks = deployment_blocks(deployment_choices(recipes), gated, ".", show_details=False)
+    blocks["SELECTOR"] = [f'<div data-configuration-root {{@attach {CONFIGURATION_SCRIPT}}}>', "", *blocks["SELECTOR"]]
+    blocks["CLEANUP"].append("</div>")
+    text = path.read_text()
+    for key, lines in blocks.items():
+        text = replace_between(text, f"<!-- GENERATED {key} -->", f"<!-- END {key} -->", ["", *lines, ""], path)
+    return text
+
+
+def model_page(model_id: str, recipes: list[dict], info: dict, model: dict, guide: dict[str, str]) -> str:
+    recipes = deployment_choices(recipes)
+    blocks = deployment_blocks(recipes, info["gated"], "..", show_details=True)
+    avatar = logo(info, "not-prose !inline-block align-middle size-8 !my-0")
+    title = f"Deploy {model_id} on Amazon SageMaker AI"
+    anchor = re.sub(r"[^\w-]", "", title.lower().replace(" ", "-")).replace("_", "")
     lines = [
-        f"# Deploy {model_id} on Amazon SageMaker AI",
+        f'<h1 id="{anchor}" style="overflow-wrap:anywhere">Deploy {avatar} {esc(model_id)} on Amazon SageMaker AI</h1>',
         "",
         GENERATED_NOTE,
-        "",
-        header,
         "",
         "## About the model",
         "",
@@ -1105,16 +1122,16 @@ def model_page(model_id: str, recipes: list[dict], info: dict, model: dict, guid
         *([guide["Overview"], ""] if "Overview" in guide else []),
         f'<div data-configuration-root {{@attach {CONFIGURATION_SCRIPT}}}>',
         "",
-        "## Deploy",
+        "## Choose a configuration",
         "",
-        "Choose a use case to see the instance with the highest measured output tokens per second. "
-        "You can select another instance to compare cost and performance.",
+        "Choose a use case, compare performance and hourly prices, then select an instance.",
         "",
-        *configuration_selectors(recipes),
-        *configuration_panels(recipes, slim_results),
+        *blocks["SELECTOR"],
         "",
         f"[Explore all benchmark results]({HUB}/spaces/huggingface/sagemaker-recipe-explorer?"
         f"{urllib.parse.urlencode({'model': model_id})}) in the SageMaker Recipe Explorer.",
+        "",
+        "## Deploy your model",
         "",
     ]
     if info["gated"]:
@@ -1124,42 +1141,24 @@ def model_page(model_id: str, recipes: list[dict], info: dict, model: dict, guid
             "For the CLI, sign in with `hf auth login`.",
             "",
         ]
-    lines += [*configuration_panels(recipes, lambda recipe: slim_deploy(recipe, info["gated"])), ""]
-    lines += ["## Use the endpoint", ""]
     lines += [
-        "Use the OpenAI client to send chat requests to compatible endpoints. The SageMaker SDK authenticates "
-        "requests with a short-lived token generated from your AWS credentials:",
+        *blocks["DEPLOY"],
         "",
-        *configuration_panels(recipes, lambda recipe: slim_usage(recipe)
-            if recipe["engine"]["name"] in OPENAI_ENGINES else [
-                f"Send requests to `{endpoint_name(recipe)}` with the SageMaker runtime `invoke_endpoint` API, "
-                "as shown in [Deploy a model](../deploy-a-model#invoke-the-endpoint)."
-            ]),
+        "## Invoke the Endpoints",
+        "",
+        *blocks["INVOKE"],
+        "",
+        "## Usage Notes",
+        "",
+        guide.get("Usage notes", f"See the [model card on the Hub]({HUB}/{model_id}) for guidance on using this model."),
+        "",
+        "## Clean up",
+        "",
+        *blocks["CLEANUP"],
+        "",
+        "</div>",
+        "",
     ]
-    for name, body in guide.items():
-        if name != "Overview":
-            lines += ["", f"### {name}", "", body]
-    if any(recipe["engine"]["name"] in OPENAI_ENGINES and recipe["checks"]["tool_calling"] is True for recipe in recipes):
-        lines += [
-            "",
-            "### Connect an agent harness",
-            "",
-            "Use this endpoint as the model behind [Pi](https://pi.dev/) or [OpenCode](https://opencode.ai/) "
-            "with hf-aws. Install your chosen harness, then launch it from your project directory:",
-            "",
-            *configuration_panels(recipes, lambda recipe: [
-                "```bash",
-                f"hf aws pi {endpoint_name(recipe)} --region {DEFAULT_REGION}",
-                f"hf aws opencode {endpoint_name(recipe)} --region {DEFAULT_REGION}",
-                "```",
-            ] if recipe["engine"]["name"] in OPENAI_ENGINES and recipe["checks"]["tool_calling"] is True else [
-                "Tool calling has not been validated for this configuration. Choose a configuration with validated "
-                "tool calling before connecting an agent harness."
-            ]),
-            "",
-            "See [Connect an agent harness](../../agents/agent-harnesses) for prerequisites, configuration, and other harnesses.",
-        ]
-    lines += ["", "## Clean up", "", *configuration_panels(recipes, slim_cleanup), "", "</div>", ""]
     return "\n".join(lines)
 
 
@@ -1201,7 +1200,17 @@ def main() -> None:
         PAGES_DIR / f"{model_path(model_id)}.md": model_page(model_id, recipes, infos[model_id], metadata[model_id], load_guide(model_id))
         for model_id, recipes in models.items()
     }
+    guide = PAGES_DIR / "deploy-a-model.md"
+    example = "Qwen/Qwen3.8-27B"
+    if example not in models:
+        raise SystemExit(f"{example} has no validated recipes. Update the example in {guide.name} before publishing.")
+    methodology = PAGES_DIR / "benchmark-methodology.md"
+    pages[methodology] = benchmark_methodology(methodology)
+    pages[guide] = deployment_guide(guide, models[example], infos[example]["gated"])
     pages[OVERVIEW] = index_page(models, infos, metadata)
+    pages[PAGES_DIR / "model-catalog.md"] = "\n".join(
+        ["# Model catalog", "", GENERATED_NOTE, "", *catalog(models, infos, metadata), ""]
+    )
     for path, content in pages.items():
         if any(character in content for character in FORBIDDEN):
             raise SystemExit(f"{path.relative_to(ROOT)}: contains an em dash or a mid-dot")

@@ -1,5 +1,6 @@
 """Measured results shown for one selected recipe."""
 
+import re
 import runpy
 import unittest
 from pathlib import Path
@@ -9,12 +10,13 @@ GENERATOR = runpy.run_path(str(Path(__file__).resolve().parents[1] / "scripts/ge
 
 
 def render(*, use_case=None, metrics=()):
-    return "\n".join(GENERATOR["slim_results"]({
+    recipe = {
         "scenario": {"id": "general" if use_case is not None else "default"},
         "use_cases": [use_case] if use_case is not None else [],
         "metrics": metrics,
         "measured": {"date": "2026-11-25", "region": "us-east-2"},
-    }))
+    }
+    return re.sub(r"<[^>]+>", "", "\n".join(GENERATOR["slim_results"](recipe)))
 
 
 class RecipePerformanceTests(unittest.TestCase):
@@ -30,7 +32,6 @@ class RecipePerformanceTests(unittest.TestCase):
         self.assertIn("0.8 s", output)
         self.assertIn("1,234.5 tokens/s", output)
         self.assertNotIn("benchmark latency targets", output)
-        self.assertIn("Measured on 25 Nov 2026.", output)
         self.assertNotIn("us-east-2", output)
         self.assertNotIn("64 concurrent requests", output)
         self.assertNotIn("1,500 tokens/s", output)

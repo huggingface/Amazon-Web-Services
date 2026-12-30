@@ -1,3 +1,8 @@
+optimized-deployments/all-models: optimized-deployments/model-catalog
+agents/hf-aws: cli/overview
+agents/cli-deploy: cli/deploy
+agents/agent-harnesses: cli/agents
+agents/sagemaker-skills: cli/skills
 get-started/quickstart: quickstart/deploy-from-cli
 get-started/deploy-from-hub: quickstart/deploy-from-hub
 get-started/dlcs: reference/dlcs

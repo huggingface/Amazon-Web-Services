@@ -52,7 +52,7 @@ def main() -> None:
         )
     )
 
-    agents_path = SOURCE / "agents" / "agent-harnesses.md"
+    agents_path = SOURCE / "cli" / "agents.md"
     agents = re.sub(
         r" The \[optimized deployments catalog\]\(\.\./optimized-deployments/overview\).*",
         "",

@@ -46,10 +46,11 @@ class ConfigurationTests(unittest.TestCase):
         other["deployment"]["environment"]["PYTORCH_CUDA_ALLOC_CONF"] = "expandable_segments:True"
         rows.append(other)
         selectors = "".join(GENERATOR["configuration_selectors"](rows))
-        self.assertIn(">General purpose</button>", selectors)
-        self.assertIn(">Maximum throughput</button>", selectors)
-        self.assertIn(">NVIDIA L40S - $2.60/h <span", selectors)
-        self.assertIn('aria-description="ml.g6e.xlarge"', selectors)
+        self.assertNotIn("Measured on", selectors)
+        self.assertIn(">General purpose</option>", selectors)
+        self.assertIn(">Maximum throughput</option>", selectors)
+        self.assertIn(">NVIDIA L40S</strong>", selectors)
+        self.assertIn('>ml.g6e.xlarge</span>', selectors)
         self.assertNotIn("vLLM", selectors)
         self.assertNotIn("PYTORCH_CUDA_ALLOC_CONF", selectors)
         self.assertNotIn("expandable_segments", selectors)
@@ -85,7 +86,12 @@ class ConfigurationTests(unittest.TestCase):
         rows = configurations()
         info = {"org_name": "Example", "org_avatar": None, "org": "Example", "license": "apache-2.0", "license_link": None, "gated": False}
         page = GENERATOR["model_page"]("Example/Model", rows, info, {"description": "A text model"}, {})
-        deployment, rest = page.split("## Deploy\n", 1)[1].split("## Use the endpoint\n", 1)
+        self.assertEqual(
+            [line for line in page.splitlines() if line.startswith("## ")],
+            ["## About the model", "## Choose a configuration", "## Deploy your model",
+             "## Invoke the Endpoints", "## Usage Notes", "## Clean up"],
+        )
+        deployment, rest = page.split("## Choose a configuration\n", 1)[1].split("## Invoke the Endpoints\n", 1)
         usage, cleanup = rest.split("## Clean up\n", 1)
         first_result = deployment.split("data-configuration-panel=", 1)[1]
         self.assertTrue(first_result.startswith(f'"{rows[2]["recipe_name"]}">'))
@@ -95,8 +101,9 @@ class ConfigurationTests(unittest.TestCase):
             with self.subTest(recipe=row["recipe_name"]):
                 panel = f'data-configuration-panel="{row["recipe_name"]}"'
                 endpoint = GENERATOR["endpoint_name"](row)
-                benchmarks, deploy = deployment.split(panel)[1:]
-                self.assertIn(f'{row["use_cases"][0]["output_throughput"]:,} tokens/s', benchmarks.split("\n</div>", 1)[0])
+                _, deploy = deployment.split(panel)[1:]
+                benchmarks = deployment.split(f'data-instance-choice="{row["recipe_name"]}"', 1)[1].split("</label>", 1)[0]
+                self.assertIn(f'{row["use_cases"][0]["output_throughput"]:,} tokens/s', benchmarks)
                 self.assertIn(f"--recipe {row['recipe_name']}", deploy)
                 self.assertIn(f'endpoint_name = "{endpoint}"', usage.split(panel, 1)[1].split("\n</div>", 1)[0])
                 self.assertIn(f"deployments delete {endpoint}", cleanup.split(panel, 1)[1].split("data-configuration-panel=", 1)[0])
