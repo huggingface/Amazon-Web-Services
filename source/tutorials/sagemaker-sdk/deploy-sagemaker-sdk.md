@@ -37,7 +37,7 @@ Learn how to:
 
 ## Deploy a model from the 🤗 Hub
 
-The [Quickstart](./sagemaker-sdk-quickstart) walks this same path end to end in a few minutes; this section explains what each piece does.
+The [SageMaker SDK overview](./sagemaker-sdk-quickstart) walks through an end-to-end example. This section explains what each piece does.
 
 To deploy a model directly from the 🤗 Hub to SageMaker, pass the model ID as the `model` argument and the task via the `HF_TASK` environment variable when you create a `ModelBuilder`:
 

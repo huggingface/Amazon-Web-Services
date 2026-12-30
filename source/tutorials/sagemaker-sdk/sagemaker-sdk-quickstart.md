@@ -1,6 +1,6 @@
-# Amazon SageMaker SDK Quickstart
+# SageMaker SDK overview
 
-Deploy a model from the Hugging Face Hub to a live SageMaker endpoint in a few minutes with the SageMaker Python SDK.
+Use the SageMaker Python SDK to [train models](./training-sagemaker-sdk) and [deploy them to managed endpoints](./deploy-sagemaker-sdk). This example walks you through deploying a model from the Hugging Face Hub.
 
 <div class="grid grid-cols-1 gap-4 sm:grid-cols-3 my-6 not-prose">
   <div class="rounded-xl border border-gray-200 px-5 py-4 dark:border-gray-800">
