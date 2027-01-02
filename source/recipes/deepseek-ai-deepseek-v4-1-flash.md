@@ -11,6 +11,24 @@
 Pick an instance, then deploy in one click from the AWS console or run the AWS CLI command. Both deploy in `us-east-1`; not every instance type is available in every region. The endpoint is ready after 10 to 30 minutes. To deploy from Python, see [Deploy a model](./deploy-a-recipe).
 
 <hfoptions id="instance">
+<hfoption id="4x NVIDIA RTX PRO 6000 (ml.g7e.24xlarge)">
+
+**$20.72 per hour**, 32,768-token context, vLLM 0.34.0
+
+<div class="not-prose my-4" {@attach (root) => { const copy = root.querySelector("button[data-copy]"); copy.addEventListener("click", () => { navigator.clipboard.writeText(copy.dataset.copy).then(() => { copy.textContent = "Copied"; setTimeout(() => { copy.textContent = "Copy template URL"; }, 2000); }); }); }}>
+
+<div class="flex flex-wrap items-center gap-2"><a class="btn h-9 no-underline!" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fdeepseek-ai-deepseek-v4-1-flash%2Fg7e-24xlarge-vllm-tp4-87f16d3044.json&amp;stackName=deepseek-v4-1-flash-g7e-24xlarge&amp;param_EndpointName=deepseek-v4-1-flash-g7e-24xlarge">Deploy on SageMaker ↗</a><button type="button" data-copy="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/deepseek-ai-deepseek-v4-1-flash/g7e-24xlarge-vllm-tp4-87f16d3044.json" class="btn h-9">Copy template URL</button></div>
+
+</div>
+
+```bash
+aws cloudformation create-stack --region us-east-1 --stack-name deepseek-v4-1-flash-g7e-24xlarge \
+    --template-url https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/deepseek-ai-deepseek-v4-1-flash/g7e-24xlarge-vllm-tp4-87f16d3044.json \
+    --capabilities CAPABILITY_IAM \
+    --parameters ParameterKey=EndpointName,ParameterValue=deepseek-v4-1-flash-g7e-24xlarge
+```
+
+</hfoption>
 <hfoption id="8x NVIDIA H100 (ml.p5.48xlarge)">
 
 **$63.30 per hour**, 524,288-token context, vLLM 0.33.0
@@ -52,6 +70,18 @@ aws cloudformation create-stack --region us-east-1 --stack-name deepseek-v4-1-fl
 ## Performance
 
 <hfoptions id="instance">
+<hfoption id="4x NVIDIA RTX PRO 6000 (ml.g7e.24xlarge)">
+
+| Workload | Concurrent requests | Tokens/s per user | Time to first token | Total tokens/s | Cost per 1M tokens |
+|---|---:|---:|---:|---:|---:|
+| One user | 1 | 100 | 0.22 s | 99 | $58.19 |
+| Long answers | 4 | 65 | 0.35 s | 260 | $22.10 |
+| Long prompts | 4 | 41 | 2.83 s | 87 | $66.13 |
+| 64 users | 64 | 23 | 11.64 s | 707 | $8.14 |
+| Shared prompt prefix | 32 | 27 | 0.98 s | 699 | $8.23 |
+| Real conversations | 256 | 20 | 70.96 s | 631 | $9.12 |
+
+</hfoption>
 <hfoption id="8x NVIDIA H100 (ml.p5.48xlarge)">
 
 No benchmark results for this instance yet.
@@ -67,6 +97,30 @@ No benchmark results for this instance yet.
 ## Engine settings
 
 <hfoptions id="instance">
+<hfoption id="4x NVIDIA RTX PRO 6000 (ml.g7e.24xlarge)">
+
+Container `huggingface-vllm`, pinned to `sha256:ab85af8f64c47ddb9ba40ddb94727f4e9563743fd763d2934c110191568cfe39`.
+
+| Environment variable | Value |
+|---|---|
+| `SAFETENSORS_FAST_GPU` | `1` |
+| `SM_VLLM_ENABLE_AUTO_TOOL_CHOICE` | `true` |
+| `SM_VLLM_ENABLE_PROMPT_TOKENS_DETAILS` | `true` |
+| `SM_VLLM_ENGRAM_CONFIG` | `{"cpu_offload":true}` |
+| `SM_VLLM_MAX_MODEL_LEN` | `32768` |
+| `SM_VLLM_MAX_NUM_BATCHED_TOKENS` | `4096` |
+| `SM_VLLM_MAX_NUM_SEQS` | `32` |
+| `SM_VLLM_MM_ENCODER_TP_MODE` | `data` |
+| `SM_VLLM_MODEL` | `deepseek-ai/DeepSeek-V4.1-Flash` |
+| `SM_VLLM_REASONING_PARSER` | `deepseek_v41` |
+| `SM_VLLM_REVISION` | `dba1be0a40aa45a94ad051997016db3960a90277` |
+| `SM_VLLM_SERVED_MODEL_NAME` | `deepseek-ai/DeepSeek-V4.1-Flash` |
+| `SM_VLLM_TENSOR_PARALLEL_SIZE` | `4` |
+| `SM_VLLM_TOKENIZER_MODE` | `deepseek_v41` |
+| `SM_VLLM_TOOL_CALL_PARSER` | `deepseek_v41` |
+| `VLLM_ENGINE_READY_TIMEOUT_S` | `3600` |
+
+</hfoption>
 <hfoption id="8x NVIDIA H100 (ml.p5.48xlarge)">
 
 Container `huggingface-vllm:0.33.0-transformers5.19.0-gpu-py312-cu130-ubuntu24.04`.
@@ -127,7 +181,7 @@ The endpoint serves the OpenAI chat completions API. Any OpenAI client works wit
 from openai import OpenAI
 from sagemaker.core.token_generator import generate_token
 
-region, endpoint = "us-east-1", "deepseek-v4-1-flash-p5-48xlarge"
+region, endpoint = "us-east-1", "deepseek-v4-1-flash-g7e-24xlarge"
 client = OpenAI(
     base_url=f"https://runtime.sagemaker.{region}.amazonaws.com/endpoints/{endpoint}/openai/v1",
     api_key=generate_token(region=region),
@@ -144,5 +198,5 @@ print(response.choices[0].message.content)
 Endpoints are billed per hour while they run. Delete the stack when you are done, from the CloudFormation console or with:
 
 ```bash
-aws cloudformation delete-stack --region us-east-1 --stack-name deepseek-v4-1-flash-p5-48xlarge
+aws cloudformation delete-stack --region us-east-1 --stack-name deepseek-v4-1-flash-g7e-24xlarge
 ```

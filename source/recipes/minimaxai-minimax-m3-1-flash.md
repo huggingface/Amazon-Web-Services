@@ -11,6 +11,24 @@
 Pick an instance, then deploy in one click from the AWS console or run the AWS CLI command. Both deploy in `us-east-1`; not every instance type is available in every region. The endpoint is ready after 10 to 30 minutes. To deploy from Python, see [Deploy a model](./deploy-a-recipe).
 
 <hfoptions id="instance">
+<hfoption id="4x NVIDIA RTX PRO 6000 (ml.g7e.24xlarge)">
+
+**$20.72 per hour**, 32,768-token context, vLLM 0.34.0
+
+<div class="not-prose my-4" {@attach (root) => { const copy = root.querySelector("button[data-copy]"); copy.addEventListener("click", () => { navigator.clipboard.writeText(copy.dataset.copy).then(() => { copy.textContent = "Copied"; setTimeout(() => { copy.textContent = "Copy template URL"; }, 2000); }); }); }}>
+
+<div class="flex flex-wrap items-center gap-2"><a class="btn h-9 no-underline!" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fminimaxai-minimax-m3-1-flash%2Fg7e-24xlarge-vllm-tp4-b00d0b67d5.json&amp;stackName=minimax-m3-1-flash-g7e-24xlarge&amp;param_EndpointName=minimax-m3-1-flash-g7e-24xlarge">Deploy on SageMaker ↗</a><button type="button" data-copy="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/minimaxai-minimax-m3-1-flash/g7e-24xlarge-vllm-tp4-b00d0b67d5.json" class="btn h-9">Copy template URL</button></div>
+
+</div>
+
+```bash
+aws cloudformation create-stack --region us-east-1 --stack-name minimax-m3-1-flash-g7e-24xlarge \
+    --template-url https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/minimaxai-minimax-m3-1-flash/g7e-24xlarge-vllm-tp4-b00d0b67d5.json \
+    --capabilities CAPABILITY_IAM \
+    --parameters ParameterKey=EndpointName,ParameterValue=minimax-m3-1-flash-g7e-24xlarge
+```
+
+</hfoption>
 <hfoption id="8x NVIDIA L40S (ml.g6e.48xlarge)">
 
 **$37.66 per hour**, 32,768-token context, vLLM 0.34.0
@@ -52,6 +70,11 @@ aws cloudformation create-stack --region us-east-1 --stack-name minimax-m3-1-fla
 ## Performance
 
 <hfoptions id="instance">
+<hfoption id="4x NVIDIA RTX PRO 6000 (ml.g7e.24xlarge)">
+
+No benchmark results for this instance yet.
+
+</hfoption>
 <hfoption id="8x NVIDIA L40S (ml.g6e.48xlarge)">
 
 | Workload | Concurrent requests | Tokens/s per user | Time to first token | Total tokens/s | Cost per 1M tokens |
@@ -74,6 +97,30 @@ No benchmark results for this instance yet.
 ## Engine settings
 
 <hfoptions id="instance">
+<hfoption id="4x NVIDIA RTX PRO 6000 (ml.g7e.24xlarge)">
+
+Container `huggingface-vllm`, pinned to `sha256:ab85af8f64c47ddb9ba40ddb94727f4e9563743fd763d2934c110191568cfe39`.
+
+| Environment variable | Value |
+|---|---|
+| `SM_VLLM_ATTENTION_CONFIG` | `{"indexer_kv_dtype": "fp8"}` |
+| `SM_VLLM_BLOCK_SIZE` | `128` |
+| `SM_VLLM_DISABLE_HYBRID_KV_CACHE_MANAGER` | `true` |
+| `SM_VLLM_ENABLE_AUTO_TOOL_CHOICE` | `true` |
+| `SM_VLLM_KV_CACHE_DTYPE` | `fp8` |
+| `SM_VLLM_LIMIT_MM_PER_PROMPT` | `{"video": 0}` |
+| `SM_VLLM_MAX_MODEL_LEN` | `32768` |
+| `SM_VLLM_MAX_NUM_SEQS` | `32` |
+| `SM_VLLM_MODEL` | `MiniMaxAI/MiniMax-M3.1-Flash` |
+| `SM_VLLM_MOE_BACKEND` | `marlin` |
+| `SM_VLLM_REASONING_PARSER` | `minimax_m3` |
+| `SM_VLLM_REVISION` | `ce7f4df87d2e05262f5775f373dac4772f134041` |
+| `SM_VLLM_SERVED_MODEL_NAME` | `MiniMaxAI/MiniMax-M3.1-Flash` |
+| `SM_VLLM_TENSOR_PARALLEL_SIZE` | `4` |
+| `SM_VLLM_TOOL_CALL_PARSER` | `minimax_m3` |
+| `VLLM_ENGINE_READY_TIMEOUT_S` | `3600` |
+
+</hfoption>
 <hfoption id="8x NVIDIA L40S (ml.g6e.48xlarge)">
 
 Container `huggingface-vllm`, pinned to `sha256:ab85af8f64c47ddb9ba40ddb94727f4e9563743fd763d2934c110191568cfe39`.
@@ -131,7 +178,7 @@ The endpoint serves the OpenAI chat completions API. Any OpenAI client works wit
 from openai import OpenAI
 from sagemaker.core.token_generator import generate_token
 
-region, endpoint = "us-east-1", "minimax-m3-1-flash-g6e-48xlarge"
+region, endpoint = "us-east-1", "minimax-m3-1-flash-g7e-24xlarge"
 client = OpenAI(
     base_url=f"https://runtime.sagemaker.{region}.amazonaws.com/endpoints/{endpoint}/openai/v1",
     api_key=generate_token(region=region),
@@ -148,5 +195,5 @@ print(response.choices[0].message.content)
 Endpoints are billed per hour while they run. Delete the stack when you are done, from the CloudFormation console or with:
 
 ```bash
-aws cloudformation delete-stack --region us-east-1 --stack-name minimax-m3-1-flash-g6e-48xlarge
+aws cloudformation delete-stack --region us-east-1 --stack-name minimax-m3-1-flash-g7e-24xlarge
 ```
