@@ -31,17 +31,17 @@ aws cloudformation create-stack --region us-east-1 --stack-name nvidia-nemotron-
 </hfoption>
 <hfoption id="8x NVIDIA RTX PRO 6000 (ml.g7e.48xlarge)">
 
-**$41.43 per hour**, 262,144-token context, vLLM 0.34.0
+**$41.43 per hour**, 32,768-token context, vLLM 0.34.0
 
 <div class="not-prose my-4" {@attach (root) => { const copy = root.querySelector("button[data-copy]"); copy.addEventListener("click", () => { navigator.clipboard.writeText(copy.dataset.copy).then(() => { copy.textContent = "Copied"; setTimeout(() => { copy.textContent = "Copy template URL"; }, 2000); }); }); }}>
 
-<div class="flex flex-wrap items-center gap-2"><a class="btn h-9 no-underline!" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fnvidia-nvidia-nemotron-3-ultra-550b-a55b-nvfp4%2Fg7e-48xlarge-vllm-tp8-ed69059c5c.json&amp;stackName=nvidia-nemotron-3-ultra-550b-a55b-nvfp4-g7e-48xlarge&amp;param_EndpointName=nvidia-nemotron-3-ultra-550b-a55b-nvfp4-g7e-48xlarge">Deploy on SageMaker ↗</a><button type="button" data-copy="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/nvidia-nvidia-nemotron-3-ultra-550b-a55b-nvfp4/g7e-48xlarge-vllm-tp8-ed69059c5c.json" class="btn h-9">Copy template URL</button></div>
+<div class="flex flex-wrap items-center gap-2"><a class="btn h-9 no-underline!" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fnvidia-nvidia-nemotron-3-ultra-550b-a55b-nvfp4%2Fg7e-48xlarge-vllm-tp8-54c4fc2a02.json&amp;stackName=nvidia-nemotron-3-ultra-550b-a55b-nvfp4-g7e-48xlarge&amp;param_EndpointName=nvidia-nemotron-3-ultra-550b-a55b-nvfp4-g7e-48xlarge">Deploy on SageMaker ↗</a><button type="button" data-copy="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/nvidia-nvidia-nemotron-3-ultra-550b-a55b-nvfp4/g7e-48xlarge-vllm-tp8-54c4fc2a02.json" class="btn h-9">Copy template URL</button></div>
 
 </div>
 
 ```bash
 aws cloudformation create-stack --region us-east-1 --stack-name nvidia-nemotron-3-ultra-550b-a55b-nvfp4-g7e-48xlarge \
-    --template-url https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/nvidia-nvidia-nemotron-3-ultra-550b-a55b-nvfp4/g7e-48xlarge-vllm-tp8-ed69059c5c.json \
+    --template-url https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/nvidia-nvidia-nemotron-3-ultra-550b-a55b-nvfp4/g7e-48xlarge-vllm-tp8-54c4fc2a02.json \
     --capabilities CAPABILITY_IAM \
     --parameters ParameterKey=EndpointName,ParameterValue=nvidia-nemotron-3-ultra-550b-a55b-nvfp4-g7e-48xlarge
 ```
@@ -152,13 +152,14 @@ Container `huggingface-vllm`, pinned to `sha256:ab85af8f64c47ddb9ba40ddb94727f4e
 </hfoption>
 <hfoption id="8x NVIDIA RTX PRO 6000 (ml.g7e.48xlarge)">
 
-Container `huggingface-vllm:0.34.0-transformers5.19.0-gpu-py312-cu130-ubuntu24.04`.
+Container `huggingface-vllm`, pinned to `sha256:ab85af8f64c47ddb9ba40ddb94727f4e9563743fd763d2934c110191568cfe39`.
 
 | Environment variable | Value |
 |---|---|
 | `NCCL_IB_DISABLE` | `1` |
 | `SAFETENSORS_FAST_GPU` | `1` |
 | `SM_VLLM_COMPILATION_CONFIG` | `{"pass_config":{"fuse_allreduce_rms":false}}` |
+| `SM_VLLM_DISABLE_CUSTOM_ALL_REDUCE` | `true` |
 | `SM_VLLM_DISTRIBUTED_TIMEOUT_SECONDS` | `3600` |
 | `SM_VLLM_ENABLE_AUTO_TOOL_CHOICE` | `true` |
 | `SM_VLLM_ENABLE_EXPERT_PARALLEL` | `true` |
@@ -168,10 +169,12 @@ Container `huggingface-vllm:0.34.0-transformers5.19.0-gpu-py312-cu130-ubuntu24.0
 | `SM_VLLM_MAMBA_CACHE_DTYPE` | `float16` |
 | `SM_VLLM_MAMBA_CACHE_PHILOX_ROUNDS` | `5` |
 | `SM_VLLM_MAMBA_SSM_CACHE_DTYPE` | `float16` |
-| `SM_VLLM_MAX_MODEL_LEN` | `262144` |
+| `SM_VLLM_MAX_MODEL_LEN` | `32768` |
+| `SM_VLLM_MAX_NUM_SEQS` | `32` |
 | `SM_VLLM_MODEL` | `nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B-NVFP4` |
 | `SM_VLLM_MODEL_LOADER_EXTRA_CONFIG` | `{"enable_multithread_load":true,"num_threads":96}` |
 | `SM_VLLM_REASONING_PARSER` | `nemotron_v3` |
+| `SM_VLLM_REVISION` | `183968f87ae4cedce3039313cac1fd43d112c578` |
 | `SM_VLLM_SERVED_MODEL_NAME` | `nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B-NVFP4` |
 | `SM_VLLM_TENSOR_PARALLEL_SIZE` | `8` |
 | `SM_VLLM_TOOL_CALL_PARSER` | `qwen3_coder` |

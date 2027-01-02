@@ -11,6 +11,24 @@
 Pick an instance, then deploy in one click from the AWS console or run the AWS CLI command. Both deploy in `us-east-1`; not every instance type is available in every region. The endpoint is ready after 10 to 30 minutes. To deploy from Python, see [Deploy a model](./deploy-a-recipe).
 
 <hfoptions id="instance">
+<hfoption id="8x NVIDIA RTX PRO 6000 (ml.g7e.48xlarge)">
+
+**$41.43 per hour**, 32,768-token context, vLLM 0.34.0
+
+<div class="not-prose my-4" {@attach (root) => { const copy = root.querySelector("button[data-copy]"); copy.addEventListener("click", () => { navigator.clipboard.writeText(copy.dataset.copy).then(() => { copy.textContent = "Copied"; setTimeout(() => { copy.textContent = "Copy template URL"; }, 2000); }); }); }}>
+
+<div class="flex flex-wrap items-center gap-2"><a class="btn h-9 no-underline!" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fqwen-qwen3-5-397b-a17b-fp8%2Fg7e-48xlarge-vllm-tp8-67eb4264db.json&amp;stackName=qwen3-5-397b-a17b-fp8-g7e-48xlarge&amp;param_EndpointName=qwen3-5-397b-a17b-fp8-g7e-48xlarge">Deploy on SageMaker ↗</a><button type="button" data-copy="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/qwen-qwen3-5-397b-a17b-fp8/g7e-48xlarge-vllm-tp8-67eb4264db.json" class="btn h-9">Copy template URL</button></div>
+
+</div>
+
+```bash
+aws cloudformation create-stack --region us-east-1 --stack-name qwen3-5-397b-a17b-fp8-g7e-48xlarge \
+    --template-url https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/qwen-qwen3-5-397b-a17b-fp8/g7e-48xlarge-vllm-tp8-67eb4264db.json \
+    --capabilities CAPABILITY_IAM \
+    --parameters ParameterKey=EndpointName,ParameterValue=qwen3-5-397b-a17b-fp8-g7e-48xlarge
+```
+
+</hfoption>
 <hfoption id="8x NVIDIA H100 (ml.p5.48xlarge)">
 
 **$63.30 per hour**, 262,144-token context, vLLM 0.25.1
@@ -34,6 +52,18 @@ aws cloudformation create-stack --region us-east-1 --stack-name qwen3-5-397b-a17
 ## Performance
 
 <hfoptions id="instance">
+<hfoption id="8x NVIDIA RTX PRO 6000 (ml.g7e.48xlarge)">
+
+| Workload | Concurrent requests | Tokens/s per user | Time to first token | Total tokens/s | Cost per 1M tokens |
+|---|---:|---:|---:|---:|---:|
+| One user | 1 | 106 | 0.28 s | 104 | $110.28 |
+| Long answers | 4 | 81 | 0.60 s | 319 | $36.13 |
+| Long prompts | 4 | 40 | 3.90 s | 73 | $158.14 |
+| 64 users | 64 | 27 | 9.66 s | 856 | $13.44 |
+| Shared prompt prefix | 32 | 38 | 1.63 s | 774 | $14.87 |
+| Real conversations | 256 | 29 | 51.47 s | 896 | $12.84 |
+
+</hfoption>
 <hfoption id="8x NVIDIA H100 (ml.p5.48xlarge)">
 
 No benchmark results for this instance yet.
@@ -44,6 +74,30 @@ No benchmark results for this instance yet.
 ## Engine settings
 
 <hfoptions id="instance">
+<hfoption id="8x NVIDIA RTX PRO 6000 (ml.g7e.48xlarge)">
+
+Container `huggingface-vllm`, pinned to `sha256:ab85af8f64c47ddb9ba40ddb94727f4e9563743fd763d2934c110191568cfe39`.
+
+| Environment variable | Value |
+|---|---|
+| `SM_VLLM_ENABLE_AUTO_TOOL_CHOICE` | `true` |
+| `SM_VLLM_GPU_MEMORY_UTILIZATION` | `0.9` |
+| `SM_VLLM_MAX_MODEL_LEN` | `32768` |
+| `SM_VLLM_MAX_NUM_SEQS` | `32` |
+| `SM_VLLM_MM_ENCODER_TP_MODE` | `data` |
+| `SM_VLLM_MODEL` | `Qwen/Qwen3.5-397B-A17B-FP8` |
+| `SM_VLLM_REASONING_PARSER` | `qwen3` |
+| `SM_VLLM_REVISION` | `ea5b4f81096f3901c91dea97f81324302495781d` |
+| `SM_VLLM_SERVED_MODEL_NAME` | `Qwen/Qwen3.5-397B-A17B-FP8` |
+| `SM_VLLM_TENSOR_PARALLEL_SIZE` | `8` |
+| `SM_VLLM_TOKENIZER_REVISION` | `ea5b4f81096f3901c91dea97f81324302495781d` |
+| `SM_VLLM_TOOL_CALL_PARSER` | `qwen3_coder` |
+| `VLLM_DEEP_GEMM_WARMUP` | `skip` |
+| `VLLM_ENGINE_READY_TIMEOUT_S` | `3600` |
+| `VLLM_FLASHINFER_MOE_BACKEND` | `latency` |
+| `VLLM_USE_DEEP_GEMM` | `0` |
+
+</hfoption>
 <hfoption id="8x NVIDIA H100 (ml.p5.48xlarge)">
 
 Container `huggingface-vllm:0.25.1-transformers5.10.2-gpu-py312-cu130-ubuntu22.04`.
@@ -74,7 +128,7 @@ The endpoint serves the OpenAI chat completions API. Any OpenAI client works wit
 from openai import OpenAI
 from sagemaker.core.token_generator import generate_token
 
-region, endpoint = "us-east-1", "qwen3-5-397b-a17b-fp8-p5-48xlarge"
+region, endpoint = "us-east-1", "qwen3-5-397b-a17b-fp8-g7e-48xlarge"
 client = OpenAI(
     base_url=f"https://runtime.sagemaker.{region}.amazonaws.com/endpoints/{endpoint}/openai/v1",
     api_key=generate_token(region=region),
@@ -91,5 +145,5 @@ print(response.choices[0].message.content)
 Endpoints are billed per hour while they run. Delete the stack when you are done, from the CloudFormation console or with:
 
 ```bash
-aws cloudformation delete-stack --region us-east-1 --stack-name qwen3-5-397b-a17b-fp8-p5-48xlarge
+aws cloudformation delete-stack --region us-east-1 --stack-name qwen3-5-397b-a17b-fp8-g7e-48xlarge
 ```

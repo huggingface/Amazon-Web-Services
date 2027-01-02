@@ -13,17 +13,17 @@ Pick an instance, then deploy in one click from the AWS console or run the AWS C
 <hfoptions id="instance">
 <hfoption id="4x NVIDIA RTX PRO 6000 (ml.g7e.24xlarge)">
 
-**$20.72 per hour**, 16,384-token context, vLLM 0.25.0
+**$20.72 per hour**, 16,384-token context, vLLM 0.34.0
 
 <div class="not-prose my-4" {@attach (root) => { const copy = root.querySelector("button[data-copy]"); copy.addEventListener("click", () => { navigator.clipboard.writeText(copy.dataset.copy).then(() => { copy.textContent = "Copied"; setTimeout(() => { copy.textContent = "Copy template URL"; }, 2000); }); }); }}>
 
-<div class="flex flex-wrap items-center gap-2"><a class="btn h-9 no-underline!" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fzai-org-glm-5-3-flash%2Fg7e-24xlarge-vllm-tp4-8f44004060.json&amp;stackName=glm-5-3-flash-g7e-24xlarge&amp;param_EndpointName=glm-5-3-flash-g7e-24xlarge">Deploy on SageMaker ↗</a><button type="button" data-copy="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/zai-org-glm-5-3-flash/g7e-24xlarge-vllm-tp4-8f44004060.json" class="btn h-9">Copy template URL</button></div>
+<div class="flex flex-wrap items-center gap-2"><a class="btn h-9 no-underline!" target="_blank" rel="noopener" href="https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/quickcreate?templateURL=https%3A%2F%2Fhf-sagemaker-recipes.s3.us-east-1.amazonaws.com%2Ftemplates%2Fzai-org-glm-5-3-flash%2Fg7e-24xlarge-vllm-tp4-7546b4abaf.json&amp;stackName=glm-5-3-flash-g7e-24xlarge&amp;param_EndpointName=glm-5-3-flash-g7e-24xlarge">Deploy on SageMaker ↗</a><button type="button" data-copy="https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/zai-org-glm-5-3-flash/g7e-24xlarge-vllm-tp4-7546b4abaf.json" class="btn h-9">Copy template URL</button></div>
 
 </div>
 
 ```bash
 aws cloudformation create-stack --region us-east-1 --stack-name glm-5-3-flash-g7e-24xlarge \
-    --template-url https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/zai-org-glm-5-3-flash/g7e-24xlarge-vllm-tp4-8f44004060.json \
+    --template-url https://hf-sagemaker-recipes.s3.us-east-1.amazonaws.com/templates/zai-org-glm-5-3-flash/g7e-24xlarge-vllm-tp4-7546b4abaf.json \
     --capabilities CAPABILITY_IAM \
     --parameters ParameterKey=EndpointName,ParameterValue=glm-5-3-flash-g7e-24xlarge
 ```
@@ -54,7 +54,11 @@ aws cloudformation create-stack --region us-east-1 --stack-name glm-5-3-flash-p5
 <hfoptions id="instance">
 <hfoption id="4x NVIDIA RTX PRO 6000 (ml.g7e.24xlarge)">
 
-No benchmark results for this instance yet.
+| Workload | Concurrent requests | Tokens/s per user | Time to first token | Total tokens/s | Cost per 1M tokens |
+|---|---:|---:|---:|---:|---:|
+| 64 users | 64 | 8 | 101.30 s | 119 | $48.54 |
+| Shared prompt prefix | 32 | 7 | 18.98 s | 109 | $52.96 |
+| Real conversations | n/a | 8 | 952.39 s | 113 | $50.73 |
 
 </hfoption>
 <hfoption id="8x NVIDIA H200 (ml.p5en.48xlarge)">
@@ -69,7 +73,7 @@ No benchmark results for this instance yet.
 <hfoptions id="instance">
 <hfoption id="4x NVIDIA RTX PRO 6000 (ml.g7e.24xlarge)">
 
-Container `huggingface-vllm:0.25-transformers5.10-gpu-py312-cu130-ubuntu22.04`.
+Container `huggingface-vllm`, pinned to `sha256:ab85af8f64c47ddb9ba40ddb94727f4e9563743fd763d2934c110191568cfe39`.
 
 | Environment variable | Value |
 |---|---|
